@@ -1,0 +1,133 @@
+--- a/index.html
++++ b/index.html
+@@ -416,0 +417,8 @@
++</style>
++#sales.on{display:block;animation:none;min-width:0}
++#sales .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
++#sales .tabs button{padding:9px 3px;min-height:44px}
++#sales .g{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr))}
++#sales .g>*,#sales .row>*,#sales .pn{min-width:0;overflow-wrap:anywhere}
++#sales .qs{max-width:100%;overflow-x:auto}
++@media(max-width:480px){#sales .tabs{grid-template-columns:1fr 1fr}#sales .g{grid-template-columns:1fr}}
+@@ -473 +481 @@
+-<section class="pgx" id="sales"><div class="sh"><h2>🧾 واحد فروش</h2></div>
++<section class="pgx" id="sales"><div class="sh"><h2>🧾 واحد فروش</h2></div><div id="salesNotice" role="status" hidden class="pn"></div>
+@@ -570 +578 @@
+-const APP_VERSION='15.0.0';
++const APP_VERSION='15.1.0';
+@@ -607 +615,16 @@
+-let U=null;
++let U=null,teamAccess='';
++async function teamRequest(sys,user,json=false,access=teamAccess){
++ const r=await fetch('./api/assistant',{method:'POST',redirect:'error',cache:'no-store',
++ headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},
++ body:JSON.stringify({sys,user,json}),signal:AbortSignal.timeout(45000)});
++ if(!r.ok)throw Error(({401:'رمز دسترسی تیم درست نیست',404:'سرور تیم نصب نشده است',405:'میزبانی ایستا است',429:'محدودیت درخواست یا اعتبار',503:'تنظیمات سرور کامل نیست'})[r.status]||'خطای سرور '+r.status);
++ const data=await r.json();if(!data.answer)throw Error('پاسخ خالی');return data.answer
++}
++async function linkTeam(){
++ const field=$('teamCode'),code=field.value.trim(),owner=U;
++ field.value='';
++ if(!code||code.startsWith('sk-'))return toast('رمز سرور تیم را وارد کنید، نه کلید OpenAI');
++ try{await teamRequest('Reply OK','ping',false,code);if(U&&U===owner){teamAccess=code;aicR(1);toast('اتصال تیم برقرار شد')}}
++ catch(e){toast(e.message)}
++}
++
+@@ -616 +639 @@
+-function lockUI(){U=null;$('app').hidden=true;$('lock').hidden=false;$('pw').value=$('pw2').value='';$('err').textContent='';const tm=!US.length&&!T,f=!US.length&&T,ls=L('bn3_last','');$('un').hidden=tm;$('un').value=f?'':(ls||(US.length===1?US[0].u:''));$('pw2').hidden=!f;
++function lockUI(){teamAccess='';U=null;$('app').hidden=true;$('lock').hidden=false;$('pw').value=$('pw2').value='';$('err').textContent='';const tm=!US.length&&!T,f=!US.length&&T,ls=L('bn3_last','');$('un').hidden=tm;$('un').value=f?'':(ls||(US.length===1?US[0].u:''));$('pw2').hidden=!f;
+@@ -622 +645 @@
+-function enter(u){AIC.last=null;AIC.tab='chat';U=u;S('bn3_last',u.u);$('lock').hidden=true;$('app').hidden=false;$('hi').textContent='سلام، '+u.n;$('hr').textContent=u.t||(u.role==='admin'?'مدیر سامانه':'کاربر سامانه');$('dt').textContent=sh().t;document.querySelectorAll('[data-p]').forEach(b=>b.hidden=!can(b.dataset.p));render();go('home');remChk();postEnter(u);
++function enter(u){teamAccess='';AIC.last=null;AIC.tab='chat';U=u;S('bn3_last',u.u);$('lock').hidden=true;$('app').hidden=false;$('hi').textContent='سلام، '+u.n;$('hr').textContent=u.t||(u.role==='admin'?'مدیر سامانه':'کاربر سامانه');$('dt').textContent=sh().t;document.querySelectorAll('[data-p]').forEach(b=>b.hidden=!can(b.dataset.p));render();go('home');remChk();postEnter(u);
+@@ -761 +784,17 @@
+-function stab(t){['pf','pr','sc','dw'].forEach(k=>$('s-'+k).hidden=k!==t);document.querySelectorAll('#sales .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
++function stab(t){
++ const root=$('sales'), tabs=[...root.querySelectorAll('.tabs [data-t]')];
++ if(!tabs.some(b=>b.dataset.t===t&&$('s-'+t)))t='pf';
++ for(const b of tabs){
++  const active=b.dataset.t===t,panel=$('s-'+b.dataset.t);
++  if(panel)panel.hidden=!active;
++  b.classList.toggle('on',active);
++  b.setAttribute('aria-pressed',String(active));
++ }
++}
++function salesRefresh(){
++ const msg=$('salesNotice');
++ msg.hidden=true;
++ try{renderSales();pfStrip()}
++ catch(e){console.warn('Sales refresh',e.name);msg.hidden=false;msg.textContent='بعضی اطلاعات فروش بارگذاری نشد. داده‌های محصولات و پیش‌فاکتورها را بررسی کنید.'}
++}
++
+@@ -817,11 +856,17 @@
+-function renderSales(){const po=D.pr.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
+-keep('pfp','<option value="">— ردیف دستی —</option>'+po);keep('pop','<option value="">— کالای دستی —</option>'+po);keep('cpr','<option value="">— بدون محصول —</option>'+D.pr.map(p=>`<option>${esc(p.n)}</option>`).join(''));
+-keep('pos','<option value="">انتخاب تأمین‌کننده</option>'+D.su.map((s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join(''));keep('prc',PCAT.map(c=>`<option>${c}</option>`).join(''));
+-$('cnl').innerHTML=[...new Set([...D.by.map(b=>b.name),...D.c.map(c=>c.n)])].map(n=>`<option value="${esc(n)}">`).join('');if(!$('ck').innerHTML)$('ck').innerHTML=Object.entries(CT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+-const t=pfC(pfd.items,+$('pfvat').value||0);$('pfdr').innerHTML=pfd.items.map((x,i)=>`<div class="li row"><span>${esc(x.dim?fa(x.dim)+' · ':'')}${esc(x.n.slice(0,50))}${x.n.length>50?'…':''} · ${nf(x.q)} × ${RT(x.p)} ریال${x.d?' (تخفیف '+RT(x.d)+')':''}</span><button class="sm d" aria-label="حذف" onclick="pfDel(${i})">✕</button></div>`).join('')+(pfd.items.length?`<p><b>جمع با مالیات: ${RT(t.tot)} ریال</b></p>`:'<span class="mu">هنوز ردیفی اضافه نشده است.</span>');
+-$('pfa').innerHTML=D.pf.map((f,i)=>!scO(f)?'':`<div class="li"><div class="row"><b><bdi>${esc(f.no)}</bdi> · ${esc(f.cust)}</b><span><button class="sm s" onclick="pfView(${i})">مشاهده</button> <button class="sm s" onclick="pfDup(${i})">کپی</button> <button class="sm" onclick="pfSt(${i})">${PFS[f.st]}</button> <button class="sm d" aria-label="حذف" onclick="pfRm(${i})">✕</button></span></div><small>${esc(f.date)}${f.crm?' · CRM '+esc(fa(f.crm)):''} · ${f.v===2?nf(f.tot)+' ریال':tomanF(f.tot)}</small></div>`).join('')||'<span class="mu">هنوز پیش‌فاکتوری صادر نشده است.</span>';
+-$('prl').innerHTML=D.pr.map((p,i)=>{const lo=p.m&&p.s<=p.m;return`<div class="li"><div class="row"><b>${pt(p.id)?`<img class="th" src="${pt(p.id)}" alt="">`:''}${esc(p.n)}</b><span><button class="sm s" onclick="pPr(${i})">قیمت</button> <button class="sm d" aria-label="حذف" onclick="dPr(${i})">✕</button></span></div><small>${esc(p.c)}${p.dim?' · ابعاد '+esc(fa(p.dim)):''}${p.ar?' · '+nf(p.ar)+' m²':''} · ${p.p?tomanF(p.p)+' / '+esc(p.u):'قیمت ثبت نشده'} · <span class="${lo?'low':''}">موجودی: ${nf(p.s)} ${esc(p.u)}${lo?' ⚠ کمتر از حد سفارش':''}</span>${p.d?' · '+esc(p.d.slice(0,70))+(p.d.length>70?'…':''):''}</small></div>`}).join('');
+-
+-$('sul').innerHTML=D.su.map((s,i)=>`<div class="li"><div class="row"><b>${esc(s.n)}</b><span>${s.ph?`<a href="tel:${esc(s.ph)}"><button class="sm s" aria-label="تماس">📞</button></a> `:''}<button class="sm d" aria-label="حذف" onclick="dSu(${i})">✕</button></span></div><small>${esc(s.c||'—')}${s.l?' · زمان تحویل '+fa(s.l)+' روز':''}</small></div>`).join('')||'<span class="mu">تأمین‌کننده‌ای ثبت نشده است.</span>';
+-$('pol').innerHTML=D.po.map((o,i)=>`<div class="li"><div class="row"><b>${esc(o.no)} · ${esc(o.it)}</b><span><button class="sm" ${o.st>=3?'disabled':''} onclick="poNext(${i})">${POS[o.st]}${o.st<3?' ←':''}</button> <button class="sm d" aria-label="حذف" onclick="poRm(${i})">✕</button></span></div><small>${esc(o.s)}${o.q?' · '+nf(o.q):''}${o.a?' · '+tomanF(o.a):''}${o.eta?' · تحویل '+jt(o.eta):''}</small></div>`).join('')||'<span class="mu">سفارشی ثبت نشده است.</span>';
+-$('co2').innerHTML=D.g.map((g,i)=>`<div class="li"><div class="row"><b>${esc(g.k)}</b><span><button class="sm s" onclick="$('co').value=D.g[${i}].txt;scrollTo(0,0)">باز کردن</button> <button class="sm d" aria-label="حذف" onclick="D.g.splice(${i},1);sv();render()">✕</button></span></div><small>${esc(g.d)} · ${esc(g.txt.slice(0,70))}…</small></div>`).join('')||'<span class="mu">هنوز محتوایی ذخیره نشده است.</span>';
++function renderSales(){
++ const rows=k=>Array.isArray(D[k])?D[k]:[];
++ const mapRows=(k,fn)=>rows(k).map((row,i)=>{
++  try{if(!row||typeof row!=='object')throw Error();return fn(row,i)}
++  catch{const msg=$('salesNotice');msg.hidden=false;msg.textContent='برخی رکوردهای ناقص نمایش داده نشدند. اطلاعات اصلی حفظ شده است.';return ''}
++ });
++const po=mapRows('pr',p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
++keep('pfp','<option value="">— ردیف دستی —</option>'+po);keep('pop','<option value="">— کالای دستی —</option>'+po);keep('cpr','<option value="">— بدون محصول —</option>'+mapRows('pr',p=>`<option>${esc(p.n)}</option>`).join(''));
++keep('pos','<option value="">انتخاب تأمین‌کننده</option>'+mapRows('su',(s,i)=>`<option value="${i}">${esc(s.n)}</option>`).join(''));keep('prc',PCAT.map(c=>`<option>${c}</option>`).join(''));
++$('cnl').innerHTML=[...new Set([...mapRows('by',b=>b.name),...mapRows('c',c=>c.n)])].map(n=>`<option value="${esc(n)}">`).join('');if(!$('ck').innerHTML)$('ck').innerHTML=Object.entries(CT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
++const t=pfC(pfd.items,+$('pfvat').value||0);$('pfdr').innerHTML=pfd.items.map((x,i)=>`<div class="li row"><span>${esc(x.dim?fa(x.dim)+' · ':'')}${esc(String(x.n??"").slice(0,50))}${String(x.n??"").length>50?'…':''} · ${nf(x.q)} × ${RT(x.p)} ریال${x.d?' (تخفیف '+RT(x.d)+')':''}</span><button class="sm d" aria-label="حذف" onclick="pfDel(${i})">✕</button></div>`).join('')+(pfd.items.length?`<p><b>جمع با مالیات: ${RT(t.tot)} ریال</b></p>`:'<span class="mu">هنوز ردیفی اضافه نشده است.</span>');
++$('pfa').innerHTML=mapRows('pf',(f,i)=>!scO(f)?'':`<div class="li"><div class="row"><b><bdi>${esc(f.no)}</bdi> · ${esc(f.cust)}</b><span><button class="sm s" onclick="pfView(${i})">مشاهده</button> <button class="sm s" onclick="pfDup(${i})">کپی</button> <button class="sm" onclick="pfSt(${i})">${PFS[f.st]}</button> <button class="sm d" aria-label="حذف" onclick="pfRm(${i})">✕</button></span></div><small>${esc(f.date)}${f.crm?' · CRM '+esc(fa(f.crm)):''} · ${f.v===2?nf(f.tot)+' ریال':tomanF(f.tot)}</small></div>`).join('')||'<span class="mu">هنوز پیش‌فاکتوری صادر نشده است.</span>';
++$('prl').innerHTML=mapRows('pr',(p,i)=>{const lo=p.m&&p.s<=p.m;return`<div class="li"><div class="row"><b>${pt(p.id)?`<img class="th" src="${pt(p.id)}" alt="">`:''}${esc(p.n)}</b><span><button class="sm s" onclick="pPr(${i})">قیمت</button> <button class="sm d" aria-label="حذف" onclick="dPr(${i})">✕</button></span></div><small>${esc(p.c)}${p.dim?' · ابعاد '+esc(fa(p.dim)):''}${p.ar?' · '+nf(p.ar)+' m²':''} · ${p.p?tomanF(p.p)+' / '+esc(p.u):'قیمت ثبت نشده'} · <span class="${lo?'low':''}">موجودی: ${nf(p.s)} ${esc(p.u)}${lo?' ⚠ کمتر از حد سفارش':''}</span>${p.d?' · '+esc(String(p.d).slice(0,70))+(p.d.length>70?'…':''):''}</small></div>`}).join('');
++
++$('sul').innerHTML=mapRows('su',(s,i)=>`<div class="li"><div class="row"><b>${esc(s.n)}</b><span>${s.ph?`<a href="tel:${esc(s.ph)}"><button class="sm s" aria-label="تماس">📞</button></a> `:''}<button class="sm d" aria-label="حذف" onclick="dSu(${i})">✕</button></span></div><small>${esc(s.c||'—')}${s.l?' · زمان تحویل '+fa(s.l)+' روز':''}</small></div>`).join('')||'<span class="mu">تأمین‌کننده‌ای ثبت نشده است.</span>';
++$('pol').innerHTML=mapRows('po',(o,i)=>`<div class="li"><div class="row"><b>${esc(o.no)} · ${esc(o.it)}</b><span><button class="sm" ${o.st>=3?'disabled':''} onclick="poNext(${i})">${POS[o.st]}${o.st<3?' ←':''}</button> <button class="sm d" aria-label="حذف" onclick="poRm(${i})">✕</button></span></div><small>${esc(o.s)}${o.q?' · '+nf(o.q):''}${o.a?' · '+tomanF(o.a):''}${o.eta?' · تحویل '+jt(o.eta):''}</small></div>`).join('')||'<span class="mu">سفارشی ثبت نشده است.</span>';
++$('co2').innerHTML=mapRows('g',(g,i)=>`<div class="li"><div class="row"><b>${esc(g.k)}</b><span><button class="sm s" onclick="$('co').value=D.g[${i}].txt;scrollTo(0,0)">باز کردن</button> <button class="sm d" aria-label="حذف" onclick="D.g.splice(${i},1);sv();render()">✕</button></span></div><small>${esc(g.d)} · ${esc(g.txt.slice(0,70))}…</small></div>`).join('')||'<span class="mu">هنوز محتوایی ذخیره نشده است.</span>';
+@@ -911 +956 @@
+-function go(id){if(!can(id))return;$('ttl').textContent=({home:'داشبورد',mods:'ماژول‌ها'})[id]||PGN2[id]||'';document.querySelectorAll('.pgx').forEach(p=>p.classList.toggle('on',p.id===id));document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===id));const nb=document.querySelector('nav button.on');if(nb&&nb.scrollIntoView)nb.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);if(id==='settings')fillCo();dr(0);if(window.r5)r5()}
++function go(id){if(!can(id))return;$('ttl').textContent=({home:'داشبورد',mods:'ماژول‌ها'})[id]||PGN2[id]||'';document.querySelectorAll('.pgx').forEach(p=>p.classList.toggle('on',p.id===id));document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===id));const nb=document.querySelector('nav button.on');if(nb&&nb.scrollIntoView)nb.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);if(id==='sales'){stab('pf');salesRefresh()}if(id==='settings')fillCo();dr(0);if(window.r5)r5()}
+@@ -946 +991 @@
+-renderSales();$('is').textContent=matchMedia('(display-mode: standalone)').matches?'برنامه به صورت نصب‌شده اجرا می‌شود ✓':'برنامه هنوز روی صفحه اصلی نصب نشده است؛ راهنمای زیر را ببینید.';$('bs').textContent=U&&U.cred?'فعال است؛ هنگام ورود، اثر انگشت یا قفل بیومتریک گوشی درخواست می‌شود.':'غیرفعال است. پس از فعال‌سازی، با اثر انگشت وارد می‌شوید و رمز عبور همچنان پشتیبان است.';$('bb').textContent=U&&U.cred?'غیرفعال‌سازی اثر انگشت':'فعال‌سازی اثر انگشت';if(window.r5)r5()}
++salesRefresh();$('is').textContent=matchMedia('(display-mode: standalone)').matches?'برنامه به صورت نصب‌شده اجرا می‌شود ✓':'برنامه هنوز روی صفحه اصلی نصب نشده است؛ راهنمای زیر را ببینید.';$('bs').textContent=U&&U.cred?'فعال است؛ هنگام ورود، اثر انگشت یا قفل بیومتریک گوشی درخواست می‌شود.':'غیرفعال است. پس از فعال‌سازی، با اثر انگشت وارد می‌شوید و رمز عبور همچنان پشتیبان است.';$('bb').textContent=U&&U.cred?'غیرفعال‌سازی اثر انگشت':'فعال‌سازی اثر انگشت';if(window.r5)r5()}
+@@ -1009 +1054 @@
+-let GT={};const pt=pid=>{const g=D.gi.find(x=>x.pid===pid);return g?GT[g.id]||'':''};
++let GT={};const pt=pid=>{const g=(Array.isArray(D.gi)?D.gi:[]).find(x=>x&&x.pid===pid);return g?GT[g.id]||'':''};
+@@ -1037 +1082 @@
+-function pfStrip(){const ps=D.pr.filter(p=>p.dim||pt(p.id)||p.p).slice(0,12);$('pfstrip').innerHTML=ps.map(p=>`<button class="qk" onclick="pfQuick('${p.id}')">${pt(p.id)?`<img src="${pt(p.id)}" alt="">`:'<span class="qi">🏗️</span>'}<span>${esc(p.n)}</span></button>`).join('')}
++function pfStrip(){const ps=(Array.isArray(D.pr)?D.pr:[]).filter(p=>p&&(p.dim||pt(p.id)||p.p)).slice(0,12);$('pfstrip').innerHTML=ps.map(p=>`<button class="qk" onclick="pfQuick('${p.id}')">${pt(p.id)?`<img src="${pt(p.id)}" alt="">`:'<span class="qi">🏗️</span>'}<span>${esc(p.n)}</span></button>`).join('')}
+@@ -1127 +1172 @@
+-if(on('sales')){pfStrip();$('dwl').innerHTML=D.dw.map((d,i)=>`<div class="li"><div class="row"><label class="ci"><input type="checkbox" ${DWS.has(d.id)?'checked':''} onchange="dwTg('${d.id}')"> <b>${esc(d.code?d.code+' · ':'')}${esc(d.title)}</b></label><span><button class="sm s" onclick="vtOpen('${d.fid}')">باز</button> <button class="sm" aria-label="ویرایش" onclick="dwEd(${i})">✎</button> <button class="sm d" aria-label="حذف" onclick="dwDel(${i})">✕</button></span></div><small>${esc(d.ty||'')}</small></div>`).join('')||mu('نقشه‌ای ثبت نشده است؛ فایل‌های نقشه را بالا اضافه کنید.');$('dwh').innerHTML=D.dws.slice(0,10).map(x=>`<div class="li"><small>${esc(x.d)} · ${esc(x.c||'—')} · ${fa(x.n)} نقشه: ${esc(x.t)}</small></div>`).join('')||mu('ارسالی ثبت نشده است.')}
++if(on('sales')){pfStrip();$('dwl').innerHTML=D.dw.map((d,i)=>!d?'':`<div class="li"><div class="row"><label class="ci"><input type="checkbox" ${DWS.has(d.id)?'checked':''} onchange="dwTg('${d.id}')"> <b>${esc(d.code?d.code+' · ':'')}${esc(d.title)}</b></label><span><button class="sm s" onclick="vtOpen('${d.fid}')">باز</button> <button class="sm" aria-label="ویرایش" onclick="dwEd(${i})">✎</button> <button class="sm d" aria-label="حذف" onclick="dwDel(${i})">✕</button></span></div><small>${esc(d.ty||'')}</small></div>`).join('')||mu('نقشه‌ای ثبت نشده است؛ فایل‌های نقشه را بالا اضافه کنید.');$('dwh').innerHTML=D.dws.filter(Boolean).slice(0,10).map(x=>`<div class="li"><small>${esc(x.d)} · ${esc(x.c||'—')} · ${fa(x.n)} نقشه: ${esc(x.t)}</small></div>`).join('')||mu('ارسالی ثبت نشده است.')}
+@@ -1870 +1915 @@
+-const APP_V10='10.0.0';
++const APP_V10=APP_VERSION;
+@@ -1992 +2037 @@
+-try{let a;try{a=await callAI(AISYS,'منابع:\n'+ctx+'\n\nپرسش: '+q,false)}catch(e){if(hasAI()&&!/کلید/.test(e.message||''))throw e;a=await freeAI('openai',AISYS,'منابع:\n'+ctx+'\n\nپرسش: '+q)}AIC.last={q,src,a:String(a),ts:Date.now()}}catch(e){AIC.last={q,src,a:'پاسخ مدل در دسترس نیست ('+(e.message||'خطای شبکه')+'). نتایج جستجو در اطلاعات شرکت در زیر آمده است.',ts:Date.now(),err:1}}
++try{let a;try{a=await (teamAccess?teamRequest:callAI)(AISYS,'منابع:\n'+ctx+'\n\nپرسش: '+q,false)}catch(e){if(teamAccess||hasAI()&&!/کلید/.test(e.message||''))throw e;a=await freeAI('openai',AISYS,'منابع:\n'+ctx+'\n\nپرسش: '+q)}AIC.last={q,src,a:String(a),ts:Date.now()}}catch(e){AIC.last={q,src,a:'پاسخ مدل در دسترس نیست ('+(e.message||'خطای شبکه')+'). نتایج جستجو در اطلاعات شرکت در زیر آمده است.',ts:Date.now(),err:1}}
+@@ -2007 +2052 @@
+-<div class="pn"><textarea id="aiq" rows="2" placeholder="پرسش مدیریتی خود را بنویسید…" aria-label="پرسش"></textarea><div class="row"><button onclick="local15()" ${AIC.busy?'disabled':''}>جست‌وجوی داخلی</button><button class="s" onclick="if(confirm('پرسش و منابع مرتبط برای مدل آنلاین ارسال شود؟'))aiAsk()"  ${AIC.busy?'disabled':''}>مدل آنلاین</button><label class="sm s fl">📎 فایل<input type="file" hidden accept=".txt,.csv,.md,.json,.xlsx,.pdf,.docx,image/*" onchange="aiFile(this.files[0])"></label><button class="sm s" onclick="go('ai')">گفتگوی فرمانی قدیمی</button></div></div>
++<div class="pn"><textarea id="aiq" rows="2" placeholder="پرسش مدیریتی خود را بنویسید…" aria-label="پرسش"></textarea><div class="row"><button onclick="local15()" ${AIC.busy?'disabled':''}>جست‌وجوی داخلی</button><button class="s" onclick="if(confirm('پرسش و منابع مرتبط برای مدل آنلاین ارسال شود؟'))aiAsk()"  ${AIC.busy?'disabled':''}>${teamAccess?"OpenAI تیم":"مدل آنلاین"}</button><label class="sm s fl">📎 فایل<input type="file" hidden accept=".txt,.csv,.md,.json,.xlsx,.pdf,.docx,image/*" onchange="aiFile(this.files[0])"></label><button class="sm s" onclick="go('ai')">گفتگوی فرمانی قدیمی</button></div></div>
+@@ -2012 +2057 @@
+-else b=`<div class="pn"><b>انتخاب مدل</b><label>مدل اصلی</label><select onchange="aiModel('p',this.value)">${Object.keys(PNAME).map(k=>`<option value="${k}" ${c.p===k?'selected':''}>${PNAME[k]}${c.keys[k]?' ✓':''}</option>`).join('')}</select><label>مدل جایگزین (هنگام خطا)</label><select onchange="aiModel('fb',this.value)"><option value="">خودکار (هر کلید ثبت‌شده)</option>${Object.keys(PNAME).map(k=>`<option value="${k}" ${c.fb===k?'selected':''}>${PNAME[k]}${c.keys[k]?' ✓':''}</option>`).join('')}</select><p class="mu">کلید هر سرویس را در «تنظیمات › هوش مصنوعی» وارد کنید. کلیدها فقط روی همین دستگاه می‌مانند و در پشتیبان عادی نمی‌آیند. برای استفادهٔ سازمانی کلیدها باید روی Backend امن نگهداری شود.</p><p class="mu">بدون کلید: هوش رایگان Pollinations به‌عنوان آخرین گزینه استفاده می‌شود.</p><button class="s" onclick="go('settings')">رفتن به تنظیمات</button></div>`;
++else b=`<div class="pn"><b>OpenAI تیم</b><p class="mu">برای گفتگو با مدل آنلاین، سرور خصوصی بناگر لازم است. رمز فقط تا قفل شدن یا بارگذاری مجدد فعال است. آزمایش اتصال یک درخواست کوتاه می‌فرستد.</p>${teamAccess?'<button onclick="teamAccess=String();aicR(1)">قطع اتصال تیم</button>':'<label for="teamCode">رمز سرور تیم (نه کلید API)</label><input id="teamCode" type="password" autocomplete="off" dir="ltr"><button onclick="linkTeam()">آزمایش و اتصال</button>'}</div><div class="pn"><b>انتخاب مدل</b><label>مدل اصلی</label><select onchange="aiModel('p',this.value)">${Object.keys(PNAME).map(k=>`<option value="${k}" ${c.p===k?'selected':''}>${PNAME[k]}${c.keys[k]?' ✓':''}</option>`).join('')}</select><label>مدل جایگزین (هنگام خطا)</label><select onchange="aiModel('fb',this.value)"><option value="">خودکار (هر کلید ثبت‌شده)</option>${Object.keys(PNAME).map(k=>`<option value="${k}" ${c.fb===k?'selected':''}>${PNAME[k]}${c.keys[k]?' ✓':''}</option>`).join('')}</select><p class="mu">کلید هر سرویس را در «تنظیمات › هوش مصنوعی» وارد کنید. کلیدها فقط روی همین دستگاه می‌مانند و در پشتیبان عادی نمی‌آیند. برای استفادهٔ سازمانی کلیدها باید روی Backend امن نگهداری شود.</p><p class="mu">بدون کلید: هوش رایگان Pollinations به‌عنوان آخرین گزینه استفاده می‌شود.</p><button class="s" onclick="go('settings')">رفتن به تنظیمات</button></div>`;
+@@ -2731 +2776 @@
+- v14:['بخش جدید نسخهٔ ۱۵','پیش‌فاکتور سریع، مدیریت کاتالوگ، گزارش روزانه و راهنمای صوتی همه در این بخش مدیریت می‌شود.']};
++ v14:['بخش جدید نسخهٔ ۱۵٫۱','پیش‌فاکتور سریع، مدیریت کاتالوگ، گزارش روزانه و راهنمای صوتی همه در این بخش مدیریت می‌شود.']};
+@@ -2781 +2826 @@
+- lines.push('','بازکردن این گزارش در پانل: از «بخش نسخهٔ ۱۵ › گزارش روزانه» فایل را بارگذاری کنید.');
++ lines.push('','بازکردن این گزارش در پانل: از «بخش نسخهٔ ۱۵٫۱ › گزارش روزانه» فایل را بارگذاری کنید.');
+@@ -2837 +2882 @@
+- <div class="sh"><h2>🚀 بخش نسخهٔ ۱۵</h2><span class="pill">ابزارهای جدید</span></div>
++ <div class="sh"><h2>🚀 بخش نسخهٔ ۱۵٫۱</h2><span class="pill">ابزارهای جدید</span></div>
+@@ -2850 +2895 @@
+- const _wsNew=window.wsNew;if(typeof _wsNew==='function')window.wsNew=()=>toast('در نسخهٔ ۱۵ فقط سامانهٔ تخصصی بناگر فعال است');
++ const _wsNew=window.wsNew;if(typeof _wsNew==='function')window.wsNew=()=>toast('در نسخهٔ ۱۵٫۱ فقط سامانهٔ تخصصی بناگر فعال است');
+@@ -2859,2 +2904,2 @@
+- try{reg12('v14','spark','بخش نسخهٔ ۱۵','پیش‌فاکتور سریع، کاتالوگ، گزارش روزانه و راهنمای صوتی','or','sys','renderTools15')}catch(e){PGN2&&(PGN2.v14='بخش نسخهٔ ۱۵')}
+- try{if(typeof HELP==='object'&&HELP&&!HELP.v14)HELP.v14=['بخش نسخهٔ ۱۵',['ابزارهای جدید: پیش‌فاکتور سریع، مدیریت کاتالوگ و ارسال خودکار، گزارش روزانه فایل‌محور، راهنمای صوتی.'],'پیش‌فاکتور سریع سه گام دارد و پس از صدور، پیام آماده در واتساپ و بله باز می‌شود. گزارش روزانه به‌صورت فایل مبادله می‌شود و پس از بارگذاری، اقدامات همکار ثبت می‌شود.','or']}catch(e){}
++ try{reg12('v14','spark','بخش نسخهٔ ۱۵٫۱','پیش‌فاکتور سریع، کاتالوگ، گزارش روزانه و راهنمای صوتی','or','sys','renderTools15')}catch(e){PGN2&&(PGN2.v14='بخش نسخهٔ ۱۵٫۱')}
++ try{if(typeof HELP==='object'&&HELP&&!HELP.v14)HELP.v14=['بخش نسخهٔ ۱۵٫۱',['ابزارهای جدید: پیش‌فاکتور سریع، مدیریت کاتالوگ و ارسال خودکار، گزارش روزانه فایل‌محور، راهنمای صوتی.'],'پیش‌فاکتور سریع سه گام دارد و پس از صدور، پیام آماده در واتساپ و بله باز می‌شود. گزارش روزانه به‌صورت فایل مبادله می‌شود و پس از بارگذاری، اقدامات همکار ثبت می‌شود.','or']}catch(e){}
