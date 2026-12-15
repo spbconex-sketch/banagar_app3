@@ -414,6 +414,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 .pgx{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 }
 @media(max-width:420px){.pgx .g2{grid-template-columns:minmax(0,1fr)!important}}
+
 #sales.on{display:block;animation:none;min-width:0}
 #sales .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 #sales .tabs button{padding:9px 3px;min-height:44px}
@@ -425,13 +426,13 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#19232A"/><rect x="14" y="14" width="36" height="36" fill="#FB9425"/><rect x="14" y="14" width="36" height="36" fill="#FB9425" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="13" fill="#19232A"/><text x="32" y="38" font-size="17" text-anchor="middle" fill="#fff" font-weight="700">ب</text></symbol></svg>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="lock"><div class="lbg"><i></i><i></i><i></i></div><div class="lk" id="lkmain"><span class="lgx"></span><h1>بناگر</h1><div class="sub">سیستم‌سازی و اتوماسیون شرکت بناگر</div><p id="lm"></p>
-<input id="un" aria-label="نام کاربری" placeholder="نام کاربری" autocomplete="username" autocapitalize="none" dir="ltr" hidden><input id="pw" aria-label="رمز عبور" type="password" placeholder="رمز عبور" autocomplete="current-password"><input id="pw2" type="password" placeholder="تکرار رمز عبور" hidden autocomplete="new-password">
+<input id="un" placeholder="نام کاربری" autocomplete="username" autocapitalize="none" dir="ltr" hidden><input id="pw" type="password" placeholder="رمز عبور" autocomplete="current-password"><input id="pw2" type="password" placeholder="تکرار رمز عبور" hidden autocomplete="new-password">
 <small style="display:block">بناگر ۱۶ · هستهٔ هوشمند</small><button id="go"></button><button id="fp" class="gh" hidden>👆 ورود با اثر انگشت</button><div id="err"></div><details><summary>📖 راهنمای ورود</summary>۱) اولین بار رمز موقت را وارد کنید؛ سپس نام کاربری و رمز دائمی مدیر را تعیین می‌کنید. همکاران با نام کاربری و رمزی که مدیر برایشان ثبت کرده وارد می‌شوند.<br>۲) پس از ورود، از «تنظیمات» گزینه «فعال‌سازی اثر انگشت» را بزنید؛ دفعه بعد با اثر انگشت وارد می‌شوید.<br>۳) اگر اثر انگشت نیامد: قفل صفحه و اثر انگشت گوشی باید فعال باشد و برنامه با آدرس https باز شده باشد. رمز همیشه پشتیبان است.<br>۴) پس از ۵ رمز اشتباه، ۳۰ ثانیه ورود بسته می‌شود.<br>۵) فراموشی رمز: دکمه «بازنشانی» همه داده‌ها را پاک می‌کند؛ پس مرتب پشتیبان بگیرید.</details><details id="pkl"><summary>📦 ورود از بسته انتقال (همکاران)</summary>کد انتقالی که مدیر برایتان فرستاده را بچسبانید یا فایل را انتخاب کنید.<textarea id="pkt" rows="2" dir="ltr"></textarea><button onclick="packLock($('pkt').value)">وارد کردن</button><input type="file" accept=".banagar,application/json" onchange="packFile(this.files[0],packLock)"></details><button id="rs" class="gh" style="font-size:11px;padding:8px;margin-top:10px" hidden>بازنشانی (حذف رمز و داده‌ها)</button></div><div class="lk" id="jnx" hidden><span class="lgx"></span><h1>بناگر</h1><div class="sub">دعوت به سامانهٔ بناگر</div><p id="jxi"></p><input id="jxu" placeholder="نام کاربری (انگلیسی)" dir="ltr" autocapitalize="none"><input id="jxp" type="password" placeholder="رمز (حداقل ۸ نویسه)"><input id="jxp2" type="password" placeholder="تکرار رمز"><button onclick="jxGo()">ثبت درخواست ورود</button><div id="err2" style="color:#ffb4a8;min-height:18px;font-size:12px"></div><div id="jxr" hidden><p>این کد را برای مدیر بفرستید. پس از تأیید، «بستهٔ تأیید» برایتان ارسال می‌شود؛ آن را در صفحهٔ ورود، «ورود از بستهٔ انتقال» وارد کنید.</p><textarea id="jxc" rows="3" dir="ltr" readonly></textarea><div class="row"><button onclick="jxShare()">📤 ارسال</button><button class="gh" onclick="navigator.clipboard.writeText($('jxc').value).then(()=>toast('کپی شد'))">کپی</button></div></div></div></div>
 <div id="app" hidden>
 <header><div class="top"><button class="ib" aria-label="یادآوری مهم" onclick="showAlarm(true)"><span data-i="bell"></span><b class="bd" id="bdg" hidden></b></button><span class="tt" id="ttl">داشبورد</span><div class="row"><span id="net" class="pill net" hidden>● آفلاین</span><button class="ib" aria-label="ماژول‌ها" onclick="go('mods')"><span data-i="menu"></span></button></div></div></header>
 <main>
 <section class="pgx on" id="home"><div class="gc2"><label class="av" id="av" title="تغییر عکس"><b id="avt">ب</b><input type="file" accept="image/*" hidden onchange="avUp(this.files[0],'')"></label><div><b id="hi"></b><small id="hr"></small><br><small id="dt"></small></div><button class="ib lkb" aria-label="قفل" onclick="lockUI()"><span data-i="lock"></span></button></div><button class="vbtn" onclick="vcmd()"><span data-i="mic"></span> دستور صوتی؛ بگویید «بله قربان»</button><div id="hc"></div><div class="pn" id="rep"></div><div class="g" id="m"></div>
-<div class="sh"><h2>اقدامات داشبورد</h2><select id="dtf" aria-label="فیلتر اقدامات داشبورد" onchange="D.s.dtf=this.value;sv();render()" style="width:auto;margin:0;padding:6px 10px"><option value="smart">هوشمند</option><option value="today">امروز</option><option value="all">همه</option></select></div><div class="pn"><div class="row"><input id="dtq" aria-label="افزودن سریع اقدام" placeholder="افزودن سریع؛ مثلاً: تماس با مشتری فردا ساعت ۱۰" onkeydown="if(event.key==='Enter')dtAdd()" style="margin:0"><button aria-label="افزودن" onclick="dtAdd()">＋</button></div><div id="ht" style="margin-top:8px"></div></div><div id="duty"></div>
+<div class="sh"><h2>اقدامات داشبورد</h2><select id="dtf" onchange="D.s.dtf=this.value;sv();render()" style="width:auto;margin:0;padding:6px 10px"><option value="smart">هوشمند</option><option value="today">امروز</option><option value="all">همه</option></select></div><div class="pn"><div class="row"><input id="dtq" placeholder="افزودن سریع؛ مثلاً: تماس با مشتری فردا ساعت ۱۰" onkeydown="if(event.key==='Enter')dtAdd()" style="margin:0"><button aria-label="افزودن" onclick="dtAdd()">＋</button></div><div id="ht" style="margin-top:8px"></div></div><div id="duty"></div>
 <div class="sh"><h2>وضعیت اقدامات</h2></div><div class="pn row" id="dn"></div>
 <div class="sh"><h2>پیشرفت پروژه‌ها</h2><button class="sm s" onclick="go('projects')">ویرایش</button></div><div class="pn" id="hb"></div>
 <div class="sh"><h2>آمار تکمیلی</h2></div><div class="g" id="m2"></div></section>
@@ -564,7 +565,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <section class="pgx" id="pmx"></section><section class="pgx" id="upd"><div class="sh"><h2>🚀 به‌روزرسانی و توسعه</h2></div><div class="pn"><p class="mu" id="upv"></p><b>مخزن GitHub</b><div class="g"><div><label>مالک</label><input id="ugo" dir="ltr"></div><div><label>مخزن</label><input id="ugr" dir="ltr"></div><div><label>شاخه</label><input id="ugb" dir="ltr"></div><div><label>پوشه (اختیاری)</label><input id="ugd" dir="ltr"></div></div><label>توکن (اختیاری؛ فقط روی همین گوشی)</label><input id="ugt" type="password" dir="ltr"><div class="row"><button onclick="updSave()">ذخیره</button><button class="s" onclick="updCheck()">بررسی نسخهٔ جدید</button></div><p class="mu">اگر نسخهٔ جدید باشد، فهرست تغییرات نشان داده می‌شود و فقط با تأیید مدیر نصب می‌شود. امضای SHA-256 فایل‌ها بررسی می‌شود.</p><button class="d" onclick="updRollback()">بازگشت به فایل‌های اصلی نصب‌شده</button></div><div class="pn"><b>🤖 هوش مصنوعی رایگان</b><label class="ci"><input type="checkbox" id="ugf" onchange="freeTog()"> فعال (بدون نیاز به کلید؛ در این حالت فقط خلاصهٔ کم‌حساسیت به سرویس رایگان ارسال می‌شود)</label></div><div class="pn"><b>💡 ایده برای نسخهٔ بعد</b><textarea id="ugi" rows="5"></textarea><div class="row"><button class="s" onclick="updAi()">پیشنهاد هوش مصنوعی</button><button onclick="updIssue()">ثبت در GitHub</button></div></div></section>
 <section class="pgx" id="snd"><div class="sh"><h2>📤 ارسال کاتالوگ و اسناد</h2><button class="sm s" onclick="gdOpen('snd')">راهنما</button></div><div class="pn"><b>۱) انتخاب اسناد</b><div id="sndd"></div><label>قالب فایل</label><select id="sndf" onchange="sndFmt(this.value)"><option value="html">فایل HTML (باز شدن در مرورگر)</option><option value="png">تصویر PNG (نمایش مستقیم در پیام‌رسان)</option></select></div><div class="pn"><b>۲) گیرندگان</b> <span class="pill" id="sndn"></span><input id="sndq" type="search" placeholder="جستجوی مخاطب…" oninput="sndR()"><div class="row"><button class="sm s" onclick="sndAll()">انتخاب همه</button><button class="sm s" onclick="sndMk()">از انتخاب‌های بازاریابی</button><button class="sm s" onclick="SND.rc.clear();sndR()">پاک‌کردن</button></div><div id="sndc" style="max-height:220px;overflow:auto"></div></div><div class="pn"><b>۳) پیام</b><textarea id="sndx" rows="4"></textarea><b style="display:block;margin-top:8px">۴) ارسال</b><div id="sndq2"></div><button class="s" style="width:100%;margin-top:8px" onclick="sndFilesShare()">📎 ارسال فایل‌ها (انتخاب واتساپ یا بله)</button><p class="mu">لینک واتساپ و بله فقط متن را آماده می‌کند و نمی‌تواند فایل پیوست کند؛ برای پیوست فایل از دکمهٔ بالا و منوی اشتراک گوشی استفاده کنید.</p></div></section><section class="pgx" id="stu"></section><section class="pgx" id="std"></section><section class="pgx" id="lrn"></section>
 </main>
-<nav aria-label="منوی اصلی"><button class="on" data-p="home" onclick="go('home')"><i data-i="home"></i>خانه</button><button data-p="tasks" onclick="go('tasks')"><i data-i="check"></i>اقدامات</button><button data-p="contacts" onclick="go('contacts')"><i data-i="users"></i>مخاطبین</button><button data-p="sales" onclick="go('sales')"><i data-i="receipt"></i>فروش</button><button data-p="mkt" onclick="go('mkt')"><i data-i="target"></i>بازاریابی</button><button data-p="projects" onclick="go('projects')"><i data-i="building"></i>پروژه‌ها</button><button data-p="pmd" onclick="go('pmd')"><i data-i="gauge"></i>پایش</button><button data-p="meet" onclick="go('meet')"><i data-i="cal"></i>جلسات</button><button data-p="fin" onclick="go('fin')"><i data-i="chart"></i>مالی</button><button data-p="shr" onclick="go('shr')"><i data-i="share"></i>فایل‌ها</button><button data-p="ai" onclick="go('ai')"><i data-i="chat"></i>هسته</button><button class="mn" data-p="mods" onclick="rmOpen()"><i data-i="menu"></i>منو</button></nav><div id="sd" class="sd"><button class="sdo" aria-controls="sdl" aria-expanded="false" aria-label="منوی سریع" onclick="sdTog()"><span data-i="plus"></span></button><div class="sdi" id="sdl" inert></div></div><div id="fab" hidden><div class="fb" onclick="fab(0)"></div><div class="fs"><h3>افزودن سریع</h3><div class="fg" id="fgl"></div></div></div><datalist id="cnl"></datalist><datalist id="unl"></datalist><div id="pk" role="dialog" aria-modal="true" aria-label="انتخاب تاریخ شمسی" hidden></div>
+<nav aria-label="منوی اصلی"><button class="on" data-p="home" onclick="go('home')"><i data-i="home"></i>خانه</button><button data-p="tasks" onclick="go('tasks')"><i data-i="check"></i>اقدامات</button><button data-p="contacts" onclick="go('contacts')"><i data-i="users"></i>مخاطبین</button><button data-p="sales" onclick="go('sales')"><i data-i="receipt"></i>فروش</button><button data-p="mkt" onclick="go('mkt')"><i data-i="target"></i>بازاریابی</button><button data-p="projects" onclick="go('projects')"><i data-i="building"></i>پروژه‌ها</button><button data-p="pmd" onclick="go('pmd')"><i data-i="gauge"></i>پایش</button><button data-p="meet" onclick="go('meet')"><i data-i="cal"></i>جلسات</button><button data-p="fin" onclick="go('fin')"><i data-i="chart"></i>مالی</button><button data-p="shr" onclick="go('shr')"><i data-i="share"></i>فایل‌ها</button><button data-p="ai" onclick="go('ai')"><i data-i="chat"></i>هسته</button><button class="mn" data-p="mods" onclick="rmOpen()"><i data-i="menu"></i>منو</button></nav><div id="sd" class="sd"><div class="sdi" id="sdl"></div><button class="sdo" aria-label="منوی سریع" onclick="sdTog()"><span data-i="plus"></span></button></div><div id="fab" hidden><div class="fb" onclick="fab(0)"></div><div class="fs"><h3>افزودن سریع</h3><div class="fg" id="fgl"></div></div></div><datalist id="cnl"></datalist><datalist id="unl"></datalist><div id="pk" role="dialog" aria-modal="true" aria-label="انتخاب تاریخ شمسی" hidden></div>
 </div>
 <aside id="dr" hidden><div class="drb" onclick="dr(0)"></div><div class="drp"><div class="drh"><span class="lgx"><span class="lgm"></span></span><div style="color:#FAF0E6;font-size:11px;margin-top:6px">سیستم‌سازی و اتوماسیون شرکت بناگر</div></div><div id="drl"></div></div></aside>
 <div id="dv" hidden><div class="dvb"><button onclick="printDoc()">🖨️ چاپ / PDF</button><button class="s" onclick="saveDoc()">💾 ذخیره</button><button class="s" onclick="shareDoc()">📤 ارسال</button><button class="s" onclick="readDoc()">🔊 بخوان</button><button class="d" onclick="closeDoc()">✕</button></div><div id="dvp"></div></div>
@@ -574,7 +575,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='16.0.1';
+const APP_VERSION='16.1.0';
 
 /* v12 · workspace namespace (each business = fully separate data). 'main' keeps legacy keys untouched. */
 const WS12=(()=>{try{return localStorage.getItem('bn12_ws')||'main'}catch(e){return'main'}})();
@@ -608,20 +609,55 @@ function toast(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout
 // ---------- Auth ----------
 let US=L('bn3_users',null);
 if(!US){const o=L('bn2_auth',null);US=o?[{u:'admin',n:'مدیر',t:'مدیرعامل و رئیس هیئت‌مدیره',role:'admin',salt:o.salt,h:o.h,cred:o.cred}]:[];S('bn3_users',US)}
-let U=null,teamAccess='';
-async function teamRequest(sys,user,json=false,access=teamAccess){
+let U=null,teamAccess='',teamModelActive='';
+const teamModelDefault='gpt-4.1-mini', teamModelPattern=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$/;
+const teamModelSaved=()=>{const m=L('bn161_team_model','');return typeof m==='string'&&teamModelPattern.test(m)?m:''};
+const teamModelInput=()=>$('teamModel').value.trim();
+const teamStatus=text=>{const el=$('teamStatus');if(el)el.textContent=text};
+const teamHostReady=()=>!location.hostname.endsWith('.github.io')&&(location.protocol==='https:'||
+ (location.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(location.hostname)));
+function teamSettings161(){
+ return `<div class="pn"><b>OpenAI تیم · اتصال API</b>
+ <p class="mu">کلید OpenAI فقط روی سرور خصوصی تنظیم می‌شود. در این فرم فقط رمز جداگانهٔ تیم را وارد کنید. رمز در مرورگر ذخیره نمی‌شود.</p>
+ ${!teamHostReady()?'<p class="mu">این صفحهٔ ایستا سرور API ندارد. برای آزمایش از نسخهٔ سرور خصوصی یا نسخهٔ محلی روی ویندوز استفاده کنید.</p>':''}
+ <label for="teamModel">شناسهٔ مدل OpenAI</label>
+ <input id="teamModel" dir="ltr" maxlength="100" placeholder="${teamModelDefault} (پیش‌فرض سرور)" value="${esc(teamModelSaved()||teamModelActive)}">
+ <label for="teamCode">رمز سرور تیم، نه کلید API</label><input id="teamCode" type="password" maxlength="256" autocomplete="off" dir="ltr">
+ <div class="row"><button id="teamTest" onclick="linkTeam(this)">آزمایش اتصال</button>
+ <button class="s" onclick="saveTeamModel()">ذخیرهٔ مدل</button>
+ ${teamAccess?'<button class="s" onclick="teamAccess=teamModelActive=String();aicR(1)">قطع اتصال</button>':''}</div>
+ <p id="teamStatus" role="status">${teamAccess?'متصل در این نشست · '+esc(teamModelActive):'آزمایش فقط یک متن نمونه می‌فرستد، نه داده‌های شرکت.'}</p></div>`
+}
+function saveTeamModel(){
+ const model=teamModelInput();
+ if(model&&!teamModelPattern.test(model))return teamStatus('شناسهٔ مدل معتبر نیست.');
+ try{S('bn161_team_model',model)}catch{return teamStatus('تنظیم مدل ذخیره نشد.')}
+ teamStatus(teamAccess&&model!==teamModelActive?'مدل ذخیره شد؛ برای اعمال دوباره آزمایش اتصال را بزنید.':'تنظیم مدل در این مرورگر ذخیره شد.');
+}
+async function teamRequest(sys,user,json=false,access=teamAccess,model=teamModelActive){
  const r=await fetch('./api/assistant',{method:'POST',redirect:'error',cache:'no-store',
  headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},
- body:JSON.stringify({sys,user,json}),signal:AbortSignal.timeout(45000)});
- if(!r.ok)throw Error(({401:'رمز دسترسی تیم درست نیست',404:'سرور تیم نصب نشده است',405:'میزبانی ایستا است',429:'محدودیت درخواست یا اعتبار',503:'تنظیمات سرور کامل نیست'})[r.status]||'خطای سرور '+r.status);
- const data=await r.json();if(!data.answer)throw Error('پاسخ خالی');return data.answer
+ body:JSON.stringify({sys,user,json,model}),signal:AbortSignal.timeout(45000)});
+ if(!r.ok)throw Error(({401:'رمز دسترسی تیم درست نیست',404:'سرور تیم نصب نشده است',405:'میزبانی ایستا است',422:'مدل انتخاب‌شده در فهرست مجاز سرور نیست',424:'کلید یا مجوز مدل در پروژهٔ OpenAI را بررسی کنید',429:'محدودیت درخواست یا اعتبار',503:'تنظیمات سرور کامل نیست',504:'مهلت پاسخ تمام شد'})[r.status]||'خطای سرور '+r.status);
+ const data=await r.json();if(typeof data.answer!=='string'||!data.answer.trim()||!teamModelPattern.test(data.model||''))throw Error('پاسخ سرور کامل نیست؛ نسخهٔ سرور را بررسی کنید.');
+ return data
 }
-async function linkTeam(){
- const field=$('teamCode'),code=field.value.trim(),owner=U;
+async function teamAnswer(sys,user,json=false){return (await teamRequest(sys,user,json)).answer}
+async function linkTeam(button){
+ const field=$('teamCode'),code=field.value.trim(),owner=U,model=teamModelInput(),previous=teamAccess;
  field.value='';
- if(location.hostname.endsWith('.github.io'))return toast('اتصال تیم به سرور خصوصی نیاز دارد');if(!code||code.startsWith('sk-'))return toast('رمز سرور تیم را وارد کنید، نه کلید OpenAI');
- try{await teamRequest('Reply OK','ping',false,code);if(U&&U===owner){teamAccess=code;aicR(1);toast('اتصال تیم برقرار شد')}}
- catch(e){toast(e.message)}
+ if(!teamHostReady())return teamStatus('این نشانی سرور خصوصی API ندارد؛ نسخهٔ محلی یا سرور خصوصی را باز کنید.');
+ if(model&&!teamModelPattern.test(model))return teamStatus('شناسهٔ مدل معتبر نیست.');
+ if(code.startsWith('sk-')||(!code&&!previous))return teamStatus('رمز سرور تیم را وارد کنید، نه کلید OpenAI.');
+ button.disabled=true;teamStatus('در حال آزمایش مدل…');
+ try{
+  const result=await teamRequest('Reply with OK.','Connectivity test',false,code||previous,model);
+  if(!button.isConnected||U!==owner)return;
+  teamAccess=code||previous;teamModelActive=result.model;
+  const draft=teamModelInput();aicR(1);$('teamModel').value=draft;
+  teamStatus('اتصال موفق به '+teamModelActive+' · برای نگهداری انتخاب، ذخیرهٔ مدل را بزنید.');
+ }catch(e){if(button.isConnected&&U===owner)teamStatus(e.name==='TimeoutError'?'مهلت اتصال تمام شد.':e.message)}
+ finally{button.disabled=false}
 }
 
 function sha256(m){const P=[];for(let n=2;P.length<64;n++)if(P.every(p=>n%p))P.push(n);const fr=x=>(x-Math.floor(x))*4294967296|0,K=P.map(p=>fr(Math.cbrt(p)));let H=P.slice(0,8).map(p=>fr(Math.sqrt(p)));
@@ -632,13 +668,13 @@ const out=new Uint8Array(32),ov=new DataView(out.buffer);H.forEach((x,i)=>ov.set
 const hx=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join(''),TH='d475b26880e096db065cec5f51d2a1941bb921e399fa7ecd9510a03f394d4e84';let T=(WS12!=='main'?1:0);
 async function hash(p,salt){const e=new TextEncoder().encode(p);if(window.crypto&&crypto.subtle){const k=await crypto.subtle.importKey('raw',e,'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,256))}
 let d=new Uint8Array([...e,...salt]);for(let i=0;i<5000;i++)d=sha256(new Uint8Array([...d,...salt]));return b64(d)}
-function lockUI(){teamAccess='';U=null;$('app').hidden=true;$('lock').hidden=false;$('pw').value=$('pw2').value='';$('err').textContent='';const tm=!US.length&&!T,f=!US.length&&T,ls=L('bn3_last','');$('un').hidden=tm;$('un').value=f?'':(ls||(US.length===1?US[0].u:''));$('pw2').hidden=!f;
+function lockUI(){teamAccess=teamModelActive='';U=null;$('app').hidden=true;$('lock').hidden=false;$('pw').value=$('pw2').value='';$('err').textContent='';const tm=!US.length&&!T,f=!US.length&&T,ls=L('bn3_last','');$('un').hidden=tm;$('un').value=f?'':(ls||(US.length===1?US[0].u:''));$('pw2').hidden=!f;
 $('un').placeholder=f?'نام کاربری مدیر (انگلیسی، مثلاً admin)':'نام کاربری';$('pw').placeholder=tm?'رمز موقت':f?'رمز دائمی (حداقل ۸ نویسه)':'رمز عبور';
 $('lm').textContent=tm?'ورود اولیه: رمز موقت را وارد کنید؛ سپس حساب مدیر را می‌سازید':f?'نام کاربری و رمز دائمی مدیر را تعیین کنید':'نام کاربری و رمز عبور را وارد کنید';$('go').textContent=tm?'ورود با رمز موقت':f?'ثبت حساب مدیر و ورود':'ورود';
 $('rs').hidden=!US.length;$('pkl').hidden=!!US.length;const lu=US.find(x=>x.u===ls);$('fp').hidden=!(lu&&lu.cred);if(lu&&lu.cred)setTimeout(bio,350)}
 const PG=[['home','خانه'],['tasks','اقدامات'],['cal','تقویم'],['contacts','مخاطبین'],['pc','کانکت خصوصی'],['projects','پروژه‌ها'],['sales','فروش'],['gal','گالری'],['catalog','کاتالوگ و رزومه'],['fin','مالی'],['tools','ابزارها'],['letters','نامه‌ها'],['contracts','قراردادها'],['invest','سرمایه‌گذاری'],['vault','اسناد'],['org','سازمان'],['circ','بخشنامه'],['content','تولید محتوا'],['voice','صداگذار'],['ai','هسته هوشمند'],['adm','اداری و دستورالعمل‌ها'],['bkp','پشتیبان‌گیری'],['pmd','پایش پروژه'],['meet','جلسات'],['mkt','بازاریابی'],['imp','ورود از CRM'],['shr','اشتراک فایل'],['team','همکاران'],['settings','تنظیمات']],PGN2=Object.fromEntries(PG);
 let can=id=>!!U&&!bizOff(id)&&(U.role==='admin'||id==='v14'||/^cm_/.test(id)||['gd12','home','settings','pc','circ','org','mods','adm','shr','snd','stu','std','lrn','aic','soc','mtg','org10','plab','fx10'].includes(id)||(Array.isArray(U.pg)&&!U.pg.length)||(U.pg||[]).includes(id==='pmx'?'pmd':id));
-function enter(u){setTimeout(()=>window.V14?.updtChk(),3000);teamAccess='';AIC.last=null;AIC.tab='chat';U=u;S('bn3_last',u.u);$('lock').hidden=true;$('app').hidden=false;$('hi').textContent='سلام، '+u.n;$('hr').textContent=u.t||(u.role==='admin'?'مدیر سامانه':'کاربر سامانه');$('dt').textContent=sh().t;document.querySelectorAll('[data-p]').forEach(b=>b.hidden=!can(b.dataset.p));render();go('home');remChk();postEnter(u);
+function enter(u){setTimeout(()=>window.V14?.updtChk(),3000);teamAccess=teamModelActive='';AIC.last=null;AIC.tab='chat';U=u;S('bn3_last',u.u);$('lock').hidden=true;$('app').hidden=false;$('hi').textContent='سلام، '+u.n;$('hr').textContent=u.t||(u.role==='admin'?'مدیر سامانه':'کاربر سامانه');$('dt').textContent=sh().t;document.querySelectorAll('[data-p]').forEach(b=>b.hidden=!can(b.dataset.p));render();go('home');remChk();postEnter(u);
 if(D.s.a2){const td=new Date().toLocaleDateString('en-CA'),op=D.t.filter(t=>!t.x);toast('امروز '+fa(op.filter(t=>t.d===td).length)+' اقدام و '+fa(op.filter(t=>t.d&&t.d<td).length)+' اقدام معوق دارید')}}
 const bad=(lk,e,m)=>{lk.n++;if(lk.n>=5){lk.t=Date.now()+30000;lk.n=0}S('bn2_lock',lk);e.textContent=m||'رمز عبور نادرست است'};
 $('go').onclick=async()=>{const e=$('err');e.textContent='';try{const lk=L('bn2_lock',{n:0,t:0});if(Date.now()<lk.t)return e.textContent='تلاش بیش از حد؛ '+fa(Math.ceil((lk.t-Date.now())/1000))+' ثانیه صبر کنید';const p=$('pw').value,un=$('un').value.trim().toLowerCase();
@@ -1570,12 +1606,10 @@ s.style.setProperty('--px',x+'px');s.style.setProperty('--py',y+'px')}
 function sdBuild(){const l=SDI.filter(f=>['VOICE','RADIAL','HELP'].includes(f[0])||can(f[0]));$('sdl').innerHTML=l.map((f,i)=>`<button class="sdb" data-k="${SDI.indexOf(f)}" style="--k:${i}" onclick="sdGo(${SDI.indexOf(f)})"><span class="mi m-${f[3]}">${ic(f[1])}</span><span class="l">${f[2]}</span></button>`).join('');sdPos()}
 function sdFan(){const s=$('sd'),bs=[...s.querySelectorAll('.sdb')],n=bs.length,W=innerWidth,H=innerHeight,vv=window.visualViewport,vh=vv?vv.height:H;const px=parseFloat(s.style.getPropertyValue('--px'))||0,py=parseFloat(s.style.getPropertyValue('--py'))||0,cx=px+SDB/2,cy=py+SDB/2;const th=Math.atan2(vh/2-cy,W/2-cx),span=Math.min(Math.PI*1.15,(n-1)*0.56),Rr=Math.max(96,Math.min(118,n*14));
 bs.forEach((b,i)=>{const a=th-span/2+(n>1?span*i/(n-1):0);let x=Math.cos(a)*Rr,y=Math.sin(a)*Rr;const ax=cx+x,ay=cy+y;if(ax<28)x+=28-ax;if(ax>W-28)x-=ax-(W-28);if(ay<70)y+=70-ay;if(ay>vh-28)y-=ay-(vh-28);b.style.setProperty('--x',x.toFixed(1)+'px');b.style.setProperty('--y',y.toFixed(1)+'px')})}
-function sdTog(o){const s=$('sd');if(!s)return;const v=o===undefined?!s.classList.contains('o'):o;$('sdl').inert=!v;s.querySelector('.sdo').setAttribute('aria-expanded',String(!!v));if(v){sdFan();gdClose()}s.classList.toggle('o',v);document.body.classList.toggle('dim',v)}
+function sdTog(o){const s=$('sd');if(!s)return;const v=o===undefined?!s.classList.contains('o'):o;if(v){sdFan();gdClose()}s.classList.toggle('o',v);document.body.classList.toggle('dim',v)}
 function sdGo(i){const f=SDI[i];sdTog(0);if(f[0]==='VOICE')return vcmd();if(f[0]==='RADIAL')return rmOpen();if(f[0]==='HELP')return gdOpen(CUR);go(f[0]);if(f[4])setTimeout(()=>{const e=$(f[4]);e&&e.focus&&e.focus()},250)}
 function sdReset(){localStorage.removeItem(NSK12('bn8_sd'));sdPos();toast('دکمهٔ + به جای اول برگشت')}
 (function(){const o=document.querySelector('.sdo');if(!o)return;o.removeAttribute('onclick');o.style.touchAction='none';let st=null;
-o.addEventListener('click',e=>{if(e.detail===0)sdTog()});
-$('sd').addEventListener('keydown',e=>{if(e.key==='Escape'){sdTog(0);o.focus()}});
 o.addEventListener('pointerdown',e=>{const s=$('sd');st={x:e.clientX,y:e.clientY,px:parseFloat(s.style.getPropertyValue('--px'))||0,py:parseFloat(s.style.getPropertyValue('--py'))||0,m:0,t:Date.now()};try{o.setPointerCapture(e.pointerId)}catch(_){}});
 o.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.m&&Math.hypot(dx,dy)<8)return;if(!st.m){st.m=1;const s=$('sd');sdTog(0);s.classList.add('drag');s.classList.remove('snap');if(!L('bn8_sdh',0)){S('bn8_sdh',1)}}
 const s=$('sd'),W=innerWidth,H=innerHeight;s.style.setProperty('--px',Math.max(6,Math.min(W-SDB-6,st.px+dx))+'px');s.style.setProperty('--py',Math.max(64,Math.min(H-SDB-6,st.py+dy))+'px')});
@@ -2050,7 +2084,7 @@ if(can('fin')){const i=D.f.filter(x=>x.k==='in').reduce((s,x)=>s+x.a,0),o=D.f.fi
 const sc=r=>score15(w,r.src,r.text);return R.map(r=>({...r,s:sc(r)})).filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,9)}
 const AISYS='تو «دستیار هوشمند سازمانی '+BRAND12()+'» هستی. فقط فارسی روان و کوتاه پاسخ بده. فقط از «منابع» ارائه‌شده استفاده کن و هر ادعا را با برچسب منبع مثل [S1] مشخص کن. اگر اطلاعات کافی نیست صریح بگو «در سامانه ثبت نشده». هرگز قیمت، ظرفیت تولید، استاندارد فنی، مشخصات قراردادی یا تعهد شرکت را قطعی اعلام نکن مگر در منابع آمده باشد؛ در غیر این صورت آن را «پیشنهادی» یا «نیازمند تأیید مدیر» بنام. در پایان یک خط بنویس: وضعیت اطلاعات: قطعی | پیشنهادی | نیازمند تأیید.';
 async function aiAsk(q){q=(q||$('aiq').value).trim();if(!q||AIC.busy)return;$('aiq').value='';AIC.busy=1;const src=ret10(q),ctx=src.map((r,i)=>`[S${i+1}] (${r.st}) ${r.text}`).join('\n');AIC.last={q,src,a:'⏳ در حال بررسی…',ts:Date.now()};aicR();
-try{let a;try{a=await (teamAccess?teamRequest:callAI)(AISYS,'منابع:\n'+ctx+'\n\nپرسش: '+q,false)}catch(e){if(teamAccess||hasAI()&&!/کلید/.test(e.message||''))throw e;a=await freeAI('openai',AISYS,'منابع:\n'+ctx+'\n\nپرسش: '+q)}AIC.last={q,src,a:String(a),ts:Date.now()}}catch(e){AIC.last={q,src,a:'پاسخ مدل در دسترس نیست ('+(e.message||'خطای شبکه')+'). نتایج جستجو در اطلاعات شرکت در زیر آمده است.',ts:Date.now(),err:1}}
+try{let a;try{a=await (teamAccess?teamAnswer:callAI)(AISYS,'منابع:\n'+ctx+'\n\nپرسش: '+q,false)}catch(e){if(teamAccess||hasAI()&&!/کلید/.test(e.message||''))throw e;a=await freeAI('openai',AISYS,'منابع:\n'+ctx+'\n\nپرسش: '+q)}AIC.last={q,src,a:String(a),ts:Date.now()}}catch(e){AIC.last={q,src,a:'پاسخ مدل در دسترس نیست ('+(e.message||'خطای شبکه')+'). نتایج جستجو در اطلاعات شرکت در زیر آمده است.',ts:Date.now(),err:1}}
 AIC.busy=0;log10('ai-ask',q.slice(0,60));aicR(1)}
 function aiSave(st){const l=AIC.last;if(!l||l.err)return;D.k10.ai.hist.unshift({id:uid(),q:l.q,a:l.a,src:l.src.map(s=>s.src),st,ts:Date.now(),by:U.u});sv();toast(st==='تأییدشده'?'تأیید و ثبت شد':'ذخیره شد');aicR(1)}
 function aiTask(){const l=AIC.last;if(!l)return;D.t.unshift({by:U.u,t:'پیگیری: '+l.q.slice(0,70),o:U.n,d:tdy(),r:'',p:'',x:0,imp:0,ds:l.a.slice(0,500),st:'انجام نشده',nt:'ساخته‌شده از پیشنهاد هوش مصنوعی (نیازمند بررسی)'});log10('ai-task',l.q.slice(0,40));sv();render();toast('اقدام ساخته شد')}
@@ -2115,9 +2149,54 @@ async function check151(button){
  finally{button.disabled=false}
 }
 
+function builder161(){
+ if(U?.role!=='admin')return '';
+ return `<div class="pn"><h3>ساخت ماژول ثبت اطلاعات</h3>
+ <label>شرح نیاز برای هوش مصنوعی<textarea id="need161" maxlength="600" placeholder="برای بازدید کارگاه، تاریخ و مسئول و نتیجه لازم دارم"></textarea></label>
+ <button onclick="suggest161(this)" ${teamAccess?'':'disabled'}>پیشنهاد فرم با هوش مصنوعی</button>
+ <p class="mu">${teamAccess?'فقط شرح نیاز به مدل ارسال می‌شود. اطلاعات محرمانه وارد نکنید.':'برای پیشنهاد هوشمند، از تب مدل‌ها به سرور تیم وصل شوید. ساخت دستی فعال است.'}</p>
+ <label>نام ماژول<input id="name161" maxlength="50" placeholder="بازدید کارگاه"></label>
+ <label>ستون‌ها، جداشده با ویرگول<input id="cols161" maxlength="500" placeholder="تاریخ، مسئول، نتیجه"></label>
+ <button onclick="commit161()">تأیید و ساخت ماژول</button><p>ذخیره در همین مرورگر و فضای کاری</p></div>`+
+ (D.forms161||[]).map((m,i)=>`<details class="pn" ${i===0?'open':''}><summary>${esc(m.name)} · ${fa(m.rows.length)} رکورد</summary>
+ ${m.cols.map((c,j)=>`<label>${esc(c)}<input maxlength="250" id="f161_${i}_${j}"></label>`).join('')}
+ <button onclick="commit161(${i})">ثبت رکورد</button>
+ ${m.rows.map(row=>`<div class="li" style="overflow-wrap:anywhere">${row.map((v,j)=>esc(m.cols[j])+' — '+esc(v)).join('<br>')}</div>`).join('')}</details>`).join('')
+}
+async function suggest161(btn){
+ const el=$('need161'),q=el.value.trim(),owner=U;
+ if(owner?.role!=='admin'||!teamAccess||!q)return toast('شرح نیاز و اتصال تیم لازم است');
+ btn.disabled=true;btn.textContent='در حال طراحی…';
+ try{
+ const x=JSON.parse(await teamAnswer('Only JSON, Persian form title and 1-10 short field labels: {"name":"...","cols":["..."]}. No commas in labels, no code.',q,true));
+ if(!btn.isConnected||U!==owner||el.value.trim()!==q)return;
+ if(typeof x.name!=='string'||!x.name.trim()||x.name.length>50||!Array.isArray(x.cols)||!x.cols.length||x.cols.length>10||!x.cols.every(c=>typeof c==='string'&&c.trim()&&c.length<=40&&!/[,،]/.test(c)))throw Error('پاسخ مدل معتبر نیست');
+ $('name161').value=x.name;$('cols161').value=x.cols.join('، ');
+ toast('پیشنهاد را پیش از ساخت بررسی کنید')
+ }catch(e){if(btn.isConnected)toast(e instanceof SyntaxError?'پاسخ مدل قابل خواندن نبود':e.message)}
+ finally{btn.disabled=false;btn.textContent='پیشنهاد فرم با هوش مصنوعی'}
+}
+function commit161(i){
+ if(U?.role!=='admin')return;
+ const forms=D.forms161??=[];
+ let list,item;
+ if(i===undefined){
+ const name=$('name161').value.trim(),cols=$('cols161').value.split(/[,،]/).map(s=>s.trim());
+ if(!name||name.length>50||cols.length>10||cols.some(c=>!c||c.length>40)||new Set(cols).size!==cols.length)return toast('نام و ۱ تا ۱۰ ستون کوتاه و یکتا وارد کنید');
+ if(forms.some(m=>m.name===name))return toast('نام تکراری است');
+ list=forms;item={name,cols,rows:[]}
+ }else{
+ list=forms[i].rows;item=forms[i].cols.map((_,j)=>$('f161_'+i+'_'+j).value.trim());
+ if(item.some(v=>!v))return toast('همه ستون‌ها را تکمیل کنید')
+ }
+ list.unshift(item);
+ try{sv()}catch{list.shift();return toast('ذخیره انجام نشد')}
+ aicR(1);toast('ذخیره شد')
+}
+
 function aicR(f){const s=$('aic');if(!s||!U)return;if(!f&&s.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const c=getAI(),t=AIC.tab,l=AIC.last;
 const tabs=[['chat','گفتگو'],['kb','حافظه'],['hist','تأییدیه‌ها'],['mdl','مدل‌ها'],['dev151','ایده و به‌روزرسانی']];
-let b='';if(t==='dev151')b=core151();else if(t==='chat')b=`<div class="ai-hero"><div class="ai-orb"></div><div><b>دستیار بناگر</b><small>جست‌وجو در اطلاعات داخلی بدون ارسال به اینترنت</small></div><button class="s" onclick="vcmd()">🎙️ فرمان صوتی</button></div>
+if(U.role==='admin')tabs.unshift(['build161','ماژول‌ساز']);let b='';if(t==='build161')b=builder161();else if(t==='dev151')b=core151();else if(t==='chat')b=`<div class="ai-hero"><div class="ai-orb"></div><div><b>دستیار بناگر</b><small>جست‌وجو در اطلاعات داخلی بدون ارسال به اینترنت</small></div><button class="s" onclick="vcmd()">🎙️ فرمان صوتی</button></div>
 <div class="q15 stats15">${summary15()}</div><div class="q15">${['پروژه','محصول','اقدام','سفارش'].map(k=>`<button class="s" onclick="quick15('${k}')">${k}</button>`).join('')}</div><h4 class="mgh">⚡ دستورات سریع</h4><div class="qc10"><button onclick="go('mtc')">${ic('list')}<small>خلاصه مذاکرات</small></button><button onclick="go('mtc')">${ic('cal')}<small>ثبت جلسه</small></button><button onclick="aiQ10('این مکالمه را به اقدام تبدیل کن: ')">${ic('check')}<small>تبدیل مکالمه به اقدام</small></button></div>
 <div class="ck">${AIQ.map((x,i)=>`<button class="cp" onclick="aiQ10(AIQ[${i}][1])">${x[0]}</button>`).join('')}</div>
 <div class="pn"><textarea id="aiq" rows="2" placeholder="پرسش مدیریتی خود را بنویسید…" aria-label="پرسش"></textarea><div class="row"><button onclick="local15()" ${AIC.busy?'disabled':''}>جست‌وجوی داخلی</button><button class="s" onclick="if(confirm('پرسش و منابع مرتبط برای مدل آنلاین ارسال شود؟'))aiAsk()"  ${AIC.busy?'disabled':''}>${teamAccess?"OpenAI تیم":"مدل آنلاین"}</button><label class="sm s fl">📎 فایل<input type="file" hidden accept=".txt,.csv,.md,.json,.xlsx,.pdf,.docx,image/*" onchange="aiFile(this.files[0])"></label><button class="sm s" onclick="go('ai')">گفتگوی فرمانی قدیمی</button></div></div>
@@ -2125,7 +2204,7 @@ ${l?`<div class="pn ai-a"><small>پرسش: ${esc(l.q)}</small><div class="ai-t">
 else if(t==='kb')b=`<div class="pn"><b>افزودن اطلاعات</b><div class="g2"><select id="kbg"><option>هویت</option><option>محصول و خدمت</option><option>بازار هدف</option><option>مشتری</option><option>قرارداد</option><option>تأمین‌کننده</option><option>فرایند</option><option>شاخص عملکرد</option></select><select id="kbs"><option>قطعی</option><option>پیشنهادی</option><option>نیازمند تأیید</option></select></div><input id="kbt" placeholder="عنوان"><textarea id="kbv" rows="2" placeholder="مقدار / توضیح (قیمت و ظرفیت را فقط با سند ثبت کنید)"></textarea><button onclick="kbAdd()">افزودن</button></div>
 ${D.k10.kb.map((k,i)=>`<div class="kb10"><div><small>${esc(k.g)}</small><b>${esc(k.t)}</b><span>${esc(k.v)}</span></div><select aria-label="وضعیت" onchange="kbSt(${i},this.value)">${['قطعی','پیشنهادی','نیازمند تأیید'].map(x=>`<option ${k.st===x?'selected':''}>${x}</option>`).join('')}</select><button class="sm s d" aria-label="حذف" onclick="kbDel(${i})">✕</button></div>`).join('')}`;
 else if(t==='hist')b=D.k10.ai.hist.map(h=>`<div class="pn"><span class="chip ${h.st==='تأییدشده'?'ch-g':'ch-y'}">${h.st}</span> <small>${new Date(h.ts).toLocaleString('fa-IR')}</small><b>${esc(h.q)}</b><div class="ai-t">${esc(h.a).replace(/\n/g,'<br>')}</div><small class="mu">منابع: ${esc(h.src.join(' ، ')||'—')}</small></div>`).join('')||'<p class="mu">هنوز پیشنهادی ذخیره نشده است.</p>';
-else b=`<div class="pn"><b>OpenAI تیم</b><p class="mu">برای گفتگو با مدل آنلاین، سرور خصوصی بناگر لازم است. در GitHub Pages سرور اجرا نمی‌شود. رمز فقط تا قفل شدن یا بارگذاری مجدد فعال است. آزمایش اتصال یک درخواست کوتاه می‌فرستد.</p>${teamAccess?'<button onclick="teamAccess=String();aicR(1)">قطع اتصال تیم</button>':'<label for="teamCode">رمز سرور تیم (نه کلید API)</label><input id="teamCode" type="password" autocomplete="off" dir="ltr"><button onclick="linkTeam()">آزمایش و اتصال</button>'}</div><div class="pn"><b>انتخاب مدل</b><label>مدل اصلی</label><select onchange="aiModel('p',this.value)">${Object.keys(PNAME).map(k=>`<option value="${k}" ${c.p===k?'selected':''}>${PNAME[k]}${c.keys[k]?' ✓':''}</option>`).join('')}</select><label>مدل جایگزین (هنگام خطا)</label><select onchange="aiModel('fb',this.value)"><option value="">خودکار (هر کلید ثبت‌شده)</option>${Object.keys(PNAME).map(k=>`<option value="${k}" ${c.fb===k?'selected':''}>${PNAME[k]}${c.keys[k]?' ✓':''}</option>`).join('')}</select><p class="mu">کلید هر سرویس را در «تنظیمات › هوش مصنوعی» وارد کنید. کلیدها فقط روی همین دستگاه می‌مانند و در پشتیبان عادی نمی‌آیند. برای استفادهٔ سازمانی کلیدها باید روی Backend امن نگهداری شود.</p><p class="mu">بدون کلید: هوش رایگان Pollinations به‌عنوان آخرین گزینه استفاده می‌شود.</p><button class="s" onclick="go('settings')">رفتن به تنظیمات</button></div>`;
+else b=teamSettings161()+`<div class="pn"><b>انتخاب مدل</b><label>مدل اصلی</label><select onchange="aiModel('p',this.value)">${Object.keys(PNAME).map(k=>`<option value="${k}" ${c.p===k?'selected':''}>${PNAME[k]}${c.keys[k]?' ✓':''}</option>`).join('')}</select><label>مدل جایگزین (هنگام خطا)</label><select onchange="aiModel('fb',this.value)"><option value="">خودکار (هر کلید ثبت‌شده)</option>${Object.keys(PNAME).map(k=>`<option value="${k}" ${c.fb===k?'selected':''}>${PNAME[k]}${c.keys[k]?' ✓':''}</option>`).join('')}</select><p class="mu">کلید هر سرویس را در «تنظیمات › هوش مصنوعی» وارد کنید. کلیدها فقط روی همین دستگاه می‌مانند و در پشتیبان عادی نمی‌آیند. برای استفادهٔ سازمانی کلیدها باید روی Backend امن نگهداری شود.</p><p class="mu">بدون کلید: هوش رایگان Pollinations به‌عنوان آخرین گزینه استفاده می‌شود.</p><button class="s" onclick="go('settings')">رفتن به تنظیمات</button></div>`;
 s.innerHTML=`<div class="sh"><h2>🧠 BANAGAR AI CORE</h2><button class="sm s" onclick="gdOpen('aic')">راهنما</button></div><div class="seg wide" style="flex-wrap:wrap;display:flex;height:auto">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" onclick="AIC.tab='${x[0]}';aicR(1)">${x[1]}</button>`).join('')}</div>${b}`}
 function aiQ10(t){AIC.tab='chat';aicR(1);$('aiq').value=t;$('aiq').focus()}
 

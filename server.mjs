@@ -9,6 +9,8 @@ const assets = new Map(Object.entries({
  'icon.svg':'image/svg+xml','icon-192.png':'image/png','icon-512.png':'image/png'
 }));
 const {OPENAI_API_KEY:key,BANAGAR_TEAM_TOKEN:token,OPENAI_MODEL:model='gpt-4.1-mini'}=process.env;
+const modelPattern=/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,99}$/;
+const models=new Set([model,...(process.env.OPENAI_MODELS||'').split(',').map(s=>s.trim()).filter(s=>modelPattern.test(s))]);
 let reset=0, count=0;
 createServer(async(req,res)=>{
  const send=(status,body={})=>res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(body));
@@ -19,7 +21,7 @@ createServer(async(req,res)=>{
    return res.writeHead(200,{'Content-Type':assets.get(path),'Cache-Control':'no-cache'}).end(content);
   }
   if(!['api/assistant','api/speech'].includes(path)||req.method!=='POST')return send(404);
-  if(!key||!token||token.length<32||key===token)return send(503);
+  if(!key||!token||token.length<32||key===token||!modelPattern.test(model))return send(503);
   const got=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Bearer '+token);
   if(got.length!==expected.length||!timingSafeEqual(got,expected))return send(401);
   if(req.headers['content-type']!=='application/json')return send(415);
@@ -39,15 +41,18 @@ createServer(async(req,res)=>{
    const wav=await speech(data.text,data.voice,key);
    return res.writeHead(200,{'Content-Type':'audio/wav','Cache-Control':'no-store'}).end(wav);
   }
-  if(typeof data?.user!=='string'||!data.user.trim()||typeof data.sys!=='string')return send(400);
+  if(typeof data?.user!=='string'||!data.user.trim()||typeof data.sys!=='string'||(data.model!==undefined&&typeof data.model!=='string'))return send(400);
+  const selected=data.model||model;
+  if(!models.has(selected))return send(422);
+  const json=data.json===true;
   const r=await fetch('https://api.openai.com/v1/responses',{
    method:'POST',redirect:'error',signal:AbortSignal.timeout(40000),
    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-   body:JSON.stringify({model,instructions:data.sys,input:data.user,store:false,max_output_tokens:1500})
+   body:JSON.stringify({model:selected,instructions:json?data.sys+' Return valid JSON.':data.sys,input:data.user,store:false,max_output_tokens:1500,...(json?{text:{format:{type:'json_object'}}}:{})})
   });
-  if(!r.ok)return send(r.status===429?429:502);
+  if(!r.ok)return send(r.status===429?429:[400,401,403,404].includes(r.status)?424:502);
   const result=await r.json();
   const answer=result.output?.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n');
-  return answer?send(200,{answer}):send(502);
+  return answer?send(200,{answer,model:selected}):send(502);
  }catch(e){return send(e.code==='ENOENT'?404:e.name==='TimeoutError'?504:502)}
 }).listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1');
