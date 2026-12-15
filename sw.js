@@ -1,0 +1,59 @@
+'use strict';
+const VERSION='16.0.0',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const FILES={
+  "v16.html": "69edc124f04db50b409b7e1034f2699d444f7c26443ddd06f7ae834d3783298f",
+  "portal16.js": "7fdf03c08d594cdafea4429ba8ed4f373e62652388e5210e140bcb973da1cac4",
+  "manifest.json": "85f0113f83929bc6979760be0284c1c633a1a0ee2c112df2de3824e5bdec3adb",
+  "icon.svg": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9",
+  "ideas.html": "393df01855c568220c30cb2410ce398d1e3477d27bafe589b464d1f10732ffba",
+  "central.js": "a5daf912155196eceef9151d906e1205cd0509d0ea19169c7b808bb0dd9e46d2"
+};
+const url=p=>new URL(p,self.registration.scope).href;
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const entries=await Promise.all(Object.entries(FILES).map(async([name,hash])=>{
+  const response=await fetch(url(name),{cache:'no-store',redirect:'error'});
+  if(!response.ok)throw Error('Missing '+name);
+  const bytes=await response.clone().arrayBuffer();
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+  if(hex!==hash)throw Error('Incomplete release '+name);
+  return [url(name),response]
+ }));
+ const cache=await caches.open(CACHE);
+ for(const [key,response] of entries)await cache.put(key,response);
+ await self.skipWaiting()
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
+ await self.clients.claim()
+})()));
+self.addEventListener('message',e=>{
+ if(e.data==='portal-version'&&e.ports[0])e.ports[0].postMessage(VERSION)
+});
+self.addEventListener('fetch',event=>{
+ const req=event.request,u=new URL(req.url);
+ if(req.method!=='GET'||!req.url.startsWith(self.registration.scope)||u.searchParams.has('safe'))return;
+ const path=u.pathname.slice(new URL(self.registration.scope).pathname.length);
+ const entry=path===''&&req.mode==='navigate'&&!u.search?'v16.html':path;
+ if(Object.hasOwn(FILES,entry)){
+  event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(url(entry)))||fetch(req)));
+  return
+ }
+ if(!['','index.html','sale-config.json','version.json','icon-192.png','icon-512.png'].includes(path))return;
+ event.respondWith((async()=>{
+  const key=url(path||'index.html');
+  if(path==='index.html'||!path){
+   const ota=await caches.open('banagar-ota');
+   const local=await ota.match(key);
+   if(local)return local
+  }
+  const cache=await caches.open('banagar-app-'+self.registration.scope);
+  try{
+   const r=await fetch(req);
+   if(r.ok){try{await cache.put(key,r.clone())}catch{}return r}
+   return (await cache.match(key))||r
+  }catch{return (await caches.match(key))||Response.error()}
+ })())
+});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{if(l.length){l[0].focus();l[0].postMessage('alarm')}else return clients.openWindow('./')}))});
+self.addEventListener('periodicsync',e=>{if(e.tag==='bn-due')e.waitUntil(caches.open('banagar-due').then(c=>c.match('/due.json')).then(r=>r&&r.json()).then(d=>{if(d&&d.n>0)return self.registration.showNotification('بناگر · یادآوری مهم',{body:(d.who?d.who+'، ':'')+d.n+' کار مهم دارید',icon:'icon-192.png',tag:'bn-al',vibrate:[200,100,200]})}))});

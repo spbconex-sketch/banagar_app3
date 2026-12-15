@@ -1,0 +1,1 @@
+{"name":"banagar-team","private":true,"version":"16.0.0","engines":{"node":">=22"},"scripts":{"start":"node server.mjs"},"dependencies":{"ws":"^8.18.3"}}
