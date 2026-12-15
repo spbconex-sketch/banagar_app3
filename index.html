@@ -399,6 +399,21 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 #pfp tr,#pfp .q13sg{break-inside:avoid}
 #pfp table.q13t{display:table!important;width:100%!important}#pfp .q13t colgroup{display:table-column-group!important}#pfp .q13t col{display:table-column!important}#pfp .q13t tbody{display:table-row-group!important}#pfp .q13t tr{display:table-row!important}#pfp .q13t th,#pfp .q13t td{display:table-cell!important;text-align:right}
 .wor,#wcv{display:none!important}
+</style><style>
+.stats15 span{padding:10px;border:1px solid #879bad55;border-radius:12px}.stats15 b{display:block;font-size:21px;color:var(--or)}
+.q15{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+#aic .ai-t{overflow-wrap:anywhere;line-height:2}
+@media(max-width:600px){
+.q15{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pgx :is(.pn,.row,.g2,.ck,.ai-hero,.sh)>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.pgx :is(.sh,.row,.ai-hero,.ck){flex-wrap:wrap}
+.pgx :is(button,.cp,.chip){white-space:normal;overflow-wrap:anywhere}
+.pgx :is(input,textarea,select),#lock input{font-size:16px!important;max-width:100%}
+#aic button,#pq13 button,#v14 button{min-height:44px}
+#aic .seg{overflow-x:auto}
+.pgx{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){.pgx .g2{grid-template-columns:minmax(0,1fr)!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#19232A"/><rect x="14" y="14" width="36" height="36" fill="#FB9425"/><rect x="14" y="14" width="36" height="36" fill="#FB9425" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="13" fill="#19232A"/><text x="32" y="38" font-size="17" text-anchor="middle" fill="#fff" font-weight="700">ب</text></symbol></svg>
 <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -552,7 +567,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='14.0.0';
+const APP_VERSION='15.0.0';
 
 /* v12 · workspace namespace (each business = fully separate data). 'main' keeps legacy keys untouched. */
 const WS12=(()=>{try{return localStorage.getItem('bn12_ws')||'main'}catch(e){return'main'}})();
@@ -604,7 +619,7 @@ $('lm').textContent=tm?'ورود اولیه: رمز موقت را وارد کن�
 $('rs').hidden=!US.length;$('pkl').hidden=!!US.length;const lu=US.find(x=>x.u===ls);$('fp').hidden=!(lu&&lu.cred);if(lu&&lu.cred)setTimeout(bio,350)}
 const PG=[['home','خانه'],['tasks','اقدامات'],['cal','تقویم'],['contacts','مخاطبین'],['pc','کانکت خصوصی'],['projects','پروژه‌ها'],['sales','فروش'],['gal','گالری'],['catalog','کاتالوگ و رزومه'],['fin','مالی'],['tools','ابزارها'],['letters','نامه‌ها'],['contracts','قراردادها'],['invest','سرمایه‌گذاری'],['vault','اسناد'],['org','سازمان'],['circ','بخشنامه'],['content','تولید محتوا'],['voice','صداگذار'],['ai','هسته هوشمند'],['adm','اداری و دستورالعمل‌ها'],['bkp','پشتیبان‌گیری'],['pmd','پایش پروژه'],['meet','جلسات'],['mkt','بازاریابی'],['imp','ورود از CRM'],['shr','اشتراک فایل'],['team','همکاران'],['settings','تنظیمات']],PGN2=Object.fromEntries(PG);
 let can=id=>!!U&&!bizOff(id)&&(U.role==='admin'||id==='v14'||/^cm_/.test(id)||['gd12','home','settings','pc','circ','org','mods','adm','shr','snd','stu','std','lrn','aic','soc','mtg','org10','plab','fx10'].includes(id)||(Array.isArray(U.pg)&&!U.pg.length)||(U.pg||[]).includes(id==='pmx'?'pmd':id));
-function enter(u){U=u;S('bn3_last',u.u);$('lock').hidden=true;$('app').hidden=false;$('hi').textContent='سلام، '+u.n;$('hr').textContent=u.t||(u.role==='admin'?'مدیر سامانه':'کاربر سامانه');$('dt').textContent=sh().t;document.querySelectorAll('[data-p]').forEach(b=>b.hidden=!can(b.dataset.p));render();go('home');remChk();postEnter(u);
+function enter(u){AIC.last=null;AIC.tab='chat';U=u;S('bn3_last',u.u);$('lock').hidden=true;$('app').hidden=false;$('hi').textContent='سلام، '+u.n;$('hr').textContent=u.t||(u.role==='admin'?'مدیر سامانه':'کاربر سامانه');$('dt').textContent=sh().t;document.querySelectorAll('[data-p]').forEach(b=>b.hidden=!can(b.dataset.p));render();go('home');remChk();postEnter(u);
 if(D.s.a2){const td=new Date().toLocaleDateString('en-CA'),op=D.t.filter(t=>!t.x);toast('امروز '+fa(op.filter(t=>t.d===td).length)+' اقدام و '+fa(op.filter(t=>t.d&&t.d<td).length)+' اقدام معوق دارید')}}
 const bad=(lk,e,m)=>{lk.n++;if(lk.n>=5){lk.t=Date.now()+30000;lk.n=0}S('bn2_lock',lk);e.textContent=m||'رمز عبور نادرست است'};
 $('go').onclick=async()=>{const e=$('err');e.textContent='';try{const lk=L('bn2_lock',{n:0,t:0});if(Date.now()<lk.t)return e.textContent='تلاش بیش از حد؛ '+fa(Math.ceil((lk.t-Date.now())/1000))+' ثانیه صبر کنید';const p=$('pw').value,un=$('un').value.trim().toLowerCase();
@@ -1568,7 +1583,7 @@ Object.assign(DEF,{free:'openai'});Object.assign(PNAME,{free:'هوش رایگا�
 const hasOwnKey=()=>Object.entries(getAI().keys).some(([k,v])=>k!=='free'&&v);
 async function freeAI(model,sys,user){const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);try{const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',signal:c.signal,headers:{'content-type':'application/json'},body:JSON.stringify({model:model||'openai',messages:[{role:'system',content:sys},{role:'user',content:user}]})});const j=await r.json();if(!r.ok)throw new Error(r.status);return j.choices[0].message.content}finally{clearTimeout(t)}}
 /* GitHub */
-const GHC=()=>{const c=L('bn8_gh',null);if(c)return c;const m=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split('/')[1];return{o:m?m[1]:'',r:m&&r&&!r.includes('.')?r:(m?m[1]+'.github.io':''),b:'main',d:'',tok:''}};
+const GHC=()=>{const c=L('bn8_gh',null);if(c)return c;const m=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split('/')[1];return{o:m?m[1]:'spbconex-sketch',r:m&&r&&!r.includes('.')?r:(m?m[1]+'.github.io':'banagar_app3'),b:'main',d:'',tok:''}};
 const ghH=(raw)=>{const c=GHC(),h={Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'};if(c.tok)h.Authorization='Bearer '+c.tok;return h};
 const ghU=p=>{const c=GHC();return`https://api.github.com/repos/${c.o}/${c.r}/contents/${(c.d?c.d.replace(/^\/|\/$/g,'')+'/':'')+p}?ref=${encodeURIComponent(c.b||'main')}`};
 const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -1933,7 +1948,36 @@ function v10Render(){hd10Init();clock10();if($('home').classList.contains('on'))
 callAI=async function(sys,user,json){const c=getAI(),seq=[c.p,c.fb,...Object.keys(c.keys)].filter((k,i,a)=>k&&c.keys[k]&&k!=='free'&&a.indexOf(k)===i);if(!seq.length)throw new Error('کلید هوش مصنوعی ثبت نشده است');let last;for(const p of seq){try{return await oneAI(p,c.keys[p],c.models[p]||DEF[p],sys,user,json)}catch(e){last=e;log10('ai-fallback',p+': '+(e.message||e))}}throw last};
 const AIC={tab:'chat',busy:0,last:null};
 const AIQ=[['خلاصهٔ وضعیت پروژه‌ها','وضعیت پروژه‌های فعال را تحلیل کن و ریسک‌ها و اقدام بعدی را پیشنهاد بده.'],['تحلیل فروش و مشتریان','وضعیت مشتریان، پیگیری‌ها و فروش را تحلیل کن و ۵ اقدام پیشنهاد بده.'],['پیش‌نویس نامه','یک پیش‌نویس نامهٔ اداری رسمی برای معرفی بناگر به یک سازمان دولتی بنویس (قیمت و تعهد قطعی ننویس).'],['شرح وظایف','برای «کارشناس فروش بناگر» شرح وظایف بنویس.'],['محتوای بازاریابی','سه ایدهٔ محتوای اینستاگرام برای ویلاهای پیش‌ساخته با سناریو بنویس.'],['بهبود فرایند','گلوگاه‌های فرایند فروش تا اجرا را شناسایی و بهبود پیشنهاد کن.'],['گزارش مدیریتی','یک گزارش مدیریتی کوتاه از وضعیت امروز شرکت بنویس.'],['اقدامات امروز','بر اساس اقدامات باز، برنامهٔ امروز را اولویت‌بندی کن.']];
-function ret10(q){const w=q.replace(/[؟?،,.:؛]/g,' ').split(/\s+/).filter(x=>x.length>=3),R=[];const add=(src,text,st)=>R.push({src,text:String(text).slice(0,300),st:st||'قطعی'});
+function norm15(x){
+ return String(x??'').toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[\u064b-\u065f\u200c]/g,'').replace(/ها(ی)?(?=\s|$)/g,'')
+}
+function words15(q){
+ const ignore=new Set('و در را از به برای تحلیل کن بده چیست است چه وضعیت خلاصه نمایش پیشنهاد'.split(' '))
+ return [...new Set(norm15(q).split(/[^\p{L}\p{N}]+/u).filter(w=>w&&!ignore.has(w)))]
+}
+function score15(w,src,t){
+ const title=norm15(src),body=norm15(t)
+ return w.reduce((n,k)=>n+(title.includes(k)?4:body.includes(k)?1:0),0)
+}
+function local15(){
+ const q=$('aiq').value.trim()
+ if(!q||AIC.busy)return toast('پرسش یا نام مورد نظر را وارد کنید')
+ const src=ret10(q)
+ AIC.last={q,src,ts:Date.now(),err:!src.length,a:src.length?'نتایج داخلی • '+nf(src.length)+' منبع مرتبط\n\n'+src.map((r,i)=>'[S'+(i+1)+'] '+r.src+' · '+r.st+'\n'+r.text).join('\n\n'):'مورد مرتبطی پیدا نشد. نام پروژه، محصول یا بخشی از کد را بنویسید.'}
+ aicR(1)
+ $('aiq').value=q
+ $('aic').querySelector('.ai-a')?.scrollIntoView({block:'nearest'})
+}
+function summary15(){
+ const rows=[]
+ if(can('projects'))rows.push(['پروژه‌ها',D.p.length])
+ if(can('tasks'))rows.push(['اقدام باز',D.t.filter(t=>!t.x).length])
+ if(can('pq13'))rows.push(['محصول فعال',PQP().filter(p=>p.st!=='arch').length])
+ if(can('otd12'))rows.push(['سفارش ثبت‌شده',OT().length])
+ return rows.map(([k,n])=>'<span>'+k+' <b>'+nf(n)+'</b></span>').join('')
+}
+function quick15(q){$('aiq').value=q;local15()}
+function ret10(q){const w=words15(q),R=[];const add=(src,text,st)=>R.push({src,text:String(text).slice(0,300),st:st||'قطعی'});
 D.k10.kb.forEach(k=>add('دانش سازمانی › '+k.g+' › '+k.t,k.t+': '+k.v,k.st));
 if(can('projects'))D.p.forEach(p=>add('پروژه › '+p.n.split('|')[0].trim(),p.n+' | وضعیت '+p.s+' | پیشرفت '+(p.p||0)+'%','قطعی'));
 if(can('contacts'))D.c.forEach(c=>add('مخاطب › '+c.n,c.n+' '+(c.r||'')+' '+(c.nt||'')+(c.fu?' | پیگیری '+c.fu:''),'قطعی'));
@@ -1942,7 +1986,7 @@ if(can('meet'))(D.mt||[]).forEach(m=>add('جلسه › '+m.t,m.t+' '+(m.d||'')+'
 if(can('mtc'))D.k10.mt.forEach(m=>add('مذاکره › '+m.t,m.t+': '+(m.sum||''),m.ok?'قطعی':'نیازمند تأیید'));
 if(can('org10'))D.k10.proc.forEach(p=>add('فرایند › '+p.n,p.n+': '+(p.goal||''),'قطعی'));
 if(can('fin')){const i=D.f.filter(x=>x.k==='in').reduce((s,x)=>s+x.a,0),o=D.f.filter(x=>x.k==='out').reduce((s,x)=>s+x.a,0);add('مالی › ترازنامه','دریافتی '+nf(i)+' پرداختی '+nf(o)+' تراز '+nf(i-o)+' تومان','قطعی')}
-const sc=r=>w.reduce((s,x)=>s+(r.text.includes(x)?1:0),0)+(/قاعدهٔ AI/.test(r.src)?.5:0);return R.map(r=>({...r,s:sc(r)})).filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,9)}
+const sc=r=>score15(w,r.src,r.text);return R.map(r=>({...r,s:sc(r)})).filter(r=>r.s>0).sort((a,b)=>b.s-a.s).slice(0,9)}
 const AISYS='تو «دستیار هوشمند سازمانی '+BRAND12()+'» هستی. فقط فارسی روان و کوتاه پاسخ بده. فقط از «منابع» ارائه‌شده استفاده کن و هر ادعا را با برچسب منبع مثل [S1] مشخص کن. اگر اطلاعات کافی نیست صریح بگو «در سامانه ثبت نشده». هرگز قیمت، ظرفیت تولید، استاندارد فنی، مشخصات قراردادی یا تعهد شرکت را قطعی اعلام نکن مگر در منابع آمده باشد؛ در غیر این صورت آن را «پیشنهادی» یا «نیازمند تأیید مدیر» بنام. در پایان یک خط بنویس: وضعیت اطلاعات: قطعی | پیشنهادی | نیازمند تأیید.';
 async function aiAsk(q){q=(q||$('aiq').value).trim();if(!q||AIC.busy)return;$('aiq').value='';AIC.busy=1;const src=ret10(q),ctx=src.map((r,i)=>`[S${i+1}] (${r.st}) ${r.text}`).join('\n');AIC.last={q,src,a:'⏳ در حال بررسی…',ts:Date.now()};aicR();
 try{let a;try{a=await callAI(AISYS,'منابع:\n'+ctx+'\n\nپرسش: '+q,false)}catch(e){if(hasAI()&&!/کلید/.test(e.message||''))throw e;a=await freeAI('openai',AISYS,'منابع:\n'+ctx+'\n\nپرسش: '+q)}AIC.last={q,src,a:String(a),ts:Date.now()}}catch(e){AIC.last={q,src,a:'پاسخ مدل در دسترس نیست ('+(e.message||'خطای شبکه')+'). نتایج جستجو در اطلاعات شرکت در زیر آمده است.',ts:Date.now(),err:1}}
@@ -1957,10 +2001,10 @@ function kbDel(i){if(!confirm('حذف شود؟'))return;D.k10.kb.splice(i,1);sv(
 function aiModel(k,v){const c=getAI();c[k]=v;S('bn3_ai',c);toast('ذخیره شد')}
 function aicR(f){const s=$('aic');if(!s||!U)return;if(!f&&s.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const c=getAI(),t=AIC.tab,l=AIC.last;
 const tabs=[['chat','گفتگو'],['kb','حافظه'],['hist','تأییدیه‌ها'],['mdl','مدل‌ها']];
-let b='';if(t==='chat')b=`<div class="ai-hero"><div class="ai-orb"></div><div><b>بله قربان،</b><small>در خدمت شما هستم…</small></div><button class="s" onclick="vcmd()">🎙️ فرمان صوتی</button></div>
-<h4 class="mgh">⚡ دستورات سریع</h4><div class="qc10"><button onclick="go('mtc')">${ic('list')}<small>خلاصه مذاکرات</small></button><button onclick="go('mtc')">${ic('cal')}<small>ثبت جلسه</small></button><button onclick="aiQ10('این مکالمه را به اقدام تبدیل کن: ')">${ic('check')}<small>تبدیل مکالمه به اقدام</small></button></div>
+let b='';if(t==='chat')b=`<div class="ai-hero"><div class="ai-orb"></div><div><b>دستیار بناگر</b><small>جست‌وجو در اطلاعات داخلی بدون ارسال به اینترنت</small></div><button class="s" onclick="vcmd()">🎙️ فرمان صوتی</button></div>
+<div class="q15 stats15">${summary15()}</div><div class="q15">${['پروژه','محصول','اقدام','سفارش'].map(k=>`<button class="s" onclick="quick15('${k}')">${k}</button>`).join('')}</div><h4 class="mgh">⚡ دستورات سریع</h4><div class="qc10"><button onclick="go('mtc')">${ic('list')}<small>خلاصه مذاکرات</small></button><button onclick="go('mtc')">${ic('cal')}<small>ثبت جلسه</small></button><button onclick="aiQ10('این مکالمه را به اقدام تبدیل کن: ')">${ic('check')}<small>تبدیل مکالمه به اقدام</small></button></div>
 <div class="ck">${AIQ.map((x,i)=>`<button class="cp" onclick="aiQ10(AIQ[${i}][1])">${x[0]}</button>`).join('')}</div>
-<div class="pn"><textarea id="aiq" rows="2" placeholder="پرسش مدیریتی خود را بنویسید…" aria-label="پرسش"></textarea><div class="row"><button onclick="aiAsk()" ${AIC.busy?'disabled':''}>ارسال</button><label class="sm s fl">📎 فایل<input type="file" hidden accept=".txt,.csv,.md,.json,.xlsx,.pdf,.docx,image/*" onchange="aiFile(this.files[0])"></label><button class="sm s" onclick="go('ai')">گفتگوی فرمانی قدیمی</button></div></div>
+<div class="pn"><textarea id="aiq" rows="2" placeholder="پرسش مدیریتی خود را بنویسید…" aria-label="پرسش"></textarea><div class="row"><button onclick="local15()" ${AIC.busy?'disabled':''}>جست‌وجوی داخلی</button><button class="s" onclick="if(confirm('پرسش و منابع مرتبط برای مدل آنلاین ارسال شود؟'))aiAsk()"  ${AIC.busy?'disabled':''}>مدل آنلاین</button><label class="sm s fl">📎 فایل<input type="file" hidden accept=".txt,.csv,.md,.json,.xlsx,.pdf,.docx,image/*" onchange="aiFile(this.files[0])"></label><button class="sm s" onclick="go('ai')">گفتگوی فرمانی قدیمی</button></div></div>
 ${l?`<div class="pn ai-a"><small>پرسش: ${esc(l.q)}</small><div class="ai-t">${esc(l.a).replace(/\n/g,'<br>')}</div><div class="srcs">${l.src.map((x,i)=>`<span class="chip ${x.st==='قطعی'?'ch-g':'ch-y'}" title="${esc(x.text)}">S${i+1} ${esc(x.src)} · ${esc(x.st)}</span>`).join('')||'<small>منبعی در سامانه پیدا نشد</small>'}</div>${l.err?'':`<div class="row"><button class="sm" onclick="aiSave('تأییدشده')">✓ تأیید و ثبت</button><button class="sm s" onclick="aiSave('پیشنهادی')">ذخیره به‌عنوان پیشنهاد</button><button class="sm s" onclick="aiTask()">→ اقدام</button></div>`}<small class="mu">خروجی هوش مصنوعی پیشنهادی است و تا تأیید مدیر قطعی نیست.</small></div>`:''}`;
 else if(t==='kb')b=`<div class="pn"><b>افزودن اطلاعات</b><div class="g2"><select id="kbg"><option>هویت</option><option>محصول و خدمت</option><option>بازار هدف</option><option>مشتری</option><option>قرارداد</option><option>تأمین‌کننده</option><option>فرایند</option><option>شاخص عملکرد</option></select><select id="kbs"><option>قطعی</option><option>پیشنهادی</option><option>نیازمند تأیید</option></select></div><input id="kbt" placeholder="عنوان"><textarea id="kbv" rows="2" placeholder="مقدار / توضیح (قیمت و ظرفیت را فقط با سند ثبت کنید)"></textarea><button onclick="kbAdd()">افزودن</button></div>
 ${D.k10.kb.map((k,i)=>`<div class="kb10"><div><small>${esc(k.g)}</small><b>${esc(k.t)}</b><span>${esc(k.v)}</span></div><select aria-label="وضعیت" onchange="kbSt(${i},this.value)">${['قطعی','پیشنهادی','نیازمند تأیید'].map(x=>`<option ${k.st===x?'selected':''}>${x}</option>`).join('')}</select><button class="sm s d" aria-label="حذف" onclick="kbDel(${i})">✕</button></div>`).join('')}`;
@@ -2334,12 +2378,13 @@ function gd12R(){const s=$('gd12');if(!s||!U)return;const ids=Object.keys(MM).fi
 /* AI core: chips + retrieval over orders, custom modules and engineering */
 function aiSummary(){const A=otAnalyze(),m=CM().mods.map(x=>{const a=cmAnalyze(x);return x.name+': '+(a.b?'گلوگاه '+a.b.n:'بدون گلوگاه')+' ('+a.tot+' رکورد)'}).join('؛ ');return'سفارش باز '+A.open.length+'، تأخیری '+A.late.length+'، مطالبات '+Math.round(A.rec)+' تومان'+(A.b?'، گلوگاه مسیر «'+A.b.n+'»':'')+'. ماژول‌ها: '+(m||'—')}
 const AIQ12=[['🔍 تحلیل گلوگاه‌ها',()=>'گلوگاه‌ها و تأخیرها را تحلیل کن و ۳ اقدام فوری پیشنهاد بده. داده: '+aiSummary()],['📋 خلاصهٔ مدیریتی',()=>'یک خلاصهٔ مدیریتی از وضعیت امروز بده. '+aiSummary()],['🧩 ماژول سفارشی',()=>go('cmod12')],['🧪 مدل کسب‌وکار',()=>go('eng12')]];
-function aiQuick(i){const r=AIQ12[i][1]();if(typeof r==='string'){$('aiq').value=r;aiAsk()}}
+function aiQuick(i){const r=AIQ12[i][1]();if(typeof r==='string'){$('aiq').value=r;$('aiq').focus()}}
 {const _a=aicR;aicR=function(){_a.apply(this,arguments);const s=$('aic');if(!s||!U)return;if(!$('aix12')){const d=document.createElement('div');d.id='aix12';d.className='chp12';d.innerHTML=AIQ12.map((x,i)=>`<button onclick="aiQuick(${i})">${x[0]}</button>`).join('');const h=s.querySelector('.seg');if(h)h.before(d);else s.prepend(d)}brandText(s)}}
-{const _r=ret10;ret10=function(q){const R=_r(q),w=q.replace(/[؟?،,.:؛]/g,' ').split(/\s+/).filter(x=>x.length>=3),ex=[],add=(src,t,st)=>{const s=w.reduce((a,x)=>a+(t.includes(x)?1:0),0);if(s>0)ex.push({src,text:t.slice(0,300),st:st||'قطعی',s})};
-OT().forEach(o=>add('سفارش › '+o.no,`${o.no} ${o.cust} ${o.item} | مرحله: ${OTS()[o.st]} | مبلغ ${o.amt} | پرداخت ${o.paid} | تحویل ${o.due||'—'}`));
-CM().mods.forEach(m=>cmRecs(m.id).forEach(r=>add('ماژول › '+m.name,m.name+': '+m.fields.map(f=>f.l+' '+(r.v[f.k]||'')).join('، ')+' | مرحله: '+m.stages[r.st].n)));
-const e=EN();if(e)add('مهندسی کسب‌وکار › '+e.a.n,e.a.n+' '+e.a.mgr+' '+Object.values(e.bmc).join(' '),/^تأیید/.test(e.st)?'قطعی':'پیشنهادی');
+{const _r=ret10;ret10=function(q){const R=_r(q),w=words15(q),ex=[],add=(src,t,st)=>{const s=score15(w,src,t);if(s>0)ex.push({src,text:t.slice(0,300),st:st||'قطعی',s})};
+if(can('pq13'))PQP().filter(p=>p.st!=='arch').forEach(p=>add('محصول › '+p.name,[p.code,p.cat,p.unit,p.desc].filter(Boolean).join(' | '),'ثبت‌شده'));
+if(can('otd12'))OT().forEach(o=>add('سفارش › '+o.no,`${o.no} ${o.cust} ${o.item} | مرحله: ${OTS()[o.st]} | مبلغ ${o.amt} | پرداخت ${o.paid} | تحویل ${o.due||'—'}`));
+CM().mods.filter(m=>can(m.id)).forEach(m=>cmRecs(m.id).forEach(r=>add('ماژول › '+m.name,m.name+': '+m.fields.map(f=>f.l+' '+(r.v[f.k]||'')).join('، ')+' | مرحله: '+m.stages[r.st].n)));
+const e=can('eng12')&&EN();if(e)add('مهندسی کسب‌وکار › '+e.a.n,e.a.n+' '+e.a.mgr+' '+Object.values(e.bmc).join(' '),/^تأیید/.test(e.st)?'قطعی':'پیشنهادی');
 return R.concat(ex).sort((a,b)=>(b.s||0)-(a.s||0)).slice(0,10)}}
 
 {const _g=go;go=function(id){const r=_g.apply(this,arguments);const b=$('lcb');if(b)b.style.display=(id==='home'||id==='ws12'||b.classList.contains('w'))?'':'none';return r}}
@@ -2561,5 +2606,277 @@ function catWa(){const t='کاتالوگ محصولات بناگر\nwww.banagar.
 nav10();biz12Boot();lic11Chk();setInterval(lic11Chk,6e4);
 hcalInit();
 </script>
-<script src="v14.js"></script>
+<script>
+/* ==================================================================
+   بناگر · ماژول V14  —  افزوده‌شده به نسخهٔ ۱۳.۱ بدون تغییر داده‌های قبلی
+   فقط با window.V14 ارتباط برقرار می‌کند؛ از توابع اصلی برنامه استفاده می‌کند.
+   ================================================================== */
+(function(){
+'use strict';
+if(window.V14)return; // جلوگیری از بارگذاری دوباره
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowIso=()=>new Date().toLocaleDateString('en-CA');
+const V={cfg:null};
+
+/* ---------- ۱) تنظیمات مدیریت‌شده (کاتالوگ + ارسال خودکار) ---------- */
+const DEF={catalogUrl:'',catalogGuide:'',autoWa:1,autoBale:1,waPref:'wa',baleBase:'https://ble.ir/',log:[]};
+function cfgLoad(){try{V.cfg=Object.assign({},DEF,JSON.parse(localStorage.getItem('bn14_cfg')||'{}'))}catch(e){V.cfg={...DEF}}}
+function cfgSave(){localStorage.setItem('bn14_cfg',JSON.stringify(V.cfg));if(sv)try{sv()}catch(e){}}
+cfgLoad();
+
+/* ثبت رویداد برای گزارش و پیگیری */
+function logEv(kind,who,detail){V.cfg.log.unshift({t:Date.now(),kind,who:who||'',d:detail||''});V.cfg.log=V.cfg.log.slice(0,200);cfgSave();try{log10('v14-'+kind,(who||'')+' '+(detail||''))}catch(e){}}
+
+/* لینک پیام‌رسان برای یک مخاطب: واتساپ/بله بر اساس شمارهٔ ثبت‌شده */
+function baleLink(mob,txt){const b=V.cfg.baleBase||'https://ble.ir/';const m=String(mob||'').replace(/\D/g,'');if(m)return b+m;return ''}
+function chatLink(kind,mob,txt){
+ if(kind==='wa')return 'https://wa.me/'+String(mob||'').replace(/\D/g,'').replace(/^0/,'98')+'?text='+encodeURIComponent(txt);
+ return baleLink(mob,txt)+'?text='+encodeURIComponent(txt)}
+function openChat(kind,mob,txt){const u=chatLink(kind,mob,txt);if(!u||!/https?:/.test(u))return toast('شمارهٔ مخاطب ثبت نشده است');const w=window.open(u,'_blank');if(!w)toast('پنجره مسدود شد؛ اجازه پنجره را بدهید')}
+
+/* ارسال خودکار پیش‌فاکتور: واتساپ + بله، بی‌اخطار، فقط به صاحب پیش‌فاکتور */
+function pfAutoSend(f){
+ if(!f)return;const mob=(f.b&&f.b.mob)||(f.b&&f.b.mobile)||'';
+ if(!mob){logEv('pf-skip',f.cust,'شماره همراه در پرونده خریدار نبود');return}
+ const t='سلام '+f.cust+' عزیز\nپیش‌فاکتور '+f.no+' ('+nf(Math.round(f.tot))+' تومان) صادر شد.\nمهلت اعتبار: '+fa(f.valid||1)+' روز\nبرای تأیید و ادامه کار در خدمتیم — شرکت بناگر';
+ const parts=[];
+ if(V.cfg.autoWa&&V.cfg.waPref==='wa')parts.push('wa');if(V.cfg.autoBale)parts.push('bale');
+ if(V.cfg.autoWa&&V.cfg.waPref==='bale')parts.unshift('wa');
+ parts.forEach(k=>{setTimeout(()=>openChat(k,mob,t),k==='wa'?300:1200)});
+ logEv('pf-send',f.cust,'واتساپ:'+(V.cfg.autoWa?1:0)+' بله:'+(V.cfg.autoBale?1:0));
+ toast('ارسال خودکار به '+f.cust+' انجام شد (واتساپ/بله)');
+}
+
+/* هوک صدور پیش‌فاکتور: هم نسخهٔ رسمی mkPF هم صدور V14 از مسیر یکسان می‌گذرد */
+(function(){
+ const _mk=window.mkPF;if(typeof _mk!=='function')return;
+ window.mkPF=function(o){const f=_mk.apply(this,arguments);try{pfAutoSend(f)}catch(e){}
+  try{logEv('pf',f.cust,f.no)}catch(e){}return f};
+})();
+
+/* ---------- ۲) ویزارد پیش‌فاکتور سریع (مخاطب یا مشتری جدید) ---------- */
+let WZ={step:1,c:null,prod:null,q:1,desc:'',price:''};
+function wzMobs(c){return [c.mob,c.mobile,c.tel,c.phone,c.wa].filter(x=>x&&String(x).trim())}
+function wzStep1(){ov10(`<h3>پیش‌فاکتور سریع · گام ۱ از ۳ — انتخاب مخاطب</h3>
+ <p class="mu">از مخاطبین ثبت‌شده انتخاب کنید یا اطلاعات مشتری جدید را وارد کنید.</p>
+ <label>جستجوی مخاطب</label><input id="wzq" placeholder="بخشی از نام را بنویسید…" oninput="V14.wzList()">
+ <div id="wzl" style="max-height:220px;overflow:auto"></div>
+ <div class="row" style="margin-top:10px"><button class="s" onclick="V14.wzNew()">＋ مشتری جدید</button></div>`,1);wzList()}
+function wzList(){const q=($('wzq')?$('wzq').value:'').trim();const box=$('wzl');if(!box)return;
+ const cs=(D.c||[]).filter(c=>!q||(c.n||'').includes(q)||(c.r||'').includes(q)).slice(0,30);
+ box.innerHTML=cs.length?cs.map(c=>`<button class="mod" onclick="V14.wzPick('${c.n?esc(c.n).replace(/'/g,"\\'"):''}')"><span class="mi m-or">${ic('users')}</span><span><b>${esc(c.n)}</b><small>${esc(c.r||'')}${wzMobs(c).length?' · '+esc(wzMobs(c)[0]):' · بدون شماره'}</small></span></button>`).join(''):'<p class="mu">مخاطبی پیدا نشد. «مشتری جدید» را بزنید.</p>'}
+function wzNew(){ovX();ov10(`<h3>مشتری جدید</h3><label>نام / شرکت *</label><input id="wznn"><label>نماینده / سمت</label><input id="wznr"><label>موبایل (برای ارسال خودکار) *</label><input id="wznm" dir="ltr" inputmode="tel" placeholder="09xxxxxxxxx"><div class="row" style="margin-top:8px"><button onclick="V14.wzNewSave()">ثبت و ادامه</button><button class="s" onclick="V14.wzStep1()">بازگشت</button></div>`,1)}
+function wzNewSave(){const n=$('wznn').value.trim(),m=$('wznm').value.trim();if(!n||!m)return toast('نام و موبایل لازم است');
+ const c={n,r:$('wznr').value.trim(),nt:'مشتری',mob:m,ts:Date.now()};D.c.unshift(c);try{sv()}catch(e){}
+ logEv('lead',n,'مشتری جدید ثبت شد');WZ.c=c;ovX();wzStep2()}
+function wzPick(name){const c=(D.c||[]).find(x=>x.n===name);if(!c)return;WZ.c=c;ovX();wzStep2()}
+function wzStep2(){const c=WZ.c||{};const prs=(D.pr||[]);
+ ov10(`<h3>پیش‌فاکتور سریع · گام ۲ از ۳ — محصول</h3>
+ <p class="mu">خریدار: <b>${esc(c.n)}</b>${wzMobs(c).length?' · '+esc(wzMobs(c)[0]):' · <b style="color:var(--or)">بدون شماره! ارسال خودکار انجام نمی‌شود</b>'}</p>
+ <label>محصول از کتابخانه</label><select id="wzp" onchange="V14.wzProd()"><option value="">— انتخاب کنید —</option>${prs.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('')}</select>
+ <label>شرح (در صورت نیاز ویرایش کنید)</label><textarea id="wzd" rows="2"></textarea>
+ <div class="g"><div><label>تعداد</label><input id="wzq" type="number" value="1" min="1" inputmode="numeric"></div>
+ <div><label>فی (تومان)</label><input id="wzp2" type="number" inputmode="decimal" placeholder="مثلاً 87500000"></div></div>
+ <div class="row" style="margin-top:8px"><button onclick="V14.wzNext()">ادامه ←</button><button class="s" onclick="V14.wzStep1()">بازگشت</button></div>`,1)}
+function wzProd(){const p=(D.pr||[]).find(x=>x.id===$('wzp').value);WZ.prod=p||null;if(p){$('wzd').value=p.d||p.n;$('wzp2').value=p.p||''}else{$('wzd').value=''}}
+function wzNext(){const desc=$('wzd').value.trim(),q=+$('wzq').value||1,price=+$('wzp2').value||0;
+ if(!desc||!price)return toast('شرح و قیمت لازم است');WZ.q=q;WZ.desc=desc;WZ.price=price;ovX();wzStep3()}
+function wzStep3(){const c=WZ.c,t={sub:WZ.q*WZ.price,tax:WZ.q*WZ.price*((+D.co.vat||0)/100),tot:WZ.q*WZ.price*(1+((+D.co.vat||0)/100))};
+ ov10(`<h3>پیش‌فاکتور سریع · گام ۳ از ۳ — تأیید و صدور</h3>
+ <div class="pn"><b>${esc(c.n)}</b><p class="mu">${esc(WZ.desc)}</p>
+ <div class="row"><span>تعداد: ${fa(WZ.q)}</span><span>جمع: ${nf(Math.round(t.sub))} تومان</span></div>
+ <div class="row"><span>مالیات (${fa(D.co.vat||0)}٪): ${nf(Math.round(t.tax))}</span><b>قابل پرداخت: ${nf(Math.round(t.tot))} تومان</b></div></div>
+ <p class="mu">با زدن «صدور و ارسال»، پیش‌فاکتور رسمی صادر و خودکار در واتساپ و بله برای همین مشتری باز می‌شود. نسخهٔ PDF از بخش «فروش» قابل چاپ است.</p>
+ <div class="row" style="margin-top:8px"><button onclick="V14.wzIssue()">✓ صدور و ارسال خودکار</button><button class="s" onclick="V14.wzStep2()">بازگشت</button></div>`,1)}
+function wzIssue(){const c=WZ.c;if(!c||!WZ.desc)return;
+ const f=mkPF({cust:c.n,b:{name:c.n,mob:c.mob||''},items:[{n:WZ.desc,q:WZ.q,u:'مورد',p:WZ.price,d:0}],vat:+D.co.vat||0,valid:D.co.valid||15,cash:true,remark:'صدور سریع — ویزارد پیش‌فاکتور'});
+ WZ={step:1,c:null,prod:null,q:1,desc:'',price:''};ovX();
+ try{go('sales');setTimeout(()=>{const w=$('pfw');if(w)w.scrollIntoView({behavior:'smooth'})},400)}catch(e){}
+ toast('پیش‌فاکتور '+f.no+' صادر و برای ارسال آماده شد')}
+
+/* ---------- ۳) مدیریت کاتالوگ: لینک ارسال + دریافت فایل از مشتری ---------- */
+function catMng(){const c=V.cfg;
+ ov10(`<h3>📘 مدیریت کاتالوگ و رزومه</h3>
+ <p class="mu">لینک «کاتالوگ اصلی» را اینجا ثبت کنید؛ همه‌جا (واتساپ، بله، پیام مشتری) از همین لینک استفاده می‌شود. «راه دریافت فایل از مشتری» هم برای شرکتی که باید فرم/مدارک بفرستد.</p>
+ <label>لینک کاتالوگ اصلی (URL)</label><input id="cmu" dir="ltr" value="${esc(c.catalogUrl)}" placeholder="https://…">
+ <div class="row"><button class="sm s" onclick="V14.catSendBtn()">ارسال کاتالوگ در واتساپ</button><button class="sm s" onclick="V14.catSendBtn('bale')">ارسال در بله</button></div>
+ <label style="margin-top:10px">راه دریافت فایل کاتالوگ شرکت (توضیح یا لینک فرم)</label><textarea id="cmg" rows="2">${esc(c.catalogGuide)}</textarea>
+ <div class="ck" style="margin-top:8px"><label><input type="checkbox" id="cmwa" ${c.autoWa?'checked':''}> ارسال خودکار واتساپ</label><label><input type="checkbox" id="cmba" ${c.autoBale?'checked':''}> ارسال خودکار بله</label>
+ <label><input type="radio" name="cmpr" value="wa" ${c.waPref==='wa'?'checked':''}> اول واتساپ</label><label><input type="radio" name="cmpr" value="bale" ${c.waPref==='bale'?'checked':''}> اول بله</label></div>
+ <button style="width:100%;margin-top:8px" onclick="V14.catSave()">💾 ذخیرهٔ تنظیمات کاتالوگ و ارسال</button>
+ <details style="margin-top:8px"><summary>راهنمای ارسال خودکار</summary><p>پس از صدور هر پیش‌فاکتور، اگر شمارهٔ موبایل خریدار در پرونده باشد، پیام آماده همراه مشخصات پیش‌فاکتور در واتساپ/بله باز می‌شود. طبق سیاست فعلی ارسال «بی‌اخطار» است؛ فقط کافیست در برنامهٔ پیام‌رسان دکمهٔ ارسال را بزنید (ارسال مستقیم بدون تأیید از مرورگر فنی امکان‌پذیر نیست و نیازمند سرور رسمی Meta/بله است).</p></details>`,1)}
+function catSave(){const c=V.cfg;c.catalogUrl=$('cmu').value.trim();c.catalogGuide=$('cmg').value.trim();
+ c.autoWa=$('cmwa').checked?1:0;c.autoBale=$('cmba').checked?1:0;c.waPref=(document.querySelector('input[name=cmpr]:checked')||{}).value||'wa';
+ cfgSave();ovX();toast('تنظیمات کاتالوگ ذخیره شد');logEv('cfg','','تنظیمات کاتالوگ به‌روزرسانی شد')}
+function catSendBtn(kind){const c=V.cfg;const u=c.catalogUrl;if(!u)return toast('اول لینک کاتالوگ را ذخیره کنید');
+ const txt='📘 کاتالوگ محصولات و رزومهٔ شرکت بناگر:\n'+u+'\nبرای پیش‌فاکتور و مشاوره در خدمتیم.';
+ const mob=prompt('شمارهٔ مخاطب (خالی = بدون شماره، انتخاب خودتان):')||'';
+ openChat(kind==='bale'?'bale':'wa',mob,txt);logEv('cat-send','','کاتالوگ ارسال شد ('+(kind||'wa')+')')}
+
+/* ---------- ۴) راهنمای صوتی هر بخش ---------- */
+/* متن راهنما per page؛ اگر فایل صوتی در IDB 'guide' ذخیره شده باشد، همان پخش می‌شود */
+const GUIDE14={
+ home:['داشبورد خانه','اینجا خلاصهٔ امروز را می‌بینید: اقدامات، مالی و پیشرفت پروژه‌ها. از دکمهٔ نارنجی پایین می‌توانید سریع کار ثبت کنید.'],
+ tasks:['اقدامات','کارها را با موعد ثبت کنید. کارهای معوق با رنگ قرمز مشخص می‌شوند و یادآوری صوتی فعال است.'],
+ contacts:['مخاطبین','مشتریان و همکاران را با شماره موبایل ثبت کنید؛ ارسال خودکار پیش‌فاکتور به همین شماره‌ها انجام می‌شود.'],
+ sales:['واحد فروش','برای پیش‌فاکتور سریع از دکمهٔ «پیش‌فاکتور سریع» بالای صفحه استفاده کنید. پس از صدور، ارسال خودکار واتساپ و بله انجام می‌شود.'],
+ gal:['گالری محصولات','تصاویر محصولات را ذخیره کنید؛ در پیش‌فاکتور و کاتالوگ استفاده می‌شود. برای باز شدن تصویر در اندروید و آیفون روی آن بزنید.'],
+ catalog:['کاتالوگ و رزومه','لینک کاتالوگ اصلی را در همین بخش مدیریت کنید و برای مشتری بفرستید.'],
+ fin:['مالی','درآمد و هزینه را با پروژه ثبت کنید؛ تراز مالی در خانه نمایش داده می‌شود.'],
+ projects:['پروژه‌ها','پروژه‌ها با درصد پیشرفت؛ با رسیدن به ۱۰۰٪ وضعیت به تکمیل‌شده تغییر می‌کند.'],
+ ai:['هستهٔ هوشمند','دستیار با تحلیل داخلی و رایگان کار می‌کند. برای درک بهتر زبان، می‌توانید کلید رایگان Groq یا Gemini هم اضافه کنید.'],
+ team:['همکاران','با «لینک دعوت» یا «فایل اعضا» همکاران را سریع به پانل اضافه کنید؛ کاربر محدود بسازید و دسترسی بدهید.'],
+ settings:['تنظیمات','اطلاعات شرکت، کاربران و پشتیبان‌گیری. نسخهٔ برنامه و به‌روزرسانی هم اینجاست.'],
+ v14:['بخش جدید نسخهٔ ۱۵','پیش‌فاکتور سریع، مدیریت کاتالوگ، گزارش روزانه و راهنمای صوتی همه در این بخش مدیریت می‌شود.']};
+let gAu=null;
+async function guidePlay(id){
+ const g=GUIDE14[id]||GUIDE14[id.replace(/\d+$/,'')];if(!g)return;
+ // فایل صوتی اختصاصی، اگر ادمین بارگذاری کرده باشد
+ try{const rec=await IDB.get('guide',id);if(rec&&rec.blob){if(gAu)gAu.pause();gAu=new Audio(URL.createObjectURL(rec.blob));gAu.onended=()=>{};return gAu.play()}}catch(e){}
+ // در غیر این صورت گویندهٔ فارسی خود گوشی
+ speak(g[1],{force:true,now:true});
+ toast('🔊 راهنمای «'+g[0]+'» پخش شد');
+}
+function guideUpload(){ov10(`<h3>🎧 فایل راهنمای صوتی بخش‌ها</h3>
+ <p class="mu">اگر فایل ضبط‌شدهٔ mp3/m4a دارید، برای هر بخش انتخاب کنید تا به‌جای گویندهٔ گوشی همان فایل پخش شود. بدون فایل هم گویندهٔ فارسی خود گوشی راهنما را می‌خواند (بدون اینترنت).</p>
+ <label>بخش</label><select id="gup">${Object.keys(GUIDE14).map(k=>`<option value="${k}">${esc(GUIDE14[k][0])}</option>`).join('')}</select>
+ <label>فایل صوتی</label><input type="file" id="guf" accept="audio/*">
+ <button style="width:100%;margin-top:8px" onclick="V14.guSave()">💾 ذخیرهٔ فایل راهنما</button>`,1)}
+async function guSave(){const id=$('gup').value,f=$('guf').files[0];if(!f)return toast('فایل انتخاب نشده');
+ try{await IDB.put('guide',{id,blob:f});ovX();toast('فایل راهنمای «'+(GUIDE14[id]||[''])[0]+'» ذخیره شد');logEv('guide',id,'فایل صوتی ذخیره شد')}catch(e){toast('خطا در ذخیره: '+e.message)}}
+
+/* هوک go(): هر جابه‌جایی صفحه → پخش خودکار راهنمای همان بخش (فقط یک‌بار در هر بازدید) */
+(function(){const _go=window.go;if(typeof _go!=='function')return;let last='';
+ window.go=function(id){const r=_go.apply(this,arguments);
+  if(r!==false&&id!==last&&window.V14&&V.cfg.guideOn!==false&&U){last=id;setTimeout(()=>{try{if(U&&V.cfg.guideOn!==false&&$(id)?.classList.contains("on"))guidePlay(id)}catch(e){}},600)}return r};
+})();
+
+/* ---------- ۵) ورود همکاران با لینک/فایل (بدون دسترسی به تنظیمات) ---------- */
+function teamLink(){const inv={v:14,by:(U&&U.n)||'مدیر',at:Date.now(),pages:['home','tasks','contacts','sales','gal','projects','fin']};
+ const code=btoa(unescape(encodeURIComponent(JSON.stringify(inv))));
+ ov10(`<h3>🤝 دعوت همکار</h3>
+ <p class="mu">این لینک یا فایل را برای همکار بفرستید. او با باز کردن لینک، راهنمای ورود را می‌بیند؛ شما از بخش «تنظیمات › کاربران» برایش نام کاربری و رمز می‌سازید و تیک دسترسی صفحات را می‌زنید.</p>
+ <textarea id="tinvc" rows="3" dir="ltr">${esc(code)}</textarea>
+ <div class="row"><button class="s" onclick="V14.invCopy()">کپی کد</button><button class="s" onclick="V14.invFile()">دریافت فایل دعوت</button><button class="s" onclick="V14.invWa()">ارسال در واتساپ</button></div>
+ <details style="margin-top:8px"><summary>راه ساده‌تر برای همکار</summary><p>۱) نام کاربری و رمز را برایش بسازید و پیام کنید. ۲) او در گوشی سایت را باز و «افزودن به صفحهٔ اصلی» را می‌زند؛ برنامه مثل اپ نصب می‌شود. ۳) با همان رمز وارد پانل می‌شود و فقط صفحات تیک‌خورده را می‌بیند.</p></details>`,1)}
+function invCopy(){const t=$('tinvc');t.select();navigator.clipboard.writeText(t.value).then(()=>toast('کد دعوت کپی شد'))}
+function invFile(){const code=$('tinvc').value;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.download='banagar-invite.txt';a.click()}
+function invWa(){const u=prompt('آدرس همین برنامه (مثلاً https://…/index.html):')||location.href;
+ openChat('wa','','دعوت به پانل بناگر:\n'+u+'\nکد دعوت:\n'+$('tinvc').value)}
+
+/* ---------- ۶) گزارش روزانه → فایل برای مدیرعامل + باز کردن با آپلود ---------- */
+function drepMake(){const td=nowIso();const op=D.t.filter(t=>!t.x&&t.d===td),dn=D.t.filter(t=>t.x&&t.u===td),al=D.t.filter(t=>!t.x);
+ const lines=[];
+ lines.push('گزارش روزانهٔ '+sh().t+' — '+((U&&U.n)||''));
+ lines.push('========================================');
+ lines.push('اقدامات امروز ('+fa(op.length)+'):');
+ op.forEach(t=>lines.push(' • '+(t.t||'')+' — '+(t.d||'')));
+ lines.push('');
+ const fin={i:D.f.filter(f=>f.k==='in'&&f.d===td).reduce((s,x)=>s+x.a,0),o:D.f.filter(f=>f.k==='out'&&f.d===td).reduce((s,x)=>s+x.a,0)};
+ lines.push('مالی امروز: درآمد '+nf(fin.i)+' تومان · هزینه '+nf(fin.o)+' تومان · تراز '+(fin.i-fin.o)+' تومان');
+ lines.push('اقدامات معوق کل: '+fa(al.filter(t=>t.d&&t.d<td).length)+' · اقدامات باز: '+fa(al.length));
+ const prs=(D.pr||[]).map(p=>p.n+' — '+(p.p||0)+'٪');
+ if(prs.length)lines.push('','پروژه‌ها:').concat&&prs.forEach(p=>lines.push(' • '+p));
+ lines.push('','بازکردن این گزارش در پانل: از «بخش نسخهٔ ۱۵ › گزارش روزانه» فایل را بارگذاری کنید.');
+ const txt=lines.join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/plain'}));a.download='daily-report-'+td+'.txt';a.click();
+ logEv('daily',U&&U.n,'گزارش روزانه ساخته شد');toast('گزارش روزانه ساخته شد؛ با واتساپ/بله برای مدیرعامل بفرستید')}
+function drepOpen(){ov10(`<h3>📥 باز کردن گزارش روزانه</h3>
+ <p class="mu">فایل گزارش (txt) همکاری را اینجا بارگذاری کنید؛ اقداماتش به‌صورت خودکار در «اقدامات» ثبت می‌شود و شما پیشرفت روز را می‌بینید. ستارهٔ «*» ابتدا خط = اقدام جدید.</p>
+ <label>فایل گزارش (.txt)</label><input type="file" id="drf" accept=".txt">
+ <div id="drout" style="max-height:200px;overflow:auto"></div>
+ <button style="width:100%;margin-top:8px" onclick="V14.drepImport()">⬆︎ بارگذاری و ثبت در برنامه</button>`,1)}
+function drepImport(){const f=$('drf').files[0];if(!f)return toast('فایل انتخاب نشده');
+ const r=new FileReader();r.onload=()=>{const txt=String(r.result);const out=[];
+  txt.split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;
+   let m=l.match(/گزارش روزانهٔ(.+?)—\s*(.+)$/);if(m){out.push('📌 گزارش از: '+m[2].trim());return}
+   if(/^[•\-]/.test(l))out.push('اقدام: '+l.replace(/^[•\-]\s*/,''));
+   if(/مالی امروز/.test(l))out.push(l);
+   if(/معوق/.test(l))out.push(l)});
+  $('drout').innerHTML=out.map(x=>'<div class="li">'+esc(x)+'</div>').join('')||'<p class="mu">چیزی قابل ثبت پیدا نشد</p>';
+  // اقدامات جدید را ثبت کن
+  let n=0;txt.split(/\r?\n/).forEach(l=>{l=l.trim();if(/^[•\-]/.test(l)&&!l.includes('پروژه‌ها')){D.t.push({t:l.replace(/^[•\-]\s*/,''),d:nowIso(),x:0,u:'',p:'',s:0});n++}});
+  if(n){try{sv()}catch(e){}toast(fa(n)+' اقدام از گزارش ثبت شد');logEv('daily-in','','گزارش همکار ثبت شد؛ '+n+' اقدام')}}
+ ;r.readAsText(f,'utf-8')}
+
+/* ---------- ۷) آپدیت خودکار هنگام شروع ---------- */
+async function updtChk(){
+ try{
+  const r=await fetch('version.json?safe='+(Date.now()),{cache:'no-store'});if(!r.ok)return;
+  const j=await r.json();const cur=String(typeof APP_VERSION!=='undefined'?APP_VERSION:'');
+  if(j.version&&vNew(j.version,cur)){
+   const b=document.createElement('div');b.id='up14';b.style.cssText='position:fixed;bottom:calc(84px + env(safe-area-inset-bottom,0px));left:12px;right:12px;background:var(--navy);color:#fff;padding:12px;border-radius:14px;z-index:99;font-size:12px;border:1px solid var(--or)';
+   b.innerHTML='⬆️ نسخهٔ جدید '+esc(j.version)+' آماده است. <button class="sm" onclick="V14.updtDo()">به‌روزرسانی کن</button>';
+   document.body.append(b)}
+ }catch(e){}
+ // ثبت سرویس‌ورکر اگر نبود + پیام آماده‌بودن آفلاین
+ try{if(navigator.serviceWorker&&!navigator.serviceWorker.controller)navigator.serviceWorker.register('sw.js')}catch(e){}
+}
+async function updtDo(){
+ if(!U||U.role!=='admin')return toast('برای نصب با حساب مدیر وارد شوید')
+ try{
+  if(!navigator.serviceWorker?.controller)throw Error('ابتدا برنامه را از مسیر نصب‌شده باز کنید')
+  const j=await (await fetch('version.json?safe='+Date.now(),{cache:'no-store'})).json()
+  if(!vNew(j.version,APP_VERSION))return toast('نسخهٔ جدیدی وجود ندارد')
+  const f=j.files.find(x=>x.p==='index.html')
+  const res=await fetch('index.html?safe='+Date.now(),{cache:'no-store'})
+  if(!res.ok||!f?.h||await sha(await res.clone().arrayBuffer())!==f.h)throw Error('فایل نسخه کامل نیست')
+  await snapSave()
+  const c=await caches.open('banagar-ota')
+  await c.put(new URL('index.html',location.href).href,res)
+  await navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})
+  location.reload()
+ }catch(e){toast('نصب انجام نشد: '+e.message)}
+}
+/* ---------- ۸) بخش V14 در منو ---------- */
+function R(){
+ const box=$('v14');if(!box)return;
+ const logs=(V.cfg.log||[]).slice(0,10).map(l=>`<div class="li"><small>${esc(new Date(l.t).toLocaleString('fa-IR'))} · ${esc(l.kind)}</small><br>${esc(l.who||'')} ${esc(l.d||'')}</div>`).join('');
+ box.innerHTML=`
+ <div class="sh"><h2>🚀 بخش نسخهٔ ۱۵</h2><span class="pill">ابزارهای جدید</span></div>
+ <div class="pn"><b>⚡ پیش‌فاکتور سریع</b><p class="mu">سه گام: انتخاب مخاطب یا مشتری جدید ← محصول و قیمت ← صدور و ارسال خودکار در واتساپ و بله.</p><button onclick="V14.wzStep1()">شروع پیش‌فاکتور سریع</button></div>
+ <div class="pn"><b>📘 مدیریت کاتالوگ</b><p class="mu">لینک کاتالوگ اصلی و راه دریافت فایل کاتالوگ شرکت + تنظیم ارسال خودکار.</p><button class="s" onclick="V14.catMng()">باز کردن مدیریت کاتالوگ</button></div>
+ <div class="pn"><b>🤝 ورود همکاران</b><p class="mu">ساخت لینک/فایل دعوت برای همکاران و راهنمای سادهٔ ورود.</p><button class="s" onclick="V14.teamLink()">ساخت دعوت همکار</button></div>
+ <div class="pn"><b>📋 گزارش روزانه</b><p class="mu">همکار گزارش روز را به‌صورت فایل برای مدیرعامل می‌فرستد؛ مدیر فایل را بارگذاری می‌کند و اقدامات خودکار ثبت می‌شود.</p>
+ <div class="row"><button class="s" onclick="V14.drepMake()">ساخت گزارش من</button><button class="s" onclick="V14.drepOpen()">باز کردن گزارش همکار</button></div></div>
+ <div class="pn"><b>🎧 راهنمای صوتی بخش‌ها</b><p class="mu">با باز شدن هر بخش، راهنمای همان بخش با صدای فارسی پخش می‌شود (یا فایل صوتی اختصاصی).</p>
+ <div class="row"><button class="s" onclick="V14.guideUpload()">مدیریت فایل‌های صوتی</button><button class="d" onclick="V14.guideToggle()">${V.cfg.guideOn===false?'روشن کردن پخش خودکار':'خاموش کردن پخش خودکار'}</button></div></div>
+ <div class="pn"><b>📊 رویدادهای اخیر</b>${logs||'<p class="mu">هنوز رویدادی ثبت نشده.</p>'}</div>
+ <div class="pn"><b>🎧 آزمایش راهنما</b><button class="s" onclick="V14.guidePlay('${'home'}')">پخش راهنمای خانه</button></div>`}
+
+/* ---------- ۹) حذف «کسب‌وکارهای دیگر» (تخصصی بناگر) ---------- */
+function stripBiz(){
+ const _wsNew=window.wsNew;if(typeof _wsNew==='function')window.wsNew=()=>toast('در نسخهٔ ۱۵ فقط سامانهٔ تخصصی بناگر فعال است');
+ const _persOpen=window.persOpen;if(typeof _persOpen==='function')window.persOpen=()=>toast('نسخهٔ اختصاصی کسب‌وکارهای دیگر در این نسخه حذف شده است');
+ const _heroGo=window.heroGo;
+ const heroBtn=document.querySelector('.wpe');if(heroBtn)heroBtn.remove();
+}
+
+/* ---------- نصب ---------- */
+function boot(){
+ // ثبت در منوها (reg12 خودش بخش DOM را می‌سازد)
+ try{reg12('v14','spark','بخش نسخهٔ ۱۵','پیش‌فاکتور سریع، کاتالوگ، گزارش روزانه و راهنمای صوتی','or','sys','renderTools15')}catch(e){PGN2&&(PGN2.v14='بخش نسخهٔ ۱۵')}
+ try{if(typeof HELP==='object'&&HELP&&!HELP.v14)HELP.v14=['بخش نسخهٔ ۱۵',['ابزارهای جدید: پیش‌فاکتور سریع، مدیریت کاتالوگ و ارسال خودکار، گزارش روزانه فایل‌محور، راهنمای صوتی.'],'پیش‌فاکتور سریع سه گام دارد و پس از صدور، پیام آماده در واتساپ و بله باز می‌شود. گزارش روزانه به‌صورت فایل مبادله می‌شود و پس از بارگذاری، اقدامات همکار ثبت می‌شود.','or']}catch(e){}
+ // دسترسی: بخش ۱۴ برای همهٔ کاربران مجاز
+ const _can=window.can;if(typeof _can==='function'){window.can=function(id){if(id==='v14')return true;return _can.apply(this,arguments)}}
+ // nav: دکمهٔ منو موجود است؛ رندر منوها را یک‌بار رفرش کن
+ try{nav10&&nav10()}catch(e){}
+ try{catInit&&catInit()}catch(e){}
+ stripBiz();updtChk();
+ // رندر اولیه اگر کاربر وارد شده
+ if(typeof U!=='undefined'&&U)R();
+ // بعد از هر render() رفرش بخش
+ const _render=window.render;if(typeof _render==='function'){window.render=function(){const r=_render.apply(this,arguments);try{R()}catch(e){}return r}}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+
+window.renderTools15=R;
+window.V14={wzStep1,wzList,wzNew,wzNewSave,wzPick,wzStep2,wzProd,wzNext,wzStep3,wzIssue,
+ catMng,catSave,catSendBtn,teamLink,invCopy,invFile,invWa,drepMake,drepOpen,drepImport,
+ guidePlay,guideUpload,guSave,guideToggle(){V.cfg.guideOn=V.cfg.guideOn===false?true:false;cfgSave();R();toast(V.cfg.guideOn===false?'پخش خودکار راهنما خاموش شد':'پخش خودکار راهنما روشن شد')},
+ updtDo,R,cfg:V};
+})();
+
+</script>
 </body></html>
