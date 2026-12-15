@@ -5,7 +5,7 @@
   "description": "سامانه مدیریت و اتوماسیون شرکت بناگر؛ نسخه وب پیش‌رونده (PWA)",
   "lang": "fa",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./v16.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
