@@ -1,9 +1,9 @@
 'use strict';
-const VERSION='16.0.0',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='16.1.1',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
-  "v16.html": "69edc124f04db50b409b7e1034f2699d444f7c26443ddd06f7ae834d3783298f",
+  "v16.html": "17f7cd1f5b3d75cc569dd8036e518961a0d7a92a109fc355bf5e9770e9413aa5",
   "portal16.js": "7fdf03c08d594cdafea4429ba8ed4f373e62652388e5210e140bcb973da1cac4",
-  "manifest.json": "85f0113f83929bc6979760be0284c1c633a1a0ee2c112df2de3824e5bdec3adb",
+  "manifest.json": "dc455afca2b898117f875cc5817f520027239927fb994f1be0862168ad3b2465",
   "icon.svg": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9",
   "ideas.html": "393df01855c568220c30cb2410ce398d1e3477d27bafe589b464d1f10732ffba",
   "central.js": "a5daf912155196eceef9151d906e1205cd0509d0ea19169c7b808bb0dd9e46d2"
@@ -19,6 +19,9 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   if(hex!==hash)throw Error('Incomplete release '+name);
   return [url(name),response]
  }));
+ const shell=await fetch(url('index.html'),{cache:'no-store'});
+ if(!shell.ok||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await shell.clone().arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')!=='d0b899bca064e35eaf1e861123d5b0355b6ed1a06e3aaa50fd6792bdeeb25e18')throw Error('Incomplete shell');
+ entries.push([url('index.html'),shell]);
  const cache=await caches.open(CACHE);
  for(const [key,response] of entries)await cache.put(key,response);
  await self.skipWaiting()
@@ -34,7 +37,7 @@ self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url);
  if(req.method!=='GET'||!req.url.startsWith(self.registration.scope)||u.searchParams.has('safe'))return;
  const path=u.pathname.slice(new URL(self.registration.scope).pathname.length);
- const entry=path===''&&req.mode==='navigate'&&!u.search?'v16.html':path;
+ const entry=path===''&&req.mode==='navigate'&&!u.search?'index.html':path;
  if(Object.hasOwn(FILES,entry)){
   event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(url(entry)))||fetch(req)));
   return
