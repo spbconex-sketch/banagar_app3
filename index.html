@@ -603,7 +603,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <div id="pfw"></div><div id="pfr" hidden style="margin-bottom:12px"><div class="row"><button class="s" style="flex:1" onclick="pfPrint()">🖨️ چاپ / PDF</button><button class="s" style="flex:1" onclick="pfCsv()">📊 اکسل</button><button class="s" style="flex:1" onclick="pfShare()">📤 ارسال</button></div></div>
 <div class="sh"><h2>بایگانی پیش‌فاکتورها</h2></div><div class="pn" id="pfa"></div></div>
 
-<div id="s-pr" hidden><div class="pn"><b>افزودن محصول به کتابخانه</b><label>نام محصول</label><input id="prn"><div class="g"><div><label>دسته</label><select id="prc"></select></div><div><label>واحد</label><input id="pru" placeholder="متر مربع"></div><div><label>قیمت واحد (تومان) — در پیش‌فاکتور ×۱۰ می‌شود (ریال)</label><input id="prp" type="number"></div><div><label>موجودی</label><input id="prs" type="number"></div></div><label>حد هشدار موجودی</label><input id="prm" type="number"><div class="g"><div><label>ابعاد</label><input id="prdim" placeholder="6×3"></div><div><label>متراژ هر دستگاه (m²)</label><input id="prar" type="number" step="any"></div></div><label>شرح کامل برای پیش‌فاکتور</label><textarea id="prd" rows="3"></textarea><button onclick="addPr()">ثبت محصول</button></div><div class="pn" id="prl"></div></div>
+<div id="s-pr" hidden><div class="pn" id="prl" style="max-height:38vh;overflow:auto" aria-live="polite"></div><div class="pn"><b>افزودن محصول به کتابخانه</b><label>نام محصول</label><input id="prn"><div class="g"><div><label>دسته</label><select id="prc"></select></div><div><label>واحد</label><input id="pru" placeholder="متر مربع"></div><div><label>قیمت واحد (تومان) — در پیش‌فاکتور ×۱۰ می‌شود (ریال)</label><input id="prp" type="number"></div><div><label>موجودی</label><input id="prs" type="number"></div></div><label>حد هشدار موجودی</label><input id="prm" type="number"><div class="g"><div><label>ابعاد</label><input id="prdim" placeholder="6×3"></div><div><label>متراژ هر دستگاه (m²)</label><input id="prar" type="number" step="any"></div></div><label>شرح کامل برای پیش‌فاکتور</label><textarea id="prd" rows="3"></textarea><button onclick="addPr()">ثبت محصول</button></div></div>
 <div id="s-sc" hidden><div class="pn"><b>تأمین‌کننده جدید</b><label>نام</label><input id="sun"><div class="g"><div><label>تلفن</label><input id="sup" type="tel"></div><div><label>زمان تحویل (روز)</label><input id="sud" type="number"></div></div><label>اقلام قابل تأمین</label><input id="suc"><button onclick="addSu()">ثبت تأمین‌کننده</button></div><div class="pn" id="sul"></div>
 <div class="pn"><b>سفارش خرید جدید</b><label>تأمین‌کننده</label><select id="pos"></select><label>کالا از کتابخانه (موجودی پس از تحویل افزوده می‌شود)</label><select id="pop"></select><label>یا کالای دستی</label><input id="poi"><div class="g"><div><label>مقدار</label><input id="poq" type="number" step="any"></div><div><label>مبلغ (تومان)</label><input id="poa" type="number"></div></div><label>تاریخ تحویل</label><input id="poe" readonly placeholder="انتخاب تاریخ" onclick="pick('poe')"><button onclick="addPO()">ثبت سفارش</button></div><div class="pn" id="pol"></div></div><div id="s-dw" hidden><div class="pn"><b>نقشه‌های روتین</b><p class="mu">فایل نقشه‌ها (PDF، DWG، تصویر) را یک‌بار اضافه کنید و هر بار با چند ضربه برای مشتری بفرستید.</p><label>نوع / مدل (اختیاری)</label><input id="dwt" placeholder="مثلاً کانکس ۶×۳"><input type="file" multiple onchange="dwAdd(this.files);this.value=''"></div><div class="pn"><b>ارسال برای مشتری</b><label>مشتری</label><input id="dwc" list="cnl"><label>پیام</label><textarea id="dwm" rows="2" placeholder="خالی = پیام پیش‌فرض"></textarea><div class="row"><button onclick="dwSend('files')">📤 ارسال فایل‌ها</button><button class="s" onclick="dwSend('wa')">واتساپ</button><button class="s" onclick="dwSend('mail')">ایمیل</button></div><div id="dwl"></div></div><div class="pn"><b>سابقه ارسال</b><div id="dwh"></div></div></div>
 </section>
@@ -682,7 +682,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='16.1.6';
+const APP_VERSION='16.1.7';
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
@@ -931,16 +931,37 @@ function n2w(n){n=Math.round(n);if(!n)return'صفر';const g=[];while(n>0){g.pus
 const PCAT=['بتن پیش‌ساخته','ساندویچ پنل','سازه LSF/CFS','کلبه و ویلای سوئیسی','سایر'],PFS=['صادر شده','تأیید مشتری','لغو شده'],POS=['درخواست','سفارش‌شده','در حمل','تحویل‌شده'],LH='بناگر';
 let pfd={items:[]};const tomanF=x=>nf(Math.round(x))+' تومان',keep=(id,h)=>{const v=$(id).value;$(id).innerHTML=h;$(id).value=v};
 function stab(t){
- const root=$('sales'), tabs=[...root.querySelectorAll('.tabs [data-t]')];
+ const root=$('sales'), tabs=[...root.querySelectorAll(':scope > .tabs > button[data-t]')];
  if(!tabs.some(b=>b.dataset.t===t&&$('s-'+t)))t='pf';
  for(const b of tabs){
   const active=b.dataset.t===t,panel=$('s-'+b.dataset.t);
-  if(panel)panel.hidden=!active;
+  if(panel){panel.hidden=!active;panel.style.display=active?'block':'none'}
   b.classList.toggle('on',active);
   b.setAttribute('aria-pressed',String(active));
  }
+ if(t==='pr'){
+  const panel=$('s-pr');if(panel.parentElement!==root)root.append(panel);
+  try{salesProducts167()}catch{$('prl').textContent='فهرست بارگذاری نشد. جزئیات محصول را بررسی کنید.'}
+  root.querySelector('.tabs').scrollIntoView({block:'nearest'});
+ }
+}
+function salesProducts167(){
+ const box=$('prl'),category=$('prc');
+ if(!box)return;
+ if(category&&!category.options.length)category.innerHTML=PCAT.map(c=>'<option>'+esc(c)+'</option>').join('');
+ const rows=Array.isArray(D.pr)?D.pr:[];
+ let bad=Array.isArray(D.pr)?0:1;
+ const html=rows.map((row,i)=>{
+  if(!row||typeof row!=='object'){bad++;return ''}
+  const p={...row,n:String(row.n||row.t||'محصول بدون نام'),s:Number(row.s)||0,p:Number(row.p)||0,u:String(row.u||'عدد'),c:String(row.c||'سایر')};
+  let thumb='';try{if(p.id)thumb=esc(pt(p.id)||'')}catch{}
+  try{const lo=p.m&&p.s<=p.m;return`<div class="li"><div class="row"><b>${thumb?`<img class="th" src="${thumb}" alt="">`:''}${esc(p.n)}</b><span><button class="sm s" onclick="pPr(${i})">قیمت</button> <button class="sm d" aria-label="حذف" onclick="dPr(${i})">✕</button></span></div><small>${esc(p.c)}${p.dim?' · ابعاد '+esc(fa(p.dim)):''}${p.ar?' · '+nf(p.ar)+' m²':''} · ${p.p?tomanF(p.p)+' / '+esc(p.u):'قیمت ثبت نشده'} · <span class="${lo?'low':''}">موجودی: ${nf(p.s)} ${esc(p.u)}${lo?' ⚠ کمتر از حد سفارش':''}</span>${p.d?' · '+esc(String(p.d).slice(0,70))+(p.d.length>70?'…':''):''}</small></div>`}catch{bad++;return '<div class="li">'+esc(p.n)+'</div>'}
+ }).join('');
+ box.innerHTML='<b>فهرست محصولات</b>'+(bad?'<p role="status">برخی مشخصات قابل نمایش نیست. اطلاعات اصلی حفظ شده است.</p>':'')+(html||(!bad?'<p>هنوز محصولی ثبت نشده است. اولین محصول را با فرم زیر اضافه کنید.</p>':''));
 }
 function salesRefresh(){
+ try{salesProducts167()}catch{if($('prl'))$('prl').textContent='فهرست محصولات بارگذاری نشد. دوباره تب محصولات را بزنید.'}
+
  const msg=$('salesNotice');
  msg.hidden=true;
  try{renderSales();pfStrip()}
@@ -1014,7 +1035,7 @@ keep('pos','<option value="">انتخاب تأمین‌کننده</option>'+mapR
 $('cnl').innerHTML=[...new Set([...mapRows('by',b=>b.name),...mapRows('c',c=>c.n)])].map(n=>`<option value="${esc(n)}">`).join('');if(!$('ck').innerHTML)$('ck').innerHTML=Object.entries(CT).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 const t=pfC(pfd.items,+$('pfvat').value||0);$('pfdr').innerHTML=pfd.items.map((x,i)=>`<div class="li row"><span>${esc(x.dim?fa(x.dim)+' · ':'')}${esc(String(x.n??"").slice(0,50))}${String(x.n??"").length>50?'…':''} · ${nf(x.q)} × ${RT(x.p)} ریال${x.d?' (تخفیف '+RT(x.d)+')':''}</span><button class="sm d" aria-label="حذف" onclick="pfDel(${i})">✕</button></div>`).join('')+(pfd.items.length?`<p><b>جمع با مالیات: ${RT(t.tot)} ریال</b></p>`:'<span class="mu">هنوز ردیفی اضافه نشده است.</span>');
 $('pfa').innerHTML=mapRows('pf',(f,i)=>!scO(f)?'':`<div class="li"><div class="row"><b><bdi>${esc(f.no)}</bdi> · ${esc(f.cust)}</b><span><button class="sm s" onclick="pfView(${i})">مشاهده</button> <button class="sm s" onclick="pfDup(${i})">کپی</button> <button class="sm" onclick="pfSt(${i})">${PFS[f.st]}</button> <button class="sm d" aria-label="حذف" onclick="pfRm(${i})">✕</button></span></div><small>${esc(f.date)}${f.crm?' · CRM '+esc(fa(f.crm)):''} · ${f.v===2?nf(f.tot)+' ریال':tomanF(f.tot)}</small></div>`).join('')||'<span class="mu">هنوز پیش‌فاکتوری صادر نشده است.</span>';
-$('prl').innerHTML=mapRows('pr',(p,i)=>{const lo=p.m&&p.s<=p.m;return`<div class="li"><div class="row"><b>${pt(p.id)?`<img class="th" src="${pt(p.id)}" alt="">`:''}${esc(p.n)}</b><span><button class="sm s" onclick="pPr(${i})">قیمت</button> <button class="sm d" aria-label="حذف" onclick="dPr(${i})">✕</button></span></div><small>${esc(p.c)}${p.dim?' · ابعاد '+esc(fa(p.dim)):''}${p.ar?' · '+nf(p.ar)+' m²':''} · ${p.p?tomanF(p.p)+' / '+esc(p.u):'قیمت ثبت نشده'} · <span class="${lo?'low':''}">موجودی: ${nf(p.s)} ${esc(p.u)}${lo?' ⚠ کمتر از حد سفارش':''}</span>${p.d?' · '+esc(String(p.d).slice(0,70))+(p.d.length>70?'…':''):''}</small></div>`}).join('');
+
 
 $('sul').innerHTML=mapRows('su',(s,i)=>`<div class="li"><div class="row"><b>${esc(s.n)}</b><span>${s.ph?`<a href="tel:${esc(s.ph)}"><button class="sm s" aria-label="تماس">📞</button></a> `:''}<button class="sm d" aria-label="حذف" onclick="dSu(${i})">✕</button></span></div><small>${esc(s.c||'—')}${s.l?' · زمان تحویل '+fa(s.l)+' روز':''}</small></div>`).join('')||'<span class="mu">تأمین‌کننده‌ای ثبت نشده است.</span>';
 $('pol').innerHTML=mapRows('po',(o,i)=>`<div class="li"><div class="row"><b>${esc(o.no)} · ${esc(o.it)}</b><span><button class="sm" ${o.st>=3?'disabled':''} onclick="poNext(${i})">${POS[o.st]}${o.st<3?' ←':''}</button> <button class="sm d" aria-label="حذف" onclick="poRm(${i})">✕</button></span></div><small>${esc(o.s)}${o.q?' · '+nf(o.q):''}${o.a?' · '+tomanF(o.a):''}${o.eta?' · تحویل '+jt(o.eta):''}</small></div>`).join('')||'<span class="mu">سفارشی ثبت نشده است.</span>';
@@ -2333,11 +2354,46 @@ function commit161(i){
  aicR(1);toast('ذخیره شد')
 }
 
+var voiceRun167=0,mic167=null,talk167=null;
+function stop167(){
+ voiceRun167++;const mic=mic167;mic167=null;
+ try{mic?.abort()}catch{}
+ if(talk167){talk167=null;window.speechSynthesis?.cancel()}
+ if($('voiceState167'))$('voiceState167').textContent=''
+}
+function answer167(){
+ stop167();const q=$('aiq')?.value.trim(),status=$('voiceState167');
+ if(!status||!U)return;
+ if(!q||AIC.busy){status.textContent='پرسش را وارد کنید یا پایان پاسخ قبلی را منتظر بمانید.';return}
+ const src=ret10(q),top=src[0];
+ const a=top?('نزدیک‌ترین نتیجه، '+top.st+'؛ '+top.text.slice(0,160)+(top.text.length>160?'…':'')):'نتیجه‌ای پیدا نکردم. نام پروژه یا محصول را بگویید.';
+ AIC.last={q,src,ts:Date.now(),a,err:!top};aicR(1);$('aiq').value=q;
+ const out=$('voiceState167');out.textContent=a;
+ const v=window.speechSynthesis?.getVoices().find(x=>x.localService&&/^fa/i.test(x.lang));
+ if(!v){out.textContent+=' (صدای فارسی محلی در دسترس نیست.)';return}
+ const u=new SpeechSynthesisUtterance(a);talk167=u;u.lang='fa-IR';u.voice=v;u.rate=Math.min(1.5,Math.max(.7,+D.s.sr||1.08));
+ u.onend=u.onerror=()=>{if(talk167===u)talk167=null};speechSynthesis.speak(u)
+}
+function listen167(){
+ stop167();const owner=U,run=voiceRun167,el=$('voiceState167'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){el.textContent='تشخیص صدا در این مرورگر در دسترس نیست. پرسش را تایپ کنید.';return}
+ const valid=()=>owner===U&&run===voiceRun167&&el.isConnected&&$('aic').classList.contains('on')&&!document.hidden;
+ try{
+ const r=mic167=new SR();r.lang='fa-IR';r.continuous=false;r.interimResults=true;
+ let done=false;
+ r.onresult=e=>{if(!valid()||done)return;const x=e.results[e.resultIndex];el.textContent=x[0].transcript;if(x.isFinal){done=true;$('aiq').value=x[0].transcript;answer167()}};
+ r.onerror=e=>{if(valid()){done=true;el.textContent=e.error==='not-allowed'?'دسترسی میکروفون داده نشد. پرسش را تایپ کنید.':'صدا دریافت نشد. دوباره امتحان کنید.'}};
+ r.onend=()=>{if(valid()&&!done)el.textContent='دوباره دکمهٔ پرسش صوتی را بزنید.';if(mic167===r)mic167=null};
+ r.start();el.textContent='گوش می‌دهم…'
+ }catch{el.textContent='میکروفون در دسترس نیست.'}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop167()});
+document.addEventListener('click',e=>{if((mic167||talk167)&&!e.target.closest('#quickVoice167'))stop167()},true);
 function modelLabelFa166(k){return ({openai:'چت‌جی‌پی‌تی (اوپن‌ای‌آی)',claude:'کلود (انتروپیک)',gemini:'جمینای (گوگل)',groq:'گروک (Groq)',openrouter:'اوپن‌روتر',deepseek:'دیپ‌سیک',mistral:'میسترال'})[k]||PNAME[k]}
 function aicR(f){const s=$('aic');if(!s||!U)return;if(!f&&s.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const c=getAI(),t=AIC.tab,l=AIC.last;
 const tabs=[['chat','گفت‌وگو'],['kb','دانش سازمانی'],['hist','تأییدیه‌ها'],['mdl','مدل‌ها و اتصال'],['dev151','نسخه‌ها و ایده‌ها']];
 if(U.role==='admin')tabs.unshift(['build161','ماژول‌ساز']);let b='';if(t==='build161')b=builder161();else if(t==='dev151')b=core151();else if(t==='chat')b=`<div class="ai-hero"><div class="ai-orb"></div><div><b>دستیار بناگر</b><small>جست‌وجو در اطلاعات داخلی بدون ارسال به اینترنت</small></div><button class="s" onclick="vcmd()">🎙️ فرمان صوتی</button></div>
-<div class="q15 stats15">${summary15()}</div><div class="q15">${['پروژه','محصول','اقدام','سفارش'].map(k=>`<button class="s" onclick="quick15('${k}')">${k}</button>`).join('')}</div><h4 class="mgh">⚡ دستورات سریع</h4><div class="qc10"><button onclick="go('mtc')">${ic('list')}<small>خلاصه مذاکرات</small></button><button onclick="go('mtc')">${ic('cal')}<small>ثبت جلسه</small></button><button onclick="aiQ10('این مکالمه را به اقدام تبدیل کن: ')">${ic('check')}<small>تبدیل مکالمه به اقدام</small></button></div>
+<div class="pn"><b>گفت‌وگوی سریع فارسی</b><p class="mu">یک پرسش در هر بار لمس. مرورگر ممکن است صدا را برای تبدیل به متن به سرویس گفتار بفرستد. پاسخ از اطلاعات داخلی است.</p><div class="row"><button id="quickVoice167" onclick="listen167()">🎙 پرسش صوتی</button><button class="s" onclick="stop167()">توقف</button><button class="s" onclick="answer167()">خواندن پاسخ کوتاه</button></div><p role="status" id="voiceState167"></p></div><div class="q15 stats15">${summary15()}</div><div class="q15">${['پروژه','محصول','اقدام','سفارش'].map(k=>`<button class="s" onclick="quick15('${k}')">${k}</button>`).join('')}</div><h4 class="mgh">⚡ دستورات سریع</h4><div class="qc10"><button onclick="go('mtc')">${ic('list')}<small>خلاصه مذاکرات</small></button><button onclick="go('mtc')">${ic('cal')}<small>ثبت جلسه</small></button><button onclick="aiQ10('این مکالمه را به اقدام تبدیل کن: ')">${ic('check')}<small>تبدیل مکالمه به اقدام</small></button></div>
 <div class="ck">${AIQ.map((x,i)=>`<button class="cp" onclick="aiQ10(AIQ[${i}][1])">${x[0]}</button>`).join('')}</div>
 <div class="pn"><textarea id="aiq" rows="2" placeholder="پرسش مدیریتی خود را بنویسید…" aria-label="پرسش"></textarea><div class="row"><button onclick="local15()" ${AIC.busy?'disabled':''}>جست‌وجوی داخلی</button><button class="s" onclick="if(confirm('پرسش و منابع مرتبط برای مدل آنلاین ارسال شود؟'))aiAsk()"  ${AIC.busy?'disabled':''}>${teamAccess?"مدل تیم":"مدل آنلاین"}</button><label class="sm s fl">📎 فایل<input type="file" hidden accept=".txt,.csv,.md,.json,.xlsx,.pdf,.docx,image/*" onchange="aiFile(this.files[0])"></label><button class="sm s" onclick="go('ai')">گفتگوی فرمانی قدیمی</button></div></div>
 ${l?`<div class="pn ai-a"><small>پرسش: ${esc(l.q)}</small><div class="ai-t">${esc(l.a).replace(/\n/g,'<br>')}</div><div class="srcs">${l.src.map((x,i)=>`<span class="chip ${x.st==='قطعی'?'ch-g':'ch-y'}" title="${esc(x.text)}">منبع ${fa(i+1)} · ${esc(x.src)} · ${esc(x.st)}</span>`).join('')||'<small>منبعی در سامانه پیدا نشد</small>'}</div>${l.err?'':`<div class="row"><button class="sm" onclick="aiSave('تأییدشده')">✓ تأیید و ثبت</button><button class="sm s" onclick="aiSave('پیشنهادی')">ذخیره به‌عنوان پیشنهاد</button><button class="sm s" onclick="aiTask()">→ اقدام</button></div>`}<small class="mu">خروجی هوش مصنوعی پیشنهادی است و تا تأیید مدیر قطعی نیست.</small></div>`:''}`;
