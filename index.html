@@ -687,7 +687,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='16.2.2';
+const APP_VERSION='16.2.3';
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
@@ -1756,7 +1756,7 @@ w.innerHTML=(rc.length?`<div class="lc-rec"><small>اخیراً</small>${rc.map(
 /* ---------- speed dial: draggable, fan layout ---------- */
 SDI.length=0;SDI.push(['VOICE','mic','دستور صوتی','or'],['tasks','check','اقدام جدید','gr','tt'],['meet','cal','جلسه جدید','bl','mtt'],['sales','receipt','پیش‌فاکتور','pu','pfc'],['mkt','target','سرنخ جدید','ye','mkn'],['pmx','radar','فرماندهی پروژه','ye',''],['RADIAL','grid','منوی گرد','sl',''],['HELP','help','راهنمای صفحه','pu','']);
 const SDB=56;let SDD=0;
-function sdPos(save,tmp){const s=$('sd');if(!s)return;const W=innerWidth,H=innerHeight,p=L('bn8_sd',null)||{fx:0,fy:(H-92-SDB)/(H-SDB)};let x=Math.max(6,Math.min(W-SDB-6,p.fx*(W-SDB))),y=Math.max(64,Math.min(H-SDB-6,p.fy*(H-SDB)));
+function sdPos(save,tmp){const s=$('sd');if(!s)return;const W=innerWidth,H=innerHeight,p=L('bn8_sd',null)||{fx:0,fy:(H-92-SDB)/(H-SDB)};let x=Math.max(6,Math.min(W-SDB-6,p.fx*(W-SDB))),y=Math.max(6,Math.min(H-SDB-6,p.fy*(H-SDB)));
 const vv=window.visualViewport;if(vv&&vv.height<H-120){y=Math.min(y,vv.height+vv.offsetTop-SDB-14)}
 s.style.setProperty('--px',x+'px');s.style.setProperty('--py',y+'px')}
 function sdBuild(){const l=SDI.filter(f=>['VOICE','RADIAL','HELP'].includes(f[0])||can(f[0]));$('sdl').innerHTML=l.map((f,i)=>`<button class="sdb" data-k="${SDI.indexOf(f)}" style="--k:${i}" onclick="sdGo(${SDI.indexOf(f)})"><span class="mi m-${f[3]}">${ic(f[1])}</span><span class="l">${f[2]}</span></button>`).join('');sdPos()}
@@ -1768,8 +1768,8 @@ function sdReset(){localStorage.removeItem(NSK12('bn8_sd'));sdPos();toast('دک�
 (function(){const o=document.querySelector('.sdo');if(!o)return;o.removeAttribute('onclick');o.style.touchAction='none';let st=null;
 o.addEventListener('pointerdown',e=>{const s=$('sd');st={x:e.clientX,y:e.clientY,px:parseFloat(s.style.getPropertyValue('--px'))||0,py:parseFloat(s.style.getPropertyValue('--py'))||0,m:0,t:Date.now()};try{o.setPointerCapture(e.pointerId)}catch(_){}});
 o.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!st.m&&Math.hypot(dx,dy)<8)return;if(!st.m){st.m=1;const s=$('sd');sdTog(0);s.classList.add('drag');s.classList.remove('snap');if(!L('bn8_sdh',0)){S('bn8_sdh',1)}}
-const s=$('sd'),W=innerWidth,H=innerHeight;s.style.setProperty('--px',Math.max(6,Math.min(W-SDB-6,st.px+dx))+'px');s.style.setProperty('--py',Math.max(64,Math.min(H-SDB-6,st.py+dy))+'px')});
-const end=e=>{if(!st)return;const s=$('sd');if(st.m){s.classList.remove('drag');const W=innerWidth,H=innerHeight,x=parseFloat(s.style.getPropertyValue('--px')),y=parseFloat(s.style.getPropertyValue('--py')),fx=(x+SDB/2)<W/2?0:1,fy=y/(H-SDB);S('bn8_sd',{fx,fy});s.classList.add('snap');sdPos();setTimeout(()=>s.classList.remove('snap'),420);if(navigator.vibrate)navigator.vibrate(10)}else if(e.type==='pointerup'){sdTog()}st=null};
+const s=$('sd'),W=innerWidth,H=innerHeight;s.style.setProperty('--px',Math.max(6,Math.min(W-SDB-6,st.px+dx))+'px');s.style.setProperty('--py',Math.max(6,Math.min(H-SDB-6,st.py+dy))+'px')});
+const end=e=>{if(!st)return;const s=$('sd');if(st.m){s.classList.remove('drag');const W=innerWidth,H=innerHeight,x=parseFloat(s.style.getPropertyValue('--px')),y=parseFloat(s.style.getPropertyValue('--py')),fx=x/Math.max(1,W-SDB),fy=y/Math.max(1,H-SDB);S('bn8_sd',{fx,fy});s.classList.add('snap');sdPos();setTimeout(()=>s.classList.remove('snap'),420);if(navigator.vibrate)navigator.vibrate(10)}else if(e.type==='pointerup'){sdTog()}st=null};
 o.addEventListener('pointerup',end);o.addEventListener('pointercancel',end);
 addEventListener('resize',()=>sdPos());if(window.visualViewport){visualViewport.addEventListener('resize',()=>sdPos());visualViewport.addEventListener('scroll',()=>sdPos())}
 setTimeout(()=>{if(!L('bn8_sdh',0)&&U)toast('نکته: دکمهٔ + را بکشید تا جایش عوض شود')},9000);sdPos()})();
