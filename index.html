@@ -680,7 +680,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='16.1.4';
+const APP_VERSION='16.1.5';
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
@@ -2205,30 +2205,52 @@ function kbDel(i){if(!confirm('حذف شود؟'))return;D.k10.kb.splice(i,1);sv(
 function aiModel(k,v){const c=getAI();c[k]=v;S('bn3_ai',c);toast('ذخیره شد')}
 function core151(){
  const admin=U.role==='admin';
- return `<div class="pn"><div class="row"><b>نسخهٔ فعلی <bdi>${APP_VERSION}</bdi></b>
+ return `<div class="pn" style="background:linear-gradient(125deg,#131a23,#32241a);color:white;border-top:3px solid #ff941b"><h2 style="margin-top:0">نسخه‌ها و ایده‌ها</h2><div class="row"><b>نسخهٔ فعلی <bdi>${APP_VERSION}</bdi></b>
  <button onclick="check151(this)">بررسی به‌روزرسانی</button></div>
  <p id="status151" role="status">بررسی از همین نشانی انجام می‌شود. ${admin?'بررسی خودکار هر ۳۰ دقیقه هنگام فعالیت و پس از ورود مدیر انجام می‌شود. نسخهٔ سالم پس از پشتیبان‌گیری در اجرای بعدی فعال می‌شود.':'نصب نسخهٔ تازه با مدیر است.'}</p>
- <button id="install151" hidden onclick="if(confirm('نسخهٔ جدید نصب و برنامه دوباره باز شود؟'))V14.updtDo()">نصب نسخهٔ جدید</button></div>
+ <button id="install151" hidden onclick="if(confirm('نسخهٔ جدید برای اجرای بعدی آماده شود؟'))V14.updtDo()">نصب نسخهٔ جدید</button></div>
  <div class="pn"><b>ایده یا گزارش مشکل</b>
  <label for="subject151">موضوع</label><select id="subject151"><option>پیشنهاد</option><option>مشکل فروش</option><option>صدا و هوش مصنوعی</option><option>سایر مشکلات</option></select>
  <label for="idea151">چه اتفاقی افتاد و چه انتظاری داشتید؟</label>
  <textarea id="idea151" rows="3" maxlength="800" placeholder="مثلاً در فروش، هنگام باز کردن محصولات…"></textarea>
  <button onclick="save151()">ثبت در این دستگاه</button>
  <p class="mu">ایده‌ها همراه داده‌های این فضای کاری ذخیره می‌شوند. فقط متن بازبینی‌شده را به گیت‌هاب بفرستید. گزارش‌های آن عمومی هستند.</p>
- <div id="list151">${list151()}</div></div>`
+ </div><div class="pn"><b>پیگیری ایده‌ها</b>
+ <input type="search" id="query165" aria-label="جست‌وجو در ایده‌ها" placeholder="جست‌وجوی متن، موضوع یا نسخه" oninput="refresh165()">
+ <div class="row"><select id="state165" aria-label="وضعیت" onchange="refresh165()" style="flex:1"><option value="all">همه وضعیت‌ها</option><option value="open">باز</option><option value="done">انجام‌شده</option></select>
+ <select id="priority165" aria-label="اولویت" onchange="refresh165()" style="flex:1"><option value="all">همه اولویت‌ها</option><option value="high">فوری</option><option value="normal">عادی</option></select></div>
+ <div id="list151">${list151(true)}</div></div>`
 }
-function list151(){
- return D.b.map((x,i)=>x?.t?`<div class="li"><small>${esc(x.topic||'پیشنهاد')} · ${esc(x.ver||'قبلی')} · ${x.closed?'انجام شد':'باز'}</small>
+function refresh165(){$('list151').innerHTML=list151()}
+function urgent165(i){
+ if(U?.role!=='admin'||!D.b[i])return;
+ const x=D.b[i],old=x.urgent165;x.urgent165=!old;
+ try{sv()}catch{x.urgent165=old;return toast('ذخیره نشد')}
+ refresh165()
+}
+function list151(reset=false){
+ const val=(id,f)=>reset?f:($(id)?.value||f);
+ const norm=x=>String(x).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).toLowerCase().trim();
+ const q=norm(val('query165','')),state=val('state165','all'),pr=val('priority165','all');
+ const all=D.b.map((x,i)=>({x,i})).filter(o=>o.x?.t);
+ const open=all.filter(o=>!o.x.closed);
+ const rows=all.filter(({x})=>(state==='all'||state===(x.closed?'done':'open'))&&(pr==='all'||pr===(x.urgent165?'high':'normal'))&&norm([x.t,x.topic,x.ver].join(' ')).includes(q));
+ const n=x=>x.toLocaleString('fa-IR');
+ const totals=[['باز',open.length],['فوریِ باز',open.filter(o=>o.x.urgent165).length],['انجام‌شده',all.length-open.length]];
+ const summary='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0">'+totals.map(([k,count])=>'<div style="text-align:center;background:#202632;color:white;padding:9px 2px;border-radius:12px"><b style="font-size:21px;color:#ffab47">'+n(count)+'</b><br><small>'+k+'</small></div>').join('')+'</div><small role="status">'+n(rows.length)+' مورد از '+n(all.length)+'</small>';
+ return summary+(rows.map(({x,i})=>`<div class="li" style="border-inline-start:3px solid ${x.closed?'#39ad87':x.urgent165?'#f68b28':'#888'};padding:10px">
+ <small>${esc(x.topic||'پیشنهاد')} · ${esc(x.ver||'قبلی')} · ${x.closed?'انجام شد':'باز'}${x.urgent165?' · فوری':''} ${Number.isFinite(x.ts)?' · '+new Date(x.ts).toLocaleDateString('fa-IR'):''}</small>
  <p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.t)}</p>
- <div class="row"><button class="sm s" onclick="issue151(${i})">پیش‌نویس GitHub</button>
- <button class="sm s" onclick="toggle151(${i})">${x.closed?'بازگشایی':'انجام شد'}</button></div></div>`:'').join('')||'هنوز ایده‌ای ثبت نشده است.'
+ <div class="row" style="flex-wrap:wrap">${U.role==='admin'?'<button class="sm s" onclick="urgent165('+i+')">'+(x.urgent165?'اولویت عادی':'فوری شود')+'</button>':''}
+ <button class="sm s" onclick="issue151(${i})">پیش‌نویس GitHub</button>
+ <button class="sm s" onclick="toggle151(${i})">${x.closed?'بازگشایی':'انجام شد'}</button></div></div>`).join('')||'<p>'+(all.length?'موردی با این فیلترها پیدا نشد.':'هنوز ایده‌ای ثبت نشده است.')+'</p>')
 }
 function save151(){
  const field=$('idea151'),t=field.value.trim();
  if(!t)return toast('شرح ایده را وارد کنید');
  D.b.unshift({t,topic:$('subject151').value,ver:APP_VERSION,ts:Date.now(),by:U.u});
  try{sv()}catch{D.b.shift();return toast('ذخیره نشد؛ فضای دستگاه را بررسی کنید')}
- field.value='';$('list151').innerHTML=list151();toast('ایده در دستگاه ثبت شد')
+ field.value='';$('query165').value='';$('state165').value=$('priority165').value='all';refresh165();toast('ایده در دستگاه ثبت شد')
 }
 function toggle151(i){
  const item=D.b[i];item.closed=!item.closed;
@@ -2304,7 +2326,7 @@ function commit161(i){
 }
 
 function aicR(f){const s=$('aic');if(!s||!U)return;if(!f&&s.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const c=getAI(),t=AIC.tab,l=AIC.last;
-const tabs=[['chat','گفتگو'],['kb','حافظه'],['hist','تأییدیه‌ها'],['mdl','مدل‌ها'],['dev151','ایده و به‌روزرسانی']];
+const tabs=[['chat','گفتگو'],['kb','حافظه'],['hist','تأییدیه‌ها'],['mdl','مدل‌ها'],['dev151','نسخه‌ها و ایده‌ها']];
 if(U.role==='admin')tabs.unshift(['build161','ماژول‌ساز']);let b='';if(t==='build161')b=builder161();else if(t==='dev151')b=core151();else if(t==='chat')b=`<div class="ai-hero"><div class="ai-orb"></div><div><b>دستیار بناگر</b><small>جست‌وجو در اطلاعات داخلی بدون ارسال به اینترنت</small></div><button class="s" onclick="vcmd()">🎙️ فرمان صوتی</button></div>
 <div class="q15 stats15">${summary15()}</div><div class="q15">${['پروژه','محصول','اقدام','سفارش'].map(k=>`<button class="s" onclick="quick15('${k}')">${k}</button>`).join('')}</div><h4 class="mgh">⚡ دستورات سریع</h4><div class="qc10"><button onclick="go('mtc')">${ic('list')}<small>خلاصه مذاکرات</small></button><button onclick="go('mtc')">${ic('cal')}<small>ثبت جلسه</small></button><button onclick="aiQ10('این مکالمه را به اقدام تبدیل کن: ')">${ic('check')}<small>تبدیل مکالمه به اقدام</small></button></div>
 <div class="ck">${AIQ.map((x,i)=>`<button class="cp" onclick="aiQ10(AIQ[${i}][1])">${x[0]}</button>`).join('')}</div>
