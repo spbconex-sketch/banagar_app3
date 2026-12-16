@@ -4,7 +4,7 @@ import {timingSafeEqual} from 'node:crypto';
 
 const assets = new Map(Object.entries({
  'v16.html':'text/html; charset=utf-8','portal16.js':'text/javascript','central.js':'text/javascript','ideas.html':'text/html; charset=utf-8',
- 'index.html':'text/html; charset=utf-8','manifest.json':'application/manifest+json',
+ 'realtime-client.mjs':'text/javascript','index.html':'text/html; charset=utf-8','manifest.json':'application/manifest+json',
  'sw.js':'text/javascript','sale-config.json':'application/json','version.json':'application/json',
  'icon.svg':'image/svg+xml','icon-192.png':'image/png','icon-512.png':'image/png'
 }));
@@ -20,11 +20,11 @@ createServer(async(req,res)=>{
    const content=await readFile(new URL(path,import.meta.url));
    return res.writeHead(200,{'Content-Type':assets.get(path),'Cache-Control':'no-cache'}).end(content);
   }
-  if(!['api/assistant','api/speech'].includes(path)||req.method!=='POST')return send(404);
+  if(!['api/assistant','api/speech','api/realtime/call'].includes(path)||req.method!=='POST')return send(404);
   if(!key||!token||token.length<32||key===token||!modelPattern.test(model))return send(503);
   const got=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Bearer '+token);
   if(got.length!==expected.length||!timingSafeEqual(got,expected))return send(401);
-  if(req.headers['content-type']!=='application/json')return send(415);
+  if(req.headers['content-type']!==(path==='api/realtime/call'?'application/sdp':'application/json'))return send(415);
   if(Date.now()>reset){reset=Date.now()+60000;count=0}
   if(++count>20)return send(429);
   let length=0,chunks=[];
@@ -32,6 +32,16 @@ createServer(async(req,res)=>{
    length+=chunk.length;
    if(length>64000)return send(413);
    chunks.push(chunk);
+  }
+  if(path==='api/realtime/call'){
+   const sdp=Buffer.concat(chunks).toString();
+   if(!sdp.startsWith('v=0'))return send(400);
+   const form=new FormData();
+   form.set('sdp',sdp);
+   form.set('session',JSON.stringify({type:'realtime',model:process.env.OPENAI_REALTIME_MODEL||'gpt-realtime',instructions:'به فارسی طبیعی، کوتاه و روان پاسخ بده. ادعای اجرای عملیات انجام نشده نکن.',audio:{output:{voice:'marin'}}}));
+   const r=await fetch('https://api.openai.com/v1/realtime/calls',{method:'POST',headers:{Authorization:'Bearer '+key},body:form,signal:AbortSignal.timeout(25000),redirect:'error'});
+   if(!r.ok)return send(r.status===429?429:502);
+   return res.writeHead(200,{'Content-Type':'application/sdp','Cache-Control':'no-store'}).end(await r.text());
   }
   let data;
   try{data=JSON.parse(Buffer.concat(chunks).toString())}catch{return send(400)}
