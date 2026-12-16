@@ -687,7 +687,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='16.1.8';
+const APP_VERSION='16.1.9';
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
@@ -2363,7 +2363,7 @@ var voiceRun167=0,mic167=null,talk167=null;
 function stop167(){
  voiceRun167++;const mic=mic167;mic167=null;
  try{mic?.abort()}catch{}
- if(talk167){talk167=null;window.speechSynthesis?.cancel()}
+ if(talk167){const t=talk167;talk167=null;t.cancel?.()}
  if($('voiceState167'))$('voiceState167').textContent=''
 }
 function answer167(){
@@ -2373,11 +2373,52 @@ function answer167(){
  const src=ret10(q),top=src[0];
  const a=top?('نزدیک‌ترین نتیجه، '+top.st+'؛ '+top.text.slice(0,160)+(top.text.length>160?'…':'')):'نتیجه‌ای پیدا نکردم. نام پروژه یا محصول را بگویید.';
  AIC.last={q,src,ts:Date.now(),a,err:!top};aicR(1);$('aiq').value=q;
- const out=$('voiceState167');out.textContent=a;
- const v=window.speechSynthesis?.getVoices().find(x=>x.localService&&/^fa/i.test(x.lang));
- if(!v){out.textContent+=' (صدای فارسی محلی در دسترس نیست.)';return}
- const u=new SpeechSynthesisUtterance(a);talk167=u;u.lang='fa-IR';u.voice=v;u.rate=Math.min(1.5,Math.max(.7,+D.s.sr||1.08));
- u.onend=u.onerror=()=>{if(talk167===u)talk167=null};speechSynthesis.speak(u)
+ if(top)read169();else $('voiceState167').textContent=a
+}
+async function read169(engine='device'){
+ stop167();
+ const run=voiceRun167,owner=U,item=AIC.last,out=$('voiceState167');
+ if(!owner||!item||item.err||AIC.busy||!out)return;
+ const valid=()=>run===voiceRun167&&owner===U&&item===AIC.last&&!document.hidden&&out.isConnected&&$('aic').classList.contains('on');
+ if(!valid())return;
+ const parts=(String(item.a).replace(/\s+/g,' ').match(/.{1,295}(?:\s|$)|.{1,295}/gu)||[]).map(t=>spk(t)).filter(Boolean);
+ if(!parts.length){out.textContent='متن قابل خواندن نیست.';return}
+ if(engine!=='device'&&!confirm('متن پاسخ برای تولید صدا به '+(engine==='team'?'سرویس تیم (OpenAI)':engine)+' فرستاده شود؟ ممکن است هزینه داشته باشد.'))return;
+ const task=talk167={};let fallback=false;
+ try{
+ for(const part of parts){
+ if(!valid())return;
+ if(engine!=='device'){
+ out.textContent='در حال آماده‌سازی صدای انتخابی…';
+ try{
+ const blob=await ttsBlob(part,engine);
+ if(!valid())return;
+ const url=URL.createObjectURL(blob);
+ try{await new Promise((ok,fail)=>{
+ const audio=new Audio(url);task.cancel=()=>{audio.pause();ok()};
+ audio.onended=ok;audio.onerror=fail;out.textContent='در حال پخش پاسخ…';audio.play().catch(fail)
+ })}finally{URL.revokeObjectURL(url)}
+ continue
+ }catch{if(!valid())return;engine='device';fallback=true}
+ }
+ const v=window.speechSynthesis?.getVoices().find(x=>x.localService&&(/^fa/i.test(x.lang)||/persian|farsi|فارسی/i.test(x.name)));
+ if(!v){out.textContent=(fallback?'صدای انتخابی در دسترس نیست. ':'')+'صدای فارسی آفلاین گوشی را نصب کنید یا از صداگذار استفاده کنید.';return}
+ out.textContent=fallback?'پخش جایگزین با صدای گوشی…':'در حال خواندن با صدای داخلی گوشی…';
+ await new Promise((ok,fail)=>{
+ const u=new SpeechSynthesisUtterance(part);u.lang='fa-IR';u.voice=v;u.rate=Math.min(1.5,Math.max(.7,+D.s.sr||1.08));
+ u.pitch=D.s.vg==='m'?.75:1.05;u.onend=ok;u.onerror=fail;task.cancel=()=>{speechSynthesis.cancel();ok()};speechSynthesis.speak(u)
+ })
+ }
+ if(valid())out.textContent='پخش پاسخ تمام شد.'
+ }catch{if(valid())out.textContent='پخش ممکن نشد. دکمهٔ خواندن پاسخ را دوباره بزنید.'}
+ finally{if(talk167===task)talk167=null}
+}
+async function askVoice169(){
+ const owner=U,run=voiceRun167,q=$('aiq').value.trim();
+ if(!q||AIC.busy)return toast('پرسش را وارد کنید و منتظر پایان پاسخ قبلی بمانید.');
+ if(!confirm('پرسش و منابع مرتبط برای مدل آنلاین ارسال و پاسخ با صدای داخلی گوشی خوانده شود؟'))return;
+ await aiAsk(q);
+ if(owner===U&&run===voiceRun167&&AIC.last?.q===q&&!AIC.last.err)await read169()
 }
 function listen167(){
  stop167();const owner=U,run=voiceRun167,el=$('voiceState167'),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2398,10 +2439,10 @@ function modelLabelFa166(k){return ({openai:'چت‌جی‌پی‌تی (اوپن
 function aicR(f){const s=$('aic');if(!s||!U)return;if(!f&&s.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const c=getAI(),t=AIC.tab,l=AIC.last;
 const tabs=[['chat','گفت‌وگو'],['kb','دانش سازمانی'],['hist','تأییدیه‌ها'],['mdl','مدل‌ها و اتصال'],['dev151','نسخه‌ها و ایده‌ها']];
 if(U.role==='admin')tabs.unshift(['build161','ماژول‌ساز']);let b='';if(t==='build161')b=builder161();else if(t==='dev151')b=core151();else if(t==='chat')b=`<div class="ai-hero"><div class="ai-orb"></div><div><b>دستیار بناگر</b><small>جست‌وجو در اطلاعات داخلی بدون ارسال به اینترنت</small></div><button class="s" onclick="vcmd()">🎙️ فرمان صوتی</button></div>
-<div class="pn"><b>گفت‌وگوی سریع فارسی</b><p class="mu">یک پرسش در هر بار لمس. مرورگر ممکن است صدا را برای تبدیل به متن به سرویس گفتار بفرستد. پاسخ از اطلاعات داخلی است.</p><div class="row"><button id="quickVoice167" onclick="listen167()">🎙 پرسش صوتی</button><button class="s" onclick="stop167()">توقف</button><button class="s" onclick="answer167()">خواندن پاسخ کوتاه</button></div><p role="status" id="voiceState167"></p></div><div class="q15 stats15">${summary15()}</div><div class="q15">${['پروژه','محصول','اقدام','سفارش'].map(k=>`<button class="s" onclick="quick15('${k}')">${k}</button>`).join('')}</div><h4 class="mgh">⚡ دستورات سریع</h4><div class="qc10"><button onclick="go('mtc')">${ic('list')}<small>خلاصه مذاکرات</small></button><button onclick="go('mtc')">${ic('cal')}<small>ثبت جلسه</small></button><button onclick="aiQ10('این مکالمه را به اقدام تبدیل کن: ')">${ic('check')}<small>تبدیل مکالمه به اقدام</small></button></div>
+<div class="pn"><b>گفت‌وگوی سریع فارسی</b><p class="mu">یک پرسش در هر بار لمس. مرورگر ممکن است صدا را برای تبدیل به متن به سرویس گفتار بفرستد. پاسخ از اطلاعات داخلی است.</p><div class="row"><button id="quickVoice167" onclick="listen167()">🎙 پرسش صوتی</button><button class="s" onclick="stop167()">توقف</button><button class="s" onclick="answer167()">خواندن پاسخ کوتاه</button><button onclick="askVoice169()">پاسخ صوتی هوش مصنوعی</button></div><p role="status" id="voiceState167"></p></div><div class="q15 stats15">${summary15()}</div><div class="q15">${['پروژه','محصول','اقدام','سفارش'].map(k=>`<button class="s" onclick="quick15('${k}')">${k}</button>`).join('')}</div><h4 class="mgh">⚡ دستورات سریع</h4><div class="qc10"><button onclick="go('mtc')">${ic('list')}<small>خلاصه مذاکرات</small></button><button onclick="go('mtc')">${ic('cal')}<small>ثبت جلسه</small></button><button onclick="aiQ10('این مکالمه را به اقدام تبدیل کن: ')">${ic('check')}<small>تبدیل مکالمه به اقدام</small></button></div>
 <div class="ck">${AIQ.map((x,i)=>`<button class="cp" onclick="aiQ10(AIQ[${i}][1])">${x[0]}</button>`).join('')}</div>
 <div class="pn"><textarea id="aiq" rows="2" placeholder="پرسش مدیریتی خود را بنویسید…" aria-label="پرسش"></textarea><div class="row"><button onclick="local15()" ${AIC.busy?'disabled':''}>جست‌وجوی داخلی</button><button class="s" onclick="if(confirm('پرسش و منابع مرتبط برای مدل آنلاین ارسال شود؟'))aiAsk()"  ${AIC.busy?'disabled':''}>${teamAccess?"مدل تیم":"مدل آنلاین"}</button><label class="sm s fl">📎 فایل<input type="file" hidden accept=".txt,.csv,.md,.json,.xlsx,.pdf,.docx,image/*" onchange="aiFile(this.files[0])"></label><button class="sm s" onclick="go('ai')">گفتگوی فرمانی قدیمی</button></div></div>
-${l?`<div class="pn ai-a"><small>پرسش: ${esc(l.q)}</small><div class="ai-t">${esc(l.a).replace(/\n/g,'<br>')}</div><div class="srcs">${l.src.map((x,i)=>`<span class="chip ${x.st==='قطعی'?'ch-g':'ch-y'}" title="${esc(x.text)}">منبع ${fa(i+1)} · ${esc(x.src)} · ${esc(x.st)}</span>`).join('')||'<small>منبعی در سامانه پیدا نشد</small>'}</div>${l.err?'':`<div class="row"><button class="sm" onclick="aiSave('تأییدشده')">✓ تأیید و ثبت</button><button class="sm s" onclick="aiSave('پیشنهادی')">ذخیره به‌عنوان پیشنهاد</button><button class="sm s" onclick="aiTask()">→ اقدام</button></div>`}<small class="mu">خروجی هوش مصنوعی پیشنهادی است و تا تأیید مدیر قطعی نیست.</small></div>`:''}`;
+${l?`<div class="pn ai-a">${!l.err&&!AIC.busy?`<div class="row"><button onclick="read169()">🔊 خواندن پاسخ</button>${D.s.te&&D.s.te!=='device'?'<button class="s" onclick="read169(D.s.te)">پخش با صدای صداگذار</button>':''}<button class="s" onclick="stop167()">توقف</button></div>`:''}<small>پرسش: ${esc(l.q)}</small><div class="ai-t">${esc(l.a).replace(/\n/g,'<br>')}</div><div class="srcs">${l.src.map((x,i)=>`<span class="chip ${x.st==='قطعی'?'ch-g':'ch-y'}" title="${esc(x.text)}">منبع ${fa(i+1)} · ${esc(x.src)} · ${esc(x.st)}</span>`).join('')||'<small>منبعی در سامانه پیدا نشد</small>'}</div>${l.err?'':`<div class="row"><button class="sm" onclick="aiSave('تأییدشده')">✓ تأیید و ثبت</button><button class="sm s" onclick="aiSave('پیشنهادی')">ذخیره به‌عنوان پیشنهاد</button><button class="sm s" onclick="aiTask()">→ اقدام</button></div>`}<small class="mu">خروجی هوش مصنوعی پیشنهادی است و تا تأیید مدیر قطعی نیست.</small></div>`:''}`;
 else if(t==='kb')b=`<div class="pn"><b>افزودن اطلاعات</b><div class="g2"><select id="kbg"><option>هویت</option><option>محصول و خدمت</option><option>بازار هدف</option><option>مشتری</option><option>قرارداد</option><option>تأمین‌کننده</option><option>فرایند</option><option>شاخص عملکرد</option></select><select id="kbs"><option>قطعی</option><option>پیشنهادی</option><option>نیازمند تأیید</option></select></div><input id="kbt" placeholder="عنوان"><textarea id="kbv" rows="2" placeholder="مقدار / توضیح (قیمت و ظرفیت را فقط با سند ثبت کنید)"></textarea><button onclick="kbAdd()">افزودن</button></div>
 ${D.k10.kb.map((k,i)=>`<div class="kb10"><div><small>${esc(k.g)}</small><b>${esc(k.t)}</b><span>${esc(k.v)}</span></div><select aria-label="وضعیت" onchange="kbSt(${i},this.value)">${['قطعی','پیشنهادی','نیازمند تأیید'].map(x=>`<option ${k.st===x?'selected':''}>${x}</option>`).join('')}</select><button class="sm s d" aria-label="حذف" onclick="kbDel(${i})">✕</button></div>`).join('')}`;
 else if(t==='hist')b=D.k10.ai.hist.map(h=>`<div class="pn"><span class="chip ${h.st==='تأییدشده'?'ch-g':'ch-y'}">${h.st}</span> <small>${new Date(h.ts).toLocaleString('fa-IR')}</small><b>${esc(h.q)}</b><div class="ai-t">${esc(h.a).replace(/\n/g,'<br>')}</div><small class="mu">منابع: ${esc(h.src.join(' ، ')||'—')}</small></div>`).join('')||'<p class="mu">هنوز پیشنهادی ذخیره نشده است.</p>';

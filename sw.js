@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='16.1.8',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='16.1.9',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
   "v16.html": "17f7cd1f5b3d75cc569dd8036e518961a0d7a92a109fc355bf5e9770e9413aa5",
   "portal16.js": "7fdf03c08d594cdafea4429ba8ed4f373e62652388e5210e140bcb973da1cac4",
@@ -20,7 +20,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   return [url(name),response]
  }));
  const shell=await fetch(url('index.html'),{cache:'no-store'});
- if(!shell.ok||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await shell.clone().arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')!=='1b8c929a4fd0ffca9c90d8fc93d43425d33fcfcccb78f7cdad48eba329cea81c')throw Error('Incomplete shell');
+ if(!shell.ok||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await shell.clone().arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')!=='2600240a43bf4a96775cbb9c3af2322a5708d43d558e6c584a2be3c74af6f2e0')throw Error('Incomplete shell');
  entries.push([url('index.html'),shell]);
  const cache=await caches.open(CACHE);
  for(const [key,response] of entries)await cache.put(key,response);
