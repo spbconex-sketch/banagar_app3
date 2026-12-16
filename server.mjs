@@ -56,4 +56,4 @@ createServer(async(req,res)=>{
   const answer=result.output?.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n');
   return answer?send(200,{answer,model:selected}):send(502);
  }catch(e){return send(e.code==='ENOENT'?404:e.name==='TimeoutError'?504:502)}
-}).listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1');
+}).listen(Number(process.env.PORT||3000),process.env.HOST||'0.0.0.0');
