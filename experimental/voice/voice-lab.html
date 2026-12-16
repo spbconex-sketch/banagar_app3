@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آزمایش صداگذار بناگر</title>
+<style>body{font:16px system-ui;background:#101827;color:#fff;max-width:650px;margin:auto;padding:22px}button,select,textarea,input{font:inherit;padding:12px;border-radius:10px;margin:7px 0}textarea{width:95%;min-height:100px}button{cursor:pointer}section{background:#243044;padding:18px;border-radius:14px;margin:12px 0}a{color:#9bd4ff}</style>
+<h1>صداگذار آزمایشی بناگر</h1><p>این صفحه مستقل است و هنوز به ماژول‌های اصلی بناگر متصل نیست.</p>
+<section><label for="engine">موتور صوتی</label><select id="engine"><option value="device">صدای دستگاه</option><option value="zombie">Zombie AI (دستی)</option><option value="server">سرور بناگر (هنوز متصل نیست)</option></select>
+<textarea id="message" aria-label="متن فارسی">سلام، به دستیار بناگر خوش آمدید.</textarea>
+<div><button id="speak">پخش متن</button><button id="stop">توقف</button></div><p id="status" role="status"></p></section>
+<section><h2>فایل صوتی خارجی</h2><p>در سایت Zombie AI صدا را بسازید و فایل مجاز خروجی را در اینجا انتخاب کنید.</p><a href="https://zombieai.ir" target="_blank" rel="noopener noreferrer">باز کردن Zombie AI</a><p><input type="file" id="audiofile" accept="audio/*" aria-label="انتخاب فایل صوتی"></p><audio id="player" controls></audio></section>
+<script>
+const $=id=>document.getElementById(id), synth=window.speechSynthesis;
+$('speak').onclick=()=>{const engine=$('engine').value;if(engine==='zombie'){$('status').textContent='برای ساخت صدا سایت Zombie AI را باز کنید و فایل را وارد کنید.';return}if(engine==='server'){$('status').textContent='اتصال سرور هنوز پیکربندی نشده است.';return}if(!synth){$('status').textContent='مرورگر از گفتار دستگاه پشتیبانی نمی‌کند.';return}synth.cancel();const u=new SpeechSynthesisUtterance($('message').value);u.lang='fa-IR';u.rate=1;u.onstart=()=>$('status').textContent='در حال پخش';u.onend=()=>$('status').textContent='پخش تمام شد';u.onerror=()=>$('status').textContent='صدای فارسی در این دستگاه در دسترس نیست یا خطای پخش رخ داد';synth.speak(u)};
+$('stop').onclick=()=>{synth?.cancel();$('player').pause();$('status').textContent='متوقف شد'};
+let objectUrl; $('audiofile').onchange=()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);const f=$('audiofile').files?.[0];if(!f)return;if(!f.type.startsWith('audio/')){$('status').textContent='فایل صوتی معتبر انتخاب کنید';return}objectUrl=URL.createObjectURL(f);$('player').src=objectUrl;$('status').textContent='فایل برای پخش محلی آماده است؛ آپلود به سرور انجام نمی‌شود.'};
+</script></html>
