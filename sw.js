@@ -20,7 +20,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   return [url(name),response]
  }));
  const shell=await fetch(url('index.html'),{cache:'no-store'});
- if(!shell.ok||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await shell.clone().arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')!=='d0b899bca064e35eaf1e861123d5b0355b6ed1a06e3aaa50fd6792bdeeb25e18')throw Error('Incomplete shell');
+ if(!shell.ok||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await shell.clone().arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')!=='e878f4134af3e719840533dab3feccca957a92579eb496066a3f1ac2f206af28')throw Error('Incomplete shell');
  entries.push([url('index.html'),shell]);
  const cache=await caches.open(CACHE);
  for(const [key,response] of entries)await cache.put(key,response);
