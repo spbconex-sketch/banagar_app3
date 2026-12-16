@@ -20,7 +20,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   return [url(name),response]
  }));
  const shell=await fetch(url('index.html'),{cache:'no-store'});
- if(!shell.ok||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await shell.clone().arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')!=='e878f4134af3e719840533dab3feccca957a92579eb496066a3f1ac2f206af28')throw Error('Incomplete shell');
+ if(!shell.ok||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await shell.clone().arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')!=='0d99634361978e0ed1acbd25ff4ea1ef472a801b0d8e64247b6b192c8dff8548')throw Error('Incomplete shell');
  entries.push([url('index.html'),shell]);
  const cache=await caches.open(CACHE);
  for(const [key,response] of entries)await cache.put(key,response);
@@ -48,7 +48,10 @@ self.addEventListener('fetch',event=>{
   if(path==='index.html'||!path){
    const ota=await caches.open('banagar-ota');
    const local=await ota.match(key);
-   if(local)return local
+   const v=local?.headers.get('X-Banagar-Version');
+   if(v&&/^\d+\.\d+\.\d+$/.test(v)&&v.localeCompare(VERSION,'en',{numeric:true})>0)return local
+   const installed=await (await caches.open(CACHE)).match(key);
+   if(installed)return installed
   }
   const cache=await caches.open('banagar-app-'+self.registration.scope);
   try{
