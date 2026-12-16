@@ -687,7 +687,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='16.1.9';
+const APP_VERSION='16.2.0';
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
@@ -1433,7 +1433,7 @@ async function vcmd(){
  }catch(e){if(epoch===bnVoiceEpoch17)msg('خطا: '+e.message,'a',true)}
  finally{if(epoch===bnVoiceEpoch17){VB=0;if(b)b.textContent='🎤'}}
 }
-async function vproc(t){if(CANCEL.test(t)){await vsay('لغو شد.');return}let r;try{r=hasAI()?await llm(t):nlu(t)}catch(e){r=nlu(t)}
+async function vproc(t){const clean=t.trim().replace(/^بناگر[،\s]+/,'').replace(/[؟?!،.]/g,'').trim();let basic='';if(/^(سلام|درود|سلام بناگر)$/.test(clean))basic='سلام، من دستیار بناگر هستم. چه کاری انجام بدهم؟';else if(/^(ساعت چنده|ساعت چند است|الان ساعت چنده|ساعت چند)$/.test(clean))basic='ساعت '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});if(basic){msg(basic,'a',true);await vsay(basic);return}if(CANCEL.test(t)){await vsay('لغو شد.');return}let r;try{r=hasAI()?await llm(t):nlu(t)}catch(e){r=nlu(t)}
 const acts=r.actions||[];if(!acts.length){const x=r.reply||'متوجه نشدم.';msg(x,'a',true);await vsay(x);return}
 const outs=[];for(const a of acts){if(await vfill(a)===false){outs.push('لغو شد');continue}const o=await run(a);if(o){outs.push(o);msg(o,'a',true)}}
 if(r.reply){outs.push(r.reply);msg(r.reply,'a',true)}CH.push({u:t,a:outs.join(' | ').slice(0,300)});sv();render();await vsay(outs.join('. ')||'انجام شد.')}
@@ -3303,5 +3303,8 @@ window.V14={wzStep1,wzList,wzNew,wzNewSave,wzPick,wzStep2,wzProd,wzNext,wzStep3,
  updtDo,updtChk,R,cfg:V};
 })();
 
+</script>
+<script>
+(()=>{const b=document.createElement('button');b.id='bnFloat162';b.type='button';b.textContent='🎙 بناگر';b.setAttribute('aria-label','شروع یا توقف فرمان صوتی بناگر');b.style.cssText='position:fixed;bottom:calc(88px + env(safe-area-inset-bottom,0px));left:16px;z-index:900;border-radius:28px;padding:12px 16px;background:#b45309;color:white;box-shadow:0 4px 16px #0005;display:none';document.body.append(b);const sync=()=>{try{b.style.display=typeof U!=='undefined'&&U&&typeof vcmd==='function'?'block':'none';b.textContent=typeof VB!=='undefined'&&VB?'⏹ توقف':'🎙 بناگر'}catch{b.style.display='none'}};b.onclick=()=>{if(typeof U!=='undefined'&&U&&typeof vcmd==='function')vcmd();sync()};setInterval(sync,500);sync()})();
 </script>
 </body></html>
