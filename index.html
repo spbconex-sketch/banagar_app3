@@ -1418,8 +1418,21 @@ const heard=()=>new Promise(ok=>{let t='';if(!listenOnce(x=>t=x,()=>ok(t)))ok(''
 async function vask(q,n=2){for(let i=0;i<n;i++){await vsay(i?'دوباره بفرمایید.':q);const a=await heard();if(a)return dg(a.trim())}return''}
 function dayOf(x){const d=dueOf(x);if(d)return d;const W=[['یک‌شنبه',0],['یکشنبه',0],['دوشنبه',1],['سه‌شنبه',2],['سه شنبه',2],['چهارشنبه',3],['پنج‌شنبه',4],['پنجشنبه',4],['جمعه',5],['شنبه',6]],w=W.find(k=>x.includes(k[0]));if(w){const n=new Date(),dl=(w[1]-n.getDay()+7)%7||7;n.setDate(n.getDate()+dl);return n.toLocaleDateString('en-CA')}return''}
 function mic(){vcmd()}
-async function vcmd(){if(VB){VB=0;try{RC&&RC.abort()}catch(e){}return}VB=1;const b=$('mc');if(b)b.textContent='🎙️';
-try{await vsay('بله قربان');const raw=await heard();if(!raw){await vsay('صدایی نشنیدم. دوباره دکمه را بزنید.');return}msg(raw,'u');await vproc(raw)}catch(e){msg('خطا: '+e.message,'a',true)}finally{VB=0;if(b)b.textContent='🎤'}}
+let bnVoiceEpoch17=0;
+async function vcmd(){
+ if(VB){++bnVoiceEpoch17;VB=0;try{RC&&RC.abort();window.speechSynthesis?.cancel()}catch(e){}const b=$('mc');if(b)b.textContent='🎤';return}
+ if(!U)return;
+ const epoch=++bnVoiceEpoch17;const user=U.u;VB=1;const b=$('mc');if(b)b.textContent='🎙️';
+ try{
+ while(VB&&epoch===bnVoiceEpoch17&&U&&U.u===user){
+ const raw=await heard();
+ if(!VB||epoch!==bnVoiceEpoch17||!U||U.u!==user)break;
+ if(!raw||/^(پایان مکالمه|توقف|خداحافظ|لغو)$/.test(raw.trim()))break;
+ msg(raw,'u');await vproc(raw);
+ }
+ }catch(e){if(epoch===bnVoiceEpoch17)msg('خطا: '+e.message,'a',true)}
+ finally{if(epoch===bnVoiceEpoch17){VB=0;if(b)b.textContent='🎤'}}
+}
 async function vproc(t){if(CANCEL.test(t)){await vsay('لغو شد.');return}let r;try{r=hasAI()?await llm(t):nlu(t)}catch(e){r=nlu(t)}
 const acts=r.actions||[];if(!acts.length){const x=r.reply||'متوجه نشدم.';msg(x,'a',true);await vsay(x);return}
 const outs=[];for(const a of acts){if(await vfill(a)===false){outs.push('لغو شد');continue}const o=await run(a);if(o){outs.push(o);msg(o,'a',true)}}
