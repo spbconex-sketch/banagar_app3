@@ -6,6 +6,7 @@ const assets = new Map(Object.entries({
  'v16.html':'text/html; charset=utf-8','portal16.js':'text/javascript','central.js':'text/javascript','ideas.html':'text/html; charset=utf-8',
  'index.html':'text/html; charset=utf-8','manifest.json':'application/manifest+json',
  'sw.js':'text/javascript','sale-config.json':'application/json','version.json':'application/json',
+ 'experimental/voice/voice-lab.html':'text/html; charset=utf-8',
  'icon.svg':'image/svg+xml','icon-192.png':'image/png','icon-512.png':'image/png'
 }));
 const {OPENAI_API_KEY:key,BANAGAR_TEAM_TOKEN:token,OPENAI_MODEL:model='gpt-4.1-mini'}=process.env;
