@@ -6,7 +6,7 @@ on:
       - 'android-voice/**'
       - '.github/workflows/android-voice.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -25,6 +25,14 @@ jobs:
       - run: gradle -p android-voice :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Banagar-16.2.6-Voice-Test
+          name: Banagar-17.1-Voice-Test
           path: android-voice/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish test APK
+        if: github.ref == 'refs/heads/voice-piper-17.1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android-voice/app/build/outputs/apk/debug/app-debug.apk Banagar-17.1-test.apk
+          gh release view voice-17.1-test >/dev/null 2>&1 || gh release create voice-17.1-test --target "$GITHUB_SHA" --title "Banagar 17.1 voice test" --notes "Android TTS test only; Amir Piper runtime not included." --prerelease
+          gh release upload voice-17.1-test Banagar-17.1-test.apk --clobber
