@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'android-voice/**'
+      - 'tools/amir_release_gate.py'
+      - 'docs/amir-memory.md'
       - '.github/workflows/android-voice.yml'
 permissions:
   contents: read
