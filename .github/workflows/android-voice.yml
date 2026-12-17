@@ -45,20 +45,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android-voice/app/build/outputs/apk/debug/app-debug.apk Banagar-17.2-amir-test.apk
-          gh release view voice-17.1-test >/dev/null 2>&1 || gh release create voice-17.1-test --target "$GITHUB_SHA" --title "Banagar 17.1 voice test" --notes "Android TTS test only; Amir Piper runtime not included." --prerelease
-          gh release upload voice-17.1-test Banagar-17.2-amir-test.apk --clobber
-      - name: Assemble Amir model data bundle
-        if: github.ref == 'refs/heads/voice-piper-17.1'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p amir-pack
-          base=https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models
-          curl --fail --location --retry 3 "$base/vits-piper-fa_IR-amir-medium.tar.bz2" -o amir-pack/model.tar.bz2
-          curl --fail --location --retry 3 "$base/espeak-ng-data.tar.bz2" -o amir-pack/espeak-ng-data.tar.bz2
-          tar -tjf amir-pack/model.tar.bz2 >/dev/null
-          tar -tjf amir-pack/espeak-ng-data.tar.bz2 >/dev/null
-          printf '%s\n' '{"model":"fa_IR-amir-medium","runtime":"sherpa-onnx","runtimeIncluded":false,"status":"data-only"}' > amir-pack/manifest.json
-          (cd amir-pack && sha256sum model.tar.bz2 espeak-ng-data.tar.bz2 > SHA256SUMS)
-          zip -r Banagar-Amir-data.zip amir-pack
-          gh release upload voice-17.1-test Banagar-Amir-data.zip --clobber
+          gh release view voice-17.2-amir-test >/dev/null 2>&1 || gh release create voice-17.2-amir-test --target "$GITHUB_SHA" --title "Banagar 17.2 Amir integrated test" --notes "Bundled Amir runtime candidate; device playback not yet verified." --prerelease
+          gh release upload voice-17.2-amir-test Banagar-17.2-amir-test.apk --clobber
