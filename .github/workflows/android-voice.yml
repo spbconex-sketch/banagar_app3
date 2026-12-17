@@ -22,10 +22,21 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Prepare native Amir runtime and assets
+        run: |
+          mkdir -p android-voice/app/libs android-voice/app/src/main/assets/amir /tmp/amir
+          curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.14/sherpa-onnx-1.12.14.aar -o android-voice/app/libs/sherpa.aar
+          curl -fL --retry 3 https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-fa_IR-amir-medium.tar.bz2 | tar -xj -C /tmp/amir
+          d=android-voice/app/src/main/assets/amir
+          cp "$(find /tmp/amir -name '*.onnx' | head -1)" "$d/model.onnx"
+          cp "$(find /tmp/amir -name tokens.txt | head -1)" "$d/tokens.txt"
+          e="$(find /tmp/amir -type d -name espeak-ng-data | head -1)"
+          if [ -n "$e" ]; then cp -r "$e" "$d/"; else curl -fL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/espeak-ng-data.tar.bz2 | tar -xj -C "$d"; fi
+          test -d "$d/espeak-ng-data"
       - run: gradle -p android-voice :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Banagar-17.1-Voice-Test
+          name: Banagar-17.2-Amir-Test
           path: android-voice/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Publish test APK
@@ -33,9 +44,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android-voice/app/build/outputs/apk/debug/app-debug.apk Banagar-17.1-test.apk
+          cp android-voice/app/build/outputs/apk/debug/app-debug.apk Banagar-17.2-amir-test.apk
           gh release view voice-17.1-test >/dev/null 2>&1 || gh release create voice-17.1-test --target "$GITHUB_SHA" --title "Banagar 17.1 voice test" --notes "Android TTS test only; Amir Piper runtime not included." --prerelease
-          gh release upload voice-17.1-test Banagar-17.1-test.apk --clobber
+          gh release upload voice-17.1-test Banagar-17.2-amir-test.apk --clobber
       - name: Assemble Amir model data bundle
         if: github.ref == 'refs/heads/voice-piper-17.1'
         env:
