@@ -13,7 +13,7 @@ import java.util.*;
 
 public class MainActivity extends Activity {
     private static final String ORIGIN = "https://spbconex-sketch.github.io";
-    private static final String PAGE = ORIGIN + "/banagar_app3/voice-duplex.html?android=1720&safe=1731";
+    private static final String PAGE = ORIGIN + "/banagar_app3/?android=1720&safe=1740";
     private WebView web;
     private final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
     private com.k2fsa.sherpa.onnx.OfflineTts amir;
@@ -100,11 +100,9 @@ public class MainActivity extends Activity {
                 return shouldOverrideUrlLoading(w, req.getUrl().toString());
             }
             @Override public boolean shouldOverrideUrlLoading(WebView w, String url) {
-                if (url.startsWith(ORIGIN + "/banagar_app3/voice-duplex.html?")) return false;
-                if ((ORIGIN + "/banagar_app3/").equals(url)) {
-                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
-                    catch (android.content.ActivityNotFoundException ignored) {}
-                }
+                if (url.startsWith(ORIGIN + "/banagar_app3/")) return false;
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+                catch (android.content.ActivityNotFoundException ignored) {}
                 return true;
             }
         });
