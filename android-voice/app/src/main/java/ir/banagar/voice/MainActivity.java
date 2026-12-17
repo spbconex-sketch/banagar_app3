@@ -32,11 +32,7 @@ public class MainActivity extends Activity {
             }
         }
     }
-    private void speakAmir(String text, String id) {
-        final long generation = speechGeneration;
-        worker.execute(() -> {
-            if (generation != speechGeneration) return;
-            try {
+    private void prepareAmir() throws java.io.IOException {
                 if (amir == null) {
                     java.io.File dir=new java.io.File(getFilesDir(),"amir172");
                     copyAssets("amir",dir);
@@ -50,6 +46,14 @@ public class MainActivity extends Activity {
                     c.setModel(m);
                     amir=new com.k2fsa.sherpa.onnx.OfflineTts(null,c);
                 }
+
+    }
+    private void speakAmir(String text, String id) {
+        final long generation = speechGeneration;
+        worker.execute(() -> {
+            if (generation != speechGeneration) return;
+            try {
+                prepareAmir();
                 com.k2fsa.sherpa.onnx.GeneratedAudio audio=amir.generate(text,0,1.0f);
                 java.io.File wav=java.io.File.createTempFile("amir",".wav",getCacheDir());
                 if(audio.getSamples().length==0 || !audio.save(wav.getPath())) throw new java.io.IOException("Empty audio");
@@ -117,6 +121,10 @@ public class MainActivity extends Activity {
                 public void onError(String id) { web.post(() -> finishSpeech(id, "خطای پخش صدا")); }
             });
         }));
+        worker.execute(() -> {
+            try { prepareAmir(); }
+            catch (Throwable e) { android.util.Log.e("BanagarAmir", "Amir warmup failed", e); }
+        });
         web.loadUrl(PAGE);
     }
 
