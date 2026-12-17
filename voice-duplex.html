@@ -7,6 +7,11 @@ const isAndroid=/Android/i.test(navigator.userAgent);
 if(!isAndroid){androidTtsButton.disabled=true;androidTtsHelp.textContent='این بخش فقط برای گوشی اندروید فعال است.';}
 androidTtsButton.addEventListener('click',()=>{
   try{
+    if(window.BanagarTTS && typeof window.BanagarTTS.postMessage==='function'){
+      window.BanagarTTS.postMessage(JSON.stringify({action:'openTtsSettings'}));
+      androidTtsHelp.textContent='درخواست بازکردن تنظیمات گفتار به اندروید ارسال شد.';
+      return;
+    }
     if(typeof window.BanagarAndroid?.openTtsSettings==='function'){
       window.BanagarAndroid.openTtsSettings();
       androidTtsHelp.textContent='درخواست بازکردن تنظیمات گفتار به اندروید ارسال شد.';
