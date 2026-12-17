@@ -7,9 +7,25 @@ function refreshVoices(){const sel=el('voicechoice'),old=sel.value;sel.options.l
 el('refreshvoices').onclick=refreshVoices;synth?.addEventListener('voiceschanged',refreshVoices);refreshVoices();
 const nativePending=new Map();
 window.banagarNativeVoiceResult=(id,error)=>{nativePending.get(id)?.(error)};
+if (window.BanagarTTS && location.search === '?android=1627') {
+  const port = window.BanagarTTS;
+  port.onmessage = ({data}) => window.banagarNativeVoiceResult(...JSON.parse(data));
+  window.BanagarVoice = {
+    speak(text, id) {
+      port.postMessage(JSON.stringify({action:'speak', text, id, online:el('online').checked}));
+    },
+    stop() { port.postMessage(JSON.stringify({action:'stop'})); }
+  };
+  document.querySelector('h1').textContent = 'مکالمه بناگر — اندروید ۱۶.۲.۷';
+  el('voicechoice').closest('label').hidden = true;
+  el('refreshvoices').hidden = true;
+  el('voicestatus').hidden = true;
+  el('online').nextSibling.textContent = 'اجازه استفاده از صدای آنلاین اندروید';
+  el('testvoice').textContent = 'آزمایش صدای فارسی اندروید';
+}
 function speakNative(text){return new Promise((resolve,reject)=>{const id=crypto.randomUUID();const done=error=>{clearTimeout(timer);nativePending.delete(id);error?reject(Error(error)):resolve()};const timer=setTimeout(()=>{done('پاسخ موتور اندروید دریافت نشد');window.BanagarVoice?.stop()},60000);nativePending.set(id,done);try{window.BanagarVoice.speak(text,id)}catch(e){done(e.message)}})}
 if(window.BanagarVoice){el('voicestatus').insertAdjacentText('beforebegin','اتصال بومی اندروید فعال است');}
-else{el('voicestatus').insertAdjacentText('beforebegin','اتصال بومی اندروید نصب نیست؛ حالت مرورگر');}
+else{el('voicestatus').insertAdjacentText('beforebegin','حالت مرورگر؛ برای صدای اندروید، برنامه «بناگر - آزمایش صدا» نسخه ۱۶.۲.۷ را باز کنید');}
 function speakSelected(text){if(window.BanagarVoice)return speakNative(text);const choice=el('voicechoice').value;if(!choice)return speakPersian(text,{allowOnline:el('online').checked});if(!synth)return Promise.reject(Error('موتور مرورگر موجود نیست'));const v=synth.getVoices().find(v=>v.voiceURI===choice);if(choice!=='default'&&!v)return Promise.reject(Error('صدا دیگر موجود نیست'));if((!v||!v.localService)&&!el('online').checked)return Promise.reject(Error('برای صدای پیش‌فرض نامشخص یا آنلاین، اجازه صدا لازم است'));return new Promise((resolve,reject)=>{const u=new SpeechSynthesisUtterance(text);u.lang=v?.lang||'fa-IR';if(v)u.voice=v;let timer;const done=e=>{clearTimeout(timer);e?reject(Error(e)):resolve()};u.onend=()=>done();u.onerror=e=>done(e.error);timer=setTimeout(()=>{done('مهلت پخش صدا پایان یافت');synth.cancel()},30000);try{synth.cancel();synth.resume();synth.speak(u)}catch(e){done(e.message)}})}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function beep(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);g.gain.value=.08;o.frequency.value=660;o.start();o.stop(c.currentTime+.15);o.onended=()=>c.close()}catch{}}

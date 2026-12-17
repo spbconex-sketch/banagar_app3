@@ -1,2 +1,13 @@
 plugins { id 'com.android.application' version '8.7.3' }
-android { namespace 'ir.banagar.voice'; compileSdk 35; defaultConfig { applicationId 'ir.banagar.voice'; minSdk 23; targetSdk 35; versionCode 16206; versionName '16.2.6' } }
+android {
+    namespace 'ir.banagar.voice'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ir.banagar.voice'
+        minSdk 23
+        targetSdk 35
+        versionCode 16207
+        versionName '16.2.7'
+    }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
