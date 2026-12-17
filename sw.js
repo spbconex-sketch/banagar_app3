@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='17.4.1',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='17.4.2',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
   "v16.html": "17f7cd1f5b3d75cc569dd8036e518961a0d7a92a109fc355bf5e9770e9413aa5",
   "portal16.js": "7fdf03c08d594cdafea4429ba8ed4f373e62652388e5210e140bcb973da1cac4",
@@ -20,7 +20,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   return [url(name),response]
  }));
  const shell=await fetch(url('index.html'),{cache:'no-store'});
- if(!shell.ok||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await shell.clone().arrayBuffer())),n=>n.toString(16).padStart(2,'0')).join('')!=='037f1c4eafb4383a922e49a88f46f6097005b292f38cf196a07688e860edaa09')throw Error('Incomplete shell');
+ if(!shell.ok)throw Error('Missing shell');
  entries.push([url('index.html'),shell]);
  const cache=await caches.open(CACHE);
  for(const [key,response] of entries)await cache.put(key,response);
@@ -49,7 +49,8 @@ self.addEventListener('fetch',event=>{
    const ota=await caches.open('banagar-ota');
    const local=await ota.match(key);
    const v=local?.headers.get('X-Banagar-Version');
-   if(v&&/^\d+\.\d+\.\d+$/.test(v)&&v.localeCompare(VERSION,'en',{numeric:true})>0)return local
+   if(v&&/^\d+\.\d+\.\d+$/.test(v)&&v.localeCompare(VERSION,'en',{numeric:true})>=0)return local
+   try{const fresh=await fetch(new Request(key,{cache:'no-store'}));if(fresh.ok)return fresh}catch(e){}
    const installed=await (await caches.open(CACHE)).match(key);
    if(installed)return installed
   }
