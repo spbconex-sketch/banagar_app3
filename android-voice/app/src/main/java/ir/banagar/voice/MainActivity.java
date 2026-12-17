@@ -83,13 +83,15 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+        web.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onReceivedError(WebView w, WebResourceRequest req, WebResourceError error) {
                 if (req.isForMainFrame()) {
                     String msg = android.text.TextUtils.htmlEncode(error.getDescription().toString());
-                    w.loadDataWithBaseURL(null, "<html dir='rtl'><meta charset='utf-8'><body style='background:#192630;color:white;padding:20px'><h2>خطای اتصال بناگر</h2><p>"+msg+"</p><p>اتصال اینترنت و Android System WebView را بررسی کنید و برنامه را دوباره باز کنید.</p><p>موتور امیر هنوز نصب نیست.</p></body></html>", "text/html", "UTF-8", null);
+                    w.loadDataWithBaseURL(null, "<html dir='rtl'><meta charset='utf-8'><body style='background:#192630;color:white;padding:20px'><h2>خطای اتصال بناگر</h2><p>"+msg+"</p><p>اتصال اینترنت و Android System WebView را بررسی کنید و برنامه را دوباره باز کنید.</p><p>وضعیت موتور امیر از این خطای اتصال قابل تشخیص نیست.</p></body></html>", "text/html", "UTF-8", null);
                 }
             }
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest req) {
@@ -125,7 +127,7 @@ public class MainActivity extends Activity {
             try { prepareAmir(); }
             catch (Throwable e) { android.util.Log.e("BanagarAmir", "Amir warmup failed", e); }
         });
-        web.loadUrl(PAGE);
+        web.loadUrl(PAGE + "&refresh=" + System.currentTimeMillis());
     }
 
     private void handle(String data, JavaScriptReplyProxy proxy) {
