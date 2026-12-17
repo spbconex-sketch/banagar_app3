@@ -14,14 +14,15 @@ function refreshVoices(){const sel=el('voicechoice'),old=sel.value||prefs.voicec
 el('refreshvoices').onclick=refreshVoices;synth?.addEventListener('voiceschanged',refreshVoices);refreshVoices();
 const nativePending=new Map();
 window.banagarNativeVoiceResult=(id,error)=>{nativePending.get(id)?.(error)};
-if (window.BanagarTTS && ['1627','1720'].includes(new URLSearchParams(location.search).get('android'))) {
+// Detect the bridge exposed by the Android APK, not a fragile URL query flag.
+if (window.BanagarTTS && typeof window.BanagarTTS.postMessage === 'function') {
   
   const port = window.BanagarTTS;
-  const amirNative = new URLSearchParams(location.search).get('android') === '1720';
+  const amirNative = new URLSearchParams(location.search).get('android') === '1720'; // UI hint only, not bridge authorization
   if(amirNative){const note=document.createElement('p');note.textContent='موتور امیر ۱۷.۲ — آزمایش صدا مستقل از بارگیری مدل زبان است.';note.style.color='#ff9425';document.querySelector('h1').after(note);}
   el('testvoice').disabled = false;
   if(amirNative){el('independent').checked=false;el('independent').disabled=true;el('online').checked=false;el('online').disabled=true;}
-  port.onmessage = ({data}) => window.banagarNativeVoiceResult(...JSON.parse(data));
+  port.onmessage = ({data}) => { try { const result=JSON.parse(data); if(Array.isArray(result) && result.length>=2) window.banagarNativeVoiceResult(result[0],result[1]); } catch(e) { console.warn('Invalid Android voice response',e); } };
   window.BanagarVoice = {
     speak(text, id) {
       port.postMessage(JSON.stringify({action:'speak', text, id, online:el('online').checked}));
@@ -38,7 +39,7 @@ if (window.BanagarTTS && ['1627','1720'].includes(new URLSearchParams(location.s
   el('testvoice').textContent = amirNative ? 'آزمایش مستقل صدای امیر' : 'آزمایش صدای فارسی اندروید';
 }
 function speakNative(text){return new Promise((resolve,reject)=>{const id=crypto.randomUUID();const done=error=>{clearTimeout(timer);nativePending.delete(id);error?reject(Error(error)):resolve()};const timer=setTimeout(()=>{done('پاسخ موتور اندروید دریافت نشد');window.BanagarVoice?.stop()},60000);nativePending.set(id,done);try{window.BanagarVoice.speak(text,id)}catch(e){done(e.message)}})}
-if(engineLabel)engineLabel.textContent=window.BanagarVoice?.speak?'✓ موتور صوتی امیر در این اپ متصل است.':'حالت مرورگر — موتور داخلی امیر متصل نیست.';
+if(engineLabel)engineLabel.textContent=window.BanagarVoice?.speak?'✓ پل صوتی اندروید شناسایی شد؛ پخش صدا هنوز نیازمند آزمایش است.':'حالت مرورگر — موتور داخلی امیر متصل نیست.';
 if(window.BanagarVoice){el('voicestatus').insertAdjacentText('beforebegin','اتصال بومی اندروید فعال است');}
 else{el('voicestatus').insertAdjacentText('beforebegin','حالت مرورگر؛ صدای امیر فقط در APK سازگار فعال است.');}
 let neuralPromise, neuralAudio, neuralURL, neuralEpoch=0;
