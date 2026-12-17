@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             WebViewCompat.addWebMessageListener(web, "BanagarTTS", Collections.singleton(ORIGIN),
                 (view, message, origin, main, proxy) -> {
-                    if (closed || !main || (view.getUrl()==null || !view.getUrl().startsWith(ORIGIN + "/banagar_app3/voice-duplex.html?"))
+                    if (closed || !main || (view.getUrl()==null || !view.getUrl().startsWith(ORIGIN + "/banagar_app3/"))
                             || message.getType() != WebMessageCompat.TYPE_STRING) return;
                     handle(message.getData(), proxy);
                 });
