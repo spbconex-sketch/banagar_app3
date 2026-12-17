@@ -10,6 +10,9 @@ window.banagarNativeVoiceResult=(id,error)=>{nativePending.get(id)?.(error)};
 if (window.BanagarTTS && ['1627','1720'].includes(new URLSearchParams(location.search).get('android'))) {
   el('androidDownload').hidden = true;
   const port = window.BanagarTTS;
+  const amirNative = new URLSearchParams(location.search).get('android') === '1720';
+  el('testvoice').disabled = false;
+  if(amirNative){el('independent').checked=false;el('independent').disabled=true;el('online').checked=false;el('online').disabled=true;}
   port.onmessage = ({data}) => window.banagarNativeVoiceResult(...JSON.parse(data));
   window.BanagarVoice = {
     speak(text, id) {
@@ -17,12 +20,12 @@ if (window.BanagarTTS && ['1627','1720'].includes(new URLSearchParams(location.s
     },
     stop() { port.postMessage(JSON.stringify({action:'stop'})); }
   };
-  document.querySelector('h1').textContent = 'مکالمه بناگر — اندروید ۱۶.۲.۷';
+  document.querySelector('h1').textContent = amirNative ? 'مکالمه بناگر — امیر ۱۷.۲' : 'مکالمه بناگر — اندروید ۱۶.۲.۷';
   el('voicechoice').closest('label').hidden = true;
   el('refreshvoices').hidden = true;
   el('voicestatus').hidden = true;
   el('online').nextSibling.textContent = 'اجازه استفاده از صدای آنلاین اندروید';
-  el('testvoice').textContent = 'آزمایش صدای فارسی اندروید';
+  el('testvoice').textContent = amirNative ? 'آزمایش مستقل صدای امیر' : 'آزمایش صدای فارسی اندروید';
 }
 function speakNative(text){return new Promise((resolve,reject)=>{const id=crypto.randomUUID();const done=error=>{clearTimeout(timer);nativePending.delete(id);error?reject(Error(error)):resolve()};const timer=setTimeout(()=>{done('پاسخ موتور اندروید دریافت نشد');window.BanagarVoice?.stop()},60000);nativePending.set(id,done);try{window.BanagarVoice.speak(text,id)}catch(e){done(e.message)}})}
 if(window.BanagarVoice){el('voicestatus').insertAdjacentText('beforebegin','اتصال بومی اندروید فعال است');}
@@ -39,7 +42,7 @@ async function speakIndependent(text){
  neuralURL=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));const audio=neuralAudio=new Audio(neuralURL);
  try{await timeout(new Promise((resolve,reject)=>{audio.onended=resolve;audio.onerror=()=>reject(Error('خطای پخش'));audio.onpause=()=>{if(!audio.ended)reject(Error('متوقف شد'))};audio.play().catch(reject)}),90000)}finally{if(token===neuralEpoch)stopNeural()}
 }
-function speakSelected(text){if(el('independent').checked)return speakIndependent(text);if(window.BanagarVoice)return speakNative(text);const choice=el('voicechoice').value||((synth?.getVoices()||[]).find(v=>/^fa(?:[-_]|$)/i.test(v.lang)&&(v.localService||el('online').checked))?.voiceURI||'');if(!choice)return Promise.reject(Error('صدای فارسی سازگار پیدا نشد؛ تنظیمات تبدیل متن به گفتار اندروید را بررسی کنید'));if(!synth)return Promise.reject(Error('موتور مرورگر موجود نیست'));const v=synth.getVoices().find(v=>v.voiceURI===choice);if(!v||!/^fa(?:[-_]|$)/i.test(v.lang))return Promise.reject(Error('صدا دیگر موجود نیست'));if((!v||!v.localService)&&!el('online').checked)return Promise.reject(Error('برای صدای پیش‌فرض نامشخص یا آنلاین، اجازه صدا لازم است'));return new Promise((resolve,reject)=>{const u=new SpeechSynthesisUtterance(text);u.lang='fa-IR';if(v)u.voice=v;let timer;const done=e=>{clearTimeout(timer);e?reject(Error(e)):resolve()};u.onend=()=>done();u.onerror=e=>done(e.error);timer=setTimeout(()=>{done('مهلت پخش صدا پایان یافت');synth.cancel()},30000);try{synth.cancel();synth.resume();synth.speak(u)}catch(e){done(e.message)}})}
+function speakSelected(text){if(window.BanagarVoice && new URLSearchParams(location.search).get('android')==='1720')return speakNative(text);if(el('independent').checked)return speakIndependent(text);if(window.BanagarVoice)return speakNative(text);const choice=el('voicechoice').value||((synth?.getVoices()||[]).find(v=>/^fa(?:[-_]|$)/i.test(v.lang)&&(v.localService||el('online').checked))?.voiceURI||'');if(!choice)return Promise.reject(Error('صدای فارسی سازگار پیدا نشد؛ تنظیمات تبدیل متن به گفتار اندروید را بررسی کنید'));if(!synth)return Promise.reject(Error('موتور مرورگر موجود نیست'));const v=synth.getVoices().find(v=>v.voiceURI===choice);if(!v||!/^fa(?:[-_]|$)/i.test(v.lang))return Promise.reject(Error('صدا دیگر موجود نیست'));if((!v||!v.localService)&&!el('online').checked)return Promise.reject(Error('برای صدای پیش‌فرض نامشخص یا آنلاین، اجازه صدا لازم است'));return new Promise((resolve,reject)=>{const u=new SpeechSynthesisUtterance(text);u.lang='fa-IR';if(v)u.voice=v;let timer;const done=e=>{clearTimeout(timer);e?reject(Error(e)):resolve()};u.onend=()=>done();u.onerror=e=>done(e.error);timer=setTimeout(()=>{done('مهلت پخش صدا پایان یافت');synth.cancel()},30000);try{synth.cancel();synth.resume();synth.speak(u)}catch(e){done(e.message)}})}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function beep(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);g.gain.value=.08;o.frequency.value=660;o.start();o.stop(c.currentTime+.15);o.onended=()=>c.close()}catch{}}
 el('load').onclick=async()=>{el('load').disabled=true;el('model').disabled=true;try{status('بررسی دستگاه و دریافت مدل…');if(!navigator.gpu||!await navigator.gpu.requestAdapter())throw Error('WebGPU در این دستگاه موجود نیست');const {CreateMLCEngine}=await import('https://esm.run/@mlc-ai/web-llm@0.2.79');engine=await CreateMLCEngine(el('model').value,{initProgressCallback:p=>{el('progress').value=p.progress||0;status('بارگیری: '+Math.round((p.progress||0)*100)+'٪ — '+p.text)}});el('progress').value=1;el('start').disabled=!SR;el('send').disabled=false;status(SR?'مدل آماده است':'مدل آماده است؛ ورودی صوتی در این مرورگر پشتیبانی نمی‌شود');beep()}catch(e){status('خطا: '+e.message);el('load').disabled=false;el('model').disabled=false}};
