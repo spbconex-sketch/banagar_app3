@@ -35,6 +35,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
         if self.headers.get('Host')!=host: return self.send_error(403)
+        if self.path=='/health':
+            ready=False
+            try:
+                with urllib.request.build_opener(urllib.request.ProxyHandler({})).open('http://127.0.0.1:11434/api/tags',timeout=3) as r:
+                    ready=any(m.get('name')=='qwen2.5:3b' for m in json.load(r)['models'])
+            except (OSError,ValueError,TypeError,AttributeError): pass
+            return self.send(json.dumps(dict(chat=ready)),'application/json')
         if self.path=='/': return self.send((folder/'index.html').read_bytes(),'text/html; charset=utf-8')
         if self.path=='/app.js': return self.send((folder/'app.js').read_bytes(),'text/javascript')
         self.send_error(404)

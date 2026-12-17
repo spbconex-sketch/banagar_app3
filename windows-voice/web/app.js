@@ -1,5 +1,17 @@
 const el=id=>document.getElementById(id), statusText=s=>el('status').textContent=s;
 let turns=[],current;
+const prefs=new URLSearchParams(location.hash.slice(1));
+function setting(key,allowed,defaultValue){
+ const value=prefs.get(key)||localStorage.getItem('bn-'+key);
+ const chosen=allowed.includes(value)?value:defaultValue;
+ localStorage.setItem('bn-'+key,chosen);return Number(chosen);
+}
+const speed=setting('rate',['0.85','1','1.15'],'1');
+const pauseSeconds=setting('pause',['0.7','1','1.5'],'1');
+el('prefs').textContent='سرعت صدا '+speed+' برابر · مکث '+pauseSeconds+' ثانیه';
+fetch('/health').then(r=>r.json()).then(s=>{
+ el('ready').textContent='صدای فارسی و تشخیص گفتار آماده‌اند. '+(s.chat?'مدل پاسخ‌گو نصب است.':'برای چت، Ollama را اجرا و مدل qwen2.5:3b را نصب کنید.');
+}).catch(()=>el('ready').textContent='وضعیت مدل پاسخ‌گو مشخص نیست.');
 function stop(){
  const r=current;current=null;
  if(r){r.abort.abort();r.audio?.pause();r.stream?.getTracks().forEach(t=>t.stop());r.ctx?.close();if(r.url)URL.revokeObjectURL(r.url)}
@@ -18,7 +30,7 @@ function show(role,content){
 async function play(r,text){
  statusText('در حال پخش صدا…');
  const blob=await (await post(r,'/voice',text)).blob();check(r);
- r.url=URL.createObjectURL(blob);r.audio.src=r.url;
+ r.url=URL.createObjectURL(blob);r.audio.src=r.url;r.audio.playbackRate=speed;
  await new Promise((ok,fail)=>{
    r.audio.onended=ok;r.audio.onerror=()=>fail(Error('پخش صدا ممکن نشد.'));
    r.audio.play().catch(fail)
@@ -39,7 +51,7 @@ async function listen(r){
    samples.push(new Float32Array(a));
    if(Math.sqrt(power/a.length)>.016){started=true;last=samples.length}
    if(!started&&samples.length>4)samples.shift();
-   if(started&&((samples.length-last)*2048>ctx.sampleRate*.95||samples.length*2048>ctx.sampleRate*25)){
+   if(started&&((samples.length-last)*2048>ctx.sampleRate*pauseSeconds||samples.length*2048>ctx.sampleRate*25)){
     node.onaudioprocess=null;r.abort.signal.removeEventListener('abort',cancel);
     const step=ctx.sampleRate/16000,pcm=new Int16Array(Math.floor(samples.length*2048/step));
     for(let i=0;i<pcm.length;i++){const j=Math.floor(i*step);pcm[i]=Math.round(32767*Math.min(1,Math.max(-1,samples[j>>11][j%2048])))}
