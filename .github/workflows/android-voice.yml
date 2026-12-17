@@ -22,6 +22,10 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Audit Amir native architecture and preservation gates
+        run: |
+          python3 tools/amir_release_gate.py --output /tmp/amir-release-audit.json
+          cat /tmp/amir-release-audit.json
       - name: Prepare native Amir runtime and assets
         run: |
           mkdir -p android-voice/app/libs android-voice/app/src/main/assets/amir /tmp/amir
