@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
         web.getSettings().setAllowContentAccess(false);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, String url) {
-                if (PAGE.equals(url)) return false;
+                if (url != null && url.startsWith(ORIGIN + "/banagar_app3/")) return false;
                 if ((ORIGIN + "/banagar_app3/").equals(url)) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
                     catch (android.content.ActivityNotFoundException ignored) {}
@@ -41,7 +41,7 @@ public class MainActivity extends Activity {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             WebViewCompat.addWebMessageListener(web, "BanagarTTS", Collections.singleton(ORIGIN),
                 (view, message, origin, main, proxy) -> {
-                    if (closed || !main || !PAGE.equals(view.getUrl())
+                    if (closed || !main || view.getUrl() == null || !view.getUrl().startsWith(ORIGIN + "/banagar_app3/")
                             || message.getType() != WebMessageCompat.TYPE_STRING) return;
                     handle(message.getData(), proxy);
                 });
@@ -64,6 +64,13 @@ public class MainActivity extends Activity {
             JSONObject request = new JSONObject(data);
             String action = request.getString("action");
             if ("stop".equals(action)) { stopSpeech(); return; }
+            if ("openTtsSettings".equals(action)) {
+                try { startActivity(new Intent("com.android.settings.TTS_SETTINGS")); }
+                catch (android.content.ActivityNotFoundException e) {
+                    Toast.makeText(this, "تنظیمات گفتار در این گوشی در دسترس نیست", Toast.LENGTH_LONG).show();
+                }
+                return;
+            }
             if (!"speak".equals(action)) return;
             String id = request.getString("id");
             String text = request.getString("text");
