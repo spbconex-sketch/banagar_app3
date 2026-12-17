@@ -542,7 +542,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 #rm .rm-bar button{border:1px solid #ffffff15;border-radius:16px;background:#ffffff0b}
 @media(prefers-reduced-motion:reduce){#rm *,#rm *::after{animation:none!important;transition:none!important}}
 </style>
-</head><body>
+<style id="bn-mobile-settings-fix-1747">#voiceSetup129,#voiceSetup129 *{box-sizing:border-box}#voiceSetup129{max-width:100%;min-width:0;overflow-wrap:anywhere}#voiceSetup129 label,#voiceSetup129 select{max-width:100%;min-width:0}#voiceSetup129 select{width:100%;font-size:16px}#voiceSetup129 .voice129{max-width:100%;white-space:normal;overflow-wrap:anywhere}#voiceSetup129 [hidden]{display:none!important}@media(max-width:600px){#voiceSetup129 .g2{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}#voiceSetup129 .g2>*{min-width:0}}</style></head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#19232A"/><rect x="14" y="14" width="36" height="36" fill="#FB9425"/><rect x="14" y="14" width="36" height="36" fill="#FB9425" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="13" fill="#19232A"/><text x="32" y="38" font-size="17" text-anchor="middle" fill="#fff" font-weight="700">ب</text></symbol></svg>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="lock"><div id="bnStage"><div id="cine"><div id="sky"><i></i><i></i><strong><b>بنا</b>گر</strong><span dir="ltr">BANA<em>GAR</em></span><small>سیستم یکپارچه ساخت‌وساز هوشمند</small></div><div id="welcomeModules"><div><svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>اتوماسیون پروژه</div><div><svg viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>مدیریت ساخت</div><div><svg viewBox="0 0 24 24"><path d="M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10"/></svg>معماری و طراحی</div><div><svg viewBox="0 0 24 24"><path d="M9 22v-4H4v-5H2l3-5a8 8 0 1 1 14 8v6M9 14l2-7 2 7m-4-2h4m3-5v7"/></svg>هوش مصنوعی</div><div><svg viewBox="0 0 24 24"><path d="M3 22v-6h3v6zm7 0V12h3v10zm7 0V8h3v14zM3 11l6-5 4 2 7-6h-5m5 0v5"/></svg>تحلیل و گزارش</div></div></div><div class="lbg"><i></i><i></i><i></i></div><div class="lk" id="lkmain"><span class="lgx"></span><h1>بناگر</h1><div class="sub">سیستم‌سازی و اتوماسیون شرکت بناگر</div><p id="lm"></p>
@@ -2436,6 +2436,7 @@ function voiceSetup129(){
   let chosen=def;
   try{chosen=localStorage.getItem('bnVoice129-'+name)||def}catch{}
   if(!Object.hasOwn(values,chosen))chosen=def;
+  if(name==='device'&&/Android/i.test(navigator.userAgent)&&chosen!=='android')chosen='android';
   return '<select data-pref="'+name+'" onchange="voiceSave129(this)">'+Object.entries(values).map(([v,label])=>'<option value="'+v+'" '+(v===chosen?'selected':'')+'>'+label+'</option>').join('')+'</select>';
  };
  const view='<div class="pn" id="voiceSetup129"><b>نصب و تنظیم موتور فارسی</b><label>دستگاه'+select('device',{windows:'ویندوز ۱۰ یا ۱۱ · x64',android:'اندروید'},d)+'</label>'+
