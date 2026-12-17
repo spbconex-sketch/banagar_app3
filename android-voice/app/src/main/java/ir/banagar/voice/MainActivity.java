@@ -58,7 +58,10 @@ public class MainActivity extends Activity {
                 prepareAmir();
                 com.k2fsa.sherpa.onnx.GeneratedAudio audio=amir.generate(text,0,1.0f);
                 java.io.File wav=java.io.File.createTempFile("amir",".wav",getCacheDir());
-                if(audio.getSamples().length==0 || !audio.save(wav.getPath())) throw new java.io.IOException("Empty audio");
+                try {
+                    if (audio.getSamples().length == 0 || !audio.save(wav.getPath())) throw new java.io.IOException("Empty audio");
+                } catch (Exception | LinkageError e) { wav.delete(); throw e; }
+                if (generation != speechGeneration) { wav.delete(); return; }
                 runOnUiThread(() -> {
                     if(closed || generation != speechGeneration || !id.equals(current)) {wav.delete();return;}
                     try {
