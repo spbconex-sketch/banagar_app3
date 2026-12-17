@@ -1,0 +1,42 @@
+name: Amir release chain
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify release integrity and voice links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, hashlib, pathlib, re, subprocess
+          v=json.load(open('version.json'))
+          html=pathlib.Path('index.html').read_text()
+          sw=pathlib.Path('sw.js').read_text()
+          errors=[]
+          for name,src,pattern in [('index',html,r"APP_VERSION='([^']+)'"),('worker',sw,r"VERSION='([^']+)'")]:
+              m=re.search(pattern,src)
+              if not m or m.group(1)!=v['version']: errors.append(name+' version mismatch')
+          for f in v['files']:
+              p=pathlib.Path(f['p'])
+              if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest()!=f['h']: errors.append('Integrity: '+str(p))
+          if 'voice-17.1-test' in html: errors.append('Legacy Amir download link')
+          release=json.loads(subprocess.check_output(['gh','api','repos/spbconex-sketch/banagar_app3/releases/tags/voice-17.2-amir-test']))
+          if not any(a['name']=='Banagar-17.2-amir-test.apk' and a['size']>1000000 for a in release['assets']): errors.append('Missing Amir APK')
+          report={'version':v['version'],'static_errors':errors,'device_tests':'NOT VERIFIED','final_release_approved':False}
+          pathlib.Path('amir-chain-report.json').write_text(json.dumps(report,indent=2))
+          print(report)
+          if errors: raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: amir-chain-report
+          path: amir-chain-report.json
