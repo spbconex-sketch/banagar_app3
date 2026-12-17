@@ -13,7 +13,7 @@ import java.util.*;
 
 public class MainActivity extends Activity {
     private static final String ORIGIN = "https://spbconex-sketch.github.io";
-    private static final String PAGE = ORIGIN + "/banagar_app3/?android=1720&safe=1740";
+    private static final String PAGE = ORIGIN + "/banagar_app3/?android=1720&safe=1760";
     private WebView web;
     private final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
     private com.k2fsa.sherpa.onnx.OfflineTts amir;
