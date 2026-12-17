@@ -18,6 +18,8 @@ public class MainActivity extends Activity {
     private final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
     private com.k2fsa.sherpa.onnx.OfflineTts amir;
     private android.media.MediaPlayer player;
+    private java.io.File playingFile;
+    private volatile long speechGeneration;
     private void copyAssets(String path, java.io.File dest) throws java.io.IOException {
         String[] children = getAssets().list(path);
         if (children != null && children.length > 0) {
@@ -31,7 +33,9 @@ public class MainActivity extends Activity {
         }
     }
     private void speakAmir(String text, String id) {
+        final long generation = speechGeneration;
         worker.execute(() -> {
+            if (generation != speechGeneration) return;
             try {
                 if (amir == null) {
                     java.io.File dir=new java.io.File(getFilesDir(),"amir172");
@@ -50,15 +54,18 @@ public class MainActivity extends Activity {
                 java.io.File wav=java.io.File.createTempFile("amir",".wav",getCacheDir());
                 if(audio.getSamples().length==0 || !audio.save(wav.getPath())) throw new java.io.IOException("Empty audio");
                 runOnUiThread(() -> {
-                    if(closed || !id.equals(current)) {wav.delete();return;}
+                    if(closed || generation != speechGeneration || !id.equals(current)) {wav.delete();return;}
                     try {
+                        playingFile=wav;
                         player=new android.media.MediaPlayer();
                         player.setDataSource(wav.getPath());
-                        player.setOnCompletionListener(mp->{mp.release();player=null;wav.delete();finishSpeech(id,"");});
-                        player.prepare();player.start();
-                    } catch(Exception e){wav.delete();finishSpeech(id,e.toString());}
+                        player.setOnCompletionListener(mp->{if (player != mp) return; releasePlayer(); finishSpeech(id,"");});
+                        player.setOnPreparedListener(mp -> { if (player == mp && generation == speechGeneration) mp.start(); });
+                        player.setOnErrorListener((mp, what, extra) -> { if (player == mp) { releasePlayer(); finishSpeech(id,"خطای پخش صدا"); } return true; });
+                        player.prepareAsync();
+                    } catch(Exception e){releasePlayer();wav.delete();finishSpeech(id,e.toString());}
                 });
-            } catch(Throwable e){runOnUiThread(()->finishSpeech(id,"Amir: "+e.toString()));}
+            } catch(Throwable e){runOnUiThread(()->{ if (generation == speechGeneration) finishSpeech(id,"Amir: "+e.toString()); });}
         });
     }
     private TextToSpeech tts;
@@ -137,14 +144,22 @@ public class MainActivity extends Activity {
         if (!closed) reply.postMessage("[" + JSONObject.quote(id) + "," + JSONObject.quote(error) + "]");
         reply = null;
     }
+    private void releasePlayer() {
+        if (player != null) { player.release(); player = null; }
+        if (playingFile != null) { playingFile.delete(); playingFile = null; }
+    }
     private void stopSpeech() {
-        if (current != null) { if(player!=null){player.release();player=null;} tts.stop(); finishSpeech(current, "متوقف شد"); }
+        speechGeneration++;
+        releasePlayer();
+        if (current != null) { if (tts != null) tts.stop(); finishSpeech(current, "متوقف شد"); }
     }
     @Override protected void onStop() { stopSpeech(); super.onStop(); }
     @Override protected void onDestroy() {
         closed = true;
         stopSpeech();
-        tts.shutdown();
+        if (tts != null) tts.shutdown();
+        worker.execute(() -> { if (amir != null) { amir.release(); amir = null; } });
+        worker.shutdown();
         web.destroy();
         super.onDestroy();
     }
