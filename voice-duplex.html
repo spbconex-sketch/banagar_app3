@@ -7,7 +7,7 @@ function refreshVoices(){const sel=el('voicechoice'),old=sel.value||prefs.voicec
 el('refreshvoices').onclick=refreshVoices;synth?.addEventListener('voiceschanged',refreshVoices);refreshVoices();
 const nativePending=new Map();
 window.banagarNativeVoiceResult=(id,error)=>{nativePending.get(id)?.(error)};
-if (window.BanagarTTS && location.search === '?android=1627') {
+if (window.BanagarTTS && ['1627','1720'].includes(new URLSearchParams(location.search).get('android'))) {
   el('androidDownload').hidden = true;
   const port = window.BanagarTTS;
   port.onmessage = ({data}) => window.banagarNativeVoiceResult(...JSON.parse(data));
