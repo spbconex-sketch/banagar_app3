@@ -669,7 +669,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <div class="pn" style="border-top:3px solid #ff941b"><b>دستیار صوتی بناگر</b>
 <p id="assistant168Status" class="mu" role="status">جست‌وجوی داخلی فارسی</p>
 <p class="mu">برای سؤال صوتی دکمهٔ میکروفون را بزنید. مرورگر ممکن است برای تبدیل صدا به متن از سرویس آنلاین استفاده کند.</p>
-<div class="row" style="flex-wrap:wrap"><button onclick="assistant168('mic')">🎙 پرسش صوتی</button><button style="background:#ff9425;color:#19232a" onclick="location.href='./voice-duplex.html'">🎙 مکالمه محلی ۱۶.۲.۵</button><button class="s" onclick="assistant168('chat')">گفت‌وگو با دستیار</button><button class="s" onclick="assistant168('mdl')">تنظیم اتصال تیم</button></div>
+<div class="row" style="flex-wrap:wrap"><button onclick="assistant168('mic')">🎙 پرسش صوتی</button><button style="background:#ff9425;color:#19232a" onclick="location.href='./voice-duplex.html'">🎙 مکالمه محلی ۱۶.۲.۶</button><button class="s" onclick="assistant168('chat')">گفت‌وگو با دستیار</button><button class="s" onclick="assistant168('mdl')">تنظیم اتصال تیم</button></div>
 <p><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" style="color:#ff9923">باز کردن ChatGPT در صفحهٔ جداگانه</a></p></div>
 <div class="pn"><b>صداگذاری متن و آلارم</b><p class="mu">برای صدای هوش مصنوعی تیم، ابتدا از هوش مصنوعی ← مدل‌ها به سرور تیم متصل شوید. متن پیام‌ها و راهنمای صوتی برای تولید صدا به OpenAI فرستاده می‌شود و هزینهٔ API دارد. در صورت قطع اتصال، صدای دستگاه استفاده می‌شود. با کلید اوپن‌ای‌آی، Gemini (همان کلیدهای صفحه هسته) یا ElevenLabs، صدای فارسی طبیعی از اینترنت ساخته می‌شود و بدون نصب چیزی کار می‌کند. صدای تیم فقط با درخواست ذخیرهٔ شما نگهداری می‌شود.</p><button class="s" onclick="sample151()">شنیدن نمونهٔ فارسی تیم</button><label>موتور</label><select id="vte" onchange="vtv()"><option value="team">صدای هوش مصنوعی تیم · OpenAI</option><option value="device">صدای دستگاه (رایگان)</option><option value="gemini">Gemini (ابری)</option><option value="openai">OpenAI (ابری)</option><option value="eleven">ElevenLabs (ابری)</option></select><label>صدا</label><select id="vtv"></select><label>گوینده (زن / مرد)</label><select id="vgn" onchange="vgSet()"><option value="f">زن</option><option value="m">مرد</option></select><div id="vtelb"><label>کلید ElevenLabs</label><input id="vel" type="password" dir="ltr"><label>شناسه صدا (Voice ID)</label><input id="velv" dir="ltr" placeholder="EXAVITQu4vr4xnSDxMaL"></div><div id="vtgb"><label>نام مدل TTS جمینای (اختیاری)</label><input id="vgm" dir="ltr" placeholder="gemini-2.5-flash-preview-tts"></div>
 <label>متن برای صداگذاری</label><textarea id="vsx" rows="5"></textarea><div class="row"><button onclick="vplay()">▶ پخش</button><button class="s" onclick="vdl()">⬇ دانلود</button><button class="s" onclick="vsaveF()">💾 ذخیره</button></div><p class="mu" id="vst"></p></div>
@@ -687,7 +687,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='16.2.5';
+const APP_VERSION='16.2.6';
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
