@@ -6,7 +6,7 @@ on:
       - 'android-voice/**'
       - '.github/workflows/android-voice.yml'
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -33,17 +33,9 @@ jobs:
           e="$(find /tmp/amir -type d -name espeak-ng-data | head -1)"
           if [ -n "$e" ]; then cp -r "$e" "$d/"; else curl -fL https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/espeak-ng-data.tar.bz2 | tar -xj -C "$d"; fi
           test -d "$d/espeak-ng-data"
-      - run: gradle -p android-voice :app:assembleDebug
+      - run: gradle -p android-voice :app:testDebugUnitTest :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Banagar-17.2-Amir-Test
           path: android-voice/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-      - name: Publish test APK
-        if: github.ref == 'refs/heads/voice-piper-17.1'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cp android-voice/app/build/outputs/apk/debug/app-debug.apk Banagar-17.2-amir-test.apk
-          gh release view voice-17.2-amir-test >/dev/null 2>&1 || gh release create voice-17.2-amir-test --target "$GITHUB_SHA" --title "Banagar 17.2 Amir integrated test" --notes "Bundled Amir runtime candidate; device playback not yet verified." --prerelease
-          gh release upload voice-17.2-amir-test Banagar-17.2-amir-test.apk --clobber
