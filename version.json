@@ -8,7 +8,8 @@
   ],
   "files": [
     {
-      "p": "index.html"
+      "p": "index.html",
+      "h": "7382deaee51efed32fd7abf37d3277f2dfcf5721b8b803c49f4fcf00a80363dc"
     },
     {
       "p": "manifest.json",
