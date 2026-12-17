@@ -133,6 +133,20 @@ public class MainActivity extends Activity {
     }
 
     private static final int PICK_AMIR = 1721;
+    private static final int RECOGNIZE_FA = 1722;
+    private void startPersianRecognition() {
+        try {
+            Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR");
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "با امیر صحبت کنید");
+            startActivityForResult(intent, RECOGNIZE_FA);
+        } catch (Exception e) { sendTranscript("", "سرویس تشخیص گفتار فارسی در گوشی در دسترس نیست"); }
+    }
+    private void sendTranscript(String value, String error) {
+        if (closed || web == null) return;
+        web.evaluateJavascript("window.banagarNativeTranscript&&window.banagarNativeTranscript(" + JSONObject.quote(value) + "," + JSONObject.quote(error) + ")", null);
+    }
     @Override public boolean onCreateOptionsMenu(android.view.Menu menu) {
         menu.add("وارد کردن مدل امیر (ZIP)");
         return true;
@@ -146,6 +160,13 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == RECOGNIZE_FA) {
+            if (result == RESULT_OK && data != null) {
+                java.util.ArrayList<String> words = data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+                sendTranscript(words != null && !words.isEmpty() ? words.get(0) : "", "");
+            } else sendTranscript("", "تشخیص گفتار لغو شد یا نتیجه‌ای دریافت نشد");
+            return;
+        }
         if (request != PICK_AMIR || result != RESULT_OK || data == null || data.getData() == null || closed) return;
         final Uri uri = data.getData();
         stopSpeech();
@@ -172,6 +193,7 @@ public class MainActivity extends Activity {
             JSONObject request = new JSONObject(data);
             String action = request.getString("action");
             if ("stop".equals(action)) { stopSpeech(); return; }
+            if ("listen".equals(action)) { startPersianRecognition(); return; }
             if (!"speak".equals(action)) return;
             String id = request.getString("id");
             String text = request.getString("text");
