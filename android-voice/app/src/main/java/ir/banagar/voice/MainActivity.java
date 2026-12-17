@@ -13,7 +13,7 @@ import java.util.*;
 
 public class MainActivity extends Activity {
     private static final String ORIGIN = "https://spbconex-sketch.github.io";
-    private static final String PAGE = ORIGIN + "/banagar_app3/voice-duplex.html?android=1627";
+    private static final String PAGE = ORIGIN + "/banagar_app3/voice-duplex.html?android=1720&safe=1720";
     private WebView web;
     private TextToSpeech tts;
     private boolean ready, closed;
@@ -29,8 +29,17 @@ public class MainActivity extends Activity {
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onReceivedError(WebView w, WebResourceRequest req, WebResourceError error) {
+                if (req.isForMainFrame()) {
+                    String msg = android.text.TextUtils.htmlEncode(error.getDescription().toString());
+                    w.loadDataWithBaseURL(null, "<html dir='rtl'><meta charset='utf-8'><body style='background:#192630;color:white;padding:20px'><h2>خطای اتصال بناگر</h2><p>"+msg+"</p><p>اتصال اینترنت و Android System WebView را بررسی کنید و برنامه را دوباره باز کنید.</p><p>موتور امیر هنوز نصب نیست.</p></body></html>", "text/html", "UTF-8", null);
+                }
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest req) {
+                return shouldOverrideUrlLoading(w, req.getUrl().toString());
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView w, String url) {
-                if (PAGE.equals(url)) return false;
+                if (url.startsWith(ORIGIN + "/banagar_app3/voice-duplex.html?")) return false;
                 if ((ORIGIN + "/banagar_app3/").equals(url)) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
                     catch (android.content.ActivityNotFoundException ignored) {}
@@ -41,7 +50,7 @@ public class MainActivity extends Activity {
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
             WebViewCompat.addWebMessageListener(web, "BanagarTTS", Collections.singleton(ORIGIN),
                 (view, message, origin, main, proxy) -> {
-                    if (closed || !main || !PAGE.equals(view.getUrl())
+                    if (closed || !main || (view.getUrl()==null || !view.getUrl().startsWith(ORIGIN + "/banagar_app3/voice-duplex.html?"))
                             || message.getType() != WebMessageCompat.TYPE_STRING) return;
                     handle(message.getData(), proxy);
                 });
