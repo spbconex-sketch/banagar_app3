@@ -15,6 +15,52 @@ public class MainActivity extends Activity {
     private static final String ORIGIN = "https://spbconex-sketch.github.io";
     private static final String PAGE = ORIGIN + "/banagar_app3/voice-duplex.html?android=1720&safe=1720";
     private WebView web;
+    private final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private com.k2fsa.sherpa.onnx.OfflineTts amir;
+    private android.media.MediaPlayer player;
+    private void copyAssets(String path, java.io.File dest) throws java.io.IOException {
+        String[] children = getAssets().list(path);
+        if (children != null && children.length > 0) {
+            dest.mkdirs();
+            for (String child : children) copyAssets(path+"/"+child,new java.io.File(dest,child));
+        } else {
+            dest.getParentFile().mkdirs();
+            try (java.io.InputStream in=getAssets().open(path); java.io.FileOutputStream out=new java.io.FileOutputStream(dest)) {
+                byte[] b=new byte[65536]; int n; while((n=in.read(b))!=-1) out.write(b,0,n);
+            }
+        }
+    }
+    private void speakAmir(String text, String id) {
+        worker.execute(() -> {
+            try {
+                if (amir == null) {
+                    java.io.File dir=new java.io.File(getFilesDir(),"amir172");
+                    copyAssets("amir",dir);
+                    com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig v=new com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig();
+                    v.setModel(new java.io.File(dir,"model.onnx").getPath());
+                    v.setTokens(new java.io.File(dir,"tokens.txt").getPath());
+                    v.setDataDir(new java.io.File(dir,"espeak-ng-data").getPath());
+                    com.k2fsa.sherpa.onnx.OfflineTtsModelConfig m=new com.k2fsa.sherpa.onnx.OfflineTtsModelConfig();
+                    m.setVits(v); m.setNumThreads(2);
+                    com.k2fsa.sherpa.onnx.OfflineTtsConfig c=new com.k2fsa.sherpa.onnx.OfflineTtsConfig();
+                    c.setModel(m);
+                    amir=new com.k2fsa.sherpa.onnx.OfflineTts(null,c);
+                }
+                com.k2fsa.sherpa.onnx.GeneratedAudio audio=amir.generate(text,0,1.0f);
+                java.io.File wav=java.io.File.createTempFile("amir",".wav",getCacheDir());
+                if(audio.getSamples().length==0 || !audio.save(wav.getPath())) throw new java.io.IOException("Empty audio");
+                runOnUiThread(() -> {
+                    if(closed || !id.equals(current)) {wav.delete();return;}
+                    try {
+                        player=new android.media.MediaPlayer();
+                        player.setDataSource(wav.getPath());
+                        player.setOnCompletionListener(mp->{mp.release();player=null;wav.delete();finishSpeech(id,"");});
+                        player.prepare();player.start();
+                    } catch(Exception e){wav.delete();finishSpeech(id,e.toString());}
+                });
+            } catch(Throwable e){runOnUiThread(()->finishSpeech(id,"Amir: "+e.toString()));}
+        });
+    }
     private TextToSpeech tts;
     private boolean ready, closed;
     private String current;
@@ -80,27 +126,8 @@ public class MainActivity extends Activity {
             stopSpeech();
             current = id;
             reply = proxy;
-            if (!ready) { finishSpeech(id, "موتور گفتار آماده نیست"); return; }
-            if (text.trim().isEmpty() || text.length() > TextToSpeech.getMaxSpeechInputLength()) {
-                finishSpeech(id, "طول متن برای پخش مناسب نیست"); return;
-            }
-            if (tts.setLanguage(new Locale("fa", "IR")) < 0) {
-                finishSpeech(id, "صدای فارسی را در تنظیمات گفتار اندروید نصب کنید"); return;
-            }
-            if (!request.optBoolean("online")) {
-                Voice voice = tts.getVoice();
-                if (voice == null || voice.isNetworkConnectionRequired()) {
-                    boolean found = false;
-                    Set<Voice> voices = tts.getVoices();
-                    if (voices != null) for (Voice v : voices) {
-                        if ("fa".equals(v.getLocale().getLanguage()) && !v.isNetworkConnectionRequired()
-                                && tts.setVoice(v) == TextToSpeech.SUCCESS) { found = true; break; }
-                    }
-                    if (!found) { finishSpeech(id, "صدای آفلاین فارسی در دسترس نیست"); return; }
-                }
-            }
-            if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR)
-                finishSpeech(id, "درخواست پخش پذیرفته نشد");
+            if (text.trim().isEmpty() || text.length()>1000) {finishSpeech(id,"متن نامعتبر");return;}
+            speakAmir(text,id);
         } catch (org.json.JSONException ignored) {}
     }
 
@@ -111,7 +138,7 @@ public class MainActivity extends Activity {
         reply = null;
     }
     private void stopSpeech() {
-        if (current != null) { tts.stop(); finishSpeech(current, "متوقف شد"); }
+        if (current != null) { if(player!=null){player.release();player=null;} tts.stop(); finishSpeech(current, "متوقف شد"); }
     }
     @Override protected void onStop() { stopSpeech(); super.onStop(); }
     @Override protected void onDestroy() {
