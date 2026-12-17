@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>بناگر | تأیید اتصال امیر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#17242d;color:#eef3f6;font:16px/1.9 Tahoma,Arial,sans-serif}
+main{max-width:680px;margin:auto;padding:16px}
+h1{font-size:23px;margin:12px 0;color:#ffad49}h2{font-size:17px;margin:0;color:#f9b75e}
+p{margin:8px 0}article{border:1px solid #53616b;border-radius:14px;padding:15px;margin:12px 0;background:#22313b}
+button,a.action{background:#ff922b;color:#17242d;border:0;border-radius:10px;font:700 15px Tahoma;min-height:44px;padding:10px 16px;margin:5px 0 5px 6px;cursor:pointer}
+a{color:#ffb75a}label{display:block;margin:10px 0;cursor:pointer}input[type=checkbox]{width:21px;height:21px;vertical-align:middle;accent-color:#ff922b}
+.s{color:#ffb75a;font-size:14px;white-space:pre-wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;background:#121d24;padding:12px;border-radius:10px;font:12px/1.6 monospace;max-height:250px;overflow:auto}
+em{font-style:normal;color:#aab8c2;font-size:13px}.good{color:#9edba7}.bad{color:#ff9b94}
+</style>
+</head>
+<body><main>
+<p><a href="./">بازگشت به بناگر</a> · <a href="./voice-duplex.html">مکالمه امیر</a></p>
+<h1>مرکز بررسی و تأیید موتور امیر</h1>
+<p>این صفحه فقط اتصال و پاسخ موتور را آزمایش می‌کند. هیچ داده قدیمی پاک نمی‌شود، فرمان سازمانی اجرا نمی‌شود و متن گفتار ذخیره نمی‌شود.</p>
+<article><h2>۱. بررسی اتصال بومی</h2>
+<p id="bridge" class="s" role="status">در حال بررسی…</p>
+<button id="check" type="button">بازبینی اتصال</button>
+<em>در Chrome عادی ممکن است پل وجود نداشته باشد؛ برای آزمایش واقعی صفحه را داخل APK امیر باز کنید.</em></article>
+<article><h2>۲. آزمایش صدای محلی</h2>
+<button id="speak" type="button">🔊 گفتن نمونه فارسی</button>
+<button id="stop" type="button">توقف صدا</button>
+<p id="sound" class="s" role="status">هنوز آزمایش نشده</p>
+<label><input id="heard" type="checkbox"> من با گوش خودم صدای فارسی امیر را شنیدم.</label>
+<em>دریافت پاسخ فنی به‌تنهایی اثبات نمی‌کند صدا از بلندگوی دستگاه شنیده شده است.</em></article>
+<article><h2>۳. آزمایش گوش امیر</h2>
+<button id="listen" type="button">🎙 گفتار فارسی را دریافت کن</button>
+<p id="stt" class="s" role="status">هنوز آزمایش نشده</p>
+<em>تشخیص گفتار کنونی ممکن است از سرویس گوگل/دستگاه استفاده کند؛ آفلاین‌بودن آن هنوز اثبات نشده است.</em></article>
+<article><h2>۴. تأییدهای دستی پیش از انتشار</h2>
+<label><input id="offline" type="checkbox"> پس از بارگذاری صفحه، اینترنت را قطع کردم و آزمایش صوت دوباره موفق بود.</label>
+<label><input id="system" type="checkbox"> امیر را در تنظیمات TTS انتخاب کردم و صدای فارسی را در برنامه دیگری شنیدم.</label>
+<label><input id="data" type="checkbox"> پروژه‌ها، فروش، ورود و اطلاعات قبلی بناگر پس از نصب حفظ شده‌اند.</label>
+<em>این تأییدها فقط گزارش انتخاب‌های شما هستند و قابل جایگزینی با تست امنیت، بکاپ یا امضای انتشار نیستند.</em></article>
+<article><h2>۵. خروجی گزارش بدون اطلاعات خصوصی</h2>
+<button id="report" type="button">ساخت گزارش</button>
+<button id="copy" type="button">کپی گزارش</button>
+<p id="copyStatus" class="s" role="status"></p><pre id="result">برای تهیه گزارش دکمه ساخت گزارش را بزنید.</pre></article>
+<p><a href="https://github.com/spbconex-sketch/banagar_app3/blob/main/docs/AMIR_ARCHITECTURE_SECURITY_RELEASE_FA.md">سند معماری و آزمون‌های کامل</a></p>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var checks={native_bridge:'not_tested',tts_callback:'not_tested',stt_callback:'not_tested'};
+var bridge=function(){return window.BanagarTTS && typeof window.BanagarTTS.postMessage==='function';};
+function status(id,value,kind){$(id).textContent=value;$(id).className='s '+(kind||'');}
+function inspect(){
+ var ok=!!bridge();
+ checks.native_bridge=ok?'pass':'unavailable';
+ status('bridge',ok?'پل Android با نام BanagarTTS شناسایی شد. وجود پل ثابت است؛ کیفیت صدا هنوز آزمایش نشده.':'پل بومی اندروید موجود نیست. این صفحه احتمالاً داخل مرورگر یا APK ناسازگار باز شده است.',ok?'good':'bad');
+ $('speak').disabled=!ok;$('stop').disabled=!ok;$('listen').disabled=!ok;
+}
+$('check').onclick=inspect;
+var activeId=null;
+$('speak').onclick=function(){
+ if(!bridge()){inspect();return;}
+ activeId='amir-check-'+Date.now();
+ checks.tts_callback='waiting';
+ status('sound','درخواست تولید صدای فارسی ارسال شد؛ منتظر پاسخ موتور…');
+ try{bridge().postMessage(JSON.stringify({action:'speak',id:activeId,text:'سلام، من امیر هستم. دستیار هوشمند بناگر.'}));}
+ catch(e){checks.tts_callback='error';status('sound','خطای ارسال درخواست به موتور: '+String(e.message||e),'bad');return;}
+ var id=activeId;
+ setTimeout(function(){if(activeId===id&&checks.tts_callback==='waiting'){checks.tts_callback='timeout';status('sound','پاسخ موتور تا ۴۵ ثانیه نرسید؛ اجرا باید بررسی شود.','bad');activeId=null;}},45000);
+};
+if(bridge())bridge().onmessage=function(e){
+ var msg;try{msg=JSON.parse(String(e.data||''));}catch(_){return;}
+ if(!Array.isArray(msg)||msg.length<2||msg[0]!==activeId)return;
+ activeId=null;
+ if(msg[1]){checks.tts_callback='error';status('sound','موتور خطا داد: '+String(msg[1]).slice(0,300),'bad');}
+ else{checks.tts_callback='pass';status('sound','پاسخ موفق موتور دریافت شد. اگر صدا شنیدید، تأیید دستی را علامت بزنید.','good');}
+};
+$('stop').onclick=function(){if(bridge()){bridge().postMessage(JSON.stringify({action:'stop'}));status('sound','درخواست توقف فرستاده شد.');checks.tts_callback='stopped';activeId=null;}};
+window.banagarNativeTranscript=function(value,error){
+ if(error){checks.stt_callback='error';status('stt','تشخیص گفتار خطا داد: '+String(error).slice(0,200),'bad');}
+ else if(typeof value==='string' && value.trim()){checks.stt_callback='pass';status('stt','گفتار فارسی دریافت شد؛ محتوای آن در گزارش یا حافظه ذخیره نشد.','good');}
+ else{checks.stt_callback='empty';status('stt','نتیجه گفتار خالی بود.','bad');}
+};
+$('listen').onclick=function(){
+ if(!bridge()){inspect();return;}
+ checks.stt_callback='waiting';status('stt','درخواست تشخیص گفتار فارسی به اندروید ارسال شد…');
+ try{bridge().postMessage(JSON.stringify({action:'listen'}));}
+ catch(e){checks.stt_callback='error';status('stt','خطای پل: '+String(e.message||e),'bad');}
+};
+function report(){
+ var payload={
+ schema_version:1,report_type:'banagar-amir-device-acceptance',
+ timestamp:new Date().toISOString(),
+ page:'amir-check.html',data_policy:'no user transcript or credentials persisted',
+ automated:checks,
+ user_confirmation:{
+ audible_voice:$('heard').checked,
+ voice_offline_after_page_load:$('offline').checked,
+ system_tts_other_app:$('system').checked,
+ preexisting_data_preserved:$('data').checked
+ },
+ limitation:'A user-generated observation, not a penetration test or production release certificate.'
+ };
+ var text=JSON.stringify(payload,null,2);$('result').textContent=text;return text;
+}
+$('report').onclick=report;
+$('copy').onclick=function(){
+ var text=report();
+ if(navigator.clipboard && navigator.clipboard.writeText){
+ navigator.clipboard.writeText(text).then(function(){status('copyStatus','گزارش کپی شد.');},function(){status('copyStatus','کپی خودکار ممکن نبود؛ متن گزارش را انتخاب و کپی کنید.');});
+ }else status('copyStatus','متن گزارش را انتخاب و کپی کنید.');
+};
+inspect();
+})();
+</script>
+</body></html>
