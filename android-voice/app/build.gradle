@@ -6,8 +6,8 @@ android {
         applicationId 'ir.banagar.voice.test'
         minSdk 23
         targetSdk 35
-        versionCode 17040
-        versionName '17.4.0'
+        versionCode 17043
+        versionName '17.4.3-amir-local'
     }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
