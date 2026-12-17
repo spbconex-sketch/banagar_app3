@@ -690,7 +690,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='17.4.0';
+const APP_VERSION='17.4.1';
 document.getElementById('active161').textContent=APP_VERSION;document.addEventListener('DOMContentLoaded',()=>{const el=document.createElement('div');el.id='bnVersionStatus163';el.style.cssText='position:fixed;bottom:8px;left:8px;z-index:9999;background:#19232a;color:#ffad43;border:1px solid #ff9425;border-radius:12px;padding:7px 10px;font:12px sans-serif;max-width:70vw';el.textContent='بناگر 17.4.0 · بررسی نسخه...';document.body.appendChild(el);fetch('./version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{el.textContent='بناگر وب '+APP_VERSION+' · مخزن '+j.version+(j.version!==APP_VERSION?' · به‌روزرسانی در دسترس':' · به‌روز');}).catch(()=>{el.textContent='بناگر وب '+APP_VERSION+' · بررسی آنلاین ناموفق';});});
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
