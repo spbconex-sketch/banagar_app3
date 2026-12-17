@@ -6,8 +6,10 @@ android {
         applicationId 'ir.banagar.voice.test'
         minSdk 23
         targetSdk 35
-        versionCode 17010
-        versionName '17.1-test'
+        versionCode 17020
+        versionName '17.2-amir-test'
     }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+
+dependencies { implementation files('libs/sherpa.aar'); implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24' }
