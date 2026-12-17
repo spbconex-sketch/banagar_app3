@@ -35,9 +35,11 @@ public class MainActivity extends Activity {
     private void prepareAmir() throws java.io.IOException {
                 if (amir == null) {
                     java.io.File dir=new java.io.File(getFilesDir(),"amir172");
-                    copyAssets("amir",dir);
+                    java.io.File imported = new java.io.File(getFilesDir(), "amir-imported");
+                    if (imported.isDirectory()) { PiperModelFiles.validate(imported); dir = imported; }
+                    else copyAssets("amir",dir);
                     com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig v=new com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig();
-                    v.setModel(new java.io.File(dir,"model.onnx").getPath());
+                    v.setModel(new java.io.File(dir, dir.equals(imported) ? PiperModelFiles.MODEL : "model.onnx").getPath());
                     v.setTokens(new java.io.File(dir,"tokens.txt").getPath());
                     v.setDataDir(new java.io.File(dir,"espeak-ng-data").getPath());
                     com.k2fsa.sherpa.onnx.OfflineTtsModelConfig m=new com.k2fsa.sherpa.onnx.OfflineTtsModelConfig();
@@ -128,6 +130,40 @@ public class MainActivity extends Activity {
             catch (Throwable e) { android.util.Log.e("BanagarAmir", "Amir warmup failed", e); }
         });
         web.loadUrl(PAGE + "&refresh=" + System.currentTimeMillis());
+    }
+
+    private static final int PICK_AMIR = 1721;
+    @Override public boolean onCreateOptionsMenu(android.view.Menu menu) {
+        menu.add("وارد کردن مدل امیر (ZIP)");
+        return true;
+    }
+    @Override public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        pick.setType("application/zip");
+        pick.addCategory(Intent.CATEGORY_OPENABLE);
+        startActivityForResult(pick, PICK_AMIR);
+        return true;
+    }
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PICK_AMIR || result != RESULT_OK || data == null || data.getData() == null || closed) return;
+        final Uri uri = data.getData();
+        stopSpeech();
+        worker.execute(() -> {
+            java.io.File staging = new java.io.File(getFilesDir(), "amir-stage-" + java.util.UUID.randomUUID());
+            java.io.File target = new java.io.File(getFilesDir(), "amir-imported");
+            try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new java.io.IOException("Cannot open ZIP");
+                if (target.exists()) throw new java.io.IOException("Imported model already exists");
+                java.io.File root = PiperModelFiles.extractZip(in, staging);
+                if (!root.renameTo(target)) throw new java.io.IOException("Cannot activate model");
+                if (!root.equals(staging)) staging.delete();
+                if (amir != null) { amir.release(); amir = null; }
+                runOnUiThread(() -> { if (!closed) Toast.makeText(this, "مدل امیر وارد شد؛ آماده آزمایش", Toast.LENGTH_LONG).show(); });
+            } catch (Exception e) {
+                runOnUiThread(() -> { if (!closed) Toast.makeText(this, "خطای ورود مدل: " + e.getMessage(), Toast.LENGTH_LONG).show(); });
+            }
+        });
     }
 
     private void handle(String data, JavaScriptReplyProxy proxy) {
