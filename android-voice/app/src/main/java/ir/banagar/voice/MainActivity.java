@@ -255,7 +255,9 @@ public class MainActivity extends Activity {
                         if(n>=0) name=c.getString(n);
                     }
                 }
-                if (name == null || !name.toLowerCase(Locale.ROOT).matches(".*\\.(onnx|bin|json|zip|safetensors|gguf|ort)"))
+                if (name != null && name.toLowerCase(Locale.ROOT).endsWith(".zip"))
+                    throw new IOException("فایل ZIP ممکن است بسته نصب APK باشد؛ برای جلوگیری از ثبت فایل اشتباه، فقط فایل مدل مستقل مانند ONNX یا GGUF را انتخاب کنید");
+                if (name == null || !name.toLowerCase(Locale.ROOT).matches(".*\\.(onnx|bin|json|safetensors|gguf|ort)"))
                     throw new IOException("فرمت فایل مدل پشتیبانی نمی‌شود");
                 MessageDigest digest = MessageDigest.getInstance("SHA-256");
                 long size=0;
