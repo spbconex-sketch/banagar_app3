@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
     private BanagarDocumentShare documentShare;
     private BanagarBiometric biometric;
     private BanagarPublicSite publicSite;
+    private BanagarNotifications notifications;
     private final Object migrationLock = new Object();
     private static final long MAX_MODEL_BYTES = 250L * 1024 * 1024;
 
@@ -68,6 +69,7 @@ public class MainActivity extends Activity {
         documentShare=new BanagarDocumentShare(this);
         biometric=new BanagarBiometric(this);
         publicSite=new BanagarPublicSite(this);
+        notifications=new BanagarNotifications(this);
         // The WebView runs the exact bundled shell, not a different main-branch web release.
         final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
         shellLoader = new WebViewAssetLoader.Builder().setDomain("spbconex-sketch.github.io")
@@ -138,13 +140,15 @@ public class MainActivity extends Activity {
             JSONObject request = new JSONObject(data);
             String action = request.getString("action");
             if(data.length()>16000 && !"docShareChunk".equals(action))return;
-            if(documentShare.handle(action,request,proxy)||biometric.handle(action,request,proxy)||publicSite.handle(action,request,proxy))return;
+            if(notifications.handle(action,request,proxy)||documentShare.handle(action,request,proxy)||biometric.handle(action,request,proxy)||publicSite.handle(action,request,proxy))return;
             if ("capabilities".equals(action)) {
                 JSONObject out = new JSONObject();
                 out.put("type","amirCapabilities");
                 out.put("apiVersion",1);
                 out.put("nativeBridge",true);
                 out.put("documentShare",true);
+                out.put("nativeNotifications",true);
+                out.put("notificationGranted",BanagarNotifications.permitted(this));
                 out.put("publicSiteRead",true);
                 out.put("persianTts",AmirEngine.isVerified());
                 out.put("ttsBundled",true);
@@ -325,6 +329,7 @@ public class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == BanagarNotifications.REQUEST_NOTIFICATION) { notifications.permissionResult(); return; }
         if (requestCode == REQUEST_MIC && listenReply != null) {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startListening();
             else sendTranscript("", "مجوز میکروفن داده نشد؛ از تنظیمات برنامه آن را فعال کنید");
@@ -491,6 +496,7 @@ public class MainActivity extends Activity {
         if(documentShare!=null)documentShare.close();
         if(biometric!=null)biometric.close();
         if(publicSite!=null)publicSite.close();
+        if(notifications!=null)notifications.close();
         web.destroy();
         super.onDestroy();
     }

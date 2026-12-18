@@ -12,6 +12,7 @@ def scan(root):
     main=read(src+"java/ir/banagar/voice/MainActivity.java")
     service=read(src+"java/ir/banagar/voice/AmirSystemTtsService.java")
     engine=read(src+"java/ir/banagar/voice/AmirEngine.java")
+    notifications=read(src+"java/ir/banagar/voice/BanagarNotifications.java")
     xml=ET.fromstring(read(src+"AndroidManifest.xml"))
     flow=read(".github/workflows/android-voice.yml")
     html=read("index.html")
@@ -24,6 +25,9 @@ def scan(root):
         "new_unified_identity": "applicationId 'ir.banagar.automation'" in gradle and v["android"]["migrationRequired"] is True,
         "isolated_qa_identity": 'applicationIdSuffix ".qa"' in gradle,
         "stable_certificate_gate": all(x in flow for x in ("BANAGAR_APP_EXPECTED_CERT_SHA256","apksigner","does not match pinned automation certificate","release_approved")),
+        "native_notification_permission": any(x.attrib.get(ns+"name")=="android.permission.POST_NOTIFICATIONS" for x in xml.findall("./uses-permission")),
+        "private_reminder_receiver": any(x.attrib.get(ns+"name")==".BanagarReminderReceiver" and x.attrib.get(ns+"exported")=="false" for x in xml.findall("./application/receiver")),
+        "local_notification_bridge": all(x in notifications for x in ("notificationStatus","notificationPermission","notificationTest","notificationPlan","setAndAllowWhileIdle")) and "notifications.handle" in main and "bnReminderTimes17417" in html,
         "system_tts_declared": any(x.attrib.get(ns+"name")==".AmirSystemTtsService" and x.attrib.get(ns+"exported")=="true" for x in xml.findall("./application/service")),
         "shared_synthesis": "AmirEngine.generate" in main and "AmirEngine.generate" in service and "engine.generate" in engine,
         "no_ui_thread_native_warmup": "worker.execute" in main and "web.loadUrl(PAGE)" in main,
@@ -37,7 +41,7 @@ def scan(root):
         path=root/f["p"]
         checks["integrity:"+f["p"]]=path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==f["h"]
     return {"version":v["version"],"checks":checks,"static_pass":all(checks.values()),
-            "device_tests":{"install":"not_verified","data_preservation":"not_verified","offline_tts":"not_verified","system_tts":"not_verified","persian_stt":"not_verified","local_llm":"not_verified"},
+            "device_tests":{"install":"not_verified","data_preservation":"not_verified","offline_tts":"not_verified","system_tts":"not_verified","persian_stt":"not_verified","native_notification_delivery":"not_verified","local_llm":"not_verified"},
             "release_approved":False}
 
 def main():
