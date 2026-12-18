@@ -51,8 +51,11 @@ final class AmirEngine {
         engine = new OfflineTts(null,c);
     }
     static synchronized GeneratedAudio generate(Context ctx, String text) throws IOException {
+        return generate(ctx,text,1.0f);
+    }
+    static synchronized GeneratedAudio generate(Context ctx,String text,float rate)throws IOException{
         ensure(ctx.getApplicationContext());
-        GeneratedAudio result = engine.generate(text,0,1.0f);
+        GeneratedAudio result = engine.generate(text,0,Math.max(.85f,Math.min(1.15f,rate)));
         if (result.getSamples() == null || result.getSamples().length == 0) throw new IOException("Empty audio");
         verified = true;
         return result;

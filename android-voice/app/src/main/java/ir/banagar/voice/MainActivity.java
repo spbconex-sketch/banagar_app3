@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private boolean qaBuild;
     private BanagarUpdater updater;
     private BanagarDocumentShare documentShare;
+    private BanagarBiometric biometric;
     private final Object migrationLock = new Object();
     private static final long MAX_MODEL_BYTES = 250L * 1024 * 1024;
 
@@ -64,6 +65,7 @@ public class MainActivity extends Activity {
         qaBuild = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         updater=new BanagarUpdater(this,qaBuild);
         documentShare=new BanagarDocumentShare(this);
+        biometric=new BanagarBiometric(this);
         // The WebView runs the exact bundled shell, not a different main-branch web release.
         final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
         shellLoader = new WebViewAssetLoader.Builder().setDomain("spbconex-sketch.github.io")
@@ -134,7 +136,7 @@ public class MainActivity extends Activity {
             JSONObject request = new JSONObject(data);
             String action = request.getString("action");
             if(data.length()>16000 && !"docShareChunk".equals(action))return;
-            if(documentShare.handle(action,request,proxy))return;
+            if(documentShare.handle(action,request,proxy)||biometric.handle(action,request,proxy))return;
             if ("capabilities".equals(action)) {
                 JSONObject out = new JSONObject();
                 out.put("type","amirCapabilities");
@@ -215,18 +217,18 @@ public class MainActivity extends Activity {
             if (text.trim().isEmpty() || text.length() > 3500) {
                 finishSpeech(id, "طول متن برای پخش مناسب نیست"); return;
             }
-            speakAmir(text,id);
+            speakAmir(text,id,(float)Math.max(0.85,Math.min(1.15,request.optDouble("rate",1.0))));
         } catch (org.json.JSONException ignored) {}
     }
 
 
-    private void speakAmir(String text,String id) {
+    private void speakAmir(String text,String id,float rate) {
         final long token = speechGeneration;
         worker.execute(() -> {
             if (token != speechGeneration) return;
             File wav = null;
             try {
-                com.k2fsa.sherpa.onnx.GeneratedAudio audio = AmirEngine.generate(this,text);
+                com.k2fsa.sherpa.onnx.GeneratedAudio audio = AmirEngine.generate(this,text,rate);
                 if (token != speechGeneration) return;
                 wav = File.createTempFile("amir-",".wav",getCacheDir());
                 if (!audio.save(wav.getPath())) throw new IOException("Cannot save audio");
@@ -291,7 +293,16 @@ public class MainActivity extends Activity {
                 @Override public void onEndOfSpeech() {}
                 @Override public void onError(int error) {
                     if (token != listenGeneration) return;
-                    sendTranscript("", "خطای تشخیص گفتار اندروید (" + error + ")؛ مجوز و سرویس گفتار را بررسی کنید");
+                    String explanation;
+                    switch(error){
+                        case SpeechRecognizer.ERROR_NO_MATCH: explanation="گفتار تشخیص داده نشد (۷). پس از شنیدن علامت شروع، واضح و نزدیک میکروفون فارسی صحبت کنید؛ می‌توانید پرسش را تایپ کنید.";break;
+                        case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: explanation="صدایی دریافت نشد؛ دوباره پرسش صوتی را بزنید.";break;
+                        case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: explanation="مجوز میکروفون را در تنظیمات برنامه فعال کنید.";break;
+                        case SpeechRecognizer.ERROR_NETWORK:case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: explanation="سرویس تشخیص گفتار به شبکه دسترسی ندارد؛ اتصال را بررسی کنید یا تایپ کنید.";break;
+                        case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: explanation="سرویس گفتار مشغول است؛ چند لحظه بعد دوباره امتحان کنید.";break;
+                        default: explanation="تشخیص گفتار در دسترس نیست ("+error+")؛ پرسش را تایپ کنید یا سرویس گفتار فارسی گوشی را بررسی کنید.";
+                    }
+                    sendTranscript("",explanation);
                 }
                 @Override public void onResults(Bundle results) {
                     if (token != listenGeneration) return;
@@ -391,6 +402,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
+        if(documentShare!=null&&documentShare.saveResult(requestCode,resultCode,data))return;
         if(requestCode==PICK_MIGRATION){
             JavaScriptReplyProxy proxy=migrationReply;
             if(resultCode!=RESULT_OK||data==null||data.getData()==null){migrationReply=null;migrationResult(proxy,false,null,"انتخاب فایل لغو شد");}
@@ -474,6 +486,7 @@ public class MainActivity extends Activity {
         worker.shutdownNow();
         if(updater!=null)updater.close();
         if(documentShare!=null)documentShare.close();
+        if(biometric!=null)biometric.close();
         web.destroy();
         super.onDestroy();
     }

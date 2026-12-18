@@ -30,6 +30,9 @@ final class BanagarDocumentShare {
     private long total, remaining;
     private OutputStream out;
     private final List<File> files = new ArrayList<>();
+    private final Set<String> landscapeFiles = new HashSet<>();
+    static final int PICK_SAVE_PDF=7815;
+    private File saveFile; private JavaScriptReplyProxy saveReply;
     private boolean busy, closed;
     BanagarDocumentShare(Activity activity) {
         this.activity=activity;
@@ -53,7 +56,7 @@ final class BanagarDocumentShare {
     private void reset(boolean delete) {
         if(out!=null)try{out.close();}catch(IOException ignored){}
         out=null; if(delete&&dir!=null)remove(dir);
-        dir=null;session=null;files.clear();total=remaining=0;index=expected=0;
+        dir=null;session=null;files.clear();landscapeFiles.clear();total=remaining=0;index=expected=0;
     }
     boolean handle(String action,JSONObject r,JavaScriptReplyProxy p) {
         if(!action.startsWith("docShare"))return false;
@@ -74,6 +77,7 @@ final class BanagarDocumentShare {
                 if(!ext.matches("pdf|png|jpg")||size<1||size>LIMIT-total)throw new IOException("نوع یا حجم فایل پذیرفته نیست (حداکثر ۸۰ مگابایت)");
                 File file=new File(dir,String.format(Locale.ROOT,"%03d.%s",index,ext));
                 out=new BufferedOutputStream(new FileOutputStream(file));files.add(file);
+                if(r.optBoolean("landscape",false)&&!ext.equals("pdf"))landscapeFiles.add(file.getName());
                 remaining=size;total+=size;respond(p,true,session,null);return true;
             }
             if(action.equals("docShareChunk")){
@@ -89,19 +93,33 @@ final class BanagarDocumentShare {
             if(action.equals("docShareFinish")){
                 if(index!=expected||out!=null)throw new IOException("همه فایل‌ها دریافت نشدند");
                 String text=r.optString("text"), recipient=r.optString("recipient"), channel=r.optString("channel"), format=r.optString("format","pdf");
-                if(text.length()>1000||recipient.length()>180||!format.matches("pdf|png|jpg")||!channel.matches("wa|bl|choose"))throw new IOException("تنظیمات ارسال نامعتبر است");
+                if(text.length()>1000||recipient.length()>180||!format.matches("pdf|png|jpg")||!channel.matches("wa|bl|choose|save"))throw new IOException("تنظیمات ارسال نامعتبر است");
                 if(!format.equals("pdf")&&(files.size()!=1||!files.get(0).getName().endsWith("."+format)))throw new IOException("فقط یک تصویر هم‌قالب مجاز است");
-                final File folder=dir;final List<File> inputs=new ArrayList<>(files);busy=true;reset(false);
+                String rawName=r.optString("name","Banagar-documents").replaceAll("[^\\p{L}\\p{N} _.-]","_").replaceAll("^\\.+","");
+                final String safeName=rawName.trim().isEmpty()?"Banagar-documents":rawName.substring(0,Math.min(75,rawName.length())).trim();
+                final File folder=dir;final List<File> inputs=new ArrayList<>(files);final Set<String> landscapes=new HashSet<>(landscapeFiles);busy=true;reset(false);
                 worker.execute(()->{
                     try {
-                        File output=new File(folder,"Banagar-documents."+format);
+                        File output=new File(folder,safeName+"."+format);
                         int pages=0;
-                        if(format.equals("pdf"))pages=makePdf(inputs,output);
+                        if(format.equals("pdf")&&inputs.size()==1&&inputs.get(0).getName().endsWith(".pdf")){
+                            // One uploaded PDF is shared unchanged, preserving vector text and signatures.
+                            File original=inputs.get(0);
+                            try(PdfRenderer rr=new PdfRenderer(ParcelFileDescriptor.open(original,ParcelFileDescriptor.MODE_READ_ONLY))){
+                                pages=rr.getPageCount();if(pages<1||pages>MAX_PAGES)throw new IOException("PDF pages");
+                            }
+                            if(!original.renameTo(output))throw new IOException("original PDF");
+                        }else if(format.equals("pdf"))pages=makePdf(inputs,output,landscapes);
                         else if(!inputs.get(0).renameTo(output))throw new IOException("آماده‌سازی تصویر ممکن نیست");
                         for(File f:inputs)f.delete();
                         final int count=pages;
                         activity.runOnUiThread(()->{
                             if(closed){remove(folder);return;}
+                            if(channel.equals("save")){
+                                saveFile=output;saveReply=p;
+                                try{Intent pick=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf").putExtra(Intent.EXTRA_TITLE,output.getName());activity.startActivityForResult(pick,PICK_SAVE_PDF);}
+                                catch(Exception e){saveFile=null;saveReply=null;busy=false;remove(folder);respond(p,false,null,"ذخیره فایل ممکن نیست");}return;
+                            }
                             String msg=(count>0?count+" صفحه PDF":"یک تصویر")+" آماده است.\n"+(recipient.isEmpty()?"":"گیرندهٔ پیشنهادی: "+recipient+"\n")+"در پیام‌رسان "+(channel.equals("wa")?"واتساپ":channel.equals("bl")?"بله":"دلخواه")+"، گیرنده را دوباره بررسی کنید.\n"+text;
                             AlertDialog dialog=new AlertDialog.Builder(activity).setTitle("بازبینی ارسال اسناد").setMessage(msg)
                                 .setPositiveButton("انتخاب پیام‌رسان",(d,w)->{
@@ -128,7 +146,7 @@ final class BanagarDocumentShare {
             respond(p,false,null,e.getMessage());return true;
         }
     }
-    private int makePdf(List<File> inputs,File output)throws IOException {
+    private int makePdf(List<File> inputs,File output,Set<String> landscapes)throws IOException {
         PdfDocument doc=new PdfDocument();
         try{
             int page=0;
@@ -140,7 +158,7 @@ final class BanagarDocumentShare {
                             int w=src.getWidth(),h=src.getHeight();
                             float scale=1600f/Math.max(w,h);
                             Bitmap b=Bitmap.createBitmap(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),Bitmap.Config.ARGB_8888);
-                            try{b.eraseColor(Color.WHITE);src.render(b,null,null,PdfRenderer.Page.RENDER_MODE_FOR_PRINT);addPage(doc,b,++page);}finally{b.recycle();}
+                            try{b.eraseColor(Color.WHITE);src.render(b,null,null,PdfRenderer.Page.RENDER_MODE_FOR_PRINT);addPage(doc,b,++page,w>h);}finally{b.recycle();}
                         }
                     }
                 } else {
@@ -148,7 +166,8 @@ final class BanagarDocumentShare {
                     int w=o.outWidth,h=o.outHeight;
                     if(w<1||h<1||w>30000||h>30000)throw new IOException("تصویر نامعتبر");
                     // Tall document renderings are split into consecutive complete pages, not cropped off.
-                    int step=Math.max(1,Math.round(w*1.40f));
+                    boolean landscape=landscapes.contains(f.getName());
+                    int step=landscape?(h<=w*.95f?h:Math.max(1,Math.round(w*.69f))):Math.max(1,Math.round(w*1.40f));
                     BitmapRegionDecoder decoder=BitmapRegionDecoder.newInstance(f.getPath(),false);
                     if(decoder==null)throw new IOException("خواندن تصویر ممکن نیست");
                     try{
@@ -159,7 +178,7 @@ final class BanagarDocumentShare {
                             sample.inSampleSize=1;while(Math.max(w,bottom-top)/sample.inSampleSize>2200)sample.inSampleSize*=2;
                             Bitmap b=decoder.decodeRegion(new Rect(0,top,w,bottom),sample);
                             if(b==null)throw new IOException("خواندن صفحه ممکن نیست");
-                            try{addPage(doc,b,page);}finally{b.recycle();}
+                            try{addPage(doc,b,page,landscape);}finally{b.recycle();}
                         }
                     }finally{decoder.recycle();}
                 }
@@ -170,12 +189,29 @@ final class BanagarDocumentShare {
             return page;
         }finally{doc.close();}
     }
-    private static void addPage(PdfDocument doc,Bitmap b,int n){
-        PdfDocument.Page p=doc.startPage(new PdfDocument.PageInfo.Builder(595,842,n).create());
-        float scale=Math.min(555f/b.getWidth(),802f/b.getHeight()),w=b.getWidth()*scale,h=b.getHeight()*scale;
+    private static void addPage(PdfDocument doc,Bitmap b,int n,boolean landscape){
+        int pw=landscape?842:595,ph=landscape?595:842;
+        PdfDocument.Page p=doc.startPage(new PdfDocument.PageInfo.Builder(pw,ph,n).create());
+        float scale=Math.min((pw-40f)/b.getWidth(),(ph-40f)/b.getHeight()),w=b.getWidth()*scale,h=b.getHeight()*scale;
         Canvas c=p.getCanvas();c.drawColor(Color.WHITE);
         Paint paint=new Paint(Paint.FILTER_BITMAP_FLAG);
-        c.drawBitmap(b,null,new RectF((595-w)/2,20,(595+w)/2,20+h),paint);doc.finishPage(p);
+        c.drawBitmap(b,null,new RectF((pw-w)/2,20,(pw+w)/2,20+h),paint);doc.finishPage(p);
+    }
+    boolean saveResult(int requestCode,int resultCode,Intent data){
+        if(requestCode!=PICK_SAVE_PDF)return false;
+        final File f=saveFile;final JavaScriptReplyProxy p=saveReply;saveFile=null;saveReply=null;
+        if(f==null||p==null){busy=false;return true;}
+        if(resultCode!=Activity.RESULT_OK||data==null||data.getData()==null){remove(f.getParentFile());busy=false;respond(p,false,null,"ذخیره لغو شد");return true;}
+        Uri uri=data.getData();
+        worker.execute(()->{
+            boolean ok=false;
+            try(InputStream in=new FileInputStream(f);OutputStream os=activity.getContentResolver().openOutputStream(uri,"w")){
+                if(os==null)throw new IOException("output");
+                byte[] buffer=new byte[65536];int n;while((n=in.read(buffer))!=-1)os.write(buffer,0,n);os.flush();ok=true;
+            }catch(Exception ignored){}
+            final boolean done=ok;remove(f.getParentFile());
+            activity.runOnUiThread(()->{busy=false;respond(p,done,null,done?"":"ذخیره کامل نشد؛ فایل خروجی را بررسی کنید.");});
+        });return true;
     }
     void close(){closed=true;if(!busy)reset(true);worker.shutdown();}
 }

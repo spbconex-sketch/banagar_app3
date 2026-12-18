@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'});
  const page=await context.newPage();let errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,ttsBundled:true,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'17.4.11',version:'17.4.12',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
+ await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,ttsBundled:true,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'17.4.12',version:'17.4.13',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action.startsWith('bio'))setTimeout(()=>this.onmessage({data:JSON.stringify({type:'biometric',requestId:m.requestId,ok:true,enabled:false})}),0);if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
  await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
  await page.evaluate(()=>{U={u:'ui-fixture',n:'آزمون',role:'admin',pg:[]};document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;rmOpen()});
  await page.waitForTimeout(380);
@@ -49,7 +49,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  await page.waitForTimeout(650);
  assert.equal(await page.locator('#aic .seg.wide button').count(),6);
  await page.screenshot({path:path.join(dir,'amir-settings-393.png')});
- assert.equal(await page.locator('#voiceSetup129 select').count(),1);
+ assert.equal(await page.locator('#voiceSetup129 select').count(),2);
  await page.locator('#voiceSetup129 button').first().click();
  await page.locator('#amir-test-state').getByText('پخش نمونه پایان یافت.',{exact:false}).waitFor({timeout:4000}).catch(async()=>assert.match(await page.locator('#amir-test-state').innerText(),/پایان یافت/));
  await page.evaluate(()=>go('upd'));
@@ -57,7 +57,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  assert.equal(await page.locator('#legacyUpdate1749').isVisible(),false);
  await page.locator('#nuCheck').click();
  await page.locator('#nuDownload').waitFor({state:'visible'});
- assert.match(await page.locator('#nuVersion').innerText(),/17.4.12/);
+ assert.match(await page.locator('#nuVersion').innerText(),/17.4.13/);
  await page.waitForTimeout(600);
  await page.screenshot({path:path.join(dir,'android-updater-393.png')});
  await page.locator('#nuDownload').click();
@@ -79,6 +79,21 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  assert.equal(share.finish.format,'pdf');
  assert.equal(share.finish.text,'پیام نمونه');
  assert.equal(share.freeEnabled,false);
+ const catalog=await page.evaluate(async()=>{
+ const host=document.createElement('div');host.id='catPDFPanelHost';document.body.append(host);host.innerHTML=catPDFPanel();
+ for(const kind of ['resume','product','general']){
+  const dt=new DataTransfer();dt.items.add(new File(['%PDF-1.4 synthetic bytes'],'fixture.pdf',{type:'application/pdf'}));$('catPDFInput').files=dt.files;$('catPDFKind').value=kind;await catPDFAdd(host.querySelector('button[onclick^="catPDFAdd"]'));
+ }
+ const a=catPDFList(),b=await catalogPDFBlob(a[0].id);host.remove();
+ return {kinds:a.map(x=>x.kind),defaultName:catPDFDefault().name,size:b.blob.size}
+ });
+ assert.deepEqual(catalog.kinds,['general','resume','product']);assert.equal(catalog.defaultName,'General');assert.ok(catalog.size>0);
+ const landscape=await page.evaluate(async()=>{
+  window.__shareFixture=[];const b=await docPng(pfOfficial({v:2,items:[{n:'محصول نمونه',dim:'۱۰',q:1,ar:1,p:100000,d:0}],vat:10,crm:'1',date:'1405/09/27',no:'نمونه',cust:'آزمون',s:{name:'فروشنده نمونه'},b:{name:'خریدار نمونه'},notes:[]}),true);
+  const image=await createImageBitmap(b);await sndNativeShare([{blob:b,ext:'png',landscape:true}],'pdf','پیام','گیرنده','save','Sample');
+  return {width:image.width,height:image.height,landscape:window.__shareFixture.find(r=>r.action==='docShareFile').landscape,end:window.__shareFixture.at(-1)}
+ });
+ assert.equal(landscape.width,1680);assert.ok(landscape.height>0);assert.equal(landscape.landscape,true);assert.equal(landscape.end.channel,'save');
  const readOnly=await page.evaluate(async()=>{D.rs.about='رزومه نمونه';$('rs_about').value='فرم ذخیره نشده';const before=JSON.stringify(D.rs);const d=await sndDoc('rs:0');return {unchanged:JSON.stringify(D.rs)===before,document:d.h.includes('رزومه نمونه')}});
  assert.deepEqual(readOnly,{unchanged:true,document:true});
  const free=await page.evaluate(async()=>{S('bn3_ai',{p:'free',keys:{free:'free'}});let denied=false;try{await freeAI('openai','sample','sample')}catch{denied=true}return {denied,enabled:!!getAI().keys.free}});

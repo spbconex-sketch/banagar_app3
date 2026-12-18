@@ -26,7 +26,7 @@ public final class AmirSystemTtsService extends TextToSpeechService {
             if (onIsLanguageAvailable(request.getLanguage(),request.getCountry(),request.getVariant()) < 0) { callback.error(); return; }
             String text = request.getCharSequenceText().toString();
             if (text.trim().isEmpty() || text.length() > 3500) { callback.error(); return; }
-            com.k2fsa.sherpa.onnx.GeneratedAudio audio = AmirEngine.generate(this,text);
+            com.k2fsa.sherpa.onnx.GeneratedAudio audio = AmirEngine.generate(this,text,request.getSpeechRate()/100f);
             float[] samples = audio.getSamples();
             if (token != generation.get()) { callback.error(); return; }
             if (callback.start(audio.getSampleRate(), AudioFormat.ENCODING_PCM_16BIT, 1) != TextToSpeech.SUCCESS) return;
