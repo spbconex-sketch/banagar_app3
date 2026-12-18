@@ -64,7 +64,7 @@ jobs:
           (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
           (github.ref == 'refs/heads/fix/amir-integrated-17.4.7-signing' &&
           github.event_name == 'push' &&
-          github.event.head_commit.message == 'Add live illustrated catalog library and General quick send [signed-candidate-test]')
+          github.event.head_commit.message == 'Add guided local Amir proforma action agent [signed-candidate-test]')
         env:
           KEYSTORE_B64: ${{ secrets.BANAGAR_APP_KEYSTORE_B64 }}
           STORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}
