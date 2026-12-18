@@ -819,7 +819,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='17.4.10';
+const APP_VERSION='17.4.11';
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
@@ -1514,10 +1514,10 @@ const ivExp=k=>{ivSave();if(k==='json')dl(new Blob([JSON.stringify({meta:{name:'
 function ivImp(txt){try{const j=JSON.parse(txt);if(!Array.isArray(j.sections))throw 0;D.iv.tpl=j.sections.map(s=>({id:s.id||'x'+uid(),t:String(s.t||''),b:String(s.b||'')}));if(j.variables)D.iv.v=Object.assign(D.iv.v,j.variables);sv();ivFormR();toast('قالب وارد شد')}catch(e){toast('فایل قالب معتبر نیست')}}
 // ---------- catalog & resume
 function catR(){$('ctl').innerHTML=D.pr.map(p=>`<label class="ci"><input type="checkbox" class="cck" value="${p.id}"> ${pt(p.id)?`<img class="th" src="${pt(p.id)}" alt="">`:''}${esc(p.n)}${p.dim?' · '+esc(fa(p.dim)):''}</label>`).join('')}
-async function catGen(){const ids=[...document.querySelectorAll('.cck:checked')].map(c=>c.value),ps=D.pr.filter(p=>ids.includes(p.id));if(!ps.length)return toast('حداقل یک محصول را تیک بزنید');const sp=$('catp').checked,cards=[];for(const p of ps){const g=D.gi.find(x=>x.pid===p.id);let im='';if(g){try{const r=await IDB.get('imgs',g.id);if(r)im=await blob2url(r.blob)}catch(e){}}cards.push(`<div class="cc">${im?`<img src="${im}" alt="">`:'<div class="noimg">🏗️</div>'}<b>${esc(p.n)}</b><small>${p.dim?'ابعاد: '+esc(fa(p.dim))+(p.ar?' · '+nf(p.ar)+' m²':''):''}</small><p>${esc((p.d||'').slice(0,260))}</p>${sp&&p.p?`<div class="pr">${nf(p.p)} تومان / ${esc(p.u)}</div>`:''}</div>`)}
-openDoc('کاتالوگ',`<div class="paper cat"><div class="cvr"><span class="lgx big"><span class="lgm"></span></span><h2>${esc($('catt').value||'کاتالوگ محصولات ۱۴۰۵')}</h2><p>${esc($('cati').value)}</p></div><div class="cg5">${cards.join('')}</div>${lfoot()}</div>`)}
+async function catGen(capture=null){const ids=capture?D.pr.map(p=>p.id):[...document.querySelectorAll('.cck:checked')].map(c=>c.value),ps=D.pr.filter(p=>ids.includes(p.id));if(!ps.length)return toast('حداقل یک محصول را تیک بزنید');const sp=capture?capture.price:$('catp').checked,cards=[];for(const p of ps){const g=D.gi.find(x=>x.pid===p.id);let im='';if(g){try{const r=await IDB.get('imgs',g.id);if(r)im=await blob2url(r.blob)}catch(e){}}cards.push(`<div class="cc">${im?`<img src="${im}" alt="">`:'<div class="noimg">🏗️</div>'}<b>${esc(p.n)}</b><small>${p.dim?'ابعاد: '+esc(fa(p.dim))+(p.ar?' · '+nf(p.ar)+' m²':''):''}</small><p>${esc((p.d||'').slice(0,260))}</p>${sp&&p.p?`<div class="pr">${nf(p.p)} تومان / ${esc(p.u)}</div>`:''}</div>`)}
+const html=`<div class="paper cat"><div class="cvr"><span class="lgx big"><span class="lgm"></span></span><h2>${esc($('catt').value||'کاتالوگ محصولات ۱۴۰۵')}</h2><p>${esc($('cati').value)}</p></div><div class="cg5">${cards.join('')}</div>${lfoot()}</div>`;if(capture)return{t:'کاتالوگ',h:html};openDoc('کاتالوگ',html)}
 function rsR(){if(document.activeElement&&$('catalog').contains(document.activeElement))return;['about','act','str','cert','cl'].forEach(k=>$('rs_'+k).value=D.rs[k]||'')}
-function rsDoc(){['about','act','str','cert','cl'].forEach(k=>D.rs[k]=$('rs_'+k).value);sv();const li=t=>'<ul>'+t.split('\n').filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>',pj=D.p.slice(0,8).map(p=>p.n.split('|')[0].trim());
+function rsDoc(readOnly=false){if(!readOnly){['about','act','str','cert','cl'].forEach(k=>D.rs[k]=$('rs_'+k).value);sv();}const li=t=>'<ul>'+t.split('\n').filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>',pj=D.p.slice(0,8).map(p=>p.n.split('|')[0].trim());
 openDoc('رزومه شرکت',`<div class="paper">${lhead('رزومه و معرفی شرکت')}<h3>رزومه شرکت مهندسی بناگر</h3><h4>درباره شرکت</h4><p>${esc(D.rs.about)}</p><h4>حوزه‌های فعالیت</h4>${li(D.rs.act)}<h4>نقاط قوت</h4>${li(D.rs.str)}<h4>گواهینامه‌ها</h4>${li(D.rs.cert)}<h4>کارفرمایان و پروژه‌ها</h4><p>${esc(D.rs.cl)}</p>${$('rspj').checked?'<h4>پروژه‌های جاری</h4>'+li(pj.join('\n')):''}<h4>اطلاعات تماس</h4><p>${esc(D.co.addr)}<br>تلفن: ${esc(fa(D.co.tel))} · همراه: ${esc(fa(D.co.mob))}<br>www.banagar.com · </p>${lfoot()}</div>`)}
 // ---------- organization & circulars
 function orgR(){if($('org').contains(document.activeElement)&&document.activeElement.tagName!=='BODY')return;const adm=U&&U.role==='admin',opts=['<option value="">— انتخاب —</option>',...US.map(u=>`<option value="${esc(u.u)}">${esc(u.n)}</option>`)].join('');
@@ -2180,7 +2180,7 @@ document.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([ty
 
 /* v9 · send center: catalog + documents -> WhatsApp / Bale */
 const SND={sel:new Set(),rc:new Set(),sent:{},cache:{},fmt:'pdf',external:[],busy:false};
-async function capDoc(fn){const o=openDoc;let r=null;openDoc=(t,h)=>{r={t,h}};try{await fn()}finally{openDoc=o}return r}
+function capDoc(fn){const o=openDoc;let r=null;openDoc=(t,h)=>{r={t,h}};try{fn()}finally{openDoc=o}return r}
 const BLS=()=>{D.s.bl=D.s.bl||{};return D.s.bl};
 function sndList(){const g=[];
 g.push(['📘 کاتالوگ و رزومه',[['cat:all','کاتالوگ همهٔ محصولات'],['cat:np','کاتالوگ بدون قیمت'],['rs:0','رزومهٔ شرکت']]]);
@@ -2190,8 +2190,8 @@ if(D.circ.length)g.push(['📢 بخشنامه‌ها',D.circ.map((c,i)=>['ci:'+i
 if(D.sop&&D.sop.length)g.push(['📋 دستورالعمل‌ها',D.sop.map((s,i)=>['sp:'+i,s.t])]);
 if(D.gi.length)g.push(['🖼️ تصاویر گالری',D.gi.slice(0,60).map((x,i)=>['gi:'+i,(D.pr.find(p=>p.id===x.pid)||{n:'تصویر'}).n+' '+fa(i+1)])]);return g}
 async function sndDoc(key){const[k,v]=key.split(':'),i=+v;
-if(k==='cat'){D.pr.length||toast('محصولی ثبت نشده');catR();document.querySelectorAll('.cck').forEach(c=>c.checked=true);const o=$('catp').checked;$('catp').checked=v==='all';const r=await capDoc(catGen);$('catp').checked=o;return r}
-if(k==='rs')return capDoc(rsDoc);
+if(k==='cat')return catGen({price:v==='all'});
+if(k==='rs')return capDoc(()=>rsDoc(true));
 if(k==='pf'){const f=D.pf[i];return{t:'پیش‌فاکتور '+(f.no||''),h:f.v===2?pfOfficial(f):pfLegacy(f)}}
 if(k==='ct')return capDoc(()=>ctDoc(D.ct[i]));if(k==='ci')return capDoc(()=>cirDoc(i));if(k==='sp')return capDoc(()=>sopDoc(i));return null}
 async function blobData(u){const b=await(await fetch(u)).blob();return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}
