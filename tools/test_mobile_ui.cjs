@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'});
  const page=await context.newPage();let errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,ttsBundled:true,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'17.4.14',version:'17.4.15',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action.startsWith('bio'))setTimeout(()=>this.onmessage({data:JSON.stringify({type:'biometric',requestId:m.requestId,ok:true,enabled:false})}),0);if(m.action==='listen'){const transcript=(window.__speechFixture||[]).shift()||'';setTimeout(()=>this.onmessage({data:JSON.stringify({type:'speechResult',transcript,error:transcript?'':'mock no match'})}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
+ await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,ttsBundled:true,persianStt:true,publicSiteRead:true,ttsSynthesisSucceeded:false,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='publicSiteRead'){(window.__siteFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'publicSite',requestId:m.requestId,ok:true,data:{schema:1,visibility:'public',source:m.url,title:'نمونه عمومی',sections:[{category:'products',title:'محصول عمومی',summary:'شرح عمومی',url:'https://www.banagar.com/products'},{category:'private',title:'نباید نمایش داده شود',summary:'محرمانه'},{category:'news',title:'<script>invalid</script>',summary:'plain',url:'https://evil.example/'}]}})}),0)}if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'17.4.15',version:'17.4.16',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action.startsWith('bio'))setTimeout(()=>this.onmessage({data:JSON.stringify({type:'biometric',requestId:m.requestId,ok:true,enabled:false})}),0);if(m.action==='listen'){const transcript=(window.__speechFixture||[]).shift()||'';setTimeout(()=>this.onmessage({data:JSON.stringify({type:'speechResult',transcript,error:transcript?'':'mock no match'})}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
  await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
  await page.evaluate(()=>{U={u:'ui-fixture',n:'آزمون',role:'admin',pg:[]};document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;rmOpen()});
  await page.waitForTimeout(380);
@@ -57,7 +57,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  assert.equal(await page.locator('#legacyUpdate1749').isVisible(),false);
  await page.locator('#nuCheck').click();
  await page.locator('#nuDownload').waitFor({state:'visible'});
- assert.match(await page.locator('#nuVersion').innerText(),/17.4.15/);
+ assert.match(await page.locator('#nuVersion').innerText(),/17.4.16/);
  await page.waitForTimeout(600);
  await page.screenshot({path:path.join(dir,'android-updater-393.png')});
  await page.locator('#nuDownload').click();
@@ -134,6 +134,20 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  await page.waitForFunction(()=>AG17414.session?.step==='product'&&AG17414.session?.buyer.name==='شرکت صوتی نمونه'&&!AG17414.session?.voice,{timeout:10000});
  await page.evaluate(()=>{const s=AG17414.session;s.dialog.close()});
  await page.evaluate(()=>agOpen17414(false));await page.screenshot({path:path.join(dir,'amir-agent-393.png')});await page.locator('#agent17414 #ag14-close').click();
+ // Local command center: actual stage journal, role prioritization, consent-gated public feed.
+ const control=await page.evaluate(async()=>{
+  const completed=c15Mine().find(x=>x.ref&&x.status==='shared');
+  const summary=c15Summary(),noPrivate=!JSON.stringify(c15Mine()).includes('09000000000');
+  const old=window.confirm;window.confirm=()=>false;window.__siteFixture=[];await c15ReadSite();const cancelled=window.__siteFixture.length===0;
+  window.confirm=()=>true;await c15ReadSite();window.confirm=old;
+  const feed=c15Feed(),out=window.__siteFixture[0];
+  c15RoleSet('website');const websiteFirst=c15Tools()[0].id==='site';c15RoleSet('executive');
+  return {completed:!!completed&&completed.events.length>=10,summary,noPrivate,cancelled,out,feed,websiteFirst,blocked:!c15URL('https://banagar.com.evil.example/feed')&&!c15URL('https://www.banagar.com/feed?token=abc')&&!c15URL('http://banagar.com/'),escaped:!c15SiteCards(feed).includes('<script>'),answer:c15SiteAnswer('سایت محصولات')};
+ });
+ assert.ok(control.completed&&control.summary.done>=1&&control.noPrivate&&control.cancelled&&control.websiteFirst&&control.blocked&&control.escaped);
+ assert.deepEqual(Object.keys(control.out).sort(),['action','requestId','url']);assert.equal(control.feed.sections.length,2);assert.equal(control.feed.sections[1].url,'');assert.match(control.answer,/محصول عمومی/);
+ await page.evaluate(()=>assistant168('chat'));await page.locator('#c15-chain').waitFor({state:'visible'});await page.screenshot({path:path.join(dir,'amir-control-393.png')});
+ await page.evaluate(()=>c15SiteDialog());await page.locator('#c15-site-status').waitFor({state:'visible'});await page.screenshot({path:path.join(dir,'amir-public-site-393.png')});await page.locator('#cl13-dialog [data-close]').click();
  const landscape=await page.evaluate(async()=>{
   window.__shareFixture=[];const b=await docPng(pfOfficial({v:2,items:[{n:'محصول نمونه',dim:'۱۰',q:1,ar:1,p:100000,d:0}],vat:10,crm:'1',date:'1405/09/27',no:'نمونه',cust:'آزمون',s:{name:'فروشنده نمونه'},b:{name:'خریدار نمونه'},notes:[]}),true);
   const image=await createImageBitmap(b);await sndNativeShare([{blob:b,ext:'png',landscape:true}],'pdf','پیام','گیرنده','save','Sample');

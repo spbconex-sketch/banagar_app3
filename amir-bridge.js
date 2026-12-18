@@ -12,7 +12,7 @@ port.onmessage=function(event){
   const item=pending.get(msg[0]);if(item){pending.delete(msg[0]);clearTimeout(item.timer);item.resolve({type:"speechResult",ok:!msg[1],error:msg[1]||""})}return;
  }
  if(!msg||typeof msg!=="object")return;
- let key=msg.type==="speechResult"?"listen":msg.type==="amirCapabilities"?"capabilities":msg.type==="amirModel"?"model":msg.type==="migrationBackup"?"migration":msg.type==="androidUpdate"?"update":msg.type==="documentShare"?"documentShare":msg.type==="biometric"?msg.requestId:null;
+ let key=msg.type==="speechResult"?"listen":msg.type==="amirCapabilities"?"capabilities":msg.type==="amirModel"?"model":msg.type==="migrationBackup"?"migration":msg.type==="androidUpdate"?"update":msg.type==="documentShare"?"documentShare":(msg.type==="biometric"||msg.type==="publicSite")?msg.requestId:null;
  if(!key)return;
  const item=pending.get(key);if(!item)return;
  pending.delete(key);clearTimeout(item.timer);item.resolve(msg);
@@ -28,7 +28,7 @@ function request(action,fields={},key=action,timeout=60000){
  });
 }
 const api=Object.freeze({
- version:"1.4",
+ version:"1.5",
  isNative:available,
  capabilities:()=>request("capabilities",{},"capabilities",10000),
  migrationBackup:()=>request("migrationBackup",{},"migration",180000),
@@ -42,9 +42,10 @@ const api=Object.freeze({
  importModel:()=>request("importAmirModel",{},"model",180000),
  approveModel:()=>request("approveAmirModel",{},"model",10000),
  listen:()=>request("listen",{},"listen",45000),
+ publicSiteRead:url=>{const id="site-"+(++seq);return request("publicSiteRead",{url:String(url),requestId:id},id,55000)},
  biometric:(action,account)=>{const id="bio-"+(++seq);return request(action,{account,requestId:id},id,90000)},
  speak:(text,rate=1)=>{const id="amir-"+(++seq);return request("speak",{text:String(text).slice(0,3500),id,rate,online:false},id,60000)},
- stop:()=>{if(available)port.postMessage(JSON.stringify({action:"stop"}));for(const [key,item] of pending){if(key==='update'||key==='documentShare'||String(key).startsWith('bio-'))continue;clearTimeout(item.timer);item.resolve({ok:false,error:"متوقف شد"});pending.delete(key)}}
+ stop:()=>{if(available)port.postMessage(JSON.stringify({action:"stop"}));for(const [key,item] of pending){if(key==='update'||key==='documentShare'||String(key).startsWith('bio-')||String(key).startsWith('site-'))continue;clearTimeout(item.timer);item.resolve({ok:false,error:"متوقف شد"});pending.delete(key)}}
 });
 Object.defineProperty(window,"BanagarAmir",{value:api,writable:false,configurable:false});
 })();

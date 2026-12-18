@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
     private BanagarUpdater updater;
     private BanagarDocumentShare documentShare;
     private BanagarBiometric biometric;
+    private BanagarPublicSite publicSite;
     private final Object migrationLock = new Object();
     private static final long MAX_MODEL_BYTES = 250L * 1024 * 1024;
 
@@ -66,6 +67,7 @@ public class MainActivity extends Activity {
         updater=new BanagarUpdater(this,qaBuild);
         documentShare=new BanagarDocumentShare(this);
         biometric=new BanagarBiometric(this);
+        publicSite=new BanagarPublicSite(this);
         // The WebView runs the exact bundled shell, not a different main-branch web release.
         final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
         shellLoader = new WebViewAssetLoader.Builder().setDomain("spbconex-sketch.github.io")
@@ -136,13 +138,14 @@ public class MainActivity extends Activity {
             JSONObject request = new JSONObject(data);
             String action = request.getString("action");
             if(data.length()>16000 && !"docShareChunk".equals(action))return;
-            if(documentShare.handle(action,request,proxy)||biometric.handle(action,request,proxy))return;
+            if(documentShare.handle(action,request,proxy)||biometric.handle(action,request,proxy)||publicSite.handle(action,request,proxy))return;
             if ("capabilities".equals(action)) {
                 JSONObject out = new JSONObject();
                 out.put("type","amirCapabilities");
                 out.put("apiVersion",1);
                 out.put("nativeBridge",true);
                 out.put("documentShare",true);
+                out.put("publicSiteRead",true);
                 out.put("persianTts",AmirEngine.isVerified());
                 out.put("ttsBundled",true);
                 out.put("ttsSynthesisSucceeded",AmirEngine.isVerified());
@@ -487,6 +490,7 @@ public class MainActivity extends Activity {
         if(updater!=null)updater.close();
         if(documentShare!=null)documentShare.close();
         if(biometric!=null)biometric.close();
+        if(publicSite!=null)publicSite.close();
         web.destroy();
         super.onDestroy();
     }

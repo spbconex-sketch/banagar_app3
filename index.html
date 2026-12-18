@@ -15,7 +15,7 @@ port.onmessage=function(event){
   const item=pending.get(msg[0]);if(item){pending.delete(msg[0]);clearTimeout(item.timer);item.resolve({type:"speechResult",ok:!msg[1],error:msg[1]||""})}return;
  }
  if(!msg||typeof msg!=="object")return;
- let key=msg.type==="speechResult"?"listen":msg.type==="amirCapabilities"?"capabilities":msg.type==="amirModel"?"model":msg.type==="migrationBackup"?"migration":msg.type==="androidUpdate"?"update":msg.type==="documentShare"?"documentShare":msg.type==="biometric"?msg.requestId:null;
+ let key=msg.type==="speechResult"?"listen":msg.type==="amirCapabilities"?"capabilities":msg.type==="amirModel"?"model":msg.type==="migrationBackup"?"migration":msg.type==="androidUpdate"?"update":msg.type==="documentShare"?"documentShare":(msg.type==="biometric"||msg.type==="publicSite")?msg.requestId:null;
  if(!key)return;
  const item=pending.get(key);if(!item)return;
  pending.delete(key);clearTimeout(item.timer);item.resolve(msg);
@@ -31,7 +31,7 @@ function request(action,fields={},key=action,timeout=60000){
  });
 }
 const api=Object.freeze({
- version:"1.4",
+ version:"1.5",
  isNative:available,
  capabilities:()=>request("capabilities",{},"capabilities",10000),
  migrationBackup:()=>request("migrationBackup",{},"migration",180000),
@@ -45,9 +45,10 @@ const api=Object.freeze({
  importModel:()=>request("importAmirModel",{},"model",180000),
  approveModel:()=>request("approveAmirModel",{},"model",10000),
  listen:()=>request("listen",{},"listen",45000),
+ publicSiteRead:url=>{const id="site-"+(++seq);return request("publicSiteRead",{url:String(url),requestId:id},id,55000)},
  biometric:(action,account)=>{const id="bio-"+(++seq);return request(action,{account,requestId:id},id,90000)},
  speak:(text,rate=1)=>{const id="amir-"+(++seq);return request("speak",{text:String(text).slice(0,3500),id,rate,online:false},id,60000)},
- stop:()=>{if(available)port.postMessage(JSON.stringify({action:"stop"}));for(const [key,item] of pending){if(key==='update'||key==='documentShare'||String(key).startsWith('bio-'))continue;clearTimeout(item.timer);item.resolve({ok:false,error:"متوقف شد"});pending.delete(key)}}
+ stop:()=>{if(available)port.postMessage(JSON.stringify({action:"stop"}));for(const [key,item] of pending){if(key==='update'||key==='documentShare'||String(key).startsWith('bio-')||String(key).startsWith('site-'))continue;clearTimeout(item.timer);item.resolve({ok:false,error:"متوقف شد"});pending.delete(key)}}
 });
 Object.defineProperty(window,"BanagarAmir",{value:api,writable:false,configurable:false});
 })();
@@ -669,7 +670,11 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 .cl13-dialog{width:min(94vw,620px);max-height:88dvh;overflow:auto;background:var(--cd);color:var(--tx);border:1px solid var(--ln);border-radius:18px;padding:16px;direction:rtl}.cl13-dialog::backdrop{background:#000b}.cl13-dialog h3{margin:0 0 10px}.cl13-dialog label{display:block;margin:10px 0 4px}.cl13-dialog input,.cl13-dialog textarea,.cl13-dialog select{width:100%;box-sizing:border-box}.cl13-dialog .cl13-photo{height:180px;object-fit:contain}.cl13-dialog .row{gap:7px;flex-wrap:wrap}.cl13-steps{padding-right:22px}.cl13-steps li{margin:10px 0;padding:10px 0;border-bottom:1px solid var(--ln)}.cl13-steps li small,.cl13-steps li button{display:block;margin-top:6px}
 @media(max-width:360px){#catLibrary17413 .cl13-general{grid-template-columns:76px minmax(0,1fr)}#catLibrary17413 .cl13-general .cl13-photo{height:90px}}
 </style>
-<style id="agent-style-17414">.ag14-dialog .ag14-q{font-size:17px;font-weight:700;line-height:1.75;color:var(--tx);margin:14px 0}.ag14-dialog #ag14-next,.ag14-dialog #ag14-issue,.ag14-dialog #ag14-voice{min-height:44px}.ag14-dialog #ag14-body>button{margin-top:8px}.ag14-dialog [type=number]{direction:ltr;text-align:right}.ag14-dialog .pn{margin:8px 0}.ag14-dialog .row button{flex:1;min-width:0;white-space:normal}</style></head><body>
+<style id="agent-style-17414">.ag14-dialog .ag14-q{font-size:17px;font-weight:700;line-height:1.75;color:var(--tx);margin:14px 0}.ag14-dialog #ag14-next,.ag14-dialog #ag14-issue,.ag14-dialog #ag14-voice{min-height:44px}.ag14-dialog #ag14-body>button{margin-top:8px}.ag14-dialog [type=number]{direction:ltr;text-align:right}.ag14-dialog .pn{margin:8px 0}.ag14-dialog .row button{flex:1;min-width:0;white-space:normal}</style><style>
+.c15-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.c15-head small,.c15-tools small,.c15-kpis small,.c15-sitecard b,.c15-sitecard small{display:block}.c15-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.c15-kpis>div{background:var(--bg);border:1px solid rgba(140,160,180,.2);padding:10px 6px;border-radius:12px;text-align:center}.c15-kpis b{display:block;color:var(--or);font-size:22px}.c15-kpis small{font-size:11px;line-height:1.55}.c15-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.c15-tools button{height:auto;min-height:64px;text-align:right;white-space:normal;overflow-wrap:anywhere;padding:10px}.c15-tools small{font-size:11px;line-height:1.5;color:var(--mu);margin-top:5px}.c15-run,.c15-sitecard{border:1px solid rgba(140,160,180,.2);border-radius:12px;padding:12px;margin:8px 0;overflow-wrap:anywhere}.c15-sitecard small{color:var(--or)}.c15-sitecard p{line-height:1.7}.c15-run ol{padding-inline-start:24px}.c15-run li{margin:5px 0}.c15-head .pill{color:var(--or)}
+@media(max-width:340px){.c15-tools{grid-template-columns:1fr}}
+</style>
+</head><body>
 <svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#19232A"/><rect x="14" y="14" width="36" height="36" fill="#FB9425"/><rect x="14" y="14" width="36" height="36" fill="#FB9425" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="13" fill="#19232A"/><text x="32" y="38" font-size="17" text-anchor="middle" fill="#fff" font-weight="700">ب</text></symbol></svg>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="lock"><div id="bnStage"><div id="cine"><div id="sky"><i></i><i></i><strong><b>بنا</b>گر</strong><span dir="ltr">BANA<em>GAR</em></span><small>سیستم یکپارچه ساخت‌وساز هوشمند</small></div><div id="welcomeModules"><div><svg viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4M5 5l3 3m8 8 3 3M5 19l3-3m8-8 3-3M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>اتوماسیون پروژه</div><div><svg viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>مدیریت ساخت</div><div><svg viewBox="0 0 24 24"><path d="M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10"/></svg>معماری و طراحی</div><div><svg viewBox="0 0 24 24"><path d="M9 22v-4H4v-5H2l3-5a8 8 0 1 1 14 8v6M9 14l2-7 2 7m-4-2h4m3-5v7"/></svg>هوش مصنوعی</div><div><svg viewBox="0 0 24 24"><path d="M3 22v-6h3v6zm7 0V12h3v10zm7 0V8h3v14zM3 11l6-5 4 2 7-6h-5m5 0v5"/></svg>تحلیل و گزارش</div></div></div><div class="lbg"><i></i><i></i><i></i></div><div class="lk" id="lkmain"><span class="lgx"></span><h1>بناگر</h1><div class="sub">سیستم‌سازی و اتوماسیون شرکت بناگر</div><p id="lm"></p>
@@ -834,7 +839,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='17.4.14';
+const APP_VERSION='17.4.15';
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
@@ -1115,10 +1120,13 @@ T('هش SHA-256 داخلی',()=>hx(sha256(new TextEncoder().encode('abc')))==='b
 T('تقویم شمسی (تبدیل رفت‌وبرگشت)',()=>g2j(2026,12,3).join()==='1405,9,12'&&j2g(1405,9,12).join()==='2026,12,3'&&g2j(...j2g(1404,12,30)).join()==='1405,1,1'?'ok':false);
 T('تطابق تقویم با سیستم',()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-persian',{day:'numeric',month:'numeric'}).formatToParts(new Date(2026,2,21)).map(x=>[x.type,x.value])),j=g2j(2026,3,21);return+p.month===j[1]&&+p.day===j[2]});
 T('رمزنگاری WebCrypto',()=>!!(window.crypto&&crypto.subtle)||'ندارد؛ از روش داخلی استفاده می‌شود');T('اتصال امن (HTTPS)',()=>window.isSecureContext||'غیرامن؛ اثر انگشت و نصب کار نمی‌کند');
-T('تشخیص گفتار (صدا)',()=>!!(window.SpeechRecognition||window.webkitSpeechRecognition)||'پشتیبانی نمی‌شود؛ Chrome را امتحان کنید');T('اتصال اینترنت',()=>navigator.onLine);T('نصب‌شده روی صفحه اصلی',()=>matchMedia('(display-mode: standalone)').matches||'هنوز نصب نشده');
-T('سرویس‌ورکر (کار آفلاین)',()=>!!navigator.serviceWorker&&(!!navigator.serviceWorker.controller||'ثبت می‌شود؛ بعد از بستن و بازکردن فعال است'));
-T('خروجی صوتی (گفتار)',()=>!!window.speechSynthesis||'پشتیبانی نمی‌شود');T('صدای فارسی نصب است',()=>!!faVoice()||'صدای فارسی پیدا نشد؛ در تنظیمات گوشی (تبدیل متن به گفتار) فارسی را نصب کنید');T('کلید هوش مصنوعی ثبت شده',()=>hasAI()||'ثبت نشده؛ در همین صفحه کلید Claude را وارد کنید');
-let bm=false;try{bm=!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){}R.push(['اثر انگشت / قفل بیومتریک',bm?1:2,bm?'':'روی این دستگاه یا آدرس در دسترس نیست']);
+const native=!!window.BanagarAmir?.isNative;let cap=null;if(native)try{cap=await BanagarAmir.capabilities()}catch{}
+T('تشخیص گفتار (صدا)',()=>native?(cap?.persianStt?'سرویس بومی موجود؛ دقت و میکروفون را روی گوشی آزمایش کنید':'سرویس گفتار بومی نیازمند بررسی'):!!(window.SpeechRecognition||window.webkitSpeechRecognition)||'سرویس گفتار مرورگر موجود نیست');
+T('اتصال اینترنت',()=>navigator.onLine?'شبکه در دسترس گزارش شده؛ اتصال سایت جداگانه بررسی می‌شود':'آفلاین');
+if(native)T('نصب APK اندروید',()=>cap?.nativeBridge===true||'پل بومی نیازمند بررسی');else T('نصب‌شده روی صفحه اصلی',()=>matchMedia('(display-mode: standalone)').matches||'میان‌بر وب هنوز نصب نشده');
+if(native)T('صفحه محلی داخل APK',()=>cap?.nativeBridge===true||'پل بومی نیازمند بررسی');else T('سرویس‌ورکر (کار آفلاین)',()=>!!navigator.serviceWorker&&(!!navigator.serviceWorker.controller||'ثبت می‌شود؛ بعد از بستن و بازکردن فعال است'));
+if(native){T('هسته صوتی امیر',()=>cap?.ttsSynthesisSucceeded===true?'تولید صوت تأیید شده؛ پخش را روی گوشی آزمایش کنید':cap?.ttsBundled?'مدل همراه APK؛ نمونه صدا را آزمایش کنید':'مدل نیازمند بررسی');T('هسته محلی و ابزارهای مجاز',()=>typeof c15Tools==='function'&&typeof c15Route==='function');T('منبع عمومی سایت',()=>c15Feed()?'داده عمومی ذخیره شده است؛ اتصال زنده را جداگانه آزمایش کنید':'مسیر هاست پیشنهادی؛ هنوز دریافت موفق ثبت نشده');}else {T('خروجی صوتی (گفتار)',()=>!!window.speechSynthesis||'پشتیبانی نمی‌شود');T('صدای فارسی نصب است',()=>!!faVoice()||'صدای فارسی پیدا نشد؛ در تنظیمات گوشی (تبدیل متن به گفتار) فارسی را نصب کنید');T('اتصال آنلاین اختیاری',()=>hasAI()||'کلید ثبت نشده؛ هسته محلی مستقل است');}
+if(native&&U){try{const r=await BanagarAmir.biometric('bioStatus',bioAccount17412(U));R.push(['قفل بیومتریک بومی',r.ok&&r.enabled?1:2,r.ok&&r.enabled?'ثبت شده؛ اثر انگشت یا چهره را روی گوشی آزمایش کنید':'فعال‌سازی یا آزمون روی گوشی لازم است'])}catch{R.push(['قفل بیومتریک بومی',2,'آزمون بومی نیازمند بررسی'])}}else {let bm=false;try{bm=!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){}R.push(['اثر انگشت / قفل بیومتریک',bm?1:2,bm?'':'روی این دستگاه یا آدرس در دسترس نیست']);}
 T('اعلان‌ها',()=>('Notification' in window)&&(Notification.permission==='granted'||'اجازه اعلان داده نشده'));T('داده‌ها سالم',()=>Array.isArray(D.t)&&Array.isArray(D.p)&&Array.isArray(D.c)&&Array.isArray(D.f)&&Array.isArray(D.l));
 $('st').innerHTML=R.map(r=>`<div class="li"><b style="color:${['var(--rd)','var(--gr)','var(--or)'][r[1]]}">${['✗','✓','⚠'][r[1]]}</b> ${r[0]}<small>${esc(r[2])}</small></div>`).join('');return R}
 
@@ -1642,7 +1650,7 @@ async function vcmd(){
  }catch(e){if(epoch===bnVoiceEpoch17)msg('خطا: '+e.message,'a',true)}
  finally{if(epoch===bnVoiceEpoch17){VB=0;if(b)b.textContent='🎤'}}
 }
-async function vproc(t){if(typeof agIntent17414==='function'&&agIntent17414(t)){agOpen17414(true);return}const clean=t.trim().replace(/^بناگر[،\s]+/,'').replace(/[؟?!،.]/g,'').trim();let basic='';if(/^(سلام|درود|سلام بناگر)$/.test(clean))basic='سلام، من دستیار بناگر هستم. چه کاری انجام بدهم؟';else if(/^(ساعت چنده|ساعت چند است|الان ساعت چنده|ساعت چند)$/.test(clean))basic='ساعت '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});if(basic){msg(basic,'a',true);await vsay(basic);return}if(CANCEL.test(t)){await vsay('لغو شد.');return}let r;try{r=window.BanagarAmir?.isNative?nlu(t):(hasAI()?await llm(t):nlu(t))}catch(e){r=nlu(t)}
+async function vproc(t){if(typeof agIntent17414==='function'&&agIntent17414(t)){agOpen17414(true);return}const c15=c15Route(t);if(c15){msg(c15,'a',true);await vsay(c15);return}const clean=t.trim().replace(/^بناگر[،\s]+/,'').replace(/[؟?!،.]/g,'').trim();let basic='';if(/^(سلام|درود|سلام بناگر)$/.test(clean))basic='سلام، من دستیار بناگر هستم. چه کاری انجام بدهم؟';else if(/^(ساعت چنده|ساعت چند است|الان ساعت چنده|ساعت چند)$/.test(clean))basic='ساعت '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});if(basic){msg(basic,'a',true);await vsay(basic);return}if(CANCEL.test(t)){await vsay('لغو شد.');return}let r;try{r=window.BanagarAmir?.isNative?nlu(t):(hasAI()?await llm(t):nlu(t))}catch(e){r=nlu(t)}
 const acts=r.actions||[];if(!acts.length){const x=r.reply||'متوجه نشدم.';msg(x,'a',true);await vsay(x);return}
 const outs=[],owner=U,epoch=bnVoiceEpoch17;let executed=false;for(const a of acts){if(!U||U!==owner||epoch!==bnVoiceEpoch17)break;if(await vfill(a)===false){outs.push('لغو شد');continue}if(!U||U!==owner||epoch!==bnVoiceEpoch17)break;if(!await confirmVoiceAction1748(a,owner,epoch)){outs.push('لغو شد');continue}if(!U||U!==owner||epoch!==bnVoiceEpoch17)break;const o=await run(a);executed=true;if(o){outs.push(o);msg(o,'a',true)}}
 if(r.reply&&executed){outs.push(r.reply);msg(r.reply,'a',true)}if(!U||U!==owner||epoch!==bnVoiceEpoch17)return;CH.push({u:t,a:outs.join(' | ').slice(0,300)});sv();render();await vsay(outs.join('. ')||'انجام شد.')}
@@ -2666,6 +2674,7 @@ function score15(w,src,t){
 function local15(){
  const q=$('aiq').value.trim()
  if(!q||AIC.busy)return toast('پرسش یا نام مورد نظر را وارد کنید');if(typeof agIntent17414==='function'&&agIntent17414(q)){agOpen17414(false);return}
+ const route=c15Route(q);if(route){AIC.last={q,src:[],a:route,ts:Date.now(),err:1};aicR(1);$('aiq').value=q;return}
  const src=ret10(q)
  AIC.last={q,src,ts:Date.now(),err:!src.length,a:src.length?'نتایج داخلی • '+nf(src.length)+' منبع مرتبط\n\n'+src.map((r,i)=>'[S'+(i+1)+'] '+r.src+' · '+r.st+'\n'+r.text).join('\n\n'):'مورد مرتبطی پیدا نشد. نام پروژه، محصول یا بخشی از کد را بنویسید.'}
  aicR(1)
@@ -2889,12 +2898,12 @@ function agOpen17414(voice=false){
  document.body.append(d);s.dialog=d;AG17414.session=s;
  const close=()=>{if(!s.issued&&(s.items.length||s.buyer.name)&&!confirm('پیش‌نویس هنوز ثبت نشده؛ بسته شود؟'))return;d.close()};
  d.querySelector('#ag14-close').onclick=close;d.oncancel=e=>{e.preventDefault();close()};
- d.addEventListener('close',()=>{s.voice=false;s.token++;if(AG17414.session===s){window.BanagarAmir?.stop();AG17414.session=null}d.remove()},{once:true});
- d.showModal();agPaint17414(s);if(voice&&window.BanagarAmir?.isNative){s.voice=true;agPaint17414(s);agTalk17414(s)}return s
+ d.addEventListener('close',()=>{s.voice=false;s.token++;if(!s.issued)c15Record(s,'closed','closed');if(AG17414.session===s){window.BanagarAmir?.stop();AG17414.session=null}d.remove()},{once:true});
+ d.showModal();c15Record(s,'draft','name');agPaint17414(s);if(voice&&window.BanagarAmir?.isNative){s.voice=true;agPaint17414(s);agTalk17414(s)}return s
 }
 const AGQ17414={name:'پیش‌فاکتور به نام چه شخص یا شرکتی باشد؟',mob:'شماره همراه مشتری چیست؟ اگر ندارد، بگویید ندارد.',nid:'شناسه ملی یا کد ملی چیست؟ اگر ندارد، بگویید ندارد.',eco:'کد اقتصادی چیست؟ اگر ندارد، بگویید ندارد.',product:'نام محصول ثبت‌شده در کتابخانه را بگویید یا انتخاب کنید.',dims:'ابعاد بر حسب متر چیست؟ مثلاً دوازده در سه. اگر ابعاد ندارد بگویید ندارد.',qty:'تعداد دستگاه یا واحد چقدر است؟',basis:'قیمت بر مبنای هر دستگاه است یا هر متر مربع؟',price:'قیمت واحد را به تومان بگویید.',more:'ردیف دیگری اضافه کنم یا پیش‌نمایش را نشان بدهم؟',review:'اطلاعات و مبلغ را بررسی کنید. برای صدور، دکمه تأیید را بزنید.',done:'پیش‌فاکتور ثبت شد. برای ارسال فایل، پیام‌رسان را انتخاب کنید.'};
 function agQuestion17414(s){if(s.step==='qty'&&s.line.area)return 'متراژ هر دستگاه '+fa(s.line.area)+' متر مربع است. تعداد دستگاه چقدر است؟';if(s.step==='price')return 'قیمت '+(s.line.basis==='sqm'?'هر متر مربع':'هر دستگاه')+' به تومان چقدر است؟';return AGQ17414[s.step]||''}
-function agNext17414(s,step){s.history.push(s.step);s.step=step;agPaint17414(s);if(s.voice){if(step==='review')agReadReview17414(s);else agTalk17414(s)}}
+function agNext17414(s,step){s.history.push(s.step);s.step=step;c15Record(s,step==='review'?'review':'draft',step);agPaint17414(s);if(s.voice){if(step==='review')agReadReview17414(s);else agTalk17414(s)}}
 function agStatus17414(s,msg){if(agValid17414(s))s.dialog.querySelector('#ag14-status').textContent=msg}
 function agLine17414(s){const x=s.line,price=x.basis==='sqm'?x.rate*x.area:x.rate;return{n:x.name+(x.description?' · '+x.description:'')+(x.basis==='sqm'?' · نرخ هر مترمربع '+nf(x.rate)+' تومان':''),dim:x.dim||'',q:x.qty,ar:x.area||0,p:Math.round(price*10),d:0,agentProduct:x.product,basis:x.basis,rate:x.rate}}
 function agInput17414(s,raw){
@@ -2967,20 +2976,127 @@ function agIssue17414(s){
  const seller={...D.co};delete seller.notes;const missing=[['nid','شناسه ملی'],['eco','کد اقتصادی'],['mob','شماره همراه']].filter(([k])=>s.missing[k]).map(([,v])=>v+' اعلام نشده').join('؛ ');
  const f={id:'agentpf-'+uid(),by:s.owner.u,v:2,no:'پ.ف/'+y+'/'+fa(String(n).padStart(3,'0')),y,date:fa(jp[0]+'/'+String(jp[1]).padStart(2,'0')+'/'+String(jp[2]).padStart(2,'0')),iso,crm:String(crm),cust:s.buyer.name,b:{...s.buyer},s:seller,items:s.items.map(x=>({...x})),vat,valid,cash:s.dialog.querySelector('#ag14-cash').value==='cash',remark:missing,notes:pfNotes(valid),tot:t.tot,st:0};
  D.co.crm=crm;D.pf=[f,...prev];try{sv()}catch(e){D.co.crm=old;D.pf=prev;return agStatus17414(s,'ثبت اطلاعات ممکن نشد؛ دوباره تلاش کنید.')}
- s.issued=f;s.step='done';agHalt17414(s,true);agPaint17414(s);if(window.BanagarAmir?.isNative)BanagarAmir.speak('پیش فاکتور ثبت شد. برای ارسال، پیام رسان را انتخاب کنید.',+D.s.amirRate17412||1).catch(()=>{})
+ s.issued=f;s.step='done';c15Record(s,'issued','done',f.no);agHalt17414(s,true);agPaint17414(s);if(window.BanagarAmir?.isNative)BanagarAmir.speak('پیش فاکتور ثبت شد. برای ارسال، پیام رسان را انتخاب کنید.',+D.s.amirRate17412||1).catch(()=>{})
 }
 async function agSend17414(s,channel){
  const f=s.issued;if(!agValid17414(s)||!f||!D.pf.includes(f)||SND.busy)return;
  if(channel!=='save'&&!f.b.mob)return agStatus17414(s,'شماره مشتری ثبت نشده است.');
  if(channel!=='save'&&!confirm('آماده‌سازی PDF برای '+f.cust+'، شماره '+f.b.mob+'؟ مقصد نهایی را در پیام‌رسان بررسی کنید.'))return;
  SND.busy=true;agStatus17414(s,'در حال تهیه PDF افقی…');
- try{const b=await docPng(pfOfficial(f),true);if(!agValid17414(s))throw Error('نشست تغییر کرد.');await sndNativeShare([{blob:b,ext:'png',landscape:true}],'pdf','سلام، پیش‌فاکتور بناگر به پیوست تقدیم می‌شود.',f.cust+' · '+f.b.mob,channel,'Banagar-Proforma-'+f.no.replaceAll('/','-'));agStatus17414(s,channel==='save'?'PDF ذخیره شد.':'آماده اشتراک؛ ارسال نهایی را تأیید کنید.')}
- catch(e){agStatus17414(s,e.message||'تهیه سند ممکن نشد.')}finally{SND.busy=false}
+ try{const b=await docPng(pfOfficial(f),true);if(!agValid17414(s))throw Error('نشست تغییر کرد.');await sndNativeShare([{blob:b,ext:'png',landscape:true}],'pdf','سلام، پیش‌فاکتور بناگر به پیوست تقدیم می‌شود.',f.cust+' · '+f.b.mob,channel,'Banagar-Proforma-'+f.no.replaceAll('/','-'));c15Record(s,channel==='save'?'saved':'shared',channel==='save'?'save':'share',f.no);agStatus17414(s,channel==='save'?'PDF ذخیره شد.':'آماده اشتراک؛ ارسال نهایی را تأیید کنید.')}
+ catch(e){c15Record(s,'error',channel==='save'?'save':'share',f.no);agStatus17414(s,e.message||'تهیه سند ممکن نشد.')}finally{SND.busy=false}
 }
-function agLock17414(){const s=AG17414.session;if(s){s.voice=false;s.token++;window.BanagarAmir?.stop();s.dialog?.close();AG17414.session=null}}
+function agLock17414(){const s=AG17414.session;if(s){if(!s.issued)c15Record(s,'paused',s.step);s.voice=false;s.token++;window.BanagarAmir?.stop();s.dialog?.close();AG17414.session=null}}
 document.addEventListener('visibilitychange',()=>{const s=AG17414.session;if(s&&document.hidden){agHalt17414(s,true);if(agValid17414(s))agPaint17414(s)}});
 
+/* Amir command center: local execution log, role-filtered tools, public website data boundary. */
+const C15SITE={root:'https://www.banagar.com/',feed:'https://www.banagar.com/.well-known/banagar-public.json',categories:{company:'معرفی شرکت',products:'محصولات',services:'خدمات',portfolio:'نمونه‌کارهای عمومی',catalog:'کاتالوگ',news:'اخبار',contact:'راه‌های تماس عمومی'},busy:false};
+const C15ROLE={executive:'دستیار اجرایی',sales:'دستیار فروش',operations:'دستیار عملیات و پیگیری',website:'دستیار محتوای سایت'};
+const C15STAGES={name:'نام خریدار',mob:'شماره همراه',nid:'شناسه ملی',eco:'کد اقتصادی',product:'انتخاب محصول',dims:'ابعاد',qty:'تعداد',basis:'مبنای قیمت',price:'نرخ',more:'ردیف‌ها',review:'بازبینی و تأیید',done:'صدور سند',share:'آماده‌سازی اشتراک',save:'ذخیره PDF',closed:'پایان نشست'};
+const C15STATE={draft:'در حال تکمیل',review:'در انتظار تأیید',issued:'صادر شده',shared:'آماده اشتراک؛ تحویل تأیید نشده',saved:'PDF ذخیره شده',paused:'متوقف',closed:'پیش‌نویس بسته شده',error:'نیازمند بررسی'};
+function c15Profile(){return (Array.isArray(D.amirProfiles17415)?D.amirProfiles17415:[]).find(x=>x.owner===U?.u)||{role:'executive'}}
+function c15RoleSet(role){if(!U||!Object.hasOwn(C15ROLE,role))return;const old=D.amirProfiles17415;D.amirProfiles17415=[...(Array.isArray(old)?old:[]).filter(x=>x.owner!==U.u),{owner:U.u,role,ts:Date.now()}];try{sv()}catch(e){D.amirProfiles17415=old;return toast('ذخیره نقش ممکن نشد.')};c15Paint()}
+function c15Runs(){return Array.isArray(D.amirChains17415)?D.amirChains17415:[]}
+function c15Record(s,status,stage,ref=''){
+ if(!s?.owner||U!==s.owner||!Object.hasOwn(C15STATE,status)||!Object.hasOwn(C15STAGES,stage))return;
+ if(!s.chainId)s.chainId='amir-chain-'+uid();
+ const prev=D.amirChains17415,old=c15Runs().find(x=>x.id===s.chainId),now=Date.now();
+ const record={id:s.chainId,owner:s.owner.u,kind:'proforma',started:old?.started||now,updated:now,status,stage,ref:ref||old?.ref||'',events:[...(Array.isArray(old?.events)?old.events:[]),{status,stage,ts:now}]};
+ D.amirChains17415=[record,...c15Runs().filter(x=>x.id!==record.id)];
+ // Journal failure does not invalidate a successfully stored invoice. No existing records are removed.
+ try{sv()}catch(e){D.amirChains17415=prev;toast('عملیات انجام شد؛ ذخیره سوابق ایجنت ممکن نشد.')}
+ try{c15Paint()}catch(e){console.warn('Amir journal display',e)}
+}
+function c15Mine(){return c15Runs().filter(x=>x.owner===U?.u)}
+function c15Status(x){if((x.status==='draft'||x.status==='review')&&AG17414.session?.chainId!==x.id)return 'متوقف؛ پیش‌نویس تأیید نشده';return C15STATE[x.status]||'نامشخص'}
+function c15Process(){return can('org10')&&can('catalog')?catLibRuns17413().filter(x=>x.owner===U?.u):[]}
+function c15Summary(){
+ const own=can('sales')?c15Mine():[],p=c15Process(),active=own.filter(x=>['draft','review'].includes(x.status)&&AG17414.session?.chainId===x.id).length+p.filter(x=>!x.finished).length,done=own.filter(x=>!!x.ref||['issued','shared','saved'].includes(x.status)).length+p.filter(x=>x.finished).length;
+ return {active,done,pending:own.filter(x=>['draft','review','paused','closed','error'].includes(x.status)&&AG17414.session?.chainId!==x.id).length,steps:p.filter(x=>!x.finished).reduce((n,x)=>n+Math.max(0,(x.steps||[]).length-(x.done||[]).length),0)}
+}
+function c15Overview(){const a=c15Summary(),parts=[fa(a.active)+' زنجیره فعال',fa(a.done)+' زنجیره تکمیل‌شده',fa(a.pending)+' زنجیره نیازمند بازبینی یا شروع مجدد',fa(a.steps)+' مرحلهٔ فرآیند باقی مانده'];if(can('tasks'))parts.push(fa(D.t.filter(x=>!x.x).length)+' اقدام باز');return parts.join('، ')}
+function c15Tools(){
+ const tools=[{id:'pf',label:'پیش‌فاکتور',perm:'sales',note:'اجرای هدایت‌شده و صدور با تأیید'},{id:'process',label:'فرآیندها',perm:'org10',note:'چک‌لیست و سوابق اجرا'},{id:'tasks',label:'اقدامات',perm:'tasks',note:'ثبت و پیگیری در ماژول اقدامات'},{id:'projects',label:'پروژه‌ها',perm:'projects',note:'نمایش وضعیت مجاز'},{id:'catalog',label:'کاتالوگ',perm:'catalog',note:'کتابخانه و ارسال با تأیید'},{id:'fin',label:'گزارش مالی',perm:'fin',note:'نمایش اطلاعات مجاز'},{id:'site',label:'سایت شرکت',perm:'aic',note:'اطلاعات عمومی فقط خواندنی'}];
+ const role=c15Profile().role,order=role==='sales'?['pf','catalog','tasks','projects','site','process','fin']:role==='operations'?['process','tasks','projects','pf','catalog','fin','site']:role==='website'?['site','catalog','pf','process','tasks','projects','fin']:tools.map(x=>x.id);
+ return tools.filter(x=>can(x.perm)&&(x.id!=='process'||can('catalog'))).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id))
+}
+function c15Tool(id){
+ if(!c15Tools().some(x=>x.id===id))return toast('ابزار برای این حساب مجاز نیست.');
+ if(id==='pf')return agOpen17414(false);
+ if(id==='process'){go('catalog');CATLIB17413.tab='process';catLibR17413(true);return}
+ if(id==='site')return c15SiteDialog();
+ go(id)
+}
+function c15Pause(){
+ const s=AG17414.session;if(s&&agValid17414(s)){agHalt17414(s,true);if(!s.issued)c15Record(s,'paused',s.step);agPaint17414(s)}
+ duplexStop17410();stop167();if(VB){VB=0;++bnVoiceEpoch17;try{RC?.abort()}catch{}window.BanagarAmir?.stop()}c15Paint();toast('مکالمه و فرمان جاری متوقف شدند؛ سند صادرشده تغییر نکرد.')
+}
+function c15ChainHTML(){
+ if(!U||!can('aic'))return'';const sum=c15Summary(),mine=can('sales')?c15Mine().slice(0,8):[],proc=c15Process().slice(0,6);
+ return '<div class="c15-head"><div><b>مرکز کنترل امیر</b><small class="mu">هسته محلی · ابزارهای مجاز حساب شما</small></div><span class="pill">فعال</span></div><div class="c15-kpis"><div><b>'+fa(sum.active)+'</b><small>در حال اجرا</small></div><div><b>'+fa(sum.done)+'</b><small>تکمیل / صدور</small></div><div><b>'+fa(sum.pending)+'</b><small>نیازمند پیگیری</small></div></div><label>نقش دستیار</label><select id="c15-role">'+Object.entries(C15ROLE).map(([k,v])=>'<option value="'+k+'" '+(c15Profile().role===k?'selected':'')+'>'+v+'</option>').join('')+'</select><div class="c15-tools">'+c15Tools().map(x=>'<button class="s" data-c15-tool="'+x.id+'"><b>'+x.label+'</b><small>'+x.note+'</small></button>').join('')+'</div><div class="row"><button id="c15-refresh" class="s">پایش مجدد</button><button id="c15-pause" class="s">توقف فرمان جاری</button></div><details><summary>سوابق اجرای زنجیره و مراحل</summary>'+mine.map(r=>'<details class="c15-run"><summary>'+esc(r.ref||'پیش‌فاکتور')+' · '+esc(c15Status(r))+'</summary><p class="mu">'+esc(C15STAGES[r.stage]||'')+' · '+esc(new Date(r.updated).toLocaleString('fa-IR'))+'</p><ol>'+(Array.isArray(r.events)?r.events:[]).slice(-20).map(e=>'<li>'+esc(C15STAGES[e.stage]||'')+' · '+esc(C15STATE[e.status]||'')+'</li>').join('')+'</ol>'+(r.ref?'<button class="sm s" data-c15-ref="'+esc(r.ref)+'">مشاهده سند</button>':'<button class="sm s" data-c15-tool="pf">'+(AG17414.session?.chainId===r.id?'ادامه نشست':'شروع پیش‌نویس جدید')+'</button>')+'</details>').join('')+proc.map(r=>'<div class="c15-run"><b>'+esc(r.title)+'</b><p class="mu">'+fa((r.done||[]).length)+' از '+fa((r.steps||[]).length)+' مرحله'+(r.finished?' · تکمیل شده':'')+'</p><button class="sm s" data-c15-sop="'+esc(r.sopId)+'">نمایش / ادامه فرآیند</button></div>').join('')+(!mine.length&&!proc.length?'<p class="mu">هنوز زنجیره‌ای ثبت نشده است.</p>':'')+'</details>'
+}
+function c15Paint(){const h=$('c15-chain');if(!h||!U)return;h.innerHTML=c15ChainHTML();if(!h.querySelector('#c15-role'))return;h.querySelector('#c15-role').onchange=e=>c15RoleSet(e.target.value);h.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c15Tool)c15Tool(b.dataset.c15Tool);else if(b.dataset.c15Ref&&can('sales')){const i=D.pf.findIndex(x=>x.no===b.dataset.c15Ref&&x.by===U.u);if(i<0)return toast('سند در دسترس نیست.');go('sales');pfView(i)}else if(b.dataset.c15Sop&&can('catalog')&&can('org10')){go('catalog');catLibDetail17413('process',b.dataset.c15Sop)}else if(b.id==='c15-refresh')c15Paint();else if(b.id==='c15-pause')c15Pause()}}
+function c15URL(value){
+ try{const u=new URL(String(value));if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||(u.port&&u.port!=='443')||!(u.hostname==='banagar.com'||u.hostname.endsWith('.banagar.com'))||!/^\/[A-Za-z0-9._/-]{0,250}$/.test(u.pathname)||u.pathname.includes('..')||u.pathname.includes('//'))return'';return u.href}catch{return''}
+}
+function c15WebsiteCfg(){const x=D.amirWebsite17415||{};return{enabled:x.enabled!==false,root:c15URL(x.root)||C15SITE.root,feed:c15URL(x.feed)||C15SITE.feed}}
+function c15SanitizeFeed(raw,source){
+ if(raw?.schema!==1||raw.visibility!=='public'||!Array.isArray(raw.sections)||raw.sections.length>60)throw Error('ساختار منبع عمومی معتبر نیست.');
+ const cut=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').trim().slice(0,n):'';
+ return{schema:1,visibility:'public',title:cut(raw.title,100),updated:cut(raw.updated,50),source:c15URL(source)||'',sections:raw.sections.filter(x=>x&&Object.hasOwn(C15SITE.categories,x.category)&&cut(x.title,120)).map(x=>({category:x.category,title:cut(x.title,120),summary:cut(x.summary,1000),url:c15URL(x.url||'')})),fetchedAt:Date.now()}
+}
+function c15Feed(){const f=D.amirPublicFeed17415;try{if(!f)return null;const clean=c15SanitizeFeed(f,f.source);clean.fetchedAt=Number(f.fetchedAt)||0;return clean}catch{return null}}
+function c15SiteCards(f){
+ if(!f)return'<p class="mu">هنوز اطلاعات عمومی از هاست دریافت نشده است. مسیر پیشنهادی باید روی هاست شرکت ایجاد و آزمایش شود.</p>';
+ return '<p class="mu">آخرین دریافت: '+esc(new Date(f.fetchedAt).toLocaleString('fa-IR'))+' · منبع عمومی</p>'+f.sections.map(x=>'<article class="c15-sitecard"><small>'+esc(C15SITE.categories[x.category]||'عمومی')+'</small><b>'+esc(x.title)+'</b><p>'+esc(x.summary||'')+'</p>'+(c15URL(x.url)?'<a class="sm s" href="'+esc(c15URL(x.url))+'" rel="noopener noreferrer">صفحه عمومی</a>':'')+'</article>').join('')
+}
+async function c15ReadSite(){
+ const cfg=c15WebsiteCfg(),owner=U;if(!owner||!can('aic')||!cfg.enabled)return toast('دریافت عمومی سایت غیرفعال است.');
+ if(C15SITE.busy)return toast('دریافت قبلی در حال اجرا است.');
+ if(!confirm('فقط منبع عمومی سایت بناگر دریافت شود؟ هیچ داده داخلی، پرسش، رمز یا فایل مشتری به سایت فرستاده نمی‌شود.'))return;
+ C15SITE.busy=true;const st=$('c15-site-status');if(st)st.textContent='در حال دریافت اطلاعات عمومی…';
+ try{
+ let raw,source=cfg.feed;
+ if(window.BanagarAmir?.isNative){const r=await BanagarAmir.publicSiteRead(cfg.feed);if(!r?.ok)throw Error(r?.error||'دریافت منبع عمومی ممکن نشد.');raw=r.data;source=raw.source||source}
+ else {const r=await fetch(cfg.feed,{method:'GET',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',headers:{Accept:'application/json'},cache:'no-store'});if(!r.ok||!r.headers.get('content-type')?.includes('json'))throw Error('منبع JSON یا دسترسی CORS برقرار نیست.');const reader=r.body?.getReader();if(!reader)throw Error('خواندن منبع در دسترس نیست.');const chunks=[];let n=0;try{for(;;){const x=await reader.read();if(x.done)break;n+=x.value.length;if(n>256*1024)throw Error('منبع بیش از حد بزرگ است.');chunks.push(x.value)}}finally{await reader.cancel().catch(()=>{})}raw=JSON.parse(await new Blob(chunks).text())}
+ if(U!==owner||!c15WebsiteCfg().enabled||c15WebsiteCfg().feed!==cfg.feed)throw Error('نشست یا تنظیمات تغییر کرد.');
+ const feed=c15SanitizeFeed(raw,source),prev=D.amirPublicFeed17415;D.amirPublicFeed17415=feed;try{sv()}catch(e){D.amirPublicFeed17415=prev;throw e}
+ const el=$('c15-site-list');if(el)el.innerHTML=c15SiteCards(feed);if(st?.isConnected)st.textContent='منبع عمومی دریافت شد؛ محتوای سایت فقط به‌عنوان داده نمایش داده می‌شود.';toast('اطلاعات عمومی دریافت شد.')
+ }catch(e){if(st?.isConnected)st.textContent=e.message||'اتصال برقرار نشد.';toast(e.message||'دریافت منبع ممکن نشد.')}finally{C15SITE.busy=false}
+}
+function c15Drafts(){return Array.isArray(D.amirSiteDrafts17415)?D.amirSiteDrafts17415:[]}
+function c15DraftSave(d){
+ if(U?.role!=='admin')return;
+ const category=d.querySelector('#c15-d-category').value,title=d.querySelector('#c15-d-title').value.trim(),summary=d.querySelector('#c15-d-summary').value.trim(),raw=d.querySelector('#c15-d-link').value.trim(),url=raw?c15URL(raw):'';
+ if(!title||!summary||!Object.hasOwn(C15SITE.categories,category)||(raw&&!url))return toast('عنوان، شرح عمومی و لینک مجاز را بررسی کنید.');
+ if(!confirm('این متن برای انتشار عمومی مناسب است و اطلاعات محرمانه یا اطلاعات مشتری ندارد؟'))return;
+ const old=D.amirSiteDrafts17415;D.amirSiteDrafts17415=[{id:'site-draft-'+uid(),category,title:title.slice(0,120),summary:summary.slice(0,1000),url,ts:Date.now()},...c15Drafts()];try{sv()}catch(e){D.amirSiteDrafts17415=old;return toast('ذخیره پیش‌نویس ممکن نشد.')}
+ d.close();c15SiteDialog();toast('پیش‌نویس عمومی ذخیره شد؛ روی هاست منتشر نشده است.')
+}
+function c15DraftPreview(d){
+ if(U?.role!=='admin')return;const ids=[...d.querySelectorAll('[data-c15-draft]:checked')].map(x=>x.dataset.c15Draft),rows=c15Drafts().filter(x=>ids.includes(x.id));
+ if(!rows.length)return toast('حداقل یک بخش عمومی را انتخاب کنید.');
+ const data={schema:1,visibility:'public',title:'بناگر',updated:new Date().toISOString().slice(0,10),sections:c15SanitizeFeed({schema:1,visibility:'public',sections:rows.slice(0,60)},'').sections};
+ d.close();const out=catLibDialog17413('پیش‌نمایش خوراک عمومی سایت','<p class="mu">فقط بخش‌های انتخاب‌شده؛ برای انتشار بعدی در هاست خودتان. هیچ داده‌ای به سایت ارسال نشده است.</p><textarea id="c15-json" rows="12" dir="ltr" readonly></textarea><button id="c15-copy">کپی JSON برای هاست</button>');out.querySelector('#c15-json').value=JSON.stringify(data,null,2);out.querySelector('#c15-copy').onclick=async()=>{if(!confirm('این محتوای انتخابی برای انتشار عمومی تأیید شده است؟'))return;const v=out.querySelector('#c15-json');try{await navigator.clipboard.writeText(v.value);toast('JSON کپی شد.')}catch{v.select();toast('متن انتخاب شد؛ کپی کنید.')}} 
+}
+function c15SiteDialog(){
+ if(!U||!can('aic'))return;const cfg=c15WebsiteCfg(),admin=U.role==='admin',feed=c15Feed();
+ const d=catLibDialog17413('مرکز اتصال سایت بناگر','<div class="pn"><b>منبع عمومی شرکت</b><p class="mu">دسترسی فقط خواندنی؛ بدون ارسال اطلاعات داخلی، بدون ورود خودکار به سایت و بدون اجرای فرمان از محتوای سایت.</p><a class="s" href="'+esc(cfg.root)+'" rel="noopener noreferrer">باز کردن سایت شرکت</a><div class="row"><button id="c15-read" '+(!cfg.enabled?'disabled':'')+'>دریافت اطلاعات عمومی</button></div><p id="c15-site-status" role="status" class="mu">'+(cfg.enabled?'دریافت عمومی با تأیید شما فعال است.':'دریافت غیرفعال است.')+'</p><div id="c15-site-list">'+c15SiteCards(feed)+'</div></div>'+(admin?'<div class="pn"><b>تنظیمات اتصال و هاست</b><label>نشانی عمومی سایت (HTTPS)</label><input id="c15-root" dir="ltr" value="'+esc(cfg.root)+'"><label>آدرس منبع عمومی JSON</label><input id="c15-feed" dir="ltr" value="'+esc(cfg.feed)+'"><small class="mu">مسیر پیش‌فرض پیشنهادی: /.well-known/banagar-public.json — وجود آن روی هاست هنوز تأیید نشده.</small><label class="ci"><input id="c15-enabled" type="checkbox" '+(cfg.enabled?'checked':'')+'> اجازه دریافت عمومی با تأیید کاربر</label><button id="c15-config-save">ذخیره تنظیمات سایت</button></div><div class="pn"><b>آماده‌سازی بخش‌های عمومی سایت</b><p class="mu">متن فقط پس از بازبینی شما به پیش‌نویس عمومی افزوده می‌شود. هیچ قیمت یا پرونده خصوصی خودکار استخراج نمی‌شود.</p><label>بخش سایت</label><select id="c15-d-category">'+Object.entries(C15SITE.categories).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select>'+(can('sales')?'<label>انتخاب محصول برای پیش‌نویس (اختیاری)</label><select id="c15-d-product"><option value="">انتخاب محصول</option>'+D.pr.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.n)+'</option>').join('')+'</select>':'')+'<label>عنوان عمومی</label><input id="c15-d-title" maxlength="120"><label>شرح عمومی</label><textarea id="c15-d-summary" maxlength="1000" rows="4"></textarea><label>لینک عمومی (اختیاری)</label><input id="c15-d-link" dir="ltr" placeholder="https://www.banagar.com/…"><button id="c15-d-save">ثبت پیش‌نویس سایت</button><div class="pn"><b>بخش‌های آماده شده</b>'+c15Drafts().map(x=>'<label class="ci"><input type="checkbox" data-c15-draft="'+esc(x.id)+'"> '+esc(x.title)+' · '+esc(C15SITE.categories[x.category]||'')+'</label>').join('')+'<button class="s" id="c15-preview">پیش‌نمایش و کپی JSON منتخب</button></div></div>':''));
+ d.querySelector('#c15-read').onclick=()=>c15ReadSite();
+ d.querySelector('#c15-config-save')?.addEventListener('click',()=>{if(U?.role!=='admin')return;const root=c15URL(d.querySelector('#c15-root').value),feed=c15URL(d.querySelector('#c15-feed').value);if(!root||!feed)return toast('فقط نشانی HTTPS متعلق به banagar.com، بدون رمز و پارامتر مجاز است.');const prev=D.amirWebsite17415;D.amirWebsite17415={root,feed,enabled:d.querySelector('#c15-enabled').checked};try{sv()}catch(e){D.amirWebsite17415=prev;return toast('ذخیره ممکن نشد.')}d.close();c15SiteDialog();toast('تنظیمات اتصال ذخیره شد.')});
+ d.querySelector('#c15-d-product')?.addEventListener('change',e=>{if(U?.role!=='admin'||!can('sales'))return;const p=D.pr.find(x=>x.id===e.target.value);if(p){d.querySelector('#c15-d-category').value='products';d.querySelector('#c15-d-title').value=String(p.n||'').slice(0,120);d.querySelector('#c15-d-summary').value=String(p.d||'').slice(0,1000)}});
+ d.querySelector('#c15-d-save')?.addEventListener('click',()=>c15DraftSave(d));d.querySelector('#c15-preview')?.addEventListener('click',()=>c15DraftPreview(d))
+}
+function c15SiteAnswer(q){
+ const feed=c15Feed();if(!feed)return 'هنوز منبع عمومی سایت دریافت نشده. در مرکز کنترل امیر، «سایت شرکت» و سپس دریافت اطلاعات عمومی را بزنید.';
+ const words=agDigits17414(q).split(/\s+/).filter(w=>w.length>2&&!['سایت','بناگر','شرکت','اطلاعات','درباره','نمایش','بگو'].includes(w));
+ let rows=feed.sections.filter(x=>words.some(w=>(x.title+' '+x.summary+' '+C15SITE.categories[x.category]).includes(w)));if(!rows.length)rows=feed.sections.slice(0,3);
+ return rows.length?'اطلاعات عمومی سایت، آخرین دریافت '+new Date(feed.fetchedAt).toLocaleDateString('fa-IR')+'؛ '+rows.slice(0,3).map(x=>x.title+'؛ '+x.summary.slice(0,160)).join(' — '):'منبع عمومی بخش قابل نمایش ندارد.'
+}
+function c15Route(q){const t=agDigits17414(q);if(/(?:زنجیره|فرایند|فرآیند).*(?:پایش|وضعیت|گزارش|کنترل)|(?:پایش|وضعیت|گزارش|کنترل).*(?:زنجیره|فرایند|فرآیند)/.test(t))return c15Overview();if(/سایت|وبسایت|وب‌سایت|هاست/.test(t))return c15SiteAnswer(t);return''}
+
 function localAnswer17412(q){
+ const c15=c15Route(q);if(c15)return c15;
  const t=dg(String(q).trim().replace(/ي/g,'ی').replace(/ك/g,'ک')),today=tdy();
  if(/^(سلام|درود)[.!؟ ]*$/.test(t))return 'سلام، من امیر هستم. درباره اقدامات، پروژه‌ها، فروش یا کاتالوگ بپرسید.';
  if(/ساعت (چند|چنده)/.test(t))return 'ساعت '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
@@ -3062,7 +3178,7 @@ function voiceSave129(input){
 function aicR(f){const s=$('aic');if(!s||!U)return;if(!f&&s.contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;const c=getAI(),t=AIC.tab,l=AIC.last;
 const tabs=[['chat','گفت‌وگو'],['kb','دانش سازمانی'],['hist','تأییدیه‌ها'],['mdl','مدل‌ها و اتصال'],['dev151','نسخه‌ها و ایده‌ها']];
 if(U.role==='admin')tabs.unshift(['build161','ماژول‌ساز']);let b='';if(t==='build161')b=builder161();else if(t==='dev151')b=core151();else if(t==='chat')b=`<div class="ai-hero"><div class="ai-orb"></div><div><b>دستیار بناگر</b><small>جست‌وجو در اطلاعات داخلی بدون ارسال به اینترنت</small></div><button class="s" onclick="vcmd()">🎙️ فرمان صوتی</button></div>
-<div class="pn"><b>ایجنت داخلی امیر · اجرای زنجیره‌ای</b><p class="mu">تشکیل پرونده پیش‌فاکتور، انتخاب محصول، محاسبه متراژ، بازبینی و ارسال PDF با تأیید شما.</p><button onclick="agOpen17414()">صدور پیش‌فاکتور با امیر</button></div><div class="pn"><button class="s" onclick="assistant168('mdl')">نصب و تنظیم موتور فارسی</button></div><div class="pn" id="duplex17410"><b>گفت‌وگوی ویژه با امیر</b><p class="mu">فعلاً پاسخ از جست‌وجوی داخلی است و موتور زبان آزاد هنوز آماده نیست. تشخیص گفتار اندروید ممکن است آنلاین باشد. هیچ سندی به هوش رایگان فرستاده نمی‌شود.</p><label class="ci"><input type="checkbox" id="duplexConsent17410" onchange="if(!this.checked)duplexStop17410()"> اجازهٔ میکروفون و مکالمهٔ نوبتی در این نشست</label><div class="row"><button onclick="duplexStart17410()">شروع گفت‌وگوی صوتی</button><button class="s" onclick="duplexStop17410()">توقف</button></div><p id="duplexStatus17410" role="status" class="mu"></p></div><div class="pn"><b>گفت‌وگوی سریع فارسی</b><p class="mu">یک پرسش در هر بار لمس. مرورگر ممکن است صدا را برای تبدیل به متن به سرویس گفتار بفرستد. پاسخ از اطلاعات داخلی است.</p><div class="row"><button id="quickVoice167" onclick="listen167()">🎙 پرسش صوتی</button><button class="s" onclick="stop167()">توقف</button><button class="s" onclick="answer167()">خواندن پاسخ کوتاه</button></div><p role="status" id="voiceState167"></p></div><div class="q15 stats15">${summary15()}</div><div class="q15">${['پروژه','محصول','اقدام','سفارش'].map(k=>`<button class="s" onclick="quick15('${k}')">${k}</button>`).join('')}</div><h4 class="mgh">⚡ دستورات سریع</h4><div class="qc10"><button onclick="go('mtc')">${ic('list')}<small>خلاصه مذاکرات</small></button><button onclick="go('mtc')">${ic('cal')}<small>ثبت جلسه</small></button><button onclick="aiQ10('این مکالمه را به اقدام تبدیل کن: ')">${ic('check')}<small>تبدیل مکالمه به اقدام</small></button></div>
+<div class="pn" id="c15-chain">${c15ChainHTML()}</div><div class="pn"><b>ایجنت داخلی امیر · اجرای زنجیره‌ای</b><p class="mu">تشکیل پرونده پیش‌فاکتور، انتخاب محصول، محاسبه متراژ، بازبینی و ارسال PDF با تأیید شما.</p><button onclick="agOpen17414()">صدور پیش‌فاکتور با امیر</button></div><div class="pn"><button class="s" onclick="assistant168('mdl')">نصب و تنظیم موتور فارسی</button></div><div class="pn" id="duplex17410"><b>گفت‌وگوی ویژه با امیر</b><p class="mu">فعلاً پاسخ از جست‌وجوی داخلی است و موتور زبان آزاد هنوز آماده نیست. تشخیص گفتار اندروید ممکن است آنلاین باشد. هیچ سندی به هوش رایگان فرستاده نمی‌شود.</p><label class="ci"><input type="checkbox" id="duplexConsent17410" onchange="if(!this.checked)duplexStop17410()"> اجازهٔ میکروفون و مکالمهٔ نوبتی در این نشست</label><div class="row"><button onclick="duplexStart17410()">شروع گفت‌وگوی صوتی</button><button class="s" onclick="duplexStop17410()">توقف</button></div><p id="duplexStatus17410" role="status" class="mu"></p></div><div class="pn"><b>گفت‌وگوی سریع فارسی</b><p class="mu">یک پرسش در هر بار لمس. مرورگر ممکن است صدا را برای تبدیل به متن به سرویس گفتار بفرستد. پاسخ از اطلاعات داخلی است.</p><div class="row"><button id="quickVoice167" onclick="listen167()">🎙 پرسش صوتی</button><button class="s" onclick="stop167()">توقف</button><button class="s" onclick="answer167()">خواندن پاسخ کوتاه</button></div><p role="status" id="voiceState167"></p></div><div class="q15 stats15">${summary15()}</div><div class="q15">${['پروژه','محصول','اقدام','سفارش'].map(k=>`<button class="s" onclick="quick15('${k}')">${k}</button>`).join('')}</div><h4 class="mgh">⚡ دستورات سریع</h4><div class="qc10"><button onclick="go('mtc')">${ic('list')}<small>خلاصه مذاکرات</small></button><button onclick="go('mtc')">${ic('cal')}<small>ثبت جلسه</small></button><button onclick="aiQ10('این مکالمه را به اقدام تبدیل کن: ')">${ic('check')}<small>تبدیل مکالمه به اقدام</small></button></div>
 <div class="ck">${AIQ.map((x,i)=>`<button class="cp" onclick="aiQ10(AIQ[${i}][1])">${x[0]}</button>`).join('')}</div>
 <div class="pn"><textarea id="aiq" rows="2" placeholder="پرسش مدیریتی خود را بنویسید…" aria-label="پرسش"></textarea><div class="row"><button onclick="local15()" ${AIC.busy?'disabled':''}>جست‌وجوی داخلی</button><button class="s" onclick="if(confirm('پرسش و منابع مرتبط برای مدل آنلاین ارسال شود؟'))aiAsk()"  ${AIC.busy?'disabled':''}>${teamAccess?"مدل تیم":"مدل آنلاین"}</button><label class="sm s fl">📎 فایل<input type="file" hidden accept=".txt,.csv,.md,.json,.xlsx,.pdf,.docx,image/*" onchange="aiFile(this.files[0])"></label><button class="sm s" onclick="go('ai')">گفتگوی فرمانی قدیمی</button></div></div>
 ${l?`<div class="pn ai-a"><small>پرسش: ${esc(l.q)}</small><div class="ai-t">${esc(l.a).replace(/\n/g,'<br>')}</div><div class="srcs">${l.src.map((x,i)=>`<span class="chip ${x.st==='قطعی'?'ch-g':'ch-y'}" title="${esc(x.text)}">منبع ${fa(i+1)} · ${esc(x.src)} · ${esc(x.st)}</span>`).join('')||'<small>منبعی در سامانه پیدا نشد</small>'}</div>${l.err?'':`<div class="row"><button class="sm" onclick="aiSave('تأییدشده')">✓ تأیید و ثبت</button><button class="sm s" onclick="aiSave('پیشنهادی')">ذخیره به‌عنوان پیشنهاد</button><button class="sm s" onclick="aiTask()">→ اقدام</button></div>`}<small class="mu">خروجی هوش مصنوعی پیشنهادی است و تا تأیید مدیر قطعی نیست.</small></div>`:''}`;
@@ -3070,7 +3186,7 @@ else if(t==='kb')b=`<div class="pn"><b>افزودن اطلاعات</b><div class
 ${D.k10.kb.map((k,i)=>`<div class="kb10"><div><small>${esc(k.g)}</small><b>${esc(k.t)}</b><span>${esc(k.v)}</span></div><select aria-label="وضعیت" onchange="kbSt(${i},this.value)">${['قطعی','پیشنهادی','نیازمند تأیید'].map(x=>`<option ${k.st===x?'selected':''}>${x}</option>`).join('')}</select><button class="sm s d" aria-label="حذف" onclick="kbDel(${i})">✕</button></div>`).join('')}`;
 else if(t==='hist')b=D.k10.ai.hist.map(h=>`<div class="pn"><span class="chip ${h.st==='تأییدشده'?'ch-g':'ch-y'}">${h.st}</span> <small>${new Date(h.ts).toLocaleString('fa-IR')}</small><b>${esc(h.q)}</b><div class="ai-t">${esc(h.a).replace(/\n/g,'<br>')}</div><small class="mu">منابع: ${esc(h.src.join(' ، ')||'—')}</small></div>`).join('')||'<p class="mu">هنوز پیشنهادی ذخیره نشده است.</p>';
 else b=voiceSetup129()+(window.BanagarAmir?.isNative?'<details><summary>اتصال برخط اختیاری (مستقل از موتور امیر)</summary>':'')+teamSettings161()+`<div class="pn"><b>انتخاب مدل</b><label>مدل اصلی</label><select onchange="aiModel('p',this.value)">${Object.keys(PNAME).map(k=>`<option value="${k}" ${c.p===k?'selected':''}>${PNAME[k]}${c.keys[k]?' ✓':''}</option>`).join('')}</select><label>مدل جایگزین (هنگام خطا)</label><select onchange="aiModel('fb',this.value)"><option value="">خودکار (هر کلید ثبت‌شده)</option>${Object.keys(PNAME).map(k=>`<option value="${k}" ${c.fb===k?'selected':''}>${PNAME[k]}${c.keys[k]?' ✓':''}</option>`).join('')}</select><p class="mu">کلید هر سرویس را در «تنظیمات › هوش مصنوعی» وارد کنید. کلیدها فقط روی همین دستگاه می‌مانند و در پشتیبان عادی نمی‌آیند. برای استفادهٔ سازمانی کلیدها باید روی سرور امن نگهداری شوند.</p><p class="mu">اگر کلیدی ثبت نشده باشد، برای پاسخ آنلاین ممکن است از سرویس پولینیشنز استفاده شود.</p><button class="s" onclick="go('settings')">رفتن به تنظیمات</button></div>`+(window.BanagarAmir?.isNative?'</details>':'');
-s.dir='rtl';s.lang='fa';s.innerHTML=`<div class="sh"><h2 style="font-size:clamp(16px,4vw,22px)">هستهٔ مرکزی هوش مصنوعی بناگر</h2><button class="sm s" onclick="gdOpen('aic')">راهنما</button></div><div class="seg wide" style="flex-wrap:wrap;display:flex;height:auto">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" onclick="AIC.tab='${x[0]}';aicR(1)">${x[1]}</button>`).join('')}</div>${b}`}
+s.dir='rtl';s.lang='fa';s.innerHTML=`<div class="sh"><h2 style="font-size:clamp(16px,4vw,22px)">هستهٔ مرکزی هوش مصنوعی بناگر</h2><button class="sm s" onclick="gdOpen('aic')">راهنما</button></div><div class="seg wide" style="flex-wrap:wrap;display:flex;height:auto">${tabs.map(x=>`<button class="${t===x[0]?'on':''}" onclick="AIC.tab='${x[0]}';aicR(1)">${x[1]}</button>`).join('')}</div>${b}`;if(t==='chat')c15Paint()}
 function voiceStatus168(){
  const out=$('assistant168Status');if(!out)return;
  out.textContent=teamAccess?'مدل تیم متصل است · '+teamModelActive:teamHostReady()?'مدل تیم متصل نیست. جست‌وجوی داخلی فعال است.':'جست‌وجوی داخلی فعال است. اتصال مستقیم به مدل تیم در نسخهٔ عمومی گیت‌هاب در دسترس نیست.'
@@ -3173,7 +3289,7 @@ function zipMake(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;for
 const cl=cd.reduce((s,x)=>s+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:'application/zip'})}
 async function zipRead(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}if(e<0)throw new Error('zip');const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true),out={};const dec=new TextDecoder();for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)throw new Error('zip');const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),nm=dec.decode(u.subarray(p+46,p+46+nl));const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);let d=u.subarray(ds,ds+cs);if(m===8)d=await inflate(d);else if(m!==0)throw new Error('method');out[nm]=d;p+=46+nl+xl+cl}return out}
 const H256=async u=>crypto.subtle?hx(new Uint8Array(await crypto.subtle.digest('SHA-256',u))):hx(sha256(u));
-const SEC={tasks:['اقدامات',['t']],contacts:['مخاطبین و CRM',['c','cmp','ci']],projects:['پروژه‌ها و تأمین',['p','pm','po','su']],sales:['فروش و محصولات',['pf','pr','inv','g','by']],finance:['مالی',['f','b']],docs:['اسناد و گالری',['dw','dws','ct','circ','fl','gi','pc','catPDFs','catDefaultPdf','catGeneral17413','catLibPhotos17413','catLibRuns17413']],company:['شرکت و سازمان',['co','org','iv','rs','sop']],meetings:['جلسات',['mt']],k10:['داده‌های نسخه ۱۰ (دانش، فرایند، شبکه‌ها، مذاکرات)',['k10']],settings:['تنظیمات',['s','l']]};
+const SEC={tasks:['اقدامات',['t']],contacts:['مخاطبین و CRM',['c','cmp','ci']],projects:['پروژه‌ها و تأمین',['p','pm','po','su']],sales:['فروش و محصولات',['pf','pr','inv','g','by']],finance:['مالی',['f','b']],docs:['اسناد و گالری',['dw','dws','ct','circ','fl','gi','pc','catPDFs','catDefaultPdf','catGeneral17413','catLibPhotos17413','catLibRuns17413','amirChains17415','amirProfiles17415','amirWebsite17415','amirPublicFeed17415','amirSiteDrafts17415']],company:['شرکت و سازمان',['co','org','iv','rs','sop']],meetings:['جلسات',['mt']],k10:['داده‌های نسخه ۱۰ (دانش، فرایند، شبکه‌ها، مذاکرات)',['k10']],settings:['تنظیمات',['s','l']]};
 const VLT={pkg:null,res:null};
 const ex=()=>JSON.parse(JSON.stringify(D));
 async function aesEnc(txt,pw){const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:200000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt']);const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(txt)));return JSON.stringify({alg:'AES-256-GCM/PBKDF2-200k',s:b64(s),iv:b64(iv),c:b64(c)})}
