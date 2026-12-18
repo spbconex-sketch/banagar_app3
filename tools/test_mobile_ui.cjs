@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'});
  const page=await context.newPage();let errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,ttsBundled:true,persianStt:true,publicSiteRead:true,ttsSynthesisSucceeded:false,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='publicSiteRead'){(window.__siteFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'publicSite',requestId:m.requestId,ok:true,data:{schema:1,visibility:'public',source:m.url,title:'نمونه عمومی',sections:[{category:'products',title:'محصول عمومی',summary:'شرح عمومی',url:'https://www.banagar.com/products'},{category:'private',title:'نباید نمایش داده شود',summary:'محرمانه'},{category:'news',title:'<script>invalid</script>',summary:'plain',url:'https://evil.example/'}]}})}),0)}if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'17.4.15',version:'17.4.16',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action.startsWith('bio'))setTimeout(()=>this.onmessage({data:JSON.stringify({type:'biometric',requestId:m.requestId,ok:true,enabled:false})}),0);if(m.action==='listen'){const transcript=(window.__speechFixture||[]).shift()||'';setTimeout(()=>this.onmessage({data:JSON.stringify({type:'speechResult',transcript,error:transcript?'':'mock no match'})}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
+ await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,ttsBundled:true,persianStt:true,publicSiteRead:true,ttsSynthesisSucceeded:false,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='publicSiteRead'){(window.__siteFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'publicSite',requestId:m.requestId,ok:true,data:{schema:1,visibility:'public',source:m.url,title:'نمونه عمومی',sections:[{category:'products',title:'محصول عمومی',summary:'شرح عمومی',url:'https://www.banagar.com/products'},{category:'private',title:'نباید نمایش داده شود',summary:'محرمانه'},{category:'news',title:'<script>invalid</script>',summary:'plain',url:'https://evil.example/'}]}})}),0)}if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'17.4.16',version:'17.4.17',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action.startsWith('bio'))setTimeout(()=>this.onmessage({data:JSON.stringify({type:'biometric',requestId:m.requestId,ok:true,enabled:false})}),0);if(m.action==='listen'){const transcript=(window.__speechFixture||[]).shift()||'';setTimeout(()=>this.onmessage({data:JSON.stringify({type:'speechResult',transcript,error:transcript?'':'mock no match'})}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
  await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
  await page.evaluate(()=>{U={u:'ui-fixture',n:'آزمون',role:'admin',pg:[]};document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;rmOpen()});
  await page.waitForTimeout(380);
@@ -57,7 +57,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  assert.equal(await page.locator('#legacyUpdate1749').isVisible(),false);
  await page.locator('#nuCheck').click();
  await page.locator('#nuDownload').waitFor({state:'visible'});
- assert.match(await page.locator('#nuVersion').innerText(),/17.4.16/);
+ assert.match(await page.locator('#nuVersion').innerText(),/17.4.17/);
  await page.waitForTimeout(600);
  await page.screenshot({path:path.join(dir,'android-updater-393.png')});
  await page.locator('#nuDownload').click();
@@ -164,6 +164,22 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  await page.evaluate(()=>{U.role='admin'});
 
  }
+ // 17.4.16: permission-filtered journey and safe empty process flow.
+ await page.evaluate(()=>{rmClose(1);U.role='admin';bnRenderRoute17416();go('home')});
+ assert.ok(await page.locator('#bnRoute17416 .bn17416-step').count()>0);
+ assert.ok(await page.locator('#bnRoute17416').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ await page.evaluate(()=>{D.k10.proc=[];LAB.sel='';LAB.tab='map';LAB.ai='';go('plab');plabR(1)});
+ assert.ok(await page.locator('#plab button[onclick="labAI()"]').isDisabled());
+ assert.ok(await page.locator('#plab button[onclick="labExport()"]').isDisabled());
+ await page.locator('#plab .bn17416-empty button').first().click();
+ await page.locator('#pf_n').fill('فرایند آزمایشی');
+ await page.locator('#pf_steps').fill('ثبت درخواست\nارجاع کار');
+ await page.locator('#o10 button[onclick="prcSave(-1)"]').click();
+ await page.evaluate(()=>{go('plab');plabR(1)});
+ assert.equal(await page.locator('#plab select').first().inputValue(),await page.evaluate(()=>D.k10.proc[0].id));
+ await page.locator('#plab button[onclick="labAI()"]').click();
+ assert.ok(await page.getByText('این بررسی قاعده‌محور محلی است',{exact:false}).isVisible());
+ assert.equal(await page.evaluate(()=>D.k10.proc.length),1);
  assert.deepEqual(errors,[]);
  await context.close();
  }
