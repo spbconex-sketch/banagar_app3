@@ -146,7 +146,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  });
  assert.ok(control.completed&&control.summary.done>=1&&control.noPrivate&&control.cancelled&&control.websiteFirst&&control.blocked&&control.escaped);
  assert.deepEqual(Object.keys(control.out).sort(),['action','requestId','url']);assert.equal(control.feed.sections.length,2);assert.equal(control.feed.sections[1].url,'');assert.match(control.answer,/محصول عمومی/);
- await page.evaluate(()=>assistant168('chat'));await page.locator('#c15-chain').waitFor({state:'visible'});await page.screenshot({path:path.join(dir,'amir-control-393.png')});
+ await page.evaluate(()=>assistant168('chat'));await page.locator('#c15-chain').waitFor({state:'visible'});await page.locator('#c15-chain').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(dir,'amir-control-393.png')});
  await page.evaluate(()=>c15SiteDialog());await page.locator('#c15-site-status').waitFor({state:'visible'});await page.screenshot({path:path.join(dir,'amir-public-site-393.png')});await page.locator('#cl13-dialog [data-close]').click();
  const landscape=await page.evaluate(async()=>{
   window.__shareFixture=[];const b=await docPng(pfOfficial({v:2,items:[{n:'محصول نمونه',dim:'۱۰',q:1,ar:1,p:100000,d:0}],vat:10,crm:'1',date:'1405/09/27',no:'نمونه',cust:'آزمون',s:{name:'فروشنده نمونه'},b:{name:'خریدار نمونه'},notes:[]}),true);

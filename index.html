@@ -3194,7 +3194,7 @@ function voiceStatus168(){
 function assistant168(mode){
  if(!U||!can('aic'))return toast('دسترسی به دستیار فعال نیست');
  AIC.tab=mode==='mdl'?'mdl':'chat';go('aic');aicR(1);
- if(mode==='mic')listen167();else if(mode==='chat')$('aiq')?.focus()
+ if(mode==='mic')listen167();else if(mode==='chat')scrollTo(0,0)
 }
 function aiQ10(t){AIC.tab='chat';aicR(1);$('aiq').value=t;$('aiq').focus()}
 
