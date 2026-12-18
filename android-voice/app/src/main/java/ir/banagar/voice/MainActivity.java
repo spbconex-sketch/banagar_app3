@@ -63,23 +63,45 @@ public class MainActivity extends Activity {
         File[] oldMigration=getCacheDir().listFiles((dir,name)->name.startsWith("banagar-backup-")&&name.endsWith(".tmp"));
         if(oldMigration!=null)for(File f:oldMigration)f.delete();
         web = new WebView(this);
-        // Keep full-page overlays and controls outside status/navigation bars and display cutouts.
-        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
+        // Insets handled by platform APIs: avoid requiring a newer AndroidX Core.
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+                android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+                android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        }
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         android.widget.FrameLayout surface=new android.widget.FrameLayout(this);
         surface.setBackgroundColor(android.graphics.Color.rgb(13,21,28));
         surface.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
         setContentView(surface);
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(surface,(view,insets)->{
-            androidx.core.graphics.Insets bars=insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()|androidx.core.view.WindowInsetsCompat.Type.displayCutout());
-            androidx.core.graphics.Insets ime=insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime());
-            view.setPadding(bars.left,bars.top,bars.right,Math.max(bars.bottom,ime.bottom));
-            return androidx.core.view.WindowInsetsCompat.CONSUMED;
+        surface.setOnApplyWindowInsetsListener((view,insets)->{
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime=insets.getInsets(android.view.WindowInsets.Type.ime());
+                view.setPadding(bars.left,bars.top,bars.right,Math.max(bars.bottom,ime.bottom));
+                return android.view.WindowInsets.CONSUMED;
+            }
+            int left=insets.getSystemWindowInsetLeft(),top=insets.getSystemWindowInsetTop();
+            int right=insets.getSystemWindowInsetRight(),bottom=insets.getSystemWindowInsetBottom();
+            if (Build.VERSION.SDK_INT >= 28 && insets.getDisplayCutout()!=null) {
+                android.view.DisplayCutout c=insets.getDisplayCutout();
+                left=Math.max(left,c.getSafeInsetLeft());top=Math.max(top,c.getSafeInsetTop());
+                right=Math.max(right,c.getSafeInsetRight());bottom=Math.max(bottom,c.getSafeInsetBottom());
+            }
+            view.setPadding(left,top,right,bottom);
+            return insets.consumeSystemWindowInsets();
         });
-        androidx.core.view.ViewCompat.requestApplyInsets(surface);
-        androidx.core.view.WindowInsetsControllerCompat controller=androidx.core.view.WindowCompat.getInsetsController(getWindow(),surface);
-        controller.setAppearanceLightStatusBars(false);
-        controller.setAppearanceLightNavigationBars(false);
+        surface.requestApplyInsets();
+        if (Build.VERSION.SDK_INT >= 30 && getWindow().getInsetsController()!=null) {
+            getWindow().getInsetsController().setSystemBarsAppearance(0,
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        }
         qaBuild = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         updater=new BanagarUpdater(this,qaBuild);
         documentShare=new BanagarDocumentShare(this);
