@@ -99,6 +99,19 @@ public class MainActivity extends Activity {
         try {
             JSONObject request = new JSONObject(data);
             String action = request.getString("action");
+            if ("capabilities".equals(action)) {
+                JSONObject out = new JSONObject();
+                out.put("type","amirCapabilities");
+                out.put("apiVersion",1);
+                out.put("nativeBridge",true);
+                out.put("persianTts",ready);
+                out.put("persianStt",SpeechRecognizer.isRecognitionAvailable(this));
+                out.put("offlineAmirInference",false);
+                out.put("systemTtsService",false);
+                out.put("modelImport",true);
+                proxy.postMessage(out.toString());
+                return;
+            }
             if ("stop".equals(action)) { stopSpeech(); if(speechRecognizer != null) speechRecognizer.cancel(); return; }
             if ("listen".equals(action)) { listenReply = proxy; startListening(); return; }
             if ("importAmirModel".equals(action)) {
