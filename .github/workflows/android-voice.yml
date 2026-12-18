@@ -5,11 +5,17 @@ on:
     paths:
       - 'android-voice/**'
       - '.github/workflows/android-voice.yml'
+      - 'docs/android-voice-release.md'
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
+    env:
+      BANAGAR_KEYSTORE_B64: ${{ secrets.BANAGAR_VOICE_KEYSTORE_B64 }}
+      BANAGAR_KEYSTORE_PASSWORD: ${{ secrets.BANAGAR_VOICE_STORE_PASSWORD }}
+      BANAGAR_KEY_ALIAS: ${{ secrets.BANAGAR_VOICE_KEY_ALIAS }}
+      BANAGAR_KEY_PASSWORD: ${{ secrets.BANAGAR_VOICE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -22,9 +28,78 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-      - run: gradle -p android-voice :app:assembleDebug
-      - uses: actions/upload-artifact@v4
+      - name: Validate release signing configuration
+        id: signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          count=0
+          for v in BANAGAR_KEYSTORE_B64 BANAGAR_KEYSTORE_PASSWORD BANAGAR_KEY_ALIAS BANAGAR_KEY_PASSWORD; do
+            if [[ -n "${!v}" ]]; then count=$((count+1)); fi
+          done
+          if [[ "$count" -ne 0 && "$count" -ne 4 ]]; then
+            echo "::error::Release signing secrets must be all set or all absent"
+            exit 1
+          fi
+          if [[ "$count" -eq 4 ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "BANAGAR_KEYSTORE_PATH=$RUNNER_TEMP/banagar-voice-release.jks" >> "$GITHUB_ENV"
+            printf '%s' "$BANAGAR_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/banagar-voice-release.jks"
+            chmod 600 "$RUNNER_TEMP/banagar-voice-release.jks"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Stable signing key absent: debug APK is TEST ONLY and cannot be guaranteed to upgrade existing installations"
+          fi
+      - name: Build debug APK for testing
+        run: gradle -p android-voice :app:assembleDebug
+      - name: Build stable signed release APK
+        if: steps.signing.outputs.enabled == 'true'
+        run: gradle -p android-voice :app:assembleRelease
+      - name: Verify APK identity and package metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/voice/debug dist/voice/release dist/voice/metadata
+          cp android-voice/app/build/outputs/apk/debug/app-debug.apk dist/voice/debug/
+          if [[ -f android-voice/app/build/outputs/apk/release/app-release.apk ]]; then
+            cp android-voice/app/build/outputs/apk/release/app-release.apk dist/voice/release/
+          fi
+          python3 - <<'PY'
+          import hashlib,json,os,subprocess,pathlib
+          root=pathlib.Path("dist/voice")
+          records=[]
+          for path in sorted(root.glob("*/*.apk")):
+              out=subprocess.check_output([os.path.join(os.environ["ANDROID_HOME"],"build-tools/35.0.0/aapt"),"dump","badging",str(path)],text=True)
+              package_line=next(x for x in out.splitlines() if x.startswith("package:"))
+              if "name='ir.banagar.voice'" not in package_line:
+                  raise SystemExit("Unexpected Android package: "+package_line)
+              data=path.read_bytes()
+              records.append({"path":str(path),"sha256":hashlib.sha256(data).hexdigest(),"size":len(data),"package":"ir.banagar.voice","package_metadata":package_line,"channel":"stable" if "release" in path.parts else "debug"})
+          if not records: raise SystemExit("No APK produced")
+          (root/"metadata"/"build-manifest.json").write_text(json.dumps({"schema":1,"repository":"spbconex-sketch/banagar_app3","commit":os.getenv("GITHUB_SHA"),"run_id":os.getenv("GITHUB_RUN_ID"),"release_signing_configured":os.getenv("BANAGAR_KEYSTORE_PATH") is not None,"artifacts":records},ensure_ascii=False,indent=2)+"\n")
+          PY
+          if [[ -f dist/voice/release/app-release.apk ]]; then
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/voice/release/app-release.apk > dist/voice/metadata/release-signature.txt
+          fi
+      - name: Upload versioned test APK and build manifest
+        uses: actions/upload-artifact@v4
         with:
-          name: Banagar-16.2.10-Upload-Test
-          path: android-voice/app/build/outputs/apk/debug/app-debug.apk
+          name: Banagar-Voice-${{ github.run_number }}-Debug-TEST
+          path: |
+            dist/voice/debug/
+            dist/voice/metadata/build-manifest.json
           if-no-files-found: error
+      - name: Upload stable signed release if configured
+        if: steps.signing.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Banagar-Voice-${{ github.run_number }}-Stable-Signed
+          path: |
+            dist/voice/release/
+            dist/voice/metadata/
+          if-no-files-found: error
+      - name: Remove temporary keystore
+        if: always()
+        shell: bash
+        run: |
+          if [[ -n "${BANAGAR_KEYSTORE_PATH:-}" ]]; then rm -f "$BANAGAR_KEYSTORE_PATH"; fi
