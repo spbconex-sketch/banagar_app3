@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     private WebViewAssetLoader shellLoader;
     private boolean qaBuild;
     private BanagarUpdater updater;
+    private BanagarDocumentShare documentShare;
     private final Object migrationLock = new Object();
     private static final long MAX_MODEL_BYTES = 250L * 1024 * 1024;
 
@@ -62,6 +63,7 @@ public class MainActivity extends Activity {
         setContentView(web);
         qaBuild = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         updater=new BanagarUpdater(this,qaBuild);
+        documentShare=new BanagarDocumentShare(this);
         // The WebView runs the exact bundled shell, not a different main-branch web release.
         final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
         shellLoader = new WebViewAssetLoader.Builder().setDomain("spbconex-sketch.github.io")
@@ -127,15 +129,18 @@ public class MainActivity extends Activity {
     }
 
     private void handle(String data, JavaScriptReplyProxy proxy) {
-        if (data == null || data.length() > 16000) return;
+        if (data == null || data.length() > 185000) return;
         try {
             JSONObject request = new JSONObject(data);
             String action = request.getString("action");
+            if(data.length()>16000 && !"docShareChunk".equals(action))return;
+            if(documentShare.handle(action,request,proxy))return;
             if ("capabilities".equals(action)) {
                 JSONObject out = new JSONObject();
                 out.put("type","amirCapabilities");
                 out.put("apiVersion",1);
                 out.put("nativeBridge",true);
+                out.put("documentShare",true);
                 out.put("persianTts",AmirEngine.isVerified());
                 out.put("ttsBundled",true);
                 out.put("ttsSynthesisSucceeded",AmirEngine.isVerified());
@@ -468,6 +473,7 @@ public class MainActivity extends Activity {
         clearMigration();
         worker.shutdownNow();
         if(updater!=null)updater.close();
+        if(documentShare!=null)documentShare.close();
         web.destroy();
         super.onDestroy();
     }
