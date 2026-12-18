@@ -34,6 +34,21 @@ jobs:
         run: |
           bash tools/prepare_native_shell.sh
           node tools/test_migration.mjs
+      - name: Verify responsive mobile menu and command review (synthetic browser)
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/banagar-ui-test" --no-save --ignore-scripts playwright@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/banagar-ui-test/node_modules"
+          export BANAGAR_CHROME="$(command -v google-chrome || command -v chromium || true)"
+          if [[ -z "$BANAGAR_CHROME" ]]; then "$RUNNER_TEMP/banagar-ui-test/node_modules/.bin/playwright" install chromium; fi
+          node tools/test_mobile_ui.cjs
+      - name: Upload synthetic UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Banagar-Mobile-UI-${{ github.run_number }}
+          path: ui-test-output/
+          if-no-files-found: warn
       - name: Build isolated CI APK (not a customer update)
         run: gradle -p android-voice :app:testDebugUnitTest :app:assembleDebug
       - name: Validate stable release signing configuration
@@ -45,7 +60,7 @@ jobs:
           (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
           (github.ref == 'refs/heads/fix/amir-integrated-17.4.7-signing' &&
           github.event_name == 'push' &&
-          github.event.head_commit.message == 'Test permanent Banagar signing for owner phone [signed-candidate-test]')
+          github.event.head_commit.message == 'Polish centered Banagar menu and voice review [signed-candidate-test]')
         env:
           KEYSTORE_B64: ${{ secrets.BANAGAR_APP_KEYSTORE_B64 }}
           STORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}

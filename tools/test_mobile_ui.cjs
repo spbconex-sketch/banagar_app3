@@ -1,0 +1,57 @@
+/* Browser regression for synthetic data. No actual user account, business records or device playback. */
+const {chromium}=require('playwright');
+const http=require('node:http'), fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..'), sizes=[[320,640],[360,800],[393,873],[430,932],[740,360]];
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
+const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,'http://127.0.0.1').pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404);return res.end()}res.setHeader('content-type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)});
+(async()=>{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const origin='http://127.0.0.1:'+server.address().port;
+ const options={args:['--no-sandbox']};if(process.env.BANAGAR_CHROME)options.executablePath=process.env.BANAGAR_CHROME;
+ const browser=await chromium.launch(options);
+ try{
+ for(const [width,height] of sizes){
+ const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'});
+ const page=await context.newPage();let errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+ await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,ttsBundled:true,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
+ await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{U={u:'ui-fixture',n:'آزمون',role:'admin',pg:[]};document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;rmOpen()});
+ await page.waitForTimeout(380);
+ const test=await page.evaluate(()=>{
+ const root=document.getElementById('rm').getBoundingClientRect(),st=document.getElementById('rmst').getBoundingClientRect(),compact=document.getElementById('rmst').classList.contains('compact');
+ const nodes=[...document.querySelectorAll('#rmi .rm-it,#rmi em,#rmc .rm-ct')],bad=nodes.map(e=>({label:e.textContent,rect:e.getBoundingClientRect().toJSON()})).filter(x=>x.rect.left<-1||x.rect.right>root.width+1||x.rect.top<0||x.rect.bottom>root.height+1);
+ const hub=document.querySelector('.rm-hub').getBoundingClientRect(),count=document.querySelectorAll('#rmi .rm-it').length;
+ return {compact,bad,count,offset:Math.abs(hub.x+hub.width/2-st.x-st.width/2)+Math.abs(hub.y+hub.height/2-st.y-st.height/2)}
+ });
+ if(!test.compact){assert.equal(test.bad.length,0,JSON.stringify(test));assert.ok(test.offset<2,JSON.stringify(test));}
+ assert.ok(test.count>0);
+ console.log('mobile layout',width,height,JSON.stringify(test));
+ if(width===393){
+ const dir=path.join(root,'ui-test-output');fs.mkdirSync(dir,{recursive:true});
+ await page.screenshot({path:path.join(dir,'radial-393.png')});
+ // Exercise all categories and pagination, including a long synthetic category.
+ const checks=await page.evaluate(()=>{const cat=CATS[0],original=cat.ids.slice();cat.ids=[...new Set(CATS.flatMap(c=>c.ids))].slice(0,20);rmCat(0);const seen=[];let pages=0;do{seen.push(...Array.from(document.querySelectorAll('#rmi .rm-it'),b=>b.dataset.id));pages++;if(document.querySelector('#rmPager button:last-child').disabled)break;rmPage(1)}while(pages<20);const total=catsOk()[0].ids.length;cat.ids=original;rmCat(0);return {total,seen:seen.length,unique:new Set(seen).size,pages}});
+ assert.ok(checks.pages>1);assert.equal(checks.seen,checks.total);assert.equal(checks.unique,checks.total);
+ await page.evaluate(()=>{rmClose(1);window.testAction={type:'task',title:'تماس با مشتری',due:'2026-12-19',time:'10:00',imp:0};window.testConfirm=confirmVoiceAction1748(testAction,U,bnVoiceEpoch17)});
+ await page.locator('#voiceConfirm1748').waitFor({state:'visible'});
+ await page.screenshot({path:path.join(dir,'command-review-393.png')});
+ await page.locator('#voiceConfirm1748 input[name=title]').fill('تماس با مشتری نمونه');
+ await page.locator('#voiceConfirm1748 button[type=submit]').click();
+ assert.equal(await page.evaluate(async()=>await testConfirm),true);
+ assert.equal(await page.evaluate(()=>testAction.title),'تماس با مشتری نمونه');
+ await page.evaluate(()=>{window.testConfirm=confirmVoiceAction1748({type:'finance',kind:'out',amount:123000,desc:'داده ساختگی'},U,bnVoiceEpoch17)});
+ await page.locator('#voiceConfirm1748 button.s').click();assert.equal(await page.evaluate(async()=>await testConfirm),false);
+ await page.evaluate(()=>{const s=document.getElementById('aic');s.innerHTML=voiceSetup129();document.querySelectorAll('.pgx').forEach(e=>e.classList.toggle('on',e===s));s.hidden=false;});
+ await page.locator('#voiceSetup129').waitFor({state:'visible'});
+ await page.screenshot({path:path.join(dir,'amir-settings-393.png')});
+ assert.equal(await page.locator('#voiceSetup129 select').count(),0);
+ await page.locator('#voiceSetup129 button').first().click();
+ await page.locator('#amir-test-state').getByText('پخش نمونه پایان یافت.',{exact:false}).waitFor({timeout:4000}).catch(async()=>assert.match(await page.locator('#amir-test-state').innerText(),/پایان یافت/));
+ }
+ assert.deepEqual(errors,[]);
+ await context.close();
+ }
+ }finally{await browser.close();server.close()}
+ console.log('PASS: responsive orbit, pagination, editable confirmation and native mock settings.');
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});
