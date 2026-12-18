@@ -132,6 +132,25 @@ public class MainActivity extends Activity {
                 });
         } else Toast.makeText(this, "Android System WebView را به‌روز کنید", Toast.LENGTH_LONG).show();
         web.loadUrl(PAGE);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::appBack);
+        }
+    }
+
+    private boolean backPending;
+    private void appBack() {
+        if (closed || backPending || web == null) return;
+        backPending = true;
+        web.evaluateJavascript("(function(){try{return !!(window.bnNativeBack17418 && window.bnNativeBack17418())}catch(e){return false}})()", result -> {
+            backPending = false;
+            if (!closed && !"true".equals(result)) moveTaskToBack(true);
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override public void onBackPressed() {
+        appBack();
     }
 
     private void handle(String data, JavaScriptReplyProxy proxy) {

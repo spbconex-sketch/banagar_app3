@@ -853,7 +853,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='17.4.17';
+const APP_VERSION='17.4.18';
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
@@ -2192,14 +2192,18 @@ applyLogo();if($('spl3'))$('spl3').innerHTML=lg3();
 <script>
 /* v9 · back button, home calendar, simple mode, a11y */
 Object.assign(IC,{back:'<path d="M5 12h14M13 6l6 6-6 6"/>',send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',wand:'<path d="M15 4l5 5L8 21l-5-5zM13 6l5 5M5 3v4M3 5h4M19 15v4M17 17h4"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6"/>'});
-let NAVH=[],NAVB=0;
+let NAVH=[],NAVB=0,NAVF=[],NAVSESSION='',NAVPOS=0,NAVROUTES=[],NAVWAIT=false;
 const SIMPLE9=new Set(['tasks','cal','contacts','mkt','snd','stu','sales','gal','catalog','fin','projects','letters','lrn','bkp','settings','meet']);
-{const _g=go;go=function(id){const prev=CUR;const r=_g.apply(this,arguments);if(CUR===id&&prev!==id&&!NAVB){NAVH.push(prev);if(NAVH.length>30)NAVH.shift();try{history.pushState({v9:1},'')}catch(e){}}NAVB=0;bkUpd();return r}}
+function navReset17418(){NAVSESSION=Date.now().toString(36)+Math.random().toString(36).slice(2);NAVPOS=0;NAVROUTES=[CUR];NAVH=[];NAVF=[];NAVWAIT=false;try{history.replaceState({bnRouteSession:NAVSESSION,i:0},'')}catch(e){}}
+function navSync17418(){NAVH=NAVROUTES.slice(0,NAVPOS);NAVF=NAVROUTES.slice(NAVPOS+1);bkUpd()}
+{const _g=go;go=function(id){if(!NAVSESSION)navReset17418();const prev=CUR;const r=_g.apply(this,arguments);if(CUR===id&&prev!==id&&!NAVB){NAVROUTES.splice(NAVPOS+1);NAVROUTES.push(id);NAVPOS++;try{history.pushState({bnRouteSession:NAVSESSION,i:NAVPOS},'')}catch(e){}}NAVB=0;navSync17418();return r}}
 function overlayOpen(){const q=id=>{const e=$(id);return e&&!e.hidden};return q('dv')||q('rm')||q('gd')||q('v8m')}
 function overlayClose(){if(!$('dv').hidden)closeDoc();if($('v8m'))$('v8m').remove();rmClose(1);gdClose()}
-function goBack(){if(overlayOpen()){overlayClose();return}if(NAVH.length){history.length>1?history.back():popNav()}else if(CUR!=='home')go('home')}
-function popNav(){const p=NAVH.pop()||'home';NAVB=1;go(p)}
-addEventListener('popstate',()=>{if(!U)return;if(overlayOpen()){overlayClose();try{history.pushState({v9:1},'')}catch(e){}return}if(NAVH.length)popNav()});
+function navRestore17418(i){if(!U||!Number.isInteger(i)||i<0||i>=NAVROUTES.length)return false;NAVPOS=i;const p=NAVROUTES[i];NAVB=1;go(can(p)?p:'home');NAVB=0;navSync17418();return true}
+function navMove17418(delta){if(NAVWAIT)return true;if(!U)return false;const i=NAVPOS+delta;if(i<0||i>=NAVROUTES.length)return false;const state=history.state;if(state&&state.bnRouteSession===NAVSESSION&&state.i===NAVPOS){NAVWAIT=true;try{history.go(delta);return true}catch(e){NAVWAIT=false}}return navRestore17418(i)}
+function goBack(){if(overlayOpen()){overlayClose();return true}if(NAVH.length)return navMove17418(-1);if(CUR!=='home'){go('home');return true}return false}
+function goForward(){if(overlayOpen()){overlayClose();return true}return navMove17418(1)}
+addEventListener('popstate',e=>{NAVWAIT=false;if(!U)return;const st=e.state;if(!st||st.bnRouteSession!==NAVSESSION){navReset17418();if(CUR!=='home')go('home');return}if(overlayOpen())overlayClose();navRestore17418(st.i)});
 function bkUpd(){const b=$('bkb');if(b)b.style.visibility=(NAVH.length||CUR!=='home')?'visible':'hidden'}
 {const t=document.querySelector('header .top');if(t&&!$('bkb')){t.insertAdjacentHTML('afterbegin','<button class="ib" id="bkb" aria-label="بازگشت به صفحهٔ قبل" title="بازگشت" onclick="goBack()" style="visibility:hidden">'+ic('back')+'</button>')}}
 /* ---------- home calendar ---------- */
@@ -4285,4 +4289,96 @@ window.bnNotificationLock17417=function(){clearTimeout(bnReminderTimer17417);bnR
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&U)window.bnQueueReminder17417(true)});
 if(U)window.bnQueueReminder17417(true);bnNotificationUi17417();
 </script>
+
+<style>
+/* BANAGAR kinetic navigation: independently layered, native theme, no layout work during motion. */
+#bnKinetic17418[hidden]{display:none!important}
+#bnKinetic17418{position:fixed;inset:0;z-index:10010;isolation:isolate;display:flex;justify-content:center;direction:rtl;background:rgba(7,11,15,.91);color:#f5eee7;font-family:inherit;overscroll-behavior:contain}
+#bnKinetic17418 .bk18-panel{display:flex;flex-direction:column;position:relative;width:min(100%,520px);height:100%;min-height:0;padding:16px 18px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden;background:radial-gradient(ellipse at 92% 9%,#3a291d 0%,transparent 36%),linear-gradient(150deg,#111a21 15%,#101418 64%,#090e12);border-inline:1px solid #63452e55;box-shadow:0 0 70px #000b;animation:bk18In .29s cubic-bezier(.2,.8,.2,1) both}
+#bnKinetic17418.bk18-out .bk18-panel{animation:bk18Out .19s ease-in both}
+@keyframes bk18In{from{opacity:0;transform:translateX(24px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes bk18Out{to{opacity:0;transform:translateX(24px) scale(.98)}}
+#bnKinetic17418 button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+#bnKinetic17418 button:disabled{opacity:.36;cursor:default}
+#bnKinetic17418 button:focus-visible,#bnKinetic17418 input:focus-visible{outline:2px solid #ffb45c;outline-offset:3px}
+#bnKinetic17418 .bk18-head{flex:0 0 auto;display:flex;gap:12px;align-items:center;margin-bottom:12px}
+#bnKinetic17418 .bk18-brand{font-size:11px;letter-spacing:2px;color:#efa75a;direction:ltr;text-align:right}
+#bnKinetic17418 h2{margin:2px 0 0;font-size:23px;line-height:1.35;color:#fff}
+#bnKinetic17418 .bk18-close{margin-inline-start:auto;width:44px;height:44px;display:grid;place-items:center;border:1px solid #80583e;background:#181b1e;border-radius:50%;box-shadow:0 0 0 4px #dca46b0b}
+#bnKinetic17418 .bk18-gem{height:36px;width:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#d18846,#ffc47c 45%,#63412b 46%,#171c20 75%);box-shadow:0 0 24px #ec924435;transform:rotate(45deg);border:1px solid #edb47a}
+#bnKinetic17418 .bk18-gem:after{content:'';width:15px;height:15px;border:1px solid #fff9;border-radius:2px}
+#bnKinetic17418 .bk18-search{width:100%;box-sizing:border-box;background:#0b1117;border:1px solid #65513e;border-radius:12px;padding:10px 12px;color:#fff;font:inherit;min-height:44px;margin:0 0 10px}
+#bnKinetic17418 .bk18-tabs{display:flex;gap:6px;overflow-x:auto;flex:none;scrollbar-width:thin;padding:2px 0 6px;overscroll-behavior-x:contain}
+#bnKinetic17418 .bk18-tabs button{white-space:nowrap;min-height:40px;padding:6px 12px;border:1px solid #574c43;border-radius:22px;background:#1a2228;color:#c5c6c7;font-size:12px}
+#bnKinetic17418 .bk18-tabs button[aria-pressed=true]{color:#ffbe7b;border-color:#c9874e;background:#442a1a}
+#bnKinetic17418 .bk18-scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:5px 0 8px;scrollbar-width:thin;scrollbar-color:#835b39 transparent}
+#bnKinetic17418 .bk18-list{position:relative;isolation:isolate;display:grid;gap:3px;padding:5px 0}
+#bnKinetic17418 .bk18-node{position:relative;z-index:1;isolation:isolate;display:flex;text-align:right;align-items:center;gap:12px;min-height:59px!important;width:100%;padding:5px 5px 5px 6px;padding-inline-start:calc(6px + var(--offset));border:0;border-radius:12px;background:transparent;animation:bk18Node .3s ease-out both;animation-delay:calc(min(var(--i),8) * 28ms)}
+@keyframes bk18Node{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+#bnKinetic17418 .bk18-node:hover,#bnKinetic17418 .bk18-node[aria-current=page]{background:#e5a46412}
+#bnKinetic17418 .bk18-node[aria-current=page] .bk18-orb{border-color:#ffbb69;background:radial-gradient(#744522,#271a13 65%);box-shadow:0 0 16px #fc9b535c,0 0 0 4px #ea9c4430}
+#bnKinetic17418 .bk18-orb{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:50%;border:1px solid #ad7b50;color:#ffbe83;background:radial-gradient(circle at 30% 20%,#2d2726,#12191e 70%);box-shadow:0 0 0 3px #a77a5121,0 3px 9px #0009}
+#bnKinetic17418 .bk18-orb svg{width:22px;height:22px}
+#bnKinetic17418 .bk18-copy{min-width:0;flex:1;display:grid;gap:3px}
+#bnKinetic17418 .bk18-copy b{font-size:14px;line-height:1.5;overflow-wrap:anywhere;color:#f5eee7}
+#bnKinetic17418 .bk18-copy small{font-size:11px;line-height:1.45;color:#aab5bc;overflow-wrap:anywhere}
+#bnKinetic17418 .bk18-arrow{flex:none;color:#b78b66;font-size:22px;margin-inline-start:2px}
+#bnKinetic17418 .bk18-track{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#bnKinetic17418 .bk18-foot{flex:none;padding-top:9px;border-top:1px solid #8e694540;display:grid;gap:6px}
+#bnKinetic17418 .bk18-pager,#bnKinetic17418 .bk18-links{display:flex;gap:6px;align-items:center;justify-content:space-between}
+#bnKinetic17418 .bk18-pager button,#bnKinetic17418 .bk18-links button{border:1px solid #78614b;background:#141e25;padding:6px 10px;border-radius:10px;font-size:12px}
+#bnKinetic17418 .bk18-links button{flex:1}
+#bnKinetic17418 .bk18-pager span{font-size:11px;color:#c8b29d;text-align:center;min-width:0;overflow-wrap:anywhere}
+#bnKinetic17418 .bk18-hint{margin:0;color:#9ba8b2;font-size:11px;text-align:center;line-height:1.5}
+#bnKinetic17418 .bk18-empty{padding:42px 12px;text-align:center;color:#b9c3c9}
+body.bk18-modal{overflow:hidden}
+@media(max-height:500px){#bnKinetic17418 .bk18-panel{padding:8px 12px}#bnKinetic17418 .bk18-head{margin-bottom:4px}#bnKinetic17418 h2{font-size:17px}#bnKinetic17418 .bk18-search{margin-bottom:3px;min-height:36px}#bnKinetic17418 .bk18-tabs{padding-bottom:2px}#bnKinetic17418 .bk18-hint{display:none}#bnKinetic17418 .bk18-foot{padding-top:4px;gap:3px}}
+@media(prefers-reduced-motion:reduce){#bnKinetic17418 .bk18-panel,#bnKinetic17418.bk18-out .bk18-panel,#bnKinetic17418 .bk18-node{animation:none!important}}
+</style>
+<script>
+/* 17.4.18 — kinetic journey menu + session-only page history. */
+let bk18Group=0,bk18Return=null,bk18CloseTimer=0,bk18Swipe=null,bk18Suppress=0;
+function bk18Groups(){
+ const permitted=id=>!!$(id)&&can(id)&&(!D.s.simple||id==='home'||SIMPLE9.has(id));
+ const journey=[['home','home','خانه','نمای کلی بناگر'],...bnJourney17416].filter(x=>permitted(x[0]));
+ const groups=[{n:'مسیر سازمانی',items:journey}];
+ for(const c of catsOk()){const items=c.ids.filter(permitted).map(id=>[id,MM[id].ic,SHN[id]||MM[id].t,MM[id].d||'']);if(items.length)groups.push({n:c.n,items})}
+ return groups;
+}
+function bk18Render(){
+ const d=$('bnKinetic17418');if(!d||!U)return;const groups=bk18Groups();bk18Group=Math.max(0,Math.min(bk18Group,groups.length-1));const q=$('bk18Search').value.trim().toLocaleLowerCase();
+ $('bk18Tabs').innerHTML=groups.map((c,i)=>`<button type="button" data-group="${i}" aria-pressed="${i===bk18Group}">${esc(c.n)}</button>`).join('');
+ let items=groups[bk18Group]?.items||[];
+ if(q){const uniq=new Map();for(const c of groups)for(const x of c.items)if((x[2]+' '+x[3]).toLocaleLowerCase().includes(q)&&!uniq.has(x[0]))uniq.set(x[0],x);items=[...uniq.values()]}
+ const width=Math.min(48,Math.max(14,(d.clientWidth-250)*.23)),n=items.length;
+ $('bk18List').innerHTML=items.map((x,i)=>{const shift=n<=2?0:Math.round(width*(1-Math.sin(i/(n-1)*Math.PI)));return `<button class="bk18-node" type="button" data-route="${esc(x[0])}" ${CUR===x[0]?'aria-current="page"':''} style="--offset:${shift}px;--i:${i}"><span class="bk18-orb">${ic(x[1])}</span><span class="bk18-copy"><b>${esc(x[2])}</b><small>${esc(x[3])}</small></span><span aria-hidden="true" class="bk18-arrow">‹</span></button>`}).join('')||'<p class="bk18-empty">بخشی مطابق جستجو پیدا نشد.</p>';
+ $('bk18Prev').disabled=!!q||bk18Group===0;$('bk18Next').disabled=!!q||bk18Group===groups.length-1;
+ $('bk18Count').textContent=q?'نتیجه: '+fa(n):fa(bk18Group+1)+' از '+fa(groups.length)+' · '+groups[bk18Group].n;
+ $('bk18Back').disabled=!NAVH.length&&CUR==='home';$('bk18Forward').disabled=!NAVF.length;
+ // Center the copper line on actual button orbs; independent of font and row height.
+ requestAnimationFrame(()=>{if(d.hidden)return;const list=$('bk18List');if(!list)return;const rect=list.getBoundingClientRect();const pts=[...list.querySelectorAll('.bk18-orb')].map(e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2-rect.left,r.top+r.height/2-rect.top]});if(pts.length<2)return;const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('class','bk18-track');svg.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 '+rect.width+' '+rect.height);let curve='M'+pts[0].join(' ');for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],mid=(a[1]+b[1])/2;curve+=' C'+a[0]+' '+mid+' '+b[0]+' '+mid+' '+b.join(' ')}path.setAttribute('d',curve);path.setAttribute('stroke','#9f6b49');path.setAttribute('stroke-opacity','.8');path.setAttribute('stroke-width','1.4');path.setAttribute('fill','none');svg.append(path);list.querySelector('.bk18-track')?.remove();list.prepend(svg)})
+}
+function bk18Page(delta){if($('bk18Search')?.value.trim())return;const i=bk18Group+delta;if(i<0||i>=bk18Groups().length)return;bk18Group=i;bk18Render();$('bk18Scroll').scrollTop=0;$('bk18Tabs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+function bk18Ensure(){
+ if($('bnKinetic17418'))return;const d=document.createElement('div');d.id='bnKinetic17418';d.hidden=true;d.innerHTML=`<section class="bk18-panel" role="dialog" aria-modal="true" aria-labelledby="bk18Title"><div class="bk18-head"><span class="bk18-gem" aria-hidden="true"></span><div><div class="bk18-brand">BANAGAR</div><h2 id="bk18Title">مسیر و ماژول‌ها</h2></div><button class="bk18-close" type="button" aria-label="بستن منو" data-act="close">${ic('x')}</button></div><input id="bk18Search" class="bk18-search" type="search" placeholder="جستجوی همه بخش‌ها…" aria-label="جستجوی ماژول‌ها"><div class="bk18-tabs" id="bk18Tabs" aria-label="دسته‌ها"></div><div class="bk18-scroll" id="bk18Scroll"><div class="bk18-list" id="bk18List"></div></div><div class="bk18-foot"><div class="bk18-pager"><button id="bk18Prev" data-act="prev" type="button">قبلی</button><span id="bk18Count" aria-live="polite"></span><button id="bk18Next" data-act="next" type="button">بعدی</button></div><div class="bk18-links"><button id="bk18Back" data-act="back" type="button">صفحه قبل</button><button id="bk18Forward" data-act="forward" type="button">صفحه بعد</button><button data-act="orbit" type="button">منوی گرد</button><button data-act="classic" type="button">فهرست</button></div><p class="bk18-hint">کشیدن افقی برای مرور دسته‌ها · پیمایش عمودی برای دیدن بخش‌ها</p></div></section>`;document.body.append(d);
+ d.addEventListener('click',e=>{if(Date.now()<bk18Suppress){e.preventDefault();return}if(e.target===d){bk18Close();return}const button=e.target.closest('button');if(!button||button.disabled)return;if(button.dataset.group!==undefined){bk18Group=+button.dataset.group;$('bk18Search').value='';bk18Render();$('bk18Scroll').scrollTop=0;$('bk18Tabs').querySelector('[aria-pressed=true]')?.focus();return}const id=button.dataset.route;if(id&&U&&can(id)&&$(id)){bk18Close(true,false);go(id);$('ttl')?.setAttribute('tabindex','-1');$('ttl')?.focus({preventScroll:true});return}switch(button.dataset.act){case'close':bk18Close();break;case'prev':bk18Page(-1);break;case'next':bk18Page(1);break;case'back':bk18Close(true,false);goBack();break;case'forward':bk18Close(true,false);goForward();break;case'orbit':bk18Close(true,false);rmOpen();break;case'classic':bk18Close(true,false);bk18Classic();break}});
+ $('bk18Search').addEventListener('input',()=>{bk18Render();$('bk18Scroll').scrollTop=0});
+ d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();bk18Close(true);return}if(e.key==='Tab'){const all=[...d.querySelectorAll('button:not(:disabled),input')].filter(el=>el.getClientRects().length);if(!all.length)return;const a=all[0],b=all.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}});
+}
+function bk18Open(){if(!U)return;bk18Ensure();clearTimeout(bk18CloseTimer);bk18Return=document.activeElement;rmClose(1);gdClose();sdTog(0);ovX();const d=$('bnKinetic17418');d.classList.remove('bk18-out');d.hidden=false;document.body.classList.add('bk18-modal');$('app').inert=true;bk18Group=0;$('bk18Search').value='';bk18Render();$('bk18Scroll').scrollTop=0;d.querySelector('.bk18-close').focus({preventScroll:true})}
+function bk18Close(immediate=false,restore=true){const d=$('bnKinetic17418');if(!d||d.hidden)return;clearTimeout(bk18CloseTimer);d.classList.add('bk18-out');const finish=()=>{d.hidden=true;d.classList.remove('bk18-out');document.body.classList.remove('bk18-modal');$('app').inert=false;if(restore&&bk18Return?.isConnected)bk18Return.focus({preventScroll:true});bk18Return=null};if(immediate||matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else bk18CloseTimer=setTimeout(finish,200)}
+const bk18Classic=mr10;mr10=bk18Open;
+{const old=overlayOpen,close=overlayClose;overlayOpen=()=>!!($('bnKinetic17418')&&!$('bnKinetic17418').hidden)||!!document.querySelector('dialog[open]')||!!$('sd')?.classList.contains('o')||old();overlayClose=()=>{const dialog=[...document.querySelectorAll('dialog[open]')].at(-1);if(dialog){dialog.close();return}if($('bnKinetic17418')&&!$('bnKinetic17418').hidden){bk18Close(true);return}if($('sd')?.classList.contains('o')){sdTog(0);return}close()}}
+{const old=go;go=function(id){if(U&&can(id))bk18Close(true,false);return old.apply(this,arguments)}}
+{const old=enter;enter=function(u){navReset17418();const r=old.apply(this,arguments);navReset17418();return r}}
+{const old=lockUI;lockUI=function(){bk18Close(true,false);const r=old.apply(this,arguments);navReset17418();return r}}
+window.bnNativeBack17418=()=>!!(U&&goBack());
+// Only an intentional horizontal swipe: menu body anywhere; pages at an inner edge.
+// Never intercept form fields, carousels, draggable controls, other overlays, or vertical scrolling.
+function bk18SwipeStart(e){const t=e.touches[0];if(e.touches.length!==1||!U){bk18Swipe=null;return}const target=e.target,menu=$('bnKinetic17418'),inside=menu&&!menu.hidden&&target.closest('#bk18Scroll');if(!inside&&(overlayOpen()||!target.closest('#app')||target.closest('input,textarea,select,button,a,[contenteditable],canvas,svg,.lcpg,#lcpg,[draggable],.floating,.table-wrap')||!((t.clientX>=12&&t.clientX<=40)||(t.clientX>=innerWidth-40&&t.clientX<=innerWidth-12)))){bk18Swipe=null;return}bk18Swipe={x:t.clientX,y:t.clientY,menu:!!inside}}
+function bk18SwipeEnd(e){const s=bk18Swipe;bk18Swipe=null;if(!s||!U||e.changedTouches.length!==1)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dx)<64||Math.abs(dx)<Math.abs(dy)*1.8)return;if(s.menu){bk18Suppress=Date.now()+320;bk18Page(dx<0?1:-1);return}if(overlayOpen())return;if(dx>0&&s.x<=40)goBack();else if(dx<0&&s.x>=innerWidth-40)goForward()}
+document.addEventListener('touchstart',bk18SwipeStart,{passive:true});document.addEventListener('touchend',bk18SwipeEnd,{passive:true});document.addEventListener('touchcancel',()=>{bk18Swipe=null},{passive:true});
+addEventListener('resize',()=>{const d=$('bnKinetic17418');if(d&&!d.hidden)bk18Render()});
+</script>
+
 </body></html>
