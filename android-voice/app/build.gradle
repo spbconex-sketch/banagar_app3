@@ -9,5 +9,25 @@ android {
         versionCode 16215
         versionName '16.2.15'
     }
+    signingConfigs {
+        stableRelease {
+            def keyFile = System.getenv('BANAGAR_KEYSTORE_PATH')
+            storeFile = keyFile ? file(keyFile) : null
+            storePassword = System.getenv('BANAGAR_KEYSTORE_PASSWORD')
+            keyAlias = System.getenv('BANAGAR_KEY_ALIAS')
+            keyPassword = System.getenv('BANAGAR_KEY_PASSWORD')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('BANAGAR_KEYSTORE_PATH') &&
+                System.getenv('BANAGAR_KEYSTORE_PASSWORD') &&
+                System.getenv('BANAGAR_KEY_ALIAS') &&
+                System.getenv('BANAGAR_KEY_PASSWORD')) {
+                signingConfig signingConfigs.stableRelease
+            }
+        }
+    }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
