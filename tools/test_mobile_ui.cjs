@@ -14,7 +14,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'});
  const page=await context.newPage();let errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,ttsBundled:true,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
+ await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,ttsBundled:true,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'17.4.9',version:'17.4.10',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
  await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
  await page.evaluate(()=>{U={u:'ui-fixture',n:'آزمون',role:'admin',pg:[]};document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;rmOpen()});
  await page.waitForTimeout(380);
@@ -52,6 +52,24 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  assert.equal(await page.locator('#voiceSetup129 select').count(),0);
  await page.locator('#voiceSetup129 button').first().click();
  await page.locator('#amir-test-state').getByText('پخش نمونه پایان یافت.',{exact:false}).waitFor({timeout:4000}).catch(async()=>assert.match(await page.locator('#amir-test-state').innerText(),/پایان یافت/));
+ await page.evaluate(()=>go('upd'));
+ await page.locator('#nativeUpdate1749').waitFor({state:'visible'});
+ assert.equal(await page.locator('#legacyUpdate1749').isVisible(),false);
+ await page.locator('#nuCheck').click();
+ await page.locator('#nuDownload').waitFor({state:'visible'});
+ assert.match(await page.locator('#nuVersion').innerText(),/17.4.10/);
+ await page.waitForTimeout(600);
+ await page.screenshot({path:path.join(dir,'android-updater-393.png')});
+ await page.locator('#nuDownload').click();
+ await page.locator('#nuInstall').waitFor({state:'visible'});
+ await page.locator('#nuInstall').click();
+ await page.waitForFunction(()=>document.getElementById('nuStatus').textContent.includes('تأیید نصب'));
+ assert.equal(await page.evaluate(()=>window.__updateFixture.state),'ready');
+ // Non-admin cannot use the app-layer download/install UI.
+ await page.evaluate(()=>{U.role='member';nativeUpdatePaint()});
+ assert.equal(await page.locator('#nuInstall').isVisible(),false);
+ await page.evaluate(()=>{U.role='admin'});
+
  }
  assert.deepEqual(errors,[]);
  await context.close();

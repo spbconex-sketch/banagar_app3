@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
     private volatile String migrationToken;
     private WebViewAssetLoader shellLoader;
     private boolean qaBuild;
+    private BanagarUpdater updater;
     private final Object migrationLock = new Object();
     private static final long MAX_MODEL_BYTES = 250L * 1024 * 1024;
 
@@ -60,6 +61,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         setContentView(web);
         qaBuild = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        updater=new BanagarUpdater(this,qaBuild);
         // The WebView runs the exact bundled shell, not a different main-branch web release.
         final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
         shellLoader = new WebViewAssetLoader.Builder().setDomain("spbconex-sketch.github.io")
@@ -147,10 +149,16 @@ public class MainActivity extends Activity {
                 out.put("modelImport",true);
                 out.put("migrationBackup",true);
                 out.put("bundledShell",true);
+                out.put("nativeUpdater",!qaBuild);
                 out.put("qaBuild",qaBuild);
                 proxy.postMessage(out.toString());
                 return;
             }
+            if ("updateStatus".equals(action)) { proxy.postMessage(updater.status().toString()); return; }
+            if ("updateCheck".equals(action)) { updater.check(request.optBoolean("manual",false),o->proxy.postMessage(o.toString())); return; }
+            if ("updateDownload".equals(action)) { updater.download(o->proxy.postMessage(o.toString())); return; }
+            if ("updateInstall".equals(action)) { updater.install(o->proxy.postMessage(o.toString())); return; }
+            if ("updateCancel".equals(action)) { updater.cancel(); return; }
             if ("stop".equals(action)) { stopSpeech(); cancelListening(); return; }
             if ("migrationBackup".equals(action)) {
                 if (qaBuild) { migrationResult(proxy,false,null,"نسخه QA فقط برای داده نمونه است؛ فایل واقعی را وارد نکنید"); return; }
@@ -459,6 +467,7 @@ public class MainActivity extends Activity {
         stopSpeech();
         clearMigration();
         worker.shutdownNow();
+        if(updater!=null)updater.close();
         web.destroy();
         super.onDestroy();
     }

@@ -9,6 +9,8 @@ on:
       - 'tools/prepare_native_shell.sh'
       - 'tools/test_migration.mjs'
       - 'tools/test_mobile_ui.cjs'
+      - 'tools/test_amir_bridge.mjs'
+      - 'amir-bridge.js'
       - 'banagar-migration.js'
       - 'index.html'
       - 'version.json'
@@ -35,6 +37,7 @@ jobs:
         run: |
           bash tools/prepare_native_shell.sh
           node tools/test_migration.mjs
+          node tools/test_amir_bridge.mjs
       - name: Verify responsive mobile menu and command review (synthetic browser)
         shell: bash
         run: |
@@ -61,7 +64,7 @@ jobs:
           (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
           (github.ref == 'refs/heads/fix/amir-integrated-17.4.7-signing' &&
           github.event_name == 'push' &&
-          github.event.head_commit.message == 'Polish centered Banagar menu and voice review [signed-candidate-test]')
+          github.event.head_commit.message == 'Add verified Android in-app updater [signed-candidate-test]')
         env:
           KEYSTORE_B64: ${{ secrets.BANAGAR_APP_KEYSTORE_B64 }}
           STORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}
