@@ -25,10 +25,14 @@ import android.provider.OpenableColumns;
 
 public class MainActivity extends Activity {
     private static final String ORIGIN = "https://spbconex-sketch.github.io";
-    private static final String PAGE = ORIGIN + "/banagar_app3/amir-bridge.html";
+    private static final String PAGE = ORIGIN + "/banagar_app3/index.html";
     private WebView web;
-    private TextToSpeech tts;
-    private boolean ready, closed;
+    private boolean closed;
+    private final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private android.media.MediaPlayer player;
+    private File playingFile;
+    private volatile long speechGeneration;
+    private long listenGeneration;
     private String current;
     private JavaScriptReplyProxy reply;
     private JavaScriptReplyProxy importReply;
@@ -46,6 +50,7 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.setWebChromeClient(new WebChromeClient() {
@@ -65,9 +70,12 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest request) {
+                return shouldOverrideUrlLoading(w, request.getUrl().toString());
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView w, String url) {
                 if (url != null && url.startsWith(ORIGIN + "/banagar_app3/")) return false;
-                if ((ORIGIN + "/banagar_app3/").equals(url)) {
+                if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
                     catch (android.content.ActivityNotFoundException ignored) {}
                 }
@@ -82,15 +90,6 @@ public class MainActivity extends Activity {
                     handle(message.getData(), proxy);
                 });
         } else Toast.makeText(this, "Android System WebView را به‌روز کنید", Toast.LENGTH_LONG).show();
-        tts = new TextToSpeech(this, result -> web.post(() -> {
-            if (closed || result != TextToSpeech.SUCCESS) return;
-            ready = true;
-            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                public void onStart(String id) {}
-                public void onDone(String id) { web.post(() -> finishSpeech(id, "")); }
-                public void onError(String id) { web.post(() -> finishSpeech(id, "خطای پخش صدا")); }
-            });
-        }));
         web.loadUrl(PAGE);
     }
 
@@ -104,17 +103,24 @@ public class MainActivity extends Activity {
                 out.put("type","amirCapabilities");
                 out.put("apiVersion",1);
                 out.put("nativeBridge",true);
-                out.put("persianTts",ready);
+                out.put("persianTts",AmirEngine.isVerified());
+                out.put("ttsBundled",true);
+                out.put("ttsSynthesisSucceeded",AmirEngine.isVerified());
+                out.put("ttsDeviceTested",false);
                 out.put("persianStt",SpeechRecognizer.isRecognitionAvailable(this));
-                out.put("offlineAmirInference",false);
-                out.put("systemTtsService",false);
+                out.put("offlineAmirInference",AmirEngine.isVerified());
+                out.put("offlineSttVerified",false);
+                out.put("offlineLanguageModel",false);
+                out.put("systemTtsService",true);
+                out.put("systemTtsDeviceTested",false);
                 out.put("modelImport",true);
                 proxy.postMessage(out.toString());
                 return;
             }
-            if ("stop".equals(action)) { stopSpeech(); if(speechRecognizer != null) speechRecognizer.cancel(); return; }
-            if ("listen".equals(action)) { listenReply = proxy; startListening(); return; }
+            if ("stop".equals(action)) { stopSpeech(); cancelListening(); return; }
+            if ("listen".equals(action)) { cancelListening(); listenReply = proxy; startListening(); return; }
             if ("importAmirModel".equals(action)) {
+                if (importReply != null) { modelReply(proxy,"busy","انتخاب مدل قبلی هنوز پایان نیافته است"); return; }
                 importReply = proxy;
                 Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 pick.addCategory(Intent.CATEGORY_OPENABLE);
@@ -123,7 +129,7 @@ public class MainActivity extends Activity {
                 return;
             }
             if ("amirModelStatus".equals(action)) {
-                modelReply(proxy, "status", getPreferences(MODE_PRIVATE).getString("amir_model_info", "هیچ مدل بومی تأییدشده‌ای نصب نیست"));
+                modelReply(proxy, AmirEngine.isVerified() ? "ready" : "status", "مدل گفتار امیر همراه APK است؛ " + (AmirEngine.isVerified() ? "تولید صوت انجام شده است." : "برای اعتبارسنجی، صدا را آزمایش کنید.") + "\n" + getPreferences(MODE_PRIVATE).getString("amir_model_info", "هیچ فایل واردشده‌ای ثبت نشده است"));
                 return;
             }
             if ("approveAmirModel".equals(action)) {
@@ -144,31 +150,52 @@ public class MainActivity extends Activity {
             stopSpeech();
             current = id;
             reply = proxy;
-            if (!ready) { finishSpeech(id, "موتور گفتار آماده نیست"); return; }
-            if (text.trim().isEmpty() || text.length() > TextToSpeech.getMaxSpeechInputLength()) {
+            if (text.trim().isEmpty() || text.length() > 3500) {
                 finishSpeech(id, "طول متن برای پخش مناسب نیست"); return;
             }
-            if (tts.setLanguage(new Locale("fa", "IR")) < 0) {
-                finishSpeech(id, "صدای فارسی را در تنظیمات گفتار اندروید نصب کنید"); return;
-            }
-            if (!request.optBoolean("online")) {
-                Voice voice = tts.getVoice();
-                if (voice == null || voice.isNetworkConnectionRequired()) {
-                    boolean found = false;
-                    Set<Voice> voices = tts.getVoices();
-                    if (voices != null) for (Voice v : voices) {
-                        if ("fa".equals(v.getLocale().getLanguage()) && !v.isNetworkConnectionRequired()
-                                && tts.setVoice(v) == TextToSpeech.SUCCESS) { found = true; break; }
-                    }
-                    if (!found) { finishSpeech(id, "صدای آفلاین فارسی در دسترس نیست"); return; }
-                }
-            }
-            if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR)
-                finishSpeech(id, "درخواست پخش پذیرفته نشد");
+            speakAmir(text,id);
         } catch (org.json.JSONException ignored) {}
     }
 
 
+    private void speakAmir(String text,String id) {
+        final long token = speechGeneration;
+        worker.execute(() -> {
+            if (token != speechGeneration) return;
+            File wav = null;
+            try {
+                com.k2fsa.sherpa.onnx.GeneratedAudio audio = AmirEngine.generate(this,text);
+                if (token != speechGeneration) return;
+                wav = File.createTempFile("amir-",".wav",getCacheDir());
+                if (!audio.save(wav.getPath())) throw new IOException("Cannot save audio");
+                final File result = wav;
+                runOnUiThread(() -> {
+                    if (closed || token != speechGeneration || !id.equals(current)) { result.delete(); return; }
+                    try {
+                        playingFile = result;
+                        player = new android.media.MediaPlayer();
+                        player.setDataSource(result.getAbsolutePath());
+                        player.setOnPreparedListener(mp -> { if (player == mp && token == speechGeneration) mp.start(); });
+                        player.setOnCompletionListener(mp -> { if (player == mp) { releasePlayer(); finishSpeech(id,""); } });
+                        player.setOnErrorListener((mp,what,extra) -> { if (player == mp) { releasePlayer(); finishSpeech(id,"خطای پخش صدای امیر"); } return true; });
+                        player.prepareAsync();
+                    } catch (Exception e) { releasePlayer(); finishSpeech(id,"پخش صدای امیر ممکن نشد"); }
+                });
+            } catch (Exception | LinkageError e) {
+                if (wav != null) wav.delete();
+                runOnUiThread(() -> { if (token == speechGeneration) finishSpeech(id,"آماده‌سازی موتور آفلاین امیر ناموفق بود"); });
+            }
+        });
+    }
+    private void releasePlayer() {
+        if (player != null) { player.release(); player = null; }
+        if (playingFile != null) { playingFile.delete(); playingFile = null; }
+    }
+    private void cancelListening() {
+        listenGeneration++;
+        listenReply = null;
+        if (speechRecognizer != null) { speechRecognizer.destroy(); speechRecognizer = null; }
+    }
     private void sendTranscript(String transcript, String error) {
         if (closed || listenReply == null) return;
         try {
@@ -176,7 +203,9 @@ public class MainActivity extends Activity {
             msg.put("type", "speechResult");
             msg.put("transcript", transcript);
             msg.put("error", error);
-            listenReply.postMessage(msg.toString());
+            JavaScriptReplyProxy target = listenReply;
+            listenReply = null;
+            target.postMessage(msg.toString());
         } catch (Exception ignored) {}
     }
     private void startListening() {
@@ -191,6 +220,7 @@ public class MainActivity extends Activity {
         try {
             if (speechRecognizer != null) { speechRecognizer.destroy(); speechRecognizer = null; }
             speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            final long token = ++listenGeneration;
             speechRecognizer.setRecognitionListener(new RecognitionListener() {
                 @Override public void onReadyForSpeech(Bundle params) {}
                 @Override public void onBeginningOfSpeech() {}
@@ -198,9 +228,11 @@ public class MainActivity extends Activity {
                 @Override public void onBufferReceived(byte[] buffer) {}
                 @Override public void onEndOfSpeech() {}
                 @Override public void onError(int error) {
+                    if (token != listenGeneration) return;
                     sendTranscript("", "خطای تشخیص گفتار اندروید (" + error + ")؛ مجوز و سرویس گفتار را بررسی کنید");
                 }
                 @Override public void onResults(Bundle results) {
+                    if (token != listenGeneration) return;
                     ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     sendTranscript(matches != null && !matches.isEmpty() ? matches.get(0) : "", "");
                 }
@@ -217,7 +249,7 @@ public class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode == REQUEST_MIC) {
+        if (requestCode == REQUEST_MIC && listenReply != null) {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startListening();
             else sendTranscript("", "مجوز میکروفن داده نشد؛ از تنظیمات برنامه آن را فعال کنید");
         }
@@ -246,7 +278,7 @@ public class MainActivity extends Activity {
         Uri uri = data.getData();
         new Thread(() -> {
             String result, status;
-            File staged = new File(getFilesDir(),"amir-model-pending.tmp");
+            File staged = new File(getFilesDir(),"amir-model-pending-"+UUID.randomUUID()+".tmp");
             try {
                 String name = "model";
                 try (Cursor c = getContentResolver().query(uri,null,null,null,null)) {
@@ -274,8 +306,7 @@ public class MainActivity extends Activity {
                 if(size==0) throw new IOException("فایل خالی است");
                 StringBuilder hash=new StringBuilder();
                 for(byte b:digest.digest()) hash.append(String.format(Locale.ROOT,"%02x",b & 255));
-                File dest=new File(getFilesDir(),"amir-model-pending.data");
-                if(dest.exists() && !dest.delete()) throw new IOException("حذف فایل موقت قبلی ممکن نیست");
+                File dest=new File(getFilesDir(),"amir-model-pending-"+UUID.randomUUID()+".data");
                 if(!staged.renameTo(dest)) throw new IOException("انتقال فایل به حافظه خصوصی ممکن نیست");
                 result="فایل در حافظه خصوصی اندروید ذخیره شد؛ "+name+" | "+size+" بایت | SHA-256: "+hash+" | وضعیت: در انتظار اعتبارسنجی موتور";
                 getPreferences(MODE_PRIVATE).edit().putString("amir_model_info",result).apply();
@@ -294,15 +325,17 @@ public class MainActivity extends Activity {
         reply = null;
     }
     private void stopSpeech() {
-        if (current != null) { tts.stop(); finishSpeech(current, "متوقف شد"); }
+        speechGeneration++;
+        releasePlayer();
+        if (current != null) { finishSpeech(current, "متوقف شد"); }
     }
-    @Override protected void onStop() { stopSpeech(); super.onStop(); }
+    @Override protected void onStop() { stopSpeech(); cancelListening(); super.onStop(); }
     @Override protected void onDestroy() {
         closed = true;
         if (speechRecognizer != null) { speechRecognizer.destroy(); speechRecognizer = null; }
         if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); fileChooserCallback = null; }
         stopSpeech();
-        tts.shutdown();
+        worker.shutdownNow();
         web.destroy();
         super.onDestroy();
     }

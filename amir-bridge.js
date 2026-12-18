@@ -28,7 +28,7 @@ function request(action,fields={},key=action,timeout=60000){
  });
 }
 const api=Object.freeze({
- version:"1.0",
+ version:"1.1",
  isNative:available,
  capabilities:()=>request("capabilities",{},"capabilities",10000),
  modelStatus:()=>request("amirModelStatus",{},"model",10000),

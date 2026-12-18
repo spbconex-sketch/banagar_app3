@@ -38,3 +38,14 @@ The output artifact names include the Actions run number; do not rely on the sta
 - Android `BanagarTTS` bridge is restricted to the official BANAGAR Pages origin and reports capabilities honestly.
 - An uploaded ZIP of an APK is **not** a voice model. Model storage does not equal inference or activation.
 - The main BANAGAR app must retain its own original package identity, signing certificate, login data, and app-specific storage; this voice test app does not replace it.
+
+## 17.4.7 integration candidate — no customer release yet
+- Product version maps to native `17.4.7` / versionCode `17047`. Main Android identity remains `ir.banagar.voice`.
+- QA has independent package `ir.banagar.voice.qa` and is strictly CI-only. It is not a migration or user install instruction; previous `ir.banagar.voice.test` builds are not the update target.
+- Stable build must also have repository Actions variable `BANAGAR_VOICE_EXPECTED_CERT_SHA256` set to the SHA-256 certificate fingerprint **of the installed ir.banagar.voice APK**. CI verifies the original private key's public certificate before building and the APK certificate after building. Never generate a replacement key and assume it can upgrade an old APK.
+- To obtain the certificate safely from a phone via a trusted computer: `adb shell pm path ir.banagar.voice`; pull the returned base APK privately, then run `apksigner verify --print-certs base.apk`. Share only the public certificate fingerprint, not the private key nor personal data. Do not uninstall; original private storage may otherwise be lost.
+- Bundled Piper model and Sherpa runtime are pinned by upstream GitHub SHA-256; a failed check stops the build. Confirm model redistribution license before customer release.
+- The internal speech path and Android TTS service share the bundled local engine. The UI loads the main application using the existing origin; browser PWA data and Native WebView data are separate Android stores and cannot be promised to synchronize automatically. No model or account data is deliberately erased.
+- Imported model files continue to be staged as pending, not represented as a validated inference model. A local language model is distinct from the TTS voice and is not included in this work. Android OS STT may use network; complete offline duplex is not verified.
+- System TTS covers requests via Android's TTS API, not calls, media, or other apps' private audio. Native UI, signed upgrade, actual Persian voice, microphone, system TTS selection and PWA-to-native migration remain device gates.
+- CI artifacts are evidence for review only. Never publish a stable release until device tests and original-key compatibility are confirmed.
