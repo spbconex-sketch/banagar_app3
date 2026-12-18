@@ -25,7 +25,7 @@ import android.provider.OpenableColumns;
 
 public class MainActivity extends Activity {
     private static final String ORIGIN = "https://spbconex-sketch.github.io";
-    private static final String PAGE = ORIGIN + "/banagar_app3/";
+    private static final String PAGE = ORIGIN + "/banagar_app3/amir-bridge.html";
     private WebView web;
     private TextToSpeech tts;
     private boolean ready, closed;
