@@ -12,7 +12,7 @@ port.onmessage=function(event){
   const item=pending.get(msg[0]);if(item){pending.delete(msg[0]);clearTimeout(item.timer);item.resolve({type:"speechResult",ok:!msg[1],error:msg[1]||""})}return;
  }
  if(!msg||typeof msg!=="object")return;
- let key=msg.type==="speechResult"?"listen":msg.type==="amirCapabilities"?"capabilities":msg.type==="amirModel"?"model":null;
+ let key=msg.type==="speechResult"?"listen":msg.type==="amirCapabilities"?"capabilities":msg.type==="amirModel"?"model":msg.type==="migrationBackup"?"migration":null;
  if(!key)return;
  const item=pending.get(key);if(!item)return;
  pending.delete(key);clearTimeout(item.timer);item.resolve(msg);
@@ -28,9 +28,10 @@ function request(action,fields={},key=action,timeout=60000){
  });
 }
 const api=Object.freeze({
- version:"1.1",
+ version:"1.2",
  isNative:available,
  capabilities:()=>request("capabilities",{},"capabilities",10000),
+ migrationBackup:()=>request("migrationBackup",{},"migration",180000),
  modelStatus:()=>request("amirModelStatus",{},"model",10000),
  importModel:()=>request("importAmirModel",{},"model",180000),
  approveModel:()=>request("approveAmirModel",{},"model",10000),

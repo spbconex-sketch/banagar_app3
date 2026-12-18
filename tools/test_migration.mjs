@@ -1,0 +1,15 @@
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+import assert from "node:assert/strict";
+const env={Blob,Uint8Array,atob,Set,JSON,Object,Array,Error};env.globalThis=env;
+runInNewContext(readFileSync("banagar-migration.js","utf8"),env);
+const {parse}=env.BanagarMigration;
+const sample={app:"banagar",v:2,full:1,users:[{u:"admin",role:"admin",h:"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",salt:"AAAAAAAAAAAAAAAAAAAAAA==",cred:"old-platform"}],data:{p:[{n:"P"}],t:[{x:0},{x:1}],c:[],f:[{a:100}],l:[],fl:[{id:"f"}]},idb:{files:[{id:"f",d:"data:application/pdf;base64,SGVsbG8="}],imgs:[],thumbs:[]},ai:{keys:{x:"secret"}}};
+const r=parse(JSON.stringify(sample));
+assert.equal(r.summary.projects,1);assert.equal(r.summary.openTasks,1);assert.equal(r.summary.finance,1);assert.equal(r.summary.documents,1);assert.equal(r.records.files[0].blob.size,5);assert.equal(r.users[0].cred,undefined);assert.equal(r.users[0].h,sample.users[0].h);assert.equal(r.aiOmitted,true);
+assert.throws(()=>parse(JSON.stringify({...sample,idb:{files:[{id:"x",d:"https://example.com/secret"}]}})),/لینک خارجی/);
+assert.throws(()=>parse(JSON.stringify({...sample,users:[]})),/مدیر/);
+assert.throws(()=>parse(JSON.stringify({...sample,idb:{files:[{id:"x",d:"data:text/plain;base64,SGVsbG8="},{id:"x",d:"data:text/plain;base64,SGVsbG8="}]}})),/تکراری/);
+assert.throws(()=>parse(JSON.stringify(sample).replace('"data":{','"data":{"__proto__":{"bad":1},')),/نامعتبر/);
+assert.throws(()=>parse("{}"),/فقط فایل کامل/);
+console.log("Migration validation: counts, synthetic records, attachments, credential portability, malicious keys, external URLs and duplicates passed.");

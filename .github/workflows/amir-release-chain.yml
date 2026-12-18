@@ -17,7 +17,9 @@ jobs:
       - name: Static integration, integrity, identity and signing gates
         run: python3 tools/amir_release_gate.py --output amir-chain-report.json
       - name: Test native bridge protocol with mocked messages
-        run: node tools/test_amir_bridge.mjs
+        run: |
+          node tools/test_amir_bridge.mjs
+          node tools/test_migration.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

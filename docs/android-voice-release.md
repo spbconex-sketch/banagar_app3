@@ -49,3 +49,20 @@ The output artifact names include the Actions run number; do not rely on the sta
 - Imported model files continue to be staged as pending, not represented as a validated inference model. A local language model is distinct from the TTS voice and is not included in this work. Android OS STT may use network; complete offline duplex is not verified.
 - System TTS covers requests via Android's TTS API, not calls, media, or other apps' private audio. Native UI, signed upgrade, actual Persian voice, microphone, system TTS selection and PWA-to-native migration remain device gates.
 - CI artifacts are evidence for review only. Never publish a stable release until device tests and original-key compatibility are confirmed.
+
+## Updated migration plan after identifying the installed app and verified local backup
+The owner confirmed the black-logo Banagar web app contains business data. A 41.32 MB local full backup has been saved on the user's phone (not uploaded, contents not inspected). The installed old voice test is 16.2.13 and its historical Actions APK was signed with an ephemeral debug certificate different from the failed 16.2.15 APK. Do not attempt to replace it using a different signing key.
+
+The proposed unified application identity is now `ir.banagar.automation` (QA: `ir.banagar.automation.qa`). It has the existing black Banagar launcher artwork, entire bundled website shell, Amir engine and system TTS service in **the same APK**, not a separate voice application. The original black-icon installation and its storage are not changed. The new package needs an explicit, one-time local migration; no unconditional uninstall.
+
+The APK bundles its version-matched web shell under private assets. QA blocks remote WebView HTTP(S) resources outside the app origin; the application does not promise fully offline Android speech recognition or every optional cloud feature. Native web shell upgrades need a newly signed APK; the web/PWA updater remains separate.
+
+On fresh installation use the local backup transfer panel. It validates the full v2 backup, previews counts, authenticates the old administrator password locally, imports accounts without platform-specific WebAuthn credentials, imports only embedded file bytes, checks all read-back file bytes, and rolls back new destination writes if an import fails. The source remains untouched. AI API keys are deliberately not imported; passwords are retained; biometric credentials need re-enrollment if supported. The backup is limited to 128 MiB; unsupported formats fail without touching source data. Source export covers the existing v2 backup fields, not every browser setting or any unexported local model. It must not be sent to chat/GitHub. Physical-device validation with a synthetic backup first is required before importing actual business data.
+
+Permanent signing for the new package must be provisioned once in trusted owner-controlled secret storage:
+- `BANAGAR_APP_KEYSTORE_B64`
+- `BANAGAR_APP_STORE_PASSWORD`
+- `BANAGAR_APP_KEY_ALIAS`
+- `BANAGAR_APP_KEY_PASSWORD`
+- Actions variable `BANAGAR_APP_EXPECTED_CERT_SHA256` (public fingerprint of the permanent new app certificate).
+Only manual workflow dispatch on main can enable the stable signed candidate, and only if the protected key's certificate matches its pinned fingerprint. Do not create a new ephemeral release key per run, commit keys, or share them in chat. QA APKs are not suitable for permanent business data; they are neither stable releases nor in-place updates. The previous old-voice-package signing gate and docs above describe the historical route, now superseded for the unified migration candidate.

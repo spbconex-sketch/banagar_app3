@@ -21,13 +21,15 @@ def scan(root):
     checks={
         "web_version": "APP_VERSION='"+v["version"]+"'" in html and "VERSION='"+v["version"]+"'" in worker,
         "android_version": "versionName '"+v["version"]+"'" in gradle and "versionCode "+str(v["android"]["versionCode"]) in gradle,
-        "production_identity_preserved": "applicationId 'ir.banagar.voice'" in gradle,
+        "new_unified_identity": "applicationId 'ir.banagar.automation'" in gradle and v["android"]["migrationRequired"] is True,
         "isolated_qa_identity": 'applicationIdSuffix ".qa"' in gradle,
-        "stable_certificate_gate": all(x in flow for x in ("BANAGAR_VOICE_EXPECTED_CERT_SHA256","apksigner","does not match installed certificate","release_approved")),
+        "stable_certificate_gate": all(x in flow for x in ("BANAGAR_APP_EXPECTED_CERT_SHA256","apksigner","does not match pinned automation certificate","release_approved")),
         "system_tts_declared": any(x.attrib.get(ns+"name")==".AmirSystemTtsService" and x.attrib.get(ns+"exported")=="true" for x in xml.findall("./application/service")),
         "shared_synthesis": "AmirEngine.generate" in main and "AmirEngine.generate" in service and "engine.generate" in engine,
         "no_ui_thread_native_warmup": "worker.execute" in main and "web.loadUrl(PAGE)" in main,
         "main_page_bridge": '"/banagar_app3/index.html"' in main and 'function speakSharedAmir' in html and 'BanagarAmir.listen()' in html,
+        "local_backup_route": "_local_migration" in main and "BanagarMigration.parse" in html and "stageBackup" in main,
+        "exact_bundled_shell": "WebViewAssetLoader" in main and "prepare_native_shell.sh" in flow,
         "pinned_assets": "sha256sum -c" in runtime and 'filter="data"' in runtime,
         "not_advertising_old_test": "voice-17.2-amir-test" not in html,
     }

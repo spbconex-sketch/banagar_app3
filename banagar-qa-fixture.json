@@ -1,0 +1,51 @@
+{
+  "app": "banagar",
+  "v": 2,
+  "full": 1,
+  "qaFixture": true,
+  "users": [
+    {
+      "u": "qa_admin",
+      "n": "مدیر آزمایش",
+      "role": "admin",
+      "salt": "AAECAwQFBgcICQoLDA0ODw==",
+      "h": "S+eqWGJdxRb6sZ0OZsNELk2SQerV/5NPqQMjoAxbmHs="
+    }
+  ],
+  "data": {
+    "t": [
+      {
+        "id": "qa-t",
+        "t": "اقدام نمونه",
+        "x": 0
+      }
+    ],
+    "p": [
+      {
+        "id": "qa-p",
+        "n": "پروژه آزمایشی"
+      }
+    ],
+    "c": [],
+    "f": [],
+    "l": [],
+    "fl": [
+      {
+        "id": "qa-f",
+        "n": "سند نمونه",
+        "ty": "text/plain",
+        "sz": 13
+      }
+    ]
+  },
+  "idb": {
+    "files": [
+      {
+        "id": "qa-f",
+        "d": "data:text/plain;base64,RGVtbyBRQSBvbmx5"
+      }
+    ],
+    "imgs": [],
+    "thumbs": []
+  }
+}

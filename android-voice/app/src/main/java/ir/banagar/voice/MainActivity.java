@@ -42,12 +42,33 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileChooserCallback;
     private static final int PICK_WEB_FILE = 7812;
     private static final int PICK_MODEL = 7811;
+    private static final int PICK_MIGRATION = 7814;
+    private static final long MAX_BACKUP_BYTES = 128L * 1024 * 1024;
+    private static final String MIGRATION_PATH = "/banagar_app3/_local_migration/";
+    private JavaScriptReplyProxy migrationReply;
+    private volatile File migrationFile;
+    private volatile String migrationToken;
+    private WebViewAssetLoader shellLoader;
+    private boolean qaBuild;
+    private final Object migrationLock = new Object();
     private static final long MAX_MODEL_BYTES = 250L * 1024 * 1024;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        File[] oldMigration=getCacheDir().listFiles((dir,name)->name.startsWith("banagar-backup-")&&name.endsWith(".tmp"));
+        if(oldMigration!=null)for(File f:oldMigration)f.delete();
         web = new WebView(this);
         setContentView(web);
+        qaBuild = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        // The WebView runs the exact bundled shell, not a different main-branch web release.
+        final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
+        shellLoader = new WebViewAssetLoader.Builder().setDomain("spbconex-sketch.github.io")
+            .addPathHandler("/banagar_app3/", path -> {
+                if (path == null || path.isEmpty()) path = "index.html";
+                if (!path.matches("[A-Za-z0-9._-]+") || path.contains("..")) return denied();
+                WebResourceResponse r = assets.handle("web/" + path);
+                return r == null ? denied() : r;
+            }).build();
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -70,6 +91,16 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                Uri uri=req.getUrl();
+                if (!"https".equals(uri.getScheme()) || !"spbconex-sketch.github.io".equals(uri.getHost())) return qaBuild ? denied() : null;
+                if (!"GET".equals(req.getMethod())) return denied();
+                String path=uri.getPath();
+                if (path!=null && path.startsWith(MIGRATION_PATH))
+                    return serveMigration(path.substring(MIGRATION_PATH.length()));
+                WebResourceResponse local=shellLoader.shouldInterceptRequest(uri);
+                return local != null ? local : denied();
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest request) {
                 return shouldOverrideUrlLoading(w, request.getUrl().toString());
             }
@@ -114,10 +145,28 @@ public class MainActivity extends Activity {
                 out.put("systemTtsService",true);
                 out.put("systemTtsDeviceTested",false);
                 out.put("modelImport",true);
+                out.put("migrationBackup",true);
+                out.put("bundledShell",true);
+                out.put("qaBuild",qaBuild);
                 proxy.postMessage(out.toString());
                 return;
             }
             if ("stop".equals(action)) { stopSpeech(); cancelListening(); return; }
+            if ("migrationBackup".equals(action)) {
+                if (qaBuild) { migrationResult(proxy,false,null,"نسخه QA فقط برای داده نمونه است؛ فایل واقعی را وارد نکنید"); return; }
+                if (migrationReply!=null) { migrationResult(proxy,false,null,"درخواست انتخاب فایل هنوز باز است"); return; }
+                migrationReply=proxy;
+                try {
+                    Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    pick.addCategory(Intent.CATEGORY_OPENABLE);
+                    pick.setType("*/*");
+                    startActivityForResult(pick,PICK_MIGRATION);
+                } catch (Exception e) {
+                    migrationReply=null;
+                    migrationResult(proxy,false,null,"انتخاب فایل پشتیبان در دسترس نیست");
+                }
+                return;
+            }
             if ("listen".equals(action)) { cancelListening(); listenReply = proxy; startListening(); return; }
             if ("importAmirModel".equals(action)) {
                 if (importReply != null) { modelReply(proxy,"busy","انتخاب مدل قبلی هنوز پایان نیافته است"); return; }
@@ -260,8 +309,81 @@ public class MainActivity extends Activity {
         try { JSONObject o = new JSONObject(); o.put("type","amirModel"); o.put("status",status); o.put("message",message); proxy.postMessage(o.toString()); }
         catch (Exception ignored) {}
     }
+    private static WebResourceResponse denied() {
+        return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",
+            Collections.singletonMap("Cache-Control","no-store"),new ByteArrayInputStream(new byte[0]));
+    }
+    private void clearMigration() {
+        synchronized(migrationLock) {
+            migrationToken=null;
+            if(migrationFile!=null){migrationFile.delete();migrationFile=null;}
+        }
+    }
+    private WebResourceResponse serveMigration(String token) {
+        synchronized(migrationLock) {
+            if(migrationFile==null || migrationToken==null || !migrationToken.equals(token))return denied();
+            final File selected=migrationFile;
+            migrationFile=null;migrationToken=null;
+            try {
+                InputStream stream=new FilterInputStream(new FileInputStream(selected)){
+                    @Override public void close() throws IOException {try{super.close();}finally{selected.delete();}}
+                };
+                Map<String,String> headers=new HashMap<>();
+                headers.put("Cache-Control","no-store");headers.put("X-Content-Type-Options","nosniff");
+                return new WebResourceResponse("application/json","UTF-8",200,"OK",headers,stream);
+            } catch(IOException e){selected.delete();return denied();}
+        }
+    }
+    private void migrationResult(JavaScriptReplyProxy proxy, boolean ok, String url, String error) {
+        if(proxy==null||closed)return;
+        try{
+            JSONObject response=new JSONObject();
+            response.put("type","migrationBackup");response.put("ok",ok);
+            if(url!=null)response.put("url",url);else response.put("error",error);
+            proxy.postMessage(response.toString());
+        }catch(Exception ignored){}
+    }
+    private void stageBackup(Uri uri,JavaScriptReplyProxy proxy) {
+        new Thread(()->{
+            File staged=null;
+            try{
+                String name=null;
+                try(Cursor c=getContentResolver().query(uri,null,null,null,null)){
+                    if(c!=null&&c.moveToFirst()){int i=c.getColumnIndex(OpenableColumns.DISPLAY_NAME);if(i>=0)name=c.getString(i);}
+                }
+                if(name==null||!name.toLowerCase(Locale.ROOT).matches(".*\\.(banagar|json)"))throw new IOException("فقط فایل پشتیبان بناگر یا JSON انتخاب شود");
+                staged=File.createTempFile("banagar-backup-",".tmp",getCacheDir());
+                long total=0;
+                try(InputStream in=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(staged)){
+                    if(in==null)throw new IOException("خواندن فایل ممکن نیست");
+                    byte[] b=new byte[65536];int n;
+                    while((n=in.read(b))!=-1){total+=n;if(total>MAX_BACKUP_BYTES)throw new IOException("بکاپ بزرگ‌تر از ۱۲۸ مگابایت است");out.write(b,0,n);}
+                }
+                if(total==0)throw new IOException("فایل خالی است");
+                final File f=staged;final String token=UUID.randomUUID().toString();
+                runOnUiThread(()->{
+                    migrationReply=null;
+                    if(closed){f.delete();return;}
+                    clearMigration();
+                    synchronized(migrationLock){migrationFile=f;migrationToken=token;}
+                    migrationResult(proxy,true,ORIGIN+MIGRATION_PATH+token,null);
+                    web.postDelayed(()->{synchronized(migrationLock){if(token.equals(migrationToken))clearMigration();}},180000);
+                });
+            }catch(Exception e){
+                if(staged!=null)staged.delete();
+                final String message=e.getMessage();
+                runOnUiThread(()->{migrationReply=null;migrationResult(proxy,false,null,message==null?"خواندن پشتیبان ناموفق بود":message);});
+            }
+        },"BanagarBackupReader").start();
+    }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode==PICK_MIGRATION){
+            JavaScriptReplyProxy proxy=migrationReply;
+            if(resultCode!=RESULT_OK||data==null||data.getData()==null){migrationReply=null;migrationResult(proxy,false,null,"انتخاب فایل لغو شد");}
+            else stageBackup(data.getData(),proxy);
+            return;
+        }
         if (requestCode == PICK_WEB_FILE) {
             if (fileChooserCallback != null) {
                 fileChooserCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
@@ -335,6 +457,7 @@ public class MainActivity extends Activity {
         if (speechRecognizer != null) { speechRecognizer.destroy(); speechRecognizer = null; }
         if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); fileChooserCallback = null; }
         stopSpeech();
+        clearMigration();
         worker.shutdownNow();
         web.destroy();
         super.onDestroy();

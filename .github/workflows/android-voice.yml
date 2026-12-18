@@ -6,6 +6,10 @@ on:
       - 'android-voice/**'
       - '.github/workflows/android-voice.yml'
       - 'tools/prepare_amir_runtime.sh'
+      - 'tools/prepare_native_shell.sh'
+      - 'tools/test_migration.mjs'
+      - 'banagar-migration.js'
+      - 'index.html'
       - 'version.json'
 permissions:
   contents: read
@@ -26,17 +30,21 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Fetch and verify pinned Amir runtime and model
         run: bash tools/prepare_amir_runtime.sh
+      - name: Bundle exact web release and test private backup validation
+        run: |
+          bash tools/prepare_native_shell.sh
+          node tools/test_migration.mjs
       - name: Build isolated CI APK (not a customer update)
         run: gradle -p android-voice :app:testDebugUnitTest :app:assembleDebug
       - name: Validate stable release signing configuration
         id: signing
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
         env:
-          KEYSTORE_B64: ${{ secrets.BANAGAR_VOICE_KEYSTORE_B64 }}
-          STORE_PASSWORD: ${{ secrets.BANAGAR_VOICE_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.BANAGAR_VOICE_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.BANAGAR_VOICE_KEY_PASSWORD }}
-          EXPECTED_CERT: ${{ vars.BANAGAR_VOICE_EXPECTED_CERT_SHA256 }}
+          KEYSTORE_B64: ${{ secrets.BANAGAR_APP_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.BANAGAR_APP_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.BANAGAR_APP_KEY_PASSWORD }}
+          EXPECTED_CERT: ${{ vars.BANAGAR_APP_EXPECTED_CERT_SHA256 }}
         shell: bash
         run: |
           set -euo pipefail
@@ -46,7 +54,7 @@ jobs:
           done
           if [[ "$count" -ne 5 ]]; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Stable release blocked: original key plus installed certificate fingerprint required. QA is not an update."
+            echo "::warning::Stable release blocked: permanent automation app key and pinned certificate fingerprint required. QA is not an update."
             exit 0
           fi
           expected=$(printf '%s' "$EXPECTED_CERT" | tr -d ':' | tr '[:upper:]' '[:lower:]')
@@ -54,25 +62,25 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/banagar-voice-release.jks"
           chmod 600 "$RUNNER_TEMP/banagar-voice-release.jks"
           actual=$(keytool -exportcert -keystore "$RUNNER_TEMP/banagar-voice-release.jks" -alias "$KEY_ALIAS" -storepass:env STORE_PASSWORD | sha256sum | cut -d' ' -f1)
-          [[ "$actual" == "$expected" ]] || { echo "::error::Signing key does not match installed certificate. No stable APK."; exit 1; }
+          [[ "$actual" == "$expected" ]] || { echo "::error::Signing key does not match pinned automation certificate. No stable APK."; exit 1; }
           echo "BANAGAR_KEYSTORE_PATH=$RUNNER_TEMP/banagar-voice-release.jks" >> "$GITHUB_ENV"
           echo "BANAGAR_EXPECTED_CERT=$expected" >> "$GITHUB_ENV"
           echo "enabled=true" >> "$GITHUB_OUTPUT"
-      - name: Build stable signed APK candidate only with matching original key
+      - name: Build stable signed APK candidate only with matching permanent automation key
         if: steps.signing.outputs.enabled == 'true'
         env:
-          BANAGAR_KEYSTORE_PASSWORD: ${{ secrets.BANAGAR_VOICE_STORE_PASSWORD }}
-          BANAGAR_KEY_ALIAS: ${{ secrets.BANAGAR_VOICE_KEY_ALIAS }}
-          BANAGAR_KEY_PASSWORD: ${{ secrets.BANAGAR_VOICE_KEY_PASSWORD }}
+          BANAGAR_KEYSTORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}
+          BANAGAR_KEY_ALIAS: ${{ secrets.BANAGAR_APP_KEY_ALIAS }}
+          BANAGAR_KEY_PASSWORD: ${{ secrets.BANAGAR_APP_KEY_PASSWORD }}
         run: gradle -p android-voice :app:assembleRelease
       - name: Validate APK package, version, certificate and manifest
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p dist/voice/qa dist/voice/stable dist/voice/metadata
-          cp android-voice/app/build/outputs/apk/debug/app-debug.apk dist/voice/qa/Banagar-Voice-QA-NOT-AN-UPDATE.apk
+          cp android-voice/app/build/outputs/apk/debug/app-debug.apk dist/voice/qa/Banagar-Automation-QA-NOT-AN-UPDATE.apk
           if [[ -f android-voice/app/build/outputs/apk/release/app-release.apk ]]; then
-            cp android-voice/app/build/outputs/apk/release/app-release.apk dist/voice/stable/Banagar-Voice-Signed-Candidate.apk
+            cp android-voice/app/build/outputs/apk/release/app-release.apk dist/voice/stable/Banagar-Automation-Signed-Candidate.apk
           fi
           python3 - <<'PY'
           import hashlib,json,os,subprocess,pathlib,re
@@ -82,7 +90,7 @@ jobs:
           records=[]
           for path in sorted(root.glob("*/*.apk")):
               stable=path.parent.name=="stable"
-              package="ir.banagar.voice" if stable else "ir.banagar.voice.qa"
+              package="ir.banagar.automation" if stable else "ir.banagar.automation.qa"
               line=next(x for x in subprocess.check_output([str(tools/"aapt"),"dump","badging",str(path)],text=True).splitlines() if x.startswith("package:"))
               if "name='"+package+"'" not in line or "versionName='"+version+"'" not in line:
                   raise SystemExit("Package/version mismatch: "+line)
@@ -91,15 +99,15 @@ jobs:
               if len(digests)!=1: raise SystemExit("Expected one signer")
               cert=digests[0].lower()
               if stable and cert!=os.environ.get("BANAGAR_EXPECTED_CERT"):
-                  raise SystemExit("Stable certificate does not match installed certificate")
+                  raise SystemExit("Stable certificate does not match pinned automation certificate")
               with path.open("rb") as f: digest=hashlib.file_digest(f,"sha256").hexdigest()
-              records.append({"path":str(path),"sha256":digest,"size":path.stat().st_size,"package":package,"package_metadata":line,"certificate_sha256":cert,"channel":"stable-candidate" if stable else "qa-not-an-update","device_tested":False})
-          (root/"metadata"/"build-manifest.json").write_text(json.dumps({"schema":2,"version":version,"repository":"spbconex-sketch/banagar_app3","commit":os.getenv("GITHUB_SHA"),"run_id":os.getenv("GITHUB_RUN_ID"),"release_signing_configured":any(x["channel"]=="stable-candidate" for x in records),"release_approved":False,"artifacts":records},ensure_ascii=False,indent=2)+"\n")
+              records.append({"path":str(path),"sha256":digest,"size":path.stat().st_size,"package":package,"package_metadata":line,"certificate_sha256":cert,"channel":"migration-candidate" if stable else "qa-not-an-update","device_tested":False})
+          (root/"metadata"/"build-manifest.json").write_text(json.dumps({"schema":2,"version":version,"repository":"spbconex-sketch/banagar_app3","commit":os.getenv("GITHUB_SHA"),"run_id":os.getenv("GITHUB_RUN_ID"),"release_signing_configured":any(x["channel"]=="migration-candidate" for x in records),"release_approved":False,"artifacts":records},ensure_ascii=False,indent=2)+"\n")
           PY
       - name: Upload QA only (separate package, never install as update)
         uses: actions/upload-artifact@v4
         with:
-          name: Banagar-Voice-QA-${{ github.run_number }}-NOT-AN-UPDATE
+          name: Banagar-Automation-QA-${{ github.run_number }}-NOT-AN-UPDATE
           path: |
             dist/voice/qa/
             dist/voice/metadata/build-manifest.json
@@ -108,7 +116,7 @@ jobs:
         if: steps.signing.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Banagar-Voice-Signed-Candidate-${{ github.run_number }}
+          name: Banagar-Automation-Signed-Candidate-${{ github.run_number }}
           path: |
             dist/voice/stable/
             dist/voice/metadata/

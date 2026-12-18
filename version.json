@@ -3,13 +3,14 @@
   "date": "1405/09/27",
   "notes": [
     "یکپارچگی پل گفتار امیر و موتور محلی در نامزد ساخت اندروید",
-    "نسخه پایدار فقط در صورت تأیید کلید و گواهی قبلی؛ آزمایش گوشی ضروری است",
-    "حفظ حساب‌ها، داده‌ها و فایل‌های قبلی؛ نصب آزمایشی جایگزین اپ اصلی نیست"
+    "نسخه پایدار یکپارچه با شناسه جدید فقط پس از کلید دائمی، انتقال تأییدشده و آزمایش گوشی؛ جایگزین مستقیم APK قدیمی نیست",
+    "حفظ حساب‌ها، داده‌ها و فایل‌های قبلی؛ نصب آزمایشی جایگزین اپ اصلی نیست",
+    "مسیر انتقال محلی بکاپ کامل برای نصب تازه، با کنترل حساب مدیر و شمارش و بازخوانی پیوست‌ها؛ نیازمند آزمون واقعی گوشی"
   ],
   "files": [
     {
       "p": "index.html",
-      "h": "59d1ca70bb323cf0271e11fe1992a58240fa58b607b5d3d829cae3f21564bf82"
+      "h": "a5341e840df5d76546fcc924c7c0d3a985a21099ba02fdf321a04460bb5aff7e"
     },
     {
       "p": "manifest.json",
@@ -35,9 +36,11 @@
   "android": {
     "version": "17.4.7",
     "versionCode": 17047,
-    "stablePackage": "ir.banagar.voice",
-    "qaPackage": "ir.banagar.voice.qa",
+    "stablePackage": "ir.banagar.automation",
+    "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
-    "deviceTested": false
+    "deviceTested": false,
+    "migrationRequired": true,
+    "oldVoicePackage": "ir.banagar.voice"
   }
 }

@@ -3,12 +3,12 @@ android {
     namespace 'ir.banagar.voice'
     compileSdk 35
     defaultConfig {
-        applicationId 'ir.banagar.voice'
+        applicationId 'ir.banagar.automation'
         minSdk 23
         targetSdk 35
         versionCode 17047
         versionName '17.4.7'
-        manifestPlaceholders = [appLabel: 'بناگر — امیر', ttsLabel: 'امیر — صدای فارسی بناگر']
+        manifestPlaceholders = [appLabel: 'بناگر', ttsLabel: 'امیر — صدای فارسی بناگر']
     }
     signingConfigs {
         stableRelease {
@@ -22,7 +22,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix ".qa"
-            manifestPlaceholders = [appLabel: "بناگر — تست داخلی (QA)", ttsLabel: "امیر — فقط QA"]
+            manifestPlaceholders = [appLabel: "بناگر — آزمایش یکپارچه (QA)", ttsLabel: "امیر — فقط QA"]
         }
         release {
             minifyEnabled false

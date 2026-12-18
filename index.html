@@ -15,7 +15,7 @@ port.onmessage=function(event){
   const item=pending.get(msg[0]);if(item){pending.delete(msg[0]);clearTimeout(item.timer);item.resolve({type:"speechResult",ok:!msg[1],error:msg[1]||""})}return;
  }
  if(!msg||typeof msg!=="object")return;
- let key=msg.type==="speechResult"?"listen":msg.type==="amirCapabilities"?"capabilities":msg.type==="amirModel"?"model":null;
+ let key=msg.type==="speechResult"?"listen":msg.type==="amirCapabilities"?"capabilities":msg.type==="amirModel"?"model":msg.type==="migrationBackup"?"migration":null;
  if(!key)return;
  const item=pending.get(key);if(!item)return;
  pending.delete(key);clearTimeout(item.timer);item.resolve(msg);
@@ -31,9 +31,10 @@ function request(action,fields={},key=action,timeout=60000){
  });
 }
 const api=Object.freeze({
- version:"1.1",
+ version:"1.2",
  isNative:available,
  capabilities:()=>request("capabilities",{},"capabilities",10000),
+ migrationBackup:()=>request("migrationBackup",{},"migration",180000),
  modelStatus:()=>request("amirModelStatus",{},"model",10000),
  importModel:()=>request("importAmirModel",{},"model",180000),
  approveModel:()=>request("approveAmirModel",{},"model",10000),
@@ -1228,7 +1229,7 @@ $('el').innerHTML=L('bn3_err',[]).map(e=>'<div class="li mu">'+esc(e)+'</div>').
 $('cg').innerHTML=`<div class="row"><button class="sm s" onclick="cmv(-1)">ماه قبل</button><b>${MN[cm.m-1]} ${fa(cm.y)}</b><button class="sm s" onclick="cmv(1)">ماه بعد</button></div>`+gridH(cm.y,cm.m,k=>({dot:it(k).length,c:k===cm.sel?'s':'',f:`cms('${k}')`}));
 $('cd').innerHTML='<div class="row"><b>'+jt(cm.sel)+'</b><button class="sm" onclick="setD(\'td\',cm.sel);go(\'tasks\')">＋ اقدام برای این روز</button></div>'+(it(cm.sel).map(x=>'<div class="li">'+esc(x)+'</div>').join('')||'<p class="mu">رویدادی ثبت نشده است.</p>')}
 salesRefresh();$('is').textContent=matchMedia('(display-mode: standalone)').matches?'برنامه به صورت نصب‌شده اجرا می‌شود ✓':'برنامه هنوز روی صفحه اصلی نصب نشده است؛ راهنمای زیر را ببینید.';$('bs').textContent=U&&U.cred?'فعال است؛ هنگام ورود، اثر انگشت یا قفل بیومتریک گوشی درخواست می‌شود.':'غیرفعال است. پس از فعال‌سازی، با اثر انگشت وارد می‌شوید و رمز عبور همچنان پشتیبان است.';$('bb').textContent=U&&U.cred?'غیرفعال‌سازی اثر انگشت':'فعال‌سازی اثر انگشت';if(window.r5)r5()}
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!window.BanagarAmir?.isNative&&'serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 applyLogo();{const c=getAI();$('ap').value=c.p;$('am').value=c.models[c.p]||''}$('ver').textContent='نسخه '+APP_VERSION+' · بناگر ۱۴۰۵';
 lockUI();
 
@@ -3405,5 +3406,186 @@ window.V14={wzStep1,wzList,wzNew,wzNewSave,wzPick,wzStep2,wzProd,wzNext,wzStep3,
 </script>
 <script>
 (()=>{const b=document.createElement('button');b.id='bnFloat162';b.type='button';b.setAttribute('aria-label','شروع یا توقف فرمان صوتی بناگر');b.style.cssText='position:fixed;bottom:calc(88px + env(safe-area-inset-bottom,0px));left:16px;z-index:900;width:56px;height:56px;border-radius:50%;padding:0;background:linear-gradient(135deg,#FFE29A,#FB9425 55%,#E8700A);color:white;animation:pulse 2.6s infinite;box-shadow:0 4px 16px #0005;display:none;touch-action:none;align-items:center;justify-content:center;font-size:24px';document.body.append(b);let drag=null,skip=false;const place=(x,y)=>{b.style.left=Math.max(0,Math.min(innerWidth-56,x))+'px';b.style.top=Math.max(0,Math.min(innerHeight-56,y))+'px';b.style.bottom='auto'};try{const p=JSON.parse(localStorage.getItem('bnFloatPosition')||'null');if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y))place(p.x,p.y)}catch{};b.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;const r=b.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,l:r.left,t:r.top,m:false};b.setPointerCapture(e.pointerId)};b.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>7)drag.m=true;if(drag.m)place(drag.l+dx,drag.t+dy)};b.onpointerup=b.onpointercancel=()=>{if(!drag)return;skip=drag.m;if(skip){const r=b.getBoundingClientRect();try{localStorage.setItem('bnFloatPosition',JSON.stringify({x:r.left,y:r.top}))}catch{};setTimeout(()=>skip=false,350)}drag=null};addEventListener('resize',()=>{if(b.style.top){const r=b.getBoundingClientRect();place(r.left,r.top)}});const sync=()=>{try{b.style.display=typeof U!=='undefined'&&U?'flex':'none';const on=typeof VB!=='undefined'&&VB;if(!b.firstChild)b.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>';b.style.outline=on?'3px solid #58c9a3':'none'}catch{b.style.display='none'}};b.onclick=()=>{if(skip)return;if(typeof U!=='undefined'&&U&&typeof vcmd==='function')vcmd();else if(typeof toast==='function')toast('موتور صوتی آماده نیست');sync()};setInterval(sync,500);sync()})();
+</script>
+<script>
+/* Local-only Banagar v2 backup validation. Never sends the backup over a network. */
+(function(root){
+"use strict";
+const LIMIT=128*1024*1024;
+const DATA_KEYS=["t","p","c","f","l"];
+const plain=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+const fail=m=>{throw new Error(m)};
+const banned=new Set(["__proto__","prototype","constructor"]);
+function safeTree(v,depth=0){
+ if(depth>70)fail("ساختار فایل بیش از حد عمیق است");
+ if(v&&typeof v==="object")for(const k of Object.keys(v)){if(banned.has(k))fail("کلید نامعتبر در فایل");safeTree(v[k],depth+1)}
+}
+function decodeDataURL(s){
+ if(typeof s!=="string")fail("فایل پیوست نامعتبر");
+ const m=/^data:([^;,\r\n]*);base64,([A-Za-z0-9+/=]+)$/.exec(s);
+ if(!m)fail("پیوست باید درون خود بکاپ باشد؛ لینک خارجی پذیرفته نیست");
+ if(m[1].length>150)fail("نوع پیوست نامعتبر است");
+ let decoded;
+ try{decoded=atob(m[2])}catch{fail("پیوست خراب است")}
+ const bytes=new Uint8Array(decoded.length);
+ for(let i=0;i<decoded.length;i++)bytes[i]=decoded.charCodeAt(i);
+ return new Blob([bytes],{type:m[1]||"application/octet-stream"});
+}
+function parse(text){
+ if(typeof text!=="string"||text.length>LIMIT)fail("حجم فایل بیشتر از حد آزمون ۱۲۸ مگابایت است");
+ let p;try{p=JSON.parse(text)}catch{fail("فایل پشتیبان JSON معتبر نیست")}
+ if(!plain(p)||p.app!=="banagar"||p.v!==2||p.full!==1||!plain(p.data)||!DATA_KEYS.every(k=>Array.isArray(p.data[k])))fail("فقط فایل کامل پشتیبان نسخه ۲ بناگر پذیرفته می‌شود");
+ safeTree(p);
+ if(!Array.isArray(p.users)||!p.users.length||!p.users.some(u=>u?.role==="admin"))fail("حساب مدیر در بکاپ پیدا نشد");
+ const ids=new Set();
+ const users=p.users.map(u=>{
+  if(!plain(u)||typeof u.u!=="string"||!u.u.trim()||typeof u.h!=="string"||typeof u.salt!=="string"||!u.h||!u.salt||ids.has(u.u))fail("حساب کاربری نامعتبر یا تکراری");
+  try{if(atob(u.h).length!==32||atob(u.salt).length!==16)fail("گواه حساب نامعتبر است")}catch{fail("گواه حساب نامعتبر است")}
+  ids.add(u.u);
+  const c={...u};delete c.cred;return c;
+ });
+ if(p.idb!==undefined&&!plain(p.idb))fail("ساختار پیوست نامعتبر است");
+ const records={files:[],imgs:[],thumbs:[]};
+ let bytes=0;
+ for(const store of Object.keys(records)){
+  const input=p.idb?.[store]??[];
+  if(!Array.isArray(input))fail("فهرست پیوست نامعتبر است");
+  const seen=new Set();
+  for(const x of input){
+   if(!plain(x)||!["string","number"].includes(typeof x.id)||String(x.id).length>300||seen.has(String(x.id)))fail("شناسه پیوست نامعتبر یا تکراری");
+   seen.add(String(x.id));
+   if(store==="thumbs"){
+    if(typeof x.th!=="string"||!x.th.startsWith("data:image/"))fail("پیش‌نمایش تصویر نامعتبر است");
+    const b=decodeDataURL(x.th);bytes+=b.size;
+    records[store].push({...x});
+   }else{
+    const b=decodeDataURL(x.d);bytes+=b.size;records[store].push({id:x.id,blob:b});
+   }
+   if(bytes>LIMIT)fail("حجم پیوست‌ها بیش از حد آزمون است");
+  }
+ }
+ if(p.logo){if(typeof p.logo!=="string"||!p.logo.startsWith("data:image/"))fail("لوگوی فایل نامعتبر است");decodeDataURL(p.logo)}
+ const d=p.data, count=k=>Array.isArray(d[k])?d[k].length:0;
+ const summary={projects:count("p"),tasks:count("t"),openTasks:d.t.filter(x=>x&&!x.x).length,contacts:count("c"),finance:count("f"),products:count("pr"),invoices:count("pf"),users:users.length,documents:records.files.length,images:records.imgs.length,thumbnails:records.thumbs.length,attachmentBytes:bytes,hasAttachments:!!p.idb};
+ return {data:d,users,logo:p.logo||null,records,summary,aiOmitted:!!p.ai};
+}
+root.BanagarMigration=Object.freeze({parse,LIMIT});
+})(typeof window==="object"?window:globalThis);
+
+</script>
+<script>
+(function(){
+"use strict";
+if(!window.BanagarAmir?.isNative)return;
+const host=document.getElementById("lkmain");
+if(!host)return;
+const panel=document.createElement("details");
+panel.id="nativeMigrationPanel";
+panel.style.cssText="margin:12px 0;padding:12px;border:1px solid #ff9425;border-radius:12px;text-align:right";
+panel.innerHTML='<summary style="font-weight:bold;color:#ff9425">انتقال از بناگر قبلی (پشتیبان کامل)</summary><p>فایل پشتیبان فقط روی دستگاه خوانده می‌شود. حساب و داده‌های فعلی مقصد تغییر نمی‌کند مگر نصب تازه باشد و پس از تأیید شما.</p><button type="button" id="nativeMigrationPick">انتخاب فایل پشتیبان</button><p id="nativeMigrationStatus" role="status"></p><div id="nativeMigrationCounts"></div><label for="nativeMigrationUser">نام کاربری مدیر قبلی</label><input id="nativeMigrationUser" dir="ltr" autocomplete="username"><label for="nativeMigrationPassword">رمز همان مدیر (فقط بررسی محلی)</label><input id="nativeMigrationPassword" type="password" autocomplete="current-password"><button type="button" id="nativeMigrationApply" disabled>تأیید و انتقال به نصب تازه</button><small>اثر انگشت و کلیدهای API منتقل نمی‌شوند؛ رمز حساب حفظ می‌شود. برنامه اصلی و فایل بکاپ را حذف نکنید.</small>';
+host.append(panel);
+const by=id=>document.getElementById(id);
+const status=by("nativeMigrationStatus"),pick=by("nativeMigrationPick"),apply=by("nativeMigrationApply"),counts=by("nativeMigrationCounts");
+let prepared=null,busy=false,qaMode=false;
+const keys=["t","p","c","f","l","pr","pf","fl","gi"];
+function fresh(){return typeof US!=="undefined"&&US.length===0&&!U&&WS12==="main"&&keys.every(k=>!Array.isArray(D[k])||D[k].length===0)}
+function showCounts(s){
+ counts.replaceChildren();
+ const labels={projects:"پروژه",tasks:"اقدام",openTasks:"اقدام باز",contacts:"مخاطب",finance:"تراکنش مالی",products:"محصول",invoices:"پیش‌فاکتور",users:"کاربر",documents:"سند",images:"تصویر",thumbnails:"پیش‌نمایش"};
+ for(const [key,label] of Object.entries(labels)){const line=document.createElement("div");line.textContent=label+": "+Number(s[key]).toLocaleString("fa-IR");counts.append(line)}
+}
+pick.onclick=async()=>{
+ if(busy)return;
+ if(!fresh()){status.textContent="برای حفاظت از داده‌های فعلی، انتقال اولیه فقط در نصب تازه و بدون حساب امکان‌پذیر است.";return}
+ busy=true;pick.disabled=true;apply.disabled=true;prepared=null;counts.replaceChildren();
+ try{
+  const capabilities=await BanagarAmir.capabilities();
+  if(!capabilities.nativeBridge||!capabilities.bundledShell)throw Error("انتقال فقط در بسته یکپارچه جدید پشتیبانی می‌شود");
+  qaMode=!!capabilities.qaBuild;
+  let url;
+  if(qaMode){
+   status.textContent="در نسخه QA فقط اطلاعات ساختگی آزمایش می‌شود؛ بکاپ واقعی انتخاب نکنید.";
+   url=new URL("./banagar-qa-fixture.json",location.href);
+   by("nativeMigrationUser").value="qa_admin";by("nativeMigrationPassword").value="BanagarTest1747!";
+  }else{
+   status.textContent="فایل پشتیبان را در دانلودهای گوشی انتخاب کنید…";
+   const r=await BanagarAmir.migrationBackup();
+   if(!r.ok||!r.url)throw Error(r.error||"فایل انتخاب نشد");
+   url=new URL(r.url,location.origin);
+   if(url.origin!==location.origin||!/^\/banagar_app3\/_local_migration\/[a-f0-9-]{36}$/.test(url.pathname))throw Error("نشانی محلی نامعتبر است");
+  }
+  status.textContent="در حال اعتبارسنجی محلی فایل؛ منتظر بمانید…";
+  const response=await fetch(url.href,{cache:"no-store",credentials:"omit",redirect:"error"});
+  if(!response.ok)throw Error("خواندن فایل محلی ناموفق بود");
+  prepared=BanagarMigration.parse(await response.text());
+  showCounts(prepared.summary);
+  status.textContent=qaMode?"داده نمونه QA آماده است؛ هیچ داده واقعی وارد نشود. نام کاربری نمونه qa_admin و رمز BanagarTest1747! است.":prepared.summary.hasAttachments?"فایل معتبر است. شمارش را با برنامه مشکی تطبیق دهید.":"فایل داده معتبر است اما پیوست‌ها در آن نیستند؛ در صورت انتظار سند، بکاپ کامل بگیرید.";
+  if(prepared.aiOmitted)status.textContent+=" کلیدهای API عمداً منتقل نمی‌شوند.";
+  apply.disabled=false;
+ }catch(e){prepared=null;status.textContent=e.message||"فایل قابل بررسی نیست"}
+ finally{busy=false;pick.disabled=false}
+};
+async function writeIDB(records,rollback=false){
+ const db=await IDB.open();
+ return new Promise((ok,no)=>{
+  const stores=["files","imgs","thumbs"],tx=db.transaction(stores,"readwrite");
+  tx.oncomplete=()=>ok();tx.onabort=()=>no(tx.error||Error("انتقال پیوست ناموفق"));tx.onerror=()=>{};
+  for(const name of stores){
+    const store=tx.objectStore(name);
+    if(rollback){for(const x of records[name])store.delete(x.id);continue}
+    const q=store.count();
+    q.onsuccess=()=>{if(q.result!==0){tx.abort();return}for(const x of records[name])store.add(x)};
+  }
+ });
+}
+apply.onclick=async()=>{
+ if(busy||!prepared||!fresh())return;
+ const username=by("nativeMigrationUser").value.trim().toLowerCase(),password=by("nativeMigrationPassword").value;
+ by("nativeMigrationPassword").value="";
+ const admin=prepared.users.find(x=>x.u===username&&x.role==="admin");
+ if(!admin||!password){status.textContent="نام کاربری و رمز مدیر موجود در بکاپ را وارد کنید.";return}
+ busy=true;pick.disabled=true;apply.disabled=true;
+ let inserted=false,wroteStorage=false;
+ const before={data:localStorage.getItem(NSK12("bn_d")),users:localStorage.getItem(NSK12("bn3_users")),logo:localStorage.getItem(NSK12("bn5_logo")),last:localStorage.getItem(NSK12("bn3_last"))};
+ try{
+  if(await hash(password,ub(admin.salt))!==admin.h)throw Error("نام کاربری یا رمز مدیر قبلی درست نیست");
+  if(!fresh()||!confirm("شمارش فایل را بررسی کردید؟ این انتقال فقط در نصب تازه انجام می‌شود و برنامه مشکی دست‌نخورده می‌ماند."))return;
+  status.textContent="در حال ذخیره محلی و تطبیق پیوست‌ها…";
+  await writeIDB(prepared.records);inserted=true;
+  for(const name of ["files","imgs","thumbs"]){
+   const readback=await IDB.all(name);
+   if(readback.length!==prepared.records[name].length)throw Error("شمارش پیوست‌ها تطبیق ندارد");
+   const map=new Map(readback.map(v=>[String(v.id),v]));
+   for(const expected of prepared.records[name]){
+    const actual=map.get(String(expected.id));if(!actual)throw Error("پیوست پیدا نشد");
+    if(name==="thumbs"){
+     if(actual.th!==expected.th)throw Error("پیش‌نمایش تطبیق ندارد");
+    }else{
+     if(actual.blob.size!==expected.blob.size)throw Error("حجم پیوست تطبیق ندارد");
+     const a=new Uint8Array(await actual.blob.arrayBuffer()),b=new Uint8Array(await expected.blob.arrayBuffer());
+     if(a.length!==b.length||a.some((x,i)=>x!==b[i]))throw Error("محتوای پیوست تطبیق ندارد");
+    }
+   }
+  }
+  if(!fresh())throw Error("مقصد دیگر نصب تازه نیست");
+  wroteStorage=true;
+  S("bn_d",prepared.data);
+  if(prepared.logo)S("bn5_logo",prepared.logo);
+  S("bn3_last",username);S("bn3_users",prepared.users);
+  if(JSON.stringify(L("bn_d",null))!==JSON.stringify(prepared.data)||JSON.stringify(L("bn3_users",null))!==JSON.stringify(prepared.users))throw Error("بازخوانی داده‌ها تطبیق ندارد");
+  status.textContent="انتقال محلی و تطبیق فایل‌ها موفق شد. با رمز قبلی وارد شوید و شمارش پروژه‌ها و امور مالی را بررسی کنید.";
+  prepared=null;
+  setTimeout(()=>location.reload(),1500);
+ }catch(e){
+  let rollbackOk=true;
+  if(wroteStorage){
+   try{for(const [key,val] of [["bn_d",before.data],["bn3_users",before.users],["bn5_logo",before.logo],["bn3_last",before.last]]){if(val===null)localStorage.removeItem(NSK12(key));else localStorage.setItem(NSK12(key),val)}}catch{rollbackOk=false}
+  }
+  if(inserted){try{await writeIDB(prepared.records,true)}catch{rollbackOk=false}}
+  status.textContent=(e.message||"انتقال ناموفق")+(rollbackOk?"؛ مقصد بازگردانی شد یا هنوز تغییر نکرده است.":"؛ مقصد نیازمند بررسی است. برنامه مشکی و بکاپ را حذف نکنید.");
+ }finally{busy=false;pick.disabled=false;apply.disabled=!prepared}
+};
+})();
+
 </script>
 </body></html>
