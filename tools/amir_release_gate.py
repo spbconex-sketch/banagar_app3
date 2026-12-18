@@ -1,90 +1,57 @@
 #!/usr/bin/env python3
-"""BANAGAR Amir: static release-gate inspection. Stdlib only; no secrets/network."""
-from __future__ import annotations
-import argparse
-import hashlib
-import json
-import re
+"""Static integration checks; this does not certify playback, data migration or signing."""
 from pathlib import Path
-from datetime import datetime, timezone
+import hashlib,json,re,sys,argparse
+from xml.etree import ElementTree as ET
 
-def read(path: Path) -> str:
-    try:
-        return path.read_text(encoding="utf-8")
-    except OSError:
-        return ""
-
-def scan(root: Path) -> dict:
-    src = root / "android-voice/app/src/main"
-    manifest = read(src / "AndroidManifest.xml")
-    service = read(src / "java/ir/banagar/voice/AmirSystemTtsService.java")
-    main = read(src / "java/ir/banagar/voice/MainActivity.java")
-    importer = read(src / "java/ir/banagar/voice/PiperModelFiles.java")
-    gradle = read(root / "android-voice/app/build.gradle")
-    workflow = read(root / ".github/workflows/android-voice.yml")
-    memory = read(root / "docs/amir-memory.md")
-    try:
-        web_version = json.loads(read(root / "version.json")).get("version")
-    except (ValueError, TypeError):
-        web_version = None
-    match = re.search(r"versionName\s+['\"]([^'\"]+)", gradle)
-    android_version = match.group(1) if match else None
-    idmatch = re.search(r"applicationId\s+['\"]([^'\"]+)", gradle)
-    package_id = idmatch.group(1) if idmatch else None
-    checks = [
-        ("system_service_declared", 'android.intent.action.TTS_SERVICE' in manifest and "AmirSystemTtsService" in manifest),
-        ("native_synthesis_implemented", "onSynthesizeText" in service and "OfflineTts" in service),
-        ("piper_runtime_called", "prepareAmir()" in main and ".generate(" in main),
-        ("bridge_present", "BanagarTTS" in main),
-        ("model_import_safety_limits", all(t in importer for t in ("getCanonicalPath", "MAX_BYTES", "MAX_ENTRIES", "ZipInputStream"))),
-        ("android_test_build_workflow", "assembleDebug" in workflow and "upload-artifact" in workflow),
-        ("local_memory_warning", "not encrypted" in memory.lower() or "not encrypted at rest" in memory.lower()),
-    ]
-    warnings = []
-    if not web_version or not android_version:
-        warnings.append("At least one component version is missing")
-    if android_version and web_version and not android_version.startswith(web_version):
-        warnings.append("Android and web versions differ: publish an explicit component-version map")
-    if package_id and package_id.endswith(".test"):
-        warnings.append("Isolated test package ID: this APK does not upgrade the production app")
-    if "RecognizerIntent" in main:
-        warnings.append("RecognizerIntent exists: offline STT is not independently verified")
-    if "https://spbconex-sketch.github.io" in main:
-        warnings.append("Remote WebView UI: complete offline operation not proven")
-    if "curl -fL" in workflow and not re.search(r"(sha256sum|shasum\s+-a\s+256)", workflow):
-        warnings.append("Downloaded runtime/model are not checksum-verified in workflow")
-    if "actions/attest" not in workflow:
-        warnings.append("No provenance attestation action found")
-    if "id 'com.android.application'" in gradle and "assembleDebug" in workflow:
-        warnings.append("Debug APK build is not a production-signed release")
-    if "android.permission.RECORD_AUDIO" not in manifest:
-        warnings.append("No in-app microphone permission declared; STT currently uses external recognition intent")
-    results = [{"gate": key, "status": "pass" if ok else "fail"} for key, ok in checks]
-    return {
-        "schema_version": 1,
-        "generated_at": datetime.now(timezone.utc).isoformat(),
-        "kind": "static-source-audit",
-        "warning": "Not a device test, penetration test or approval for production.",
-        "versions": {"web": web_version, "android": android_version, "android_package": package_id},
-        "checks": results,
-        "warnings": warnings,
-        "overall": "static-pass-with-unverified-device-gates" if all(ok for _, ok in checks) else "static-fail",
-        "device_gates": {key: "not_verified" for key in ["offline_tts", "system_tts", "persian_stt", "data_preservation", "role_authorization", "restore_and_rollback"]},
+def scan(root):
+    read=lambda p:(root/p).read_text(encoding="utf-8")
+    v=json.loads(read("version.json"))
+    gradle=read("android-voice/app/build.gradle")
+    src="android-voice/app/src/main/"
+    main=read(src+"java/ir/banagar/voice/MainActivity.java")
+    service=read(src+"java/ir/banagar/voice/AmirSystemTtsService.java")
+    engine=read(src+"java/ir/banagar/voice/AmirEngine.java")
+    notifications=read(src+"java/ir/banagar/voice/BanagarNotifications.java")
+    xml=ET.fromstring(read(src+"AndroidManifest.xml"))
+    flow=read(".github/workflows/android-voice.yml")
+    html=read("index.html")
+    worker=read("sw.js")
+    runtime=read("tools/prepare_amir_runtime.sh")
+    ns="{http://schemas.android.com/apk/res/android}"
+    checks={
+        "web_version": "APP_VERSION='"+v["version"]+"'" in html and "VERSION='"+v["version"]+"'" in worker,
+        "android_version": "versionName '"+v["version"]+"'" in gradle and "versionCode "+str(v["android"]["versionCode"]) in gradle,
+        "new_unified_identity": "applicationId 'ir.banagar.automation'" in gradle and v["android"]["migrationRequired"] is True,
+        "isolated_qa_identity": 'applicationIdSuffix ".qa"' in gradle,
+        "stable_certificate_gate": all(x in flow for x in ("BANAGAR_APP_EXPECTED_CERT_SHA256","apksigner","does not match pinned automation certificate","release_approved")),
+        "native_notification_permission": any(x.attrib.get(ns+"name")=="android.permission.POST_NOTIFICATIONS" for x in xml.findall("./uses-permission")),
+        "private_reminder_receiver": any(x.attrib.get(ns+"name")==".BanagarReminderReceiver" and x.attrib.get(ns+"exported")=="false" for x in xml.findall("./application/receiver")),
+        "local_notification_bridge": all(x in notifications for x in ("notificationStatus","notificationPermission","notificationTest","notificationPlan","setAndAllowWhileIdle")) and "notifications.handle" in main and "bnReminderTimes17417" in html,
+        "system_tts_declared": any(x.attrib.get(ns+"name")==".AmirSystemTtsService" and x.attrib.get(ns+"exported")=="true" for x in xml.findall("./application/service")),
+        "shared_synthesis": "AmirEngine.generate" in main and "AmirEngine.generate" in service and "engine.generate" in engine,
+        "no_ui_thread_native_warmup": "worker.execute" in main and "web.loadUrl(PAGE)" in main,
+        "main_page_bridge": '"/banagar_app3/index.html"' in main and 'function speakSharedAmir' in html and 'BanagarAmir.listen()' in html,
+        "local_backup_route": "_local_migration" in main and "BanagarMigration.parse" in html and "stageBackup" in main,
+        "exact_bundled_shell": "WebViewAssetLoader" in main and "prepare_native_shell.sh" in flow,
+        "pinned_assets": "sha256sum -c" in runtime and 'filter="data"' in runtime,
+        "not_advertising_old_test": "voice-17.2-amir-test" not in html,
     }
+    for f in v["files"]:
+        path=root/f["p"]
+        checks["integrity:"+f["p"]]=path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest()==f["h"]
+    return {"version":v["version"],"checks":checks,"static_pass":all(checks.values()),
+            "device_tests":{"install":"not_verified","data_preservation":"not_verified","offline_tts":"not_verified","system_tts":"not_verified","persian_stt":"not_verified","native_notification_delivery":"not_verified","local_llm":"not_verified"},
+            "release_approved":False}
 
-def main() -> int:
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
-    p.add_argument("--output", type=Path, help="Optional JSON report path")
-    args = p.parse_args()
-    result = scan(args.root)
-    out = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
-    if args.output:
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(out, encoding="utf-8")
-    else:
-        print(out, end="")
-    return 0 if result["overall"].startswith("static-pass") else 1
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--root",type=Path,default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--output",type=Path)
+    args=parser.parse_args()
+    report=scan(args.root)
+    out=json.dumps(report,indent=2,ensure_ascii=False)+"\n"
+    if args.output:args.output.write_text(out)
+    print(out)
+    return 0 if report["static_pass"] else 1
+if __name__=="__main__":sys.exit(main())

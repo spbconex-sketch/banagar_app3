@@ -5,17 +5,20 @@ on:
     paths:
       - 'android-voice/**'
       - '.github/workflows/android-voice.yml'
-      - 'docs/android-voice-release.md'
+      - 'tools/prepare_amir_runtime.sh'
+      - 'tools/prepare_native_shell.sh'
+      - 'tools/test_migration.mjs'
+      - 'tools/test_mobile_ui.cjs'
+      - 'tools/test_amir_bridge.mjs'
+      - 'amir-bridge.js'
+      - 'banagar-migration.js'
+      - 'index.html'
+      - 'version.json'
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
-    env:
-      BANAGAR_KEYSTORE_B64: ${{ secrets.BANAGAR_VOICE_KEYSTORE_B64 }}
-      BANAGAR_KEYSTORE_PASSWORD: ${{ secrets.BANAGAR_VOICE_STORE_PASSWORD }}
-      BANAGAR_KEY_ALIAS: ${{ secrets.BANAGAR_VOICE_KEY_ALIAS }}
-      BANAGAR_KEY_PASSWORD: ${{ secrets.BANAGAR_VOICE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -28,78 +31,131 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-      - name: Validate release signing configuration
+      - name: Fetch and verify pinned Amir runtime and model
+        run: bash tools/prepare_amir_runtime.sh
+      - name: Bundle exact web release and test private backup validation
+        run: |
+          bash tools/prepare_native_shell.sh
+          node tools/test_migration.mjs
+          node tools/test_amir_bridge.mjs
+      - name: Verify responsive mobile menu and command review (synthetic browser)
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/banagar-ui-test" --no-save --ignore-scripts playwright@1.62.1
+          export NODE_PATH="$RUNNER_TEMP/banagar-ui-test/node_modules"
+          export BANAGAR_CHROME="$(command -v google-chrome || command -v chromium || true)"
+          if [[ -z "$BANAGAR_CHROME" ]]; then "$RUNNER_TEMP/banagar-ui-test/node_modules/.bin/playwright" install chromium; fi
+          node tools/test_bn19_docs.cjs
+          node tools/test_bn19_pair.cjs
+          node tools/test_mobile_ui.cjs
+      - name: Upload synthetic UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Banagar-Mobile-UI-${{ github.run_number }}
+          path: ui-test-output/
+          if-no-files-found: warn
+      - name: Build isolated CI APK (not a customer update)
+        run: gradle -p android-voice -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" --max-workers=2 :app:testDebugUnitTest :app:assembleDebug
+      - name: Validate stable release signing configuration
         id: signing
+        # Production main stays manual-only. This exact owner-authorized push builds
+        # an Actions-only migration candidate for physical-phone verification,
+        # never a GitHub Release or automatic updater publication.
+        if: >-
+          (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
+          (github.ref == 'refs/heads/fix/amir-integrated-17.4.7-signing' &&
+          github.event_name == 'push' &&
+          (github.event.head_commit.message == 'Add Amir chain control and public company site feed [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.17 native local reminders [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.18 kinetic menu and navigation [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.19 document vault pairing and motion [signed-candidate-test]'))
+        env:
+          KEYSTORE_B64: ${{ secrets.BANAGAR_APP_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.BANAGAR_APP_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.BANAGAR_APP_KEY_PASSWORD }}
+          EXPECTED_CERT: ${{ vars.BANAGAR_APP_EXPECTED_CERT_SHA256 }}
         shell: bash
         run: |
           set -euo pipefail
           count=0
-          for v in BANAGAR_KEYSTORE_B64 BANAGAR_KEYSTORE_PASSWORD BANAGAR_KEY_ALIAS BANAGAR_KEY_PASSWORD; do
+          for v in KEYSTORE_B64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD EXPECTED_CERT; do
             if [[ -n "${!v}" ]]; then count=$((count+1)); fi
           done
-          if [[ "$count" -ne 0 && "$count" -ne 4 ]]; then
-            echo "::error::Release signing secrets must be all set or all absent"
-            exit 1
-          fi
-          if [[ "$count" -eq 4 ]]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-            echo "BANAGAR_KEYSTORE_PATH=$RUNNER_TEMP/banagar-voice-release.jks" >> "$GITHUB_ENV"
-            printf '%s' "$BANAGAR_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/banagar-voice-release.jks"
-            chmod 600 "$RUNNER_TEMP/banagar-voice-release.jks"
-          else
+          if [[ "$count" -ne 5 ]]; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Stable signing key absent: debug APK is TEST ONLY and cannot be guaranteed to upgrade existing installations"
+            if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+              echo "::error::Signed phone candidate blocked: the four permanent signing secrets and certificate pin must all be configured."
+              exit 1
+            fi
+            echo "::warning::Stable release blocked: permanent automation app key and pinned certificate fingerprint required. QA is not an update."
+            exit 0
           fi
-      - name: Build debug APK for testing
-        run: gradle -p android-voice :app:assembleDebug
-      - name: Build stable signed release APK
+          expected=$(printf '%s' "$EXPECTED_CERT" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Invalid expected certificate digest"; exit 1; }
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/banagar-voice-release.jks"
+          chmod 600 "$RUNNER_TEMP/banagar-voice-release.jks"
+          actual=$(keytool -exportcert -keystore "$RUNNER_TEMP/banagar-voice-release.jks" -alias "$KEY_ALIAS" -storepass:env STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          [[ "$actual" == "$expected" ]] || { echo "::error::Signing key does not match pinned automation certificate. No stable APK."; exit 1; }
+          echo "BANAGAR_KEYSTORE_PATH=$RUNNER_TEMP/banagar-voice-release.jks" >> "$GITHUB_ENV"
+          echo "BANAGAR_EXPECTED_CERT=$expected" >> "$GITHUB_ENV"
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+      - name: Build stable signed APK candidate only with matching permanent automation key
         if: steps.signing.outputs.enabled == 'true'
-        run: gradle -p android-voice :app:assembleRelease
-      - name: Verify APK identity and package metadata
+        env:
+          BANAGAR_KEYSTORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}
+          BANAGAR_KEY_ALIAS: ${{ secrets.BANAGAR_APP_KEY_ALIAS }}
+          BANAGAR_KEY_PASSWORD: ${{ secrets.BANAGAR_APP_KEY_PASSWORD }}
+        run: |
+          gradle --stop
+          gradle -p android-voice -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" --max-workers=2 :app:assembleRelease --no-build-cache --stacktrace
+      - name: Validate APK package, version, certificate and manifest
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dist/voice/debug dist/voice/release dist/voice/metadata
-          cp android-voice/app/build/outputs/apk/debug/app-debug.apk dist/voice/debug/
+          mkdir -p dist/voice/qa dist/voice/stable dist/voice/metadata
+          cp android-voice/app/build/outputs/apk/debug/app-debug.apk dist/voice/qa/Banagar-Automation-QA-NOT-AN-UPDATE.apk
           if [[ -f android-voice/app/build/outputs/apk/release/app-release.apk ]]; then
-            cp android-voice/app/build/outputs/apk/release/app-release.apk dist/voice/release/
+            cp android-voice/app/build/outputs/apk/release/app-release.apk dist/voice/stable/Banagar-Automation-Signed-Candidate.apk
           fi
           python3 - <<'PY'
-          import hashlib,json,os,subprocess,pathlib
+          import hashlib,json,os,subprocess,pathlib,re
           root=pathlib.Path("dist/voice")
+          tools=pathlib.Path(os.environ["ANDROID_HOME"])/"build-tools/35.0.0"
+          version=json.loads(pathlib.Path("version.json").read_text())["version"]
           records=[]
           for path in sorted(root.glob("*/*.apk")):
-              out=subprocess.check_output([os.path.join(os.environ["ANDROID_HOME"],"build-tools/35.0.0/aapt"),"dump","badging",str(path)],text=True)
-              package_line=next(x for x in out.splitlines() if x.startswith("package:"))
-              if "name='ir.banagar.voice'" not in package_line:
-                  raise SystemExit("Unexpected Android package: "+package_line)
-              data=path.read_bytes()
-              records.append({"path":str(path),"sha256":hashlib.sha256(data).hexdigest(),"size":len(data),"package":"ir.banagar.voice","package_metadata":package_line,"channel":"stable" if "release" in path.parts else "debug"})
-          if not records: raise SystemExit("No APK produced")
-          (root/"metadata"/"build-manifest.json").write_text(json.dumps({"schema":1,"repository":"spbconex-sketch/banagar_app3","commit":os.getenv("GITHUB_SHA"),"run_id":os.getenv("GITHUB_RUN_ID"),"release_signing_configured":os.getenv("BANAGAR_KEYSTORE_PATH") is not None,"artifacts":records},ensure_ascii=False,indent=2)+"\n")
+              stable=path.parent.name=="stable"
+              package="ir.banagar.automation" if stable else "ir.banagar.automation.qa"
+              line=next(x for x in subprocess.check_output([str(tools/"aapt"),"dump","badging",str(path)],text=True).splitlines() if x.startswith("package:"))
+              if "name='"+package+"'" not in line or "versionName='"+version+"'" not in line:
+                  raise SystemExit("Package/version mismatch: "+line)
+              certs=subprocess.check_output([str(tools/"apksigner"),"verify","--print-certs",str(path)],text=True)
+              digests=re.findall(r"certificate SHA-256 digest: ([0-9a-fA-F]{64})",certs)
+              if len(digests)!=1: raise SystemExit("Expected one signer")
+              cert=digests[0].lower()
+              if stable and cert!=os.environ.get("BANAGAR_EXPECTED_CERT"):
+                  raise SystemExit("Stable certificate does not match pinned automation certificate")
+              with path.open("rb") as f: digest=hashlib.file_digest(f,"sha256").hexdigest()
+              records.append({"path":str(path),"sha256":digest,"size":path.stat().st_size,"package":package,"package_metadata":line,"certificate_sha256":cert,"channel":"migration-candidate" if stable else "qa-not-an-update","device_tested":False})
+          (root/"metadata"/"build-manifest.json").write_text(json.dumps({"schema":2,"version":version,"repository":"spbconex-sketch/banagar_app3","commit":os.getenv("GITHUB_SHA"),"run_id":os.getenv("GITHUB_RUN_ID"),"release_signing_configured":any(x["channel"]=="migration-candidate" for x in records),"release_approved":False,"artifacts":records},ensure_ascii=False,indent=2)+"\n")
           PY
-          if [[ -f dist/voice/release/app-release.apk ]]; then
-            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/voice/release/app-release.apk > dist/voice/metadata/release-signature.txt
-          fi
-      - name: Upload versioned test APK and build manifest
+      - name: Upload QA only (separate package, never install as update)
         uses: actions/upload-artifact@v4
         with:
-          name: Banagar-Voice-${{ github.run_number }}-Debug-TEST
+          name: Banagar-Automation-QA-${{ github.run_number }}-NOT-AN-UPDATE
           path: |
-            dist/voice/debug/
+            dist/voice/qa/
             dist/voice/metadata/build-manifest.json
           if-no-files-found: error
-      - name: Upload stable signed release if configured
+      - name: Upload signed candidate (device verification required)
         if: steps.signing.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: Banagar-Voice-${{ github.run_number }}-Stable-Signed
+          name: Banagar-Automation-Signed-Candidate-${{ github.run_number }}
           path: |
-            dist/voice/release/
+            dist/voice/stable/
             dist/voice/metadata/
           if-no-files-found: error
       - name: Remove temporary keystore
         if: always()
         shell: bash
-        run: |
-          if [[ -n "${BANAGAR_KEYSTORE_PATH:-}" ]]; then rm -f "$BANAGAR_KEYSTORE_PATH"; fi
+        run: rm -f "$RUNNER_TEMP/banagar-voice-release.jks"

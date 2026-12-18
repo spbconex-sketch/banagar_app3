@@ -25,10 +25,14 @@ import android.provider.OpenableColumns;
 
 public class MainActivity extends Activity {
     private static final String ORIGIN = "https://spbconex-sketch.github.io";
-    private static final String PAGE = ORIGIN + "/banagar_app3/amir-bridge.html";
+    private static final String PAGE = ORIGIN + "/banagar_app3/index.html";
     private WebView web;
-    private TextToSpeech tts;
-    private boolean ready, closed;
+    private boolean closed;
+    private final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private android.media.MediaPlayer player;
+    private File playingFile;
+    private volatile long speechGeneration;
+    private long listenGeneration;
     private String current;
     private JavaScriptReplyProxy reply;
     private JavaScriptReplyProxy importReply;
@@ -38,14 +42,84 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileChooserCallback;
     private static final int PICK_WEB_FILE = 7812;
     private static final int PICK_MODEL = 7811;
+    private static final int PICK_MIGRATION = 7814;
+    private static final long MAX_BACKUP_BYTES = 128L * 1024 * 1024;
+    private static final String MIGRATION_PATH = "/banagar_app3/_local_migration/";
+    private JavaScriptReplyProxy migrationReply;
+    private volatile File migrationFile;
+    private volatile String migrationToken;
+    private WebViewAssetLoader shellLoader;
+    private boolean qaBuild;
+    private BanagarUpdater updater;
+    private BanagarDocumentShare documentShare;
+    private BanagarBiometric biometric;
+    private BanagarPublicSite publicSite;
+    private BanagarNotifications notifications;
+    private final Object migrationLock = new Object();
     private static final long MAX_MODEL_BYTES = 250L * 1024 * 1024;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        File[] oldMigration=getCacheDir().listFiles((dir,name)->name.startsWith("banagar-backup-")&&name.endsWith(".tmp"));
+        if(oldMigration!=null)for(File f:oldMigration)f.delete();
         web = new WebView(this);
-        setContentView(web);
+        // Insets handled by platform APIs: avoid requiring a newer AndroidX Core.
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(
+                android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+                android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+                android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        }
+        getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        android.widget.FrameLayout surface=new android.widget.FrameLayout(this);
+        surface.setBackgroundColor(android.graphics.Color.rgb(13,21,28));
+        surface.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        setContentView(surface);
+        surface.setOnApplyWindowInsetsListener((view,insets)->{
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime=insets.getInsets(android.view.WindowInsets.Type.ime());
+                view.setPadding(bars.left,bars.top,bars.right,Math.max(bars.bottom,ime.bottom));
+                return android.view.WindowInsets.CONSUMED;
+            }
+            int left=insets.getSystemWindowInsetLeft(),top=insets.getSystemWindowInsetTop();
+            int right=insets.getSystemWindowInsetRight(),bottom=insets.getSystemWindowInsetBottom();
+            if (Build.VERSION.SDK_INT >= 28 && insets.getDisplayCutout()!=null) {
+                android.view.DisplayCutout c=insets.getDisplayCutout();
+                left=Math.max(left,c.getSafeInsetLeft());top=Math.max(top,c.getSafeInsetTop());
+                right=Math.max(right,c.getSafeInsetRight());bottom=Math.max(bottom,c.getSafeInsetBottom());
+            }
+            view.setPadding(left,top,right,bottom);
+            return insets.consumeSystemWindowInsets();
+        });
+        surface.requestApplyInsets();
+        if (Build.VERSION.SDK_INT >= 30 && getWindow().getInsetsController()!=null) {
+            getWindow().getInsetsController().setSystemBarsAppearance(0,
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS |
+                android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        }
+        qaBuild = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        updater=new BanagarUpdater(this,qaBuild);
+        documentShare=new BanagarDocumentShare(this);
+        biometric=new BanagarBiometric(this);
+        publicSite=new BanagarPublicSite(this);
+        notifications=new BanagarNotifications(this);
+        // The WebView runs the exact bundled shell, not a different main-branch web release.
+        final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
+        shellLoader = new WebViewAssetLoader.Builder().setDomain("spbconex-sketch.github.io")
+            .addPathHandler("/banagar_app3/", path -> {
+                if (path == null || path.isEmpty()) path = "index.html";
+                if (!path.matches("[A-Za-z0-9._-]+") || path.contains("..")) return denied();
+                WebResourceResponse r = assets.handle("web/" + path);
+                return r == null ? denied() : r;
+            }).build();
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.setWebChromeClient(new WebChromeClient() {
@@ -65,9 +139,22 @@ public class MainActivity extends Activity {
             }
         });
         web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
+                Uri uri=req.getUrl();
+                if (!"https".equals(uri.getScheme()) || !"spbconex-sketch.github.io".equals(uri.getHost())) return qaBuild ? denied() : null;
+                if (!"GET".equals(req.getMethod())) return denied();
+                String path=uri.getPath();
+                if (path!=null && path.startsWith(MIGRATION_PATH))
+                    return serveMigration(path.substring(MIGRATION_PATH.length()));
+                WebResourceResponse local=shellLoader.shouldInterceptRequest(uri);
+                return local != null ? local : denied();
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest request) {
+                return shouldOverrideUrlLoading(w, request.getUrl().toString());
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView w, String url) {
                 if (url != null && url.startsWith(ORIGIN + "/banagar_app3/")) return false;
-                if ((ORIGIN + "/banagar_app3/").equals(url)) {
+                if (url != null && (url.startsWith("https://") || url.startsWith("http://"))) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
                     catch (android.content.ActivityNotFoundException ignored) {}
                 }
@@ -82,39 +169,87 @@ public class MainActivity extends Activity {
                     handle(message.getData(), proxy);
                 });
         } else Toast.makeText(this, "Android System WebView را به‌روز کنید", Toast.LENGTH_LONG).show();
-        tts = new TextToSpeech(this, result -> web.post(() -> {
-            if (closed || result != TextToSpeech.SUCCESS) return;
-            ready = true;
-            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                public void onStart(String id) {}
-                public void onDone(String id) { web.post(() -> finishSpeech(id, "")); }
-                public void onError(String id) { web.post(() -> finishSpeech(id, "خطای پخش صدا")); }
-            });
-        }));
         web.loadUrl(PAGE);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::appBack);
+        }
+    }
+
+    private boolean backPending;
+    private void appBack() {
+        if (closed || backPending || web == null) return;
+        backPending = true;
+        web.evaluateJavascript("(function(){try{return !!(window.bnNativeBack17418 && window.bnNativeBack17418())}catch(e){return false}})()", result -> {
+            backPending = false;
+            if (!closed && !"true".equals(result)) moveTaskToBack(true);
+        });
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override public void onBackPressed() {
+        appBack();
     }
 
     private void handle(String data, JavaScriptReplyProxy proxy) {
-        if (data == null || data.length() > 16000) return;
+        if (data == null || data.length() > 185000) return;
         try {
             JSONObject request = new JSONObject(data);
             String action = request.getString("action");
+            if(data.length()>16000 && !"docShareChunk".equals(action))return;
+            if(notifications.handle(action,request,proxy)||documentShare.handle(action,request,proxy)||biometric.handle(action,request,proxy)||publicSite.handle(action,request,proxy))return;
             if ("capabilities".equals(action)) {
                 JSONObject out = new JSONObject();
                 out.put("type","amirCapabilities");
                 out.put("apiVersion",1);
                 out.put("nativeBridge",true);
-                out.put("persianTts",ready);
+                out.put("documentShare",true);
+                out.put("rawFileShare",true);
+                out.put("nativeNotifications",true);
+                out.put("notificationGranted",BanagarNotifications.permitted(this));
+                out.put("publicSiteRead",true);
+                out.put("persianTts",AmirEngine.isVerified());
+                out.put("ttsBundled",true);
+                out.put("ttsSynthesisSucceeded",AmirEngine.isVerified());
+                out.put("ttsDeviceTested",false);
                 out.put("persianStt",SpeechRecognizer.isRecognitionAvailable(this));
-                out.put("offlineAmirInference",false);
-                out.put("systemTtsService",false);
+                out.put("offlineAmirInference",AmirEngine.isVerified());
+                out.put("offlineSttVerified",false);
+                out.put("offlineLanguageModel",false);
+                out.put("systemTtsService",true);
+                out.put("systemTtsDeviceTested",false);
                 out.put("modelImport",true);
+                out.put("migrationBackup",true);
+                out.put("bundledShell",true);
+                out.put("nativeUpdater",!qaBuild);
+                out.put("qaBuild",qaBuild);
                 proxy.postMessage(out.toString());
                 return;
             }
-            if ("stop".equals(action)) { stopSpeech(); if(speechRecognizer != null) speechRecognizer.cancel(); return; }
-            if ("listen".equals(action)) { listenReply = proxy; startListening(); return; }
+            if ("updateStatus".equals(action)) { proxy.postMessage(updater.status().toString()); return; }
+            if ("updateCheck".equals(action)) { updater.check(request.optBoolean("manual",false),o->proxy.postMessage(o.toString())); return; }
+            if ("updateDownload".equals(action)) { updater.download(o->proxy.postMessage(o.toString())); return; }
+            if ("updateInstall".equals(action)) { updater.install(o->proxy.postMessage(o.toString())); return; }
+            if ("updateCancel".equals(action)) { updater.cancel(); return; }
+            if ("stop".equals(action)) { stopSpeech(); cancelListening(); return; }
+            if ("migrationBackup".equals(action)) {
+                if (qaBuild) { migrationResult(proxy,false,null,"نسخه QA فقط برای داده نمونه است؛ فایل واقعی را وارد نکنید"); return; }
+                if (migrationReply!=null) { migrationResult(proxy,false,null,"درخواست انتخاب فایل هنوز باز است"); return; }
+                migrationReply=proxy;
+                try {
+                    Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    pick.addCategory(Intent.CATEGORY_OPENABLE);
+                    pick.setType("*/*");
+                    startActivityForResult(pick,PICK_MIGRATION);
+                } catch (Exception e) {
+                    migrationReply=null;
+                    migrationResult(proxy,false,null,"انتخاب فایل پشتیبان در دسترس نیست");
+                }
+                return;
+            }
+            if ("listen".equals(action)) { cancelListening(); listenReply = proxy; startListening(); return; }
             if ("importAmirModel".equals(action)) {
+                if (importReply != null) { modelReply(proxy,"busy","انتخاب مدل قبلی هنوز پایان نیافته است"); return; }
                 importReply = proxy;
                 Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 pick.addCategory(Intent.CATEGORY_OPENABLE);
@@ -123,7 +258,7 @@ public class MainActivity extends Activity {
                 return;
             }
             if ("amirModelStatus".equals(action)) {
-                modelReply(proxy, "status", getPreferences(MODE_PRIVATE).getString("amir_model_info", "هیچ مدل بومی تأییدشده‌ای نصب نیست"));
+                modelReply(proxy, AmirEngine.isVerified() ? "ready" : "status", "مدل گفتار امیر همراه APK است؛ " + (AmirEngine.isVerified() ? "تولید صوت انجام شده است." : "برای اعتبارسنجی، صدا را آزمایش کنید.") + "\n" + getPreferences(MODE_PRIVATE).getString("amir_model_info", "هیچ فایل واردشده‌ای ثبت نشده است"));
                 return;
             }
             if ("approveAmirModel".equals(action)) {
@@ -144,31 +279,52 @@ public class MainActivity extends Activity {
             stopSpeech();
             current = id;
             reply = proxy;
-            if (!ready) { finishSpeech(id, "موتور گفتار آماده نیست"); return; }
-            if (text.trim().isEmpty() || text.length() > TextToSpeech.getMaxSpeechInputLength()) {
+            if (text.trim().isEmpty() || text.length() > 3500) {
                 finishSpeech(id, "طول متن برای پخش مناسب نیست"); return;
             }
-            if (tts.setLanguage(new Locale("fa", "IR")) < 0) {
-                finishSpeech(id, "صدای فارسی را در تنظیمات گفتار اندروید نصب کنید"); return;
-            }
-            if (!request.optBoolean("online")) {
-                Voice voice = tts.getVoice();
-                if (voice == null || voice.isNetworkConnectionRequired()) {
-                    boolean found = false;
-                    Set<Voice> voices = tts.getVoices();
-                    if (voices != null) for (Voice v : voices) {
-                        if ("fa".equals(v.getLocale().getLanguage()) && !v.isNetworkConnectionRequired()
-                                && tts.setVoice(v) == TextToSpeech.SUCCESS) { found = true; break; }
-                    }
-                    if (!found) { finishSpeech(id, "صدای آفلاین فارسی در دسترس نیست"); return; }
-                }
-            }
-            if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR)
-                finishSpeech(id, "درخواست پخش پذیرفته نشد");
+            speakAmir(text,id,(float)Math.max(0.85,Math.min(1.15,request.optDouble("rate",1.0))));
         } catch (org.json.JSONException ignored) {}
     }
 
 
+    private void speakAmir(String text,String id,float rate) {
+        final long token = speechGeneration;
+        worker.execute(() -> {
+            if (token != speechGeneration) return;
+            File wav = null;
+            try {
+                com.k2fsa.sherpa.onnx.GeneratedAudio audio = AmirEngine.generate(this,text,rate);
+                if (token != speechGeneration) return;
+                wav = File.createTempFile("amir-",".wav",getCacheDir());
+                if (!audio.save(wav.getPath())) throw new IOException("Cannot save audio");
+                final File result = wav;
+                runOnUiThread(() -> {
+                    if (closed || token != speechGeneration || !id.equals(current)) { result.delete(); return; }
+                    try {
+                        playingFile = result;
+                        player = new android.media.MediaPlayer();
+                        player.setDataSource(result.getAbsolutePath());
+                        player.setOnPreparedListener(mp -> { if (player == mp && token == speechGeneration) mp.start(); });
+                        player.setOnCompletionListener(mp -> { if (player == mp) { releasePlayer(); finishSpeech(id,""); } });
+                        player.setOnErrorListener((mp,what,extra) -> { if (player == mp) { releasePlayer(); finishSpeech(id,"خطای پخش صدای امیر"); } return true; });
+                        player.prepareAsync();
+                    } catch (Exception e) { releasePlayer(); finishSpeech(id,"پخش صدای امیر ممکن نشد"); }
+                });
+            } catch (Exception | LinkageError e) {
+                if (wav != null) wav.delete();
+                runOnUiThread(() -> { if (token == speechGeneration) finishSpeech(id,"آماده‌سازی موتور آفلاین امیر ناموفق بود"); });
+            }
+        });
+    }
+    private void releasePlayer() {
+        if (player != null) { player.release(); player = null; }
+        if (playingFile != null) { playingFile.delete(); playingFile = null; }
+    }
+    private void cancelListening() {
+        listenGeneration++;
+        listenReply = null;
+        if (speechRecognizer != null) { speechRecognizer.destroy(); speechRecognizer = null; }
+    }
     private void sendTranscript(String transcript, String error) {
         if (closed || listenReply == null) return;
         try {
@@ -176,7 +332,9 @@ public class MainActivity extends Activity {
             msg.put("type", "speechResult");
             msg.put("transcript", transcript);
             msg.put("error", error);
-            listenReply.postMessage(msg.toString());
+            JavaScriptReplyProxy target = listenReply;
+            listenReply = null;
+            target.postMessage(msg.toString());
         } catch (Exception ignored) {}
     }
     private void startListening() {
@@ -191,6 +349,7 @@ public class MainActivity extends Activity {
         try {
             if (speechRecognizer != null) { speechRecognizer.destroy(); speechRecognizer = null; }
             speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            final long token = ++listenGeneration;
             speechRecognizer.setRecognitionListener(new RecognitionListener() {
                 @Override public void onReadyForSpeech(Bundle params) {}
                 @Override public void onBeginningOfSpeech() {}
@@ -198,9 +357,20 @@ public class MainActivity extends Activity {
                 @Override public void onBufferReceived(byte[] buffer) {}
                 @Override public void onEndOfSpeech() {}
                 @Override public void onError(int error) {
-                    sendTranscript("", "خطای تشخیص گفتار اندروید (" + error + ")؛ مجوز و سرویس گفتار را بررسی کنید");
+                    if (token != listenGeneration) return;
+                    String explanation;
+                    switch(error){
+                        case SpeechRecognizer.ERROR_NO_MATCH: explanation="گفتار تشخیص داده نشد (۷). پس از شنیدن علامت شروع، واضح و نزدیک میکروفون فارسی صحبت کنید؛ می‌توانید پرسش را تایپ کنید.";break;
+                        case SpeechRecognizer.ERROR_SPEECH_TIMEOUT: explanation="صدایی دریافت نشد؛ دوباره پرسش صوتی را بزنید.";break;
+                        case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS: explanation="مجوز میکروفون را در تنظیمات برنامه فعال کنید.";break;
+                        case SpeechRecognizer.ERROR_NETWORK:case SpeechRecognizer.ERROR_NETWORK_TIMEOUT: explanation="سرویس تشخیص گفتار به شبکه دسترسی ندارد؛ اتصال را بررسی کنید یا تایپ کنید.";break;
+                        case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: explanation="سرویس گفتار مشغول است؛ چند لحظه بعد دوباره امتحان کنید.";break;
+                        default: explanation="تشخیص گفتار در دسترس نیست ("+error+")؛ پرسش را تایپ کنید یا سرویس گفتار فارسی گوشی را بررسی کنید.";
+                    }
+                    sendTranscript("",explanation);
                 }
                 @Override public void onResults(Bundle results) {
+                    if (token != listenGeneration) return;
                     ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                     sendTranscript(matches != null && !matches.isEmpty() ? matches.get(0) : "", "");
                 }
@@ -217,7 +387,8 @@ public class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
-        if (requestCode == REQUEST_MIC) {
+        if (requestCode == BanagarNotifications.REQUEST_NOTIFICATION) { notifications.permissionResult(); return; }
+        if (requestCode == REQUEST_MIC && listenReply != null) {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startListening();
             else sendTranscript("", "مجوز میکروفن داده نشد؛ از تنظیمات برنامه آن را فعال کنید");
         }
@@ -228,8 +399,82 @@ public class MainActivity extends Activity {
         try { JSONObject o = new JSONObject(); o.put("type","amirModel"); o.put("status",status); o.put("message",message); proxy.postMessage(o.toString()); }
         catch (Exception ignored) {}
     }
+    private static WebResourceResponse denied() {
+        return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",
+            Collections.singletonMap("Cache-Control","no-store"),new ByteArrayInputStream(new byte[0]));
+    }
+    private void clearMigration() {
+        synchronized(migrationLock) {
+            migrationToken=null;
+            if(migrationFile!=null){migrationFile.delete();migrationFile=null;}
+        }
+    }
+    private WebResourceResponse serveMigration(String token) {
+        synchronized(migrationLock) {
+            if(migrationFile==null || migrationToken==null || !migrationToken.equals(token))return denied();
+            final File selected=migrationFile;
+            migrationFile=null;migrationToken=null;
+            try {
+                InputStream stream=new FilterInputStream(new FileInputStream(selected)){
+                    @Override public void close() throws IOException {try{super.close();}finally{selected.delete();}}
+                };
+                Map<String,String> headers=new HashMap<>();
+                headers.put("Cache-Control","no-store");headers.put("X-Content-Type-Options","nosniff");
+                return new WebResourceResponse("application/json","UTF-8",200,"OK",headers,stream);
+            } catch(IOException e){selected.delete();return denied();}
+        }
+    }
+    private void migrationResult(JavaScriptReplyProxy proxy, boolean ok, String url, String error) {
+        if(proxy==null||closed)return;
+        try{
+            JSONObject response=new JSONObject();
+            response.put("type","migrationBackup");response.put("ok",ok);
+            if(url!=null)response.put("url",url);else response.put("error",error);
+            proxy.postMessage(response.toString());
+        }catch(Exception ignored){}
+    }
+    private void stageBackup(Uri uri,JavaScriptReplyProxy proxy) {
+        new Thread(()->{
+            File staged=null;
+            try{
+                String name=null;
+                try(Cursor c=getContentResolver().query(uri,null,null,null,null)){
+                    if(c!=null&&c.moveToFirst()){int i=c.getColumnIndex(OpenableColumns.DISPLAY_NAME);if(i>=0)name=c.getString(i);}
+                }
+                if(name==null||!name.toLowerCase(Locale.ROOT).matches(".*\\.(banagar|json)"))throw new IOException("فقط فایل پشتیبان بناگر یا JSON انتخاب شود");
+                staged=File.createTempFile("banagar-backup-",".tmp",getCacheDir());
+                long total=0;
+                try(InputStream in=getContentResolver().openInputStream(uri);OutputStream out=new FileOutputStream(staged)){
+                    if(in==null)throw new IOException("خواندن فایل ممکن نیست");
+                    byte[] b=new byte[65536];int n;
+                    while((n=in.read(b))!=-1){total+=n;if(total>MAX_BACKUP_BYTES)throw new IOException("بکاپ بزرگ‌تر از ۱۲۸ مگابایت است");out.write(b,0,n);}
+                }
+                if(total==0)throw new IOException("فایل خالی است");
+                final File f=staged;final String token=UUID.randomUUID().toString();
+                runOnUiThread(()->{
+                    migrationReply=null;
+                    if(closed){f.delete();return;}
+                    clearMigration();
+                    synchronized(migrationLock){migrationFile=f;migrationToken=token;}
+                    migrationResult(proxy,true,ORIGIN+MIGRATION_PATH+token,null);
+                    web.postDelayed(()->{synchronized(migrationLock){if(token.equals(migrationToken))clearMigration();}},180000);
+                });
+            }catch(Exception e){
+                if(staged!=null)staged.delete();
+                final String message=e.getMessage();
+                runOnUiThread(()->{migrationReply=null;migrationResult(proxy,false,null,message==null?"خواندن پشتیبان ناموفق بود":message);});
+            }
+        },"BanagarBackupReader").start();
+    }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
+        if(documentShare!=null&&documentShare.saveResult(requestCode,resultCode,data))return;
+        if(requestCode==PICK_MIGRATION){
+            JavaScriptReplyProxy proxy=migrationReply;
+            if(resultCode!=RESULT_OK||data==null||data.getData()==null){migrationReply=null;migrationResult(proxy,false,null,"انتخاب فایل لغو شد");}
+            else stageBackup(data.getData(),proxy);
+            return;
+        }
         if (requestCode == PICK_WEB_FILE) {
             if (fileChooserCallback != null) {
                 fileChooserCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
@@ -246,7 +491,7 @@ public class MainActivity extends Activity {
         Uri uri = data.getData();
         new Thread(() -> {
             String result, status;
-            File staged = new File(getFilesDir(),"amir-model-pending.tmp");
+            File staged = new File(getFilesDir(),"amir-model-pending-"+UUID.randomUUID()+".tmp");
             try {
                 String name = "model";
                 try (Cursor c = getContentResolver().query(uri,null,null,null,null)) {
@@ -274,8 +519,7 @@ public class MainActivity extends Activity {
                 if(size==0) throw new IOException("فایل خالی است");
                 StringBuilder hash=new StringBuilder();
                 for(byte b:digest.digest()) hash.append(String.format(Locale.ROOT,"%02x",b & 255));
-                File dest=new File(getFilesDir(),"amir-model-pending.data");
-                if(dest.exists() && !dest.delete()) throw new IOException("حذف فایل موقت قبلی ممکن نیست");
+                File dest=new File(getFilesDir(),"amir-model-pending-"+UUID.randomUUID()+".data");
                 if(!staged.renameTo(dest)) throw new IOException("انتقال فایل به حافظه خصوصی ممکن نیست");
                 result="فایل در حافظه خصوصی اندروید ذخیره شد؛ "+name+" | "+size+" بایت | SHA-256: "+hash+" | وضعیت: در انتظار اعتبارسنجی موتور";
                 getPreferences(MODE_PRIVATE).edit().putString("amir_model_info",result).apply();
@@ -294,15 +538,23 @@ public class MainActivity extends Activity {
         reply = null;
     }
     private void stopSpeech() {
-        if (current != null) { tts.stop(); finishSpeech(current, "متوقف شد"); }
+        speechGeneration++;
+        releasePlayer();
+        if (current != null) { finishSpeech(current, "متوقف شد"); }
     }
-    @Override protected void onStop() { stopSpeech(); super.onStop(); }
+    @Override protected void onStop() { stopSpeech(); cancelListening(); super.onStop(); }
     @Override protected void onDestroy() {
         closed = true;
         if (speechRecognizer != null) { speechRecognizer.destroy(); speechRecognizer = null; }
         if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); fileChooserCallback = null; }
         stopSpeech();
-        tts.shutdown();
+        clearMigration();
+        worker.shutdownNow();
+        if(updater!=null)updater.close();
+        if(documentShare!=null)documentShare.close();
+        if(biometric!=null)biometric.close();
+        if(publicSite!=null)publicSite.close();
+        if(notifications!=null)notifications.close();
         web.destroy();
         super.onDestroy();
     }

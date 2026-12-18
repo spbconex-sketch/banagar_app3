@@ -3,11 +3,12 @@ android {
     namespace 'ir.banagar.voice'
     compileSdk 35
     defaultConfig {
-        applicationId 'ir.banagar.voice'
+        applicationId 'ir.banagar.automation'
         minSdk 23
         targetSdk 35
-        versionCode 16215
-        versionName '16.2.15'
+        versionCode 17059
+        versionName '17.4.19'
+        manifestPlaceholders = [appLabel: 'بناگر', ttsLabel: 'امیر — صدای فارسی بناگر']
     }
     signingConfigs {
         stableRelease {
@@ -19,6 +20,10 @@ android {
         }
     }
     buildTypes {
+        debug {
+            applicationIdSuffix ".qa"
+            manifestPlaceholders = [appLabel: "بناگر — آزمایش یکپارچه (QA)", ttsLabel: "امیر — فقط QA"]
+        }
         release {
             minifyEnabled false
             if (System.getenv('BANAGAR_KEYSTORE_PATH') &&
@@ -30,4 +35,8 @@ android {
         }
     }
 }
-dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation files('libs/sherpa.aar')
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.24'
+}
