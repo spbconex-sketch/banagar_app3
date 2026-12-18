@@ -51,7 +51,7 @@ jobs:
           path: ui-test-output/
           if-no-files-found: warn
       - name: Build isolated CI APK (not a customer update)
-        run: gradle -p android-voice :app:testDebugUnitTest :app:assembleDebug
+        run: gradle -p android-voice -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" --max-workers=2 :app:testDebugUnitTest :app:assembleDebug
       - name: Validate stable release signing configuration
         id: signing
         # Production main stays manual-only. This exact owner-authorized push builds
@@ -99,7 +99,9 @@ jobs:
           BANAGAR_KEYSTORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}
           BANAGAR_KEY_ALIAS: ${{ secrets.BANAGAR_APP_KEY_ALIAS }}
           BANAGAR_KEY_PASSWORD: ${{ secrets.BANAGAR_APP_KEY_PASSWORD }}
-        run: gradle -p android-voice :app:assembleRelease --no-build-cache --rerun-tasks --stacktrace
+        run: |
+          gradle --stop
+          gradle -p android-voice -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" --max-workers=2 :app:assembleRelease --no-build-cache --stacktrace
       - name: Validate APK package, version, certificate and manifest
         shell: bash
         run: |
