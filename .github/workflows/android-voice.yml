@@ -38,7 +38,14 @@ jobs:
         run: gradle -p android-voice :app:testDebugUnitTest :app:assembleDebug
       - name: Validate stable release signing configuration
         id: signing
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        # Production main stays manual-only. This exact owner-authorized push builds
+        # an Actions-only migration candidate for physical-phone verification,
+        # never a GitHub Release or automatic updater publication.
+        if: >-
+          (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
+          (github.ref == 'refs/heads/fix/amir-integrated-17.4.7-signing' &&
+          github.event_name == 'push' &&
+          github.event.head_commit.message == 'Test permanent Banagar signing for owner phone [signed-candidate-test]')
         env:
           KEYSTORE_B64: ${{ secrets.BANAGAR_APP_KEYSTORE_B64 }}
           STORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}
@@ -54,6 +61,10 @@ jobs:
           done
           if [[ "$count" -ne 5 ]]; then
             echo "enabled=false" >> "$GITHUB_OUTPUT"
+            if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+              echo "::error::Signed phone candidate blocked: the four permanent signing secrets and certificate pin must all be configured."
+              exit 1
+            fi
             echo "::warning::Stable release blocked: permanent automation app key and pinned certificate fingerprint required. QA is not an update."
             exit 0
           fi
