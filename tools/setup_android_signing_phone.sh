@@ -47,16 +47,28 @@ printf '\nBANAGAR permanent Android signing key (new integrated app only)\n'
 printf 'The existing black BANAGAR app and its backup are NOT changed.\n'
 printf 'Keep a password from your password manager, at least 20 ASCII letters/digits or ._~- .\n'
 printf 'Keep the encrypted key backup and the password separately. Never send either in chat.\n'
-if [[ -f "$key" ]]; then
-  printf 'Existing local key found; enter its original password.\n'
+if [[ "${1:-}" == "--generate" && ! -f "$key" && -z "$pin" && $existing -eq 0 ]]; then
+  command -v od >/dev/null || fail "Random generator unavailable."
+  BANAGAR_SETUP_PASSWORD="$(od -An -v -N24 -tx1 /dev/urandom | tr -d ' \n')"
+  [[ "$BANAGAR_SETUP_PASSWORD" =~ ^[0-9a-f]{48}$ ]] || fail "Random password generation failed."
+  printf '\nNEW PRIVATE PASSWORD (save in your password manager, DO NOT photograph or share):\n%s\n' "$BANAGAR_SETUP_PASSWORD"
+  printf 'Long-press and copy the password. Save it privately BEFORE continuing.\n'
+  read -r -p 'After saving, press Enter to continue automatically (Ctrl+C cancels). ' _
+  # Clear visible output and scrollback where supported; never claim secure erasure.
+  printf '\033[2J\033[H\033[3J'
+  printf 'Password saved? Continuing with the generated password.\n'
+else
+  if [[ -f "$key" ]]; then
+    printf 'Existing local key found; enter its original password.\n'
+  fi
+  read -r -s -p 'Keystore password (typing is hidden): ' BANAGAR_SETUP_PASSWORD
+  printf '\n'
+  [[ "$BANAGAR_SETUP_PASSWORD" =~ ^[A-Za-z0-9._~-]{20,}$ ]] || fail "Use a strong password at least 20 characters, letters/digits or ._~-."
+  read -r -s -p 'Confirm same password: ' confirmation
+  printf '\n'
+  [[ "$confirmation" == "$BANAGAR_SETUP_PASSWORD" ]] || fail "Passwords did not match. Nothing uploaded."
+  unset confirmation
 fi
-read -r -s -p 'Keystore password (typing is hidden): ' BANAGAR_SETUP_PASSWORD
-printf '\n'
-[[ "$BANAGAR_SETUP_PASSWORD" =~ ^[A-Za-z0-9._~-]{20,}$ ]] || fail "Use a strong password at least 20 characters, letters/digits or ._~-."
-read -r -s -p 'Confirm same password: ' confirmation
-printf '\n'
-[[ "$confirmation" == "$BANAGAR_SETUP_PASSWORD" ]] || fail "Passwords did not match. Nothing uploaded."
-unset confirmation
 export BANAGAR_SETUP_PASSWORD
 trap 'unset BANAGAR_SETUP_PASSWORD' EXIT
 if [[ ! -f "$key" ]]; then
