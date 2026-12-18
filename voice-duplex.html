@@ -41,7 +41,7 @@ if (window.BanagarTTS && typeof window.BanagarTTS.postMessage === 'function') {
   if(amirNative){const note=document.createElement('p');note.textContent='موتور امیر ۱۷.۲ — آزمایش صدا مستقل از بارگیری مدل زبان است.';note.style.color='#ff9425';document.querySelector('h1').after(note);}
   el('testvoice').disabled = false;
   if(amirNative){el('independent').checked=false;el('independent').disabled=true;el('online').checked=false;el('online').disabled=true;}
-  port.onmessage = ({data}) => { try { const result=JSON.parse(data); if(Array.isArray(result) && result.length>=2) window.banagarNativeVoiceResult(result[0],result[1]); } catch(e) { console.warn('Invalid Android voice response',e); } };
+  port.onmessage = ({data}) => { try { const result=JSON.parse(data); if(Array.isArray(result) && result.length>=2) window.banagarNativeVoiceResult(result[0],result[1]); else if(result && result.type==='speechResult') window.banagarNativeTranscript(String(result.transcript||''),String(result.error||'')); } catch(e) { console.warn('Invalid Android voice response',e); } };
   window.BanagarVoice = {
     speak(text, id) {
       port.postMessage(JSON.stringify({action:'speak', text, id, online:el('online').checked}));
