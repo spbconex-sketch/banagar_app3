@@ -24,6 +24,8 @@ public class MainActivity extends Activity {
     private String current;
     private JavaScriptReplyProxy reply;
     private JavaScriptReplyProxy importReply;
+    private ValueCallback<Uri[]> fileChooserCallback;
+    private static final int PICK_WEB_FILE = 7812;
     private static final int PICK_MODEL = 7811;
     private static final long MAX_MODEL_BYTES = 250L * 1024 * 1024;
 
@@ -35,6 +37,22 @@ public class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true);
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); }
+                fileChooserCallback = callback;
+                try {
+                    Intent intent = params.createIntent();
+                    startActivityForResult(intent, PICK_WEB_FILE);
+                    return true;
+                } catch (Exception e) {
+                    fileChooserCallback = null;
+                    callback.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this, "انتخاب فایل در این گوشی در دسترس نیست", Toast.LENGTH_LONG).show();
+                    return false;
+                }
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, String url) {
                 if (url != null && url.startsWith(ORIGIN + "/banagar_app3/")) return false;
@@ -133,6 +151,13 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
+        if (requestCode == PICK_WEB_FILE) {
+            if (fileChooserCallback != null) {
+                fileChooserCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+                fileChooserCallback = null;
+            }
+            return;
+        }
         if (requestCode != PICK_MODEL) return;
         final JavaScriptReplyProxy p = importReply;
         importReply = null;
@@ -193,6 +218,7 @@ public class MainActivity extends Activity {
     @Override protected void onStop() { stopSpeech(); super.onStop(); }
     @Override protected void onDestroy() {
         closed = true;
+        if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); fileChooserCallback = null; }
         stopSpeech();
         tts.shutdown();
         web.destroy();
