@@ -5,6 +5,14 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.speech.tts.*;
+import android.speech.SpeechRecognizer;
+import android.speech.RecognizerIntent;
+import android.speech.RecognitionListener;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.*;
 import android.widget.Toast;
 import androidx.webkit.*;
@@ -24,6 +32,9 @@ public class MainActivity extends Activity {
     private String current;
     private JavaScriptReplyProxy reply;
     private JavaScriptReplyProxy importReply;
+    private SpeechRecognizer speechRecognizer;
+    private JavaScriptReplyProxy listenReply;
+    private static final int REQUEST_MIC = 7813;
     private ValueCallback<Uri[]> fileChooserCallback;
     private static final int PICK_WEB_FILE = 7812;
     private static final int PICK_MODEL = 7811;
@@ -88,7 +99,8 @@ public class MainActivity extends Activity {
         try {
             JSONObject request = new JSONObject(data);
             String action = request.getString("action");
-            if ("stop".equals(action)) { stopSpeech(); return; }
+            if ("stop".equals(action)) { stopSpeech(); if(speechRecognizer != null) speechRecognizer.cancel(); return; }
+            if ("listen".equals(action)) { listenReply = proxy; startListening(); return; }
             if ("importAmirModel".equals(action)) {
                 importReply = proxy;
                 Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -143,6 +155,60 @@ public class MainActivity extends Activity {
         } catch (org.json.JSONException ignored) {}
     }
 
+
+    private void sendTranscript(String transcript, String error) {
+        if (closed || listenReply == null) return;
+        try {
+            JSONObject msg = new JSONObject();
+            msg.put("type", "speechResult");
+            msg.put("transcript", transcript);
+            msg.put("error", error);
+            listenReply.postMessage(msg.toString());
+        } catch (Exception ignored) {}
+    }
+    private void startListening() {
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_MIC);
+            return;
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            sendTranscript("", "سرویس تشخیص گفتار روی گوشی نصب یا فعال نیست");
+            return;
+        }
+        try {
+            if (speechRecognizer != null) { speechRecognizer.destroy(); speechRecognizer = null; }
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            speechRecognizer.setRecognitionListener(new RecognitionListener() {
+                @Override public void onReadyForSpeech(Bundle params) {}
+                @Override public void onBeginningOfSpeech() {}
+                @Override public void onRmsChanged(float rmsdB) {}
+                @Override public void onBufferReceived(byte[] buffer) {}
+                @Override public void onEndOfSpeech() {}
+                @Override public void onError(int error) {
+                    sendTranscript("", "خطای تشخیص گفتار اندروید (" + error + ")؛ مجوز و سرویس گفتار را بررسی کنید");
+                }
+                @Override public void onResults(Bundle results) {
+                    ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                    sendTranscript(matches != null && !matches.isEmpty() ? matches.get(0) : "", "");
+                }
+                @Override public void onPartialResults(Bundle partialResults) {}
+                @Override public void onEvent(int eventType, Bundle params) {}
+            });
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fa-IR");
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "fa-IR");
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            speechRecognizer.startListening(intent);
+        } catch (Exception e) { sendTranscript("", "شروع میکروفن ناموفق بود: " + e.getMessage()); }
+    }
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQUEST_MIC) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startListening();
+            else sendTranscript("", "مجوز میکروفن داده نشد؛ از تنظیمات برنامه آن را فعال کنید");
+        }
+    }
 
     private void modelReply(JavaScriptReplyProxy proxy, String status, String message) {
         if (proxy == null || closed) return;
@@ -218,6 +284,7 @@ public class MainActivity extends Activity {
     @Override protected void onStop() { stopSpeech(); super.onStop(); }
     @Override protected void onDestroy() {
         closed = true;
+        if (speechRecognizer != null) { speechRecognizer.destroy(); speechRecognizer = null; }
         if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); fileChooserCallback = null; }
         stopSpeech();
         tts.shutdown();
