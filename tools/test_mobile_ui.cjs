@@ -11,7 +11,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  const browser=await chromium.launch(options);
  try{
  for(const [width,height] of sizes){
- const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'});
+ const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'});
  const page=await context.newPage();let errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
  await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,ttsBundled:true,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
@@ -26,6 +26,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  });
  if(!test.compact){assert.equal(test.bad.length,0,JSON.stringify(test));assert.ok(test.offset<2,JSON.stringify(test));}
  assert.ok(test.count>0);
+ assert.ok(await page.locator('#rmi .mi>svg').first().evaluate(e=>e.getBoundingClientRect().width>=22),'radial icon too small');
  console.log('mobile layout',width,height,JSON.stringify(test));
  if(width===393){
  const dir=path.join(root,'ui-test-output');fs.mkdirSync(dir,{recursive:true});
@@ -42,8 +43,11 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  assert.equal(await page.evaluate(()=>testAction.title),'تماس با مشتری نمونه');
  await page.evaluate(()=>{window.testConfirm=confirmVoiceAction1748({type:'finance',kind:'out',amount:123000,desc:'داده ساختگی'},U,bnVoiceEpoch17)});
  await page.locator('#voiceConfirm1748 button.s').click();assert.equal(await page.evaluate(async()=>await testConfirm),false);
- await page.evaluate(()=>{const s=document.getElementById('aic');s.innerHTML=voiceSetup129();document.querySelectorAll('.pgx').forEach(e=>e.classList.toggle('on',e===s));s.hidden=false;});
+ await page.evaluate(()=>{assistant168('mdl')});
  await page.locator('#voiceSetup129').waitFor({state:'visible'});
+ await page.locator('#voiceSetup129').scrollIntoViewIfNeeded();
+ await page.waitForTimeout(650);
+ assert.equal(await page.locator('#aic .seg.wide button').count(),6);
  await page.screenshot({path:path.join(dir,'amir-settings-393.png')});
  assert.equal(await page.locator('#voiceSetup129 select').count(),0);
  await page.locator('#voiceSetup129 button').first().click();

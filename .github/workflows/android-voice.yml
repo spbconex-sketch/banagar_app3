@@ -8,6 +8,7 @@ on:
       - 'tools/prepare_amir_runtime.sh'
       - 'tools/prepare_native_shell.sh'
       - 'tools/test_migration.mjs'
+      - 'tools/test_mobile_ui.cjs'
       - 'banagar-migration.js'
       - 'index.html'
       - 'version.json'
@@ -98,7 +99,7 @@ jobs:
           BANAGAR_KEYSTORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}
           BANAGAR_KEY_ALIAS: ${{ secrets.BANAGAR_APP_KEY_ALIAS }}
           BANAGAR_KEY_PASSWORD: ${{ secrets.BANAGAR_APP_KEY_PASSWORD }}
-        run: gradle -p android-voice :app:assembleRelease
+        run: gradle -p android-voice :app:assembleRelease --no-build-cache --rerun-tasks --stacktrace
       - name: Validate APK package, version, certificate and manifest
         shell: bash
         run: |
