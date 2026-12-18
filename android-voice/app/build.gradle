@@ -6,8 +6,8 @@ android {
         applicationId 'ir.banagar.voice'
         minSdk 23
         targetSdk 35
-        versionCode 16212
-        versionName '16.2.12'
+        versionCode 16213
+        versionName '16.2.13'
     }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
