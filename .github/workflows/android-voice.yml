@@ -45,6 +45,8 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/banagar-ui-test/node_modules"
           export BANAGAR_CHROME="$(command -v google-chrome || command -v chromium || true)"
           if [[ -z "$BANAGAR_CHROME" ]]; then "$RUNNER_TEMP/banagar-ui-test/node_modules/.bin/playwright" install chromium; fi
+          node tools/test_bn19_docs.cjs
+          node tools/test_bn19_pair.cjs
           node tools/test_mobile_ui.cjs
       - name: Upload synthetic UI screenshots
         if: always()
@@ -64,7 +66,7 @@ jobs:
           (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
           (github.ref == 'refs/heads/fix/amir-integrated-17.4.7-signing' &&
           github.event_name == 'push' &&
-          (github.event.head_commit.message == 'Add Amir chain control and public company site feed [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.17 native local reminders [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.18 kinetic menu and navigation [signed-candidate-test]'))
+          (github.event.head_commit.message == 'Add Amir chain control and public company site feed [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.17 native local reminders [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.18 kinetic menu and navigation [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.19 document vault pairing and motion [signed-candidate-test]'))
         env:
           KEYSTORE_B64: ${{ secrets.BANAGAR_APP_KEYSTORE_B64 }}
           STORE_PASSWORD: ${{ secrets.BANAGAR_APP_STORE_PASSWORD }}

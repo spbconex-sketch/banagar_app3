@@ -63,7 +63,23 @@ public class MainActivity extends Activity {
         File[] oldMigration=getCacheDir().listFiles((dir,name)->name.startsWith("banagar-backup-")&&name.endsWith(".tmp"));
         if(oldMigration!=null)for(File f:oldMigration)f.delete();
         web = new WebView(this);
-        setContentView(web);
+        // Keep full-page overlays and controls outside status/navigation bars and display cutouts.
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
+        getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        android.widget.FrameLayout surface=new android.widget.FrameLayout(this);
+        surface.setBackgroundColor(android.graphics.Color.rgb(13,21,28));
+        surface.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));
+        setContentView(surface);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(surface,(view,insets)->{
+            androidx.core.graphics.Insets bars=insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()|androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            androidx.core.graphics.Insets ime=insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime());
+            view.setPadding(bars.left,bars.top,bars.right,Math.max(bars.bottom,ime.bottom));
+            return androidx.core.view.WindowInsetsCompat.CONSUMED;
+        });
+        androidx.core.view.ViewCompat.requestApplyInsets(surface);
+        androidx.core.view.WindowInsetsControllerCompat controller=androidx.core.view.WindowCompat.getInsetsController(getWindow(),surface);
+        controller.setAppearanceLightStatusBars(false);
+        controller.setAppearanceLightNavigationBars(false);
         qaBuild = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         updater=new BanagarUpdater(this,qaBuild);
         documentShare=new BanagarDocumentShare(this);
@@ -166,6 +182,7 @@ public class MainActivity extends Activity {
                 out.put("apiVersion",1);
                 out.put("nativeBridge",true);
                 out.put("documentShare",true);
+                out.put("rawFileShare",true);
                 out.put("nativeNotifications",true);
                 out.put("notificationGranted",BanagarNotifications.permitted(this));
                 out.put("publicSiteRead",true);

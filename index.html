@@ -819,7 +819,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <div class="pn"><b>🆕 تازه‌های نسخه ۵</b><div class="mu" style="line-height:2">• منوی همبرگری دسته‌بندی‌شده و هویت بصری برندبوک (لوگوی سه‌بعدی متحرک)<br>• آلارم صوتی آرام هنگام بازگشت به برنامه (کارهای مهم)<br>• قراردادهای همکاری و کنسرسیوم، قالب متن‌باز پیشنهاد سرمایه‌گذاری<br>• کانکت خصوصی با دفترچه گوشی، گالری محصولات، اسناد شرکت، کاتالوگ و رزومه، ارسال نقشه‌ها<br>• صداگذار با صدای ابری فارسی (بدون نیاز به نصب)، ساختار سازمانی و بخشنامه</div></div><p class="mu" id="ver"></p><p class="mu">قفل برنامه پس از ۴ دقیقه خروج از برنامه (قابل تنظیم) خودکار فعال می‌شود. پس از ۵ رمز اشتباه، ۳۰ ثانیه ورود مسدود می‌شود.</p></section>
 <section class="pgx" id="gal"><div class="sh"><h2>🖼️ گالری محصولات</h2><span class="pill">حافظه داخلی فروش</span></div><div class="pn"><p class="mu">تصاویر محصولات روی همین دستگاه ذخیره می‌شود و برای انتخاب سریع در پیش‌فاکتور، کاتالوگ و ارسال به مشتری استفاده می‌شود.</p><label>محصول مرتبط</label><select id="gp"></select><input type="file" accept="image/*" multiple onchange="galAdd(this.files);this.value=''"><label>فیلتر</label><select id="gf" onchange="render()"></select></div><div class="gg" id="gg"></div></section>
 <section class="pgx" id="pc"><div class="sh"><h2>🔒 کانکت خصوصی</h2><span class="pill">فقط برای شما</span></div><div class="pn"><p class="mu">مخاطبین این بخش فقط با حساب شما دیده می‌شود (جدا از CRM شرکت). با دکمه زیر می‌توانید از دفترچه تلفن گوشی انتخاب کنید.</p><button style="width:100%" onclick="pcPick()">📱 انتخاب از دفترچه گوشی</button><label>یا وارد کردن فایل vCard (.vcf)</label><input type="file" accept=".vcf,text/vcard" onchange="packFile(this.files[0],pcVcf)"><div class="g"><div><label>نام</label><input id="pcn"></div><div><label>تلفن</label><input id="pcp" type="tel"></div></div><label>یادداشت</label><input id="pcnt"><button onclick="pcAdd()">افزودن دستی</button></div><div class="pn"><input id="pcq" placeholder="🔍 جستجو..." oninput="render()"><div id="pcl"></div></div></section>
-<section class="pgx" id="vault"><div class="sh"><h2>🗄️ اسناد و اطلاعات شرکت</h2></div><div class="pn"><b>ذخیره سند</b><p class="mu">مجوزها، گواهینامه‌ها، کاتالوگ، قرارداد و … روی همین دستگاه ذخیره می‌شود و با دکمه «ارسال» برای مشتری فرستاده می‌شود. فایل‌ها در نسخه پشتیبان متنی نیستند؛ از خود فایل‌ها جداگانه نسخه نگه دارید.</p><label>دسته</label><select id="vcat"></select><input type="file" multiple onchange="vtAdd(this.files);this.value=''"><input id="vq" placeholder="🔍 جستجو در اسناد..." oninput="render()"></div><div class="pn" id="vl"></div>
+<section class="pgx" id="vault"><div class="sh"><h2>🗄️ اسناد و اطلاعات شرکت</h2></div><div class="pn"><b>ذخیره سند</b><p class="mu">مجوزها، گواهینامه‌ها، کاتالوگ، قرارداد و … روی همین دستگاه ذخیره می‌شود و با دکمه «ارسال» برای مشتری فرستاده می‌شود. اصل فایل‌ها در حافظه دستگاه باقی می‌ماند و در پشتیبان کامل نیز ذخیره می‌شود؛ برای دریافت روی گوشی دیگر از بسته تأییدشده استفاده کنید.</p><label>دسته</label><select id="vcat"></select><input type="file" multiple onchange="vtAdd(this.files);this.value=''"><input id="vq" placeholder="🔍 جستجو در اسناد..." oninput="render()"></div><div class="pn" id="vl"></div>
 <div class="pn"><div class="row"><b>اطلاعات شرکت (برای ارسال سریع)</b><button class="sm s" onclick="ciSeed()">پر کردن خودکار</button></div><div class="g"><div><label>عنوان</label><input id="cik"></div><div><label>مقدار</label><input id="civ"></div></div><div class="row"><button class="sm" onclick="ciAdd()">افزودن</button><button class="sm s" onclick="ciShare()">ارسال همه</button></div><div id="cil"></div></div></section>
 <section class="pgx" id="contracts"><div class="sh"><h2>🤝 قراردادهای همکاری</h2></div><div class="pn"><b>ساخت قرارداد از روی نمونه</b><p class="mu">نمونه‌های عمومی‌اند؛ پس از تولید متن می‌توانید همه‌چیز را ویرایش کنید. پیش از امضا حتماً مشاور حقوقی بررسی کند.</p><label>نوع قرارداد</label><select id="ctt" onchange="ctForm()"></select><div id="ctf"></div><button onclick="ctGen()">تولید متن قرارداد</button><label>متن قابل ویرایش</label><textarea id="ctx" rows="16"></textarea><span id="cth" hidden></span><button style="width:100%" onclick="ctSave()">ذخیره، شماره‌گذاری و نمایش چاپی</button></div><div class="sh"><h2>بایگانی قراردادها</h2></div><div class="pn" id="ctl2"></div></section>
 <section class="pgx" id="invest"><div class="sh"><h2>📈 پیشنهاد سرمایه‌گذاری</h2><span class="pill">قالب متن‌باز</span></div><div class="pn"><p class="mu">قالب کاملاً قابل ویرایش است (عنوان و متن هر بخش، افزودن و حذف بخش). متغیرها: {company} {amount} {equity} {post} {pre} {sector} {city} {contact}. اعداد پیش‌فرض نمونه‌اند و باید ویرایش شوند.</p><div class="g"><div><label>مبلغ جذب سرمایه (تومان)</label><input id="iva" type="number"></div><div><label>سهم پیشنهادی (٪)</label><input id="ive" type="number"></div><div><label>حوزه فعالیت</label><input id="ivs"></div><div><label>شهر</label><input id="ivc"></div></div><div id="ivsec"></div><div class="row"><button class="s" onclick="ivAdd()">＋ بخش جدید</button><button onclick="ivSave()">ذخیره قالب</button></div><button style="width:100%;margin-top:8px" onclick="ivSave();ivDoc()">نمایش سند پیشنهاد</button><div class="row" style="margin-top:8px"><button class="s" onclick="ivExp('json')">دریافت JSON</button><button class="s" onclick="ivExp('md')">دریافت Markdown</button></div><label>وارد کردن قالب (JSON)</label><input type="file" accept=".json,application/json" onchange="packFile(this.files[0],ivImp)"><p class="mu">قالب با مجوز CC0 (آزاد و متن‌باز) منتشر می‌شود و می‌توانید آن را آزادانه تغییر و به اشتراک بگذارید.</p></div></section>
@@ -853,7 +853,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='17.4.18';
+const APP_VERSION='17.4.19';
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
@@ -1509,12 +1509,12 @@ async function vtAdd(files){const cat=$('vcat').value;let n=0;for(const f of fil
 const fileGet=async id=>{const r=await IDB.get('files',id);return r&&r.blob};
 async function vtOpen(id){const b=await fileGet(id),m=D.fl.find(x=>x.id===id);if(!b)return toast('فایل پیدا نشد');const u=URL.createObjectURL(b);if(!window.open(u,'_blank'))dl(b,m.n)}
 async function vtShare(id){const m=D.fl.find(x=>x.id===id),b=await fileGet(id);if(!b)return;const f=new File([b],m.n,{type:m.ty||b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:m.n}).catch(()=>{});else dl(b,m.n)}
-async function vtDel(id){if(!confirm('فایل حذف شود؟'))return;try{await IDB.del('files',id)}catch(e){}D.fl=D.fl.filter(x=>x.id!==id);D.dw.forEach(d=>{if(d.fid===id)d.fid=''});sv();render()}
+async function vtDel(id){if(!U||!bnCoreAllowed17419(bnCoreFind17419(id)))return toast('دسترسی ندارید.');if(bnCorePinned17419(id))return toast('سند قطعی محفوظ است؛ مدیر ابتدا آن را از فهرست قطعی خارج کند.');if(U.role!=='admin')return toast('فقط مدیر می‌تواند اصل سند را حذف کند.');if(!confirm('فایل حذف شود؟'))return;try{await IDB.del('files',id)}catch(e){}D.fl=D.fl.filter(x=>x.id!==id);D.dw.forEach(d=>{if(d.fid===id)d.fid=''});sv();render()}
 const ciAdd=()=>{const k=$('cik').value.trim();if(!k)return;D.ci.unshift({k,v:$('civ').value.trim()});$('cik').value=$('civ').value='';sv();render()},ciDel=i=>{D.ci.splice(i,1);sv();render()},ciSeed=()=>{const c=D.co;[['نام شرکت',c.name],['شماره اقتصادی',fa(c.eco)],['شماره ثبت',fa(c.reg)],['شناسه ملی',fa(c.nid)],['کد پستی',fa(c.post)],['نشانی',c.addr],['تلفن',fa(c.tel)],['همراه',fa(c.mob)],['وب‌سایت','www.banagar.com'],['ایمیل','']].forEach(([k,v])=>{if(!D.ci.some(x=>x.k===k))D.ci.push({k,v})});sv();render()},ciShare=()=>{const t=D.ci.map(x=>x.k+': '+x.v).join('\n');if(navigator.share)navigator.share({title:'اطلاعات شرکت بناگر',text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>toast('کپی شد'))};
 // ---------- drawings (sales)
 let DWS=new Set();
 async function dwAdd(files){const ty=$('dwt').value.trim();let n=0;for(const f of files){try{const id=uid();await IDB.put('files',{id,blob:f});D.fl.unshift({id,n:f.name,cat:'نقشه‌ها',ty:f.type,sz:f.size,ts:Date.now()});D.dw.unshift({id:uid(),code:'',title:f.name.replace(/\.\w+$/,''),ty,fid:id,nt:''});n++}catch(e){}}sv();render();toast(fa(n)+' نقشه افزوده شد')}
-const dwTg=id=>{DWS.has(id)?DWS.delete(id):DWS.add(id);render()},dwEd=i=>{const t=prompt('عنوان نقشه',D.dw[i].title);if(t){D.dw[i].title=t;const c=prompt('کد نقشه (اختیاری)',D.dw[i].code||'');if(c!==null)D.dw[i].code=c;sv();render()}},dwDel=async i=>{if(!confirm('نقشه حذف شود؟'))return;const d=D.dw[i];try{await IDB.del('files',d.fid)}catch(e){}D.fl=D.fl.filter(x=>x.id!==d.fid);D.dw.splice(i,1);sv();render()};
+const dwTg=id=>{DWS.has(id)?DWS.delete(id):DWS.add(id);render()},dwEd=i=>{const t=prompt('عنوان نقشه',D.dw[i].title);if(t){D.dw[i].title=t;const c=prompt('کد نقشه (اختیاری)',D.dw[i].code||'');if(c!==null)D.dw[i].code=c;sv();render()}},dwDel=async i=>{if(U?.role!=='admin')return toast('فقط مدیر می‌تواند نقشه را حذف کند.');const d=D.dw[i];if(!d)return;if(bnCorePinned17419(d.fid))return toast('نقشه قطعی محفوظ است؛ ابتدا تأیید آن را لغو کنید.');if(!confirm('نقشه حذف شود؟'))return;try{await IDB.del('files',d.fid)}catch(e){}D.fl=D.fl.filter(x=>x.id!==d.fid);D.dw.splice(i,1);sv();render()};
 async function dwSend(mode){const cust=$('dwc').value.trim(),sel=D.dw.filter(d=>DWS.has(d.id));if(!sel.length)return toast('حداقل یک نقشه را تیک بزنید');const msg=($('dwm').value.trim()||'با سلام و احترام،\nنقشه‌های درخواستی شرکت مهندسی بناگر پیوست است.')+'\n'+sel.map(d=>'• '+(d.code?d.code+' - ':'')+d.title).join('\n');
 D.dws.unshift({d:dnow().t,c:cust,n:sel.length,t:sel.map(d=>d.title).join('، ')});sv();
 if(mode==='wa'){const p=ph98((D.by.find(b=>b.name===cust)||{}).mob||(D.c.find(c=>c.n===cust)||{}).ph||'');window.open('https://wa.me/'+p+'?text='+encodeURIComponent(msg),'_blank');toast('پیام واتساپ باز شد؛ فایل‌ها را از «ارسال فایل‌ها» بفرستید');return render()}
@@ -1720,7 +1720,7 @@ async function bkExport(share){$('bkm').textContent='در حال آماده‌س
 if($('bkf').checked){p.idb={files:[],imgs:[],thumbs:[]};for(const r of await IDB.all('files'))p.idb.files.push({id:r.id,d:await blob2d(r.blob)});for(const r of await IDB.all('imgs'))p.idb.imgs.push({id:r.id,d:await blob2d(r.blob)});p.idb.thumbs=await IDB.all('thumbs')}
 const f=new File([JSON.stringify(p)],'banagar-backup-'+tdy()+'.banagar',{type:'application/json'});D.s.lb=Date.now();sv();render();$('bkm').textContent='حجم فایل: '+nf(Math.round(f.size/1024))+' KB';
 if(share&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'بکاپ بناگر'}).catch(()=>{});else dl(f,f.name)}catch(e){$('bkm').textContent='خطا: '+e.message}}
-function bkReplace(f){if(!f)return;const r=new FileReader();r.onload=async()=>{try{let t=r.result.trim();if(t.startsWith('BANAGAR:'))t=ub64u(t.slice(8));const p=JSON.parse(t);const plain=['t','p','c','f','l'].every(k=>Array.isArray(p[k])),pk=p.app==='banagar'&&p.data;if(!plain&&!pk)throw 0;
+function bkReplace(f){return toast('جایگزینی کامل غیرفعال است؛ برای حفاظت از داده‌ها از ادغام یا نصب تازه استفاده کنید.');if(!f)return;const r=new FileReader();r.onload=async()=>{try{let t=r.result.trim();if(t.startsWith('BANAGAR:'))t=ub64u(t.slice(8));const p=JSON.parse(t);const plain=['t','p','c','f','l'].every(k=>Array.isArray(p[k])),pk=p.app==='banagar'&&p.data;if(!plain&&!pk)throw 0;
 if(!confirm('اطلاعات فعلی این گوشی با فایل بکاپ جایگزین شود؟'))return;$('bki').textContent='در حال بازیابی...';
 if(plain&&!pk){Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,p)}else{if(Array.isArray(p.users)&&p.users.every(u=>u.u&&u.h&&u.salt)){US=p.users;S('bn3_users',US)}Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,p.data);if(p.ai)S('bn3_ai',p.ai);if(p.logo)S('bn5_logo',p.logo);
 if(p.idb){for(const x of p.idb.files||[])await IDB.put('files',{id:x.id,blob:await(await fetch(x.d)).blob()});for(const x of p.idb.imgs||[])await IDB.put('imgs',{id:x.id,blob:await(await fetch(x.d)).blob()});for(const x of p.idb.thumbs||[]){await IDB.put('thumbs',x);GT[x.id]=x.th}}}
@@ -2087,7 +2087,7 @@ async function mIDB(idb){let n=0;if(!idb)return n;for(const s of['files','imgs']
 const hv=new Set((await IDB.all('thumbs')).map(r=>r.id));for(const x of idb.thumbs||[]){if(!hv.has(x.id)){await IDB.put('thumbs',x);if(typeof GT!=='undefined')GT[x.id]=x.th;n++}}return n}
 function mUsers(us){let n=0;if(!Array.isArray(us))return n;for(const u of us){if(!(u&&u.u&&u.h&&u.salt))continue;const e=US.find(x=>x.u===u.u);if(!e){US.push(mClone(u));n++}else Object.keys(u).forEach(k=>{if(['h','salt','cred'].includes(k))return;if(e[k]===undefined||e[k]===''||e[k]===null)e[k]=u[k]})}S('bn3_users',US);return n}
 async function snapSave(){try{const c=await caches.open('banagar-snap');await c.put('/snap.json',new Response(JSON.stringify({ts:Date.now(),D,US})));return 1}catch(e){return 0}}
-async function snapRestore(){try{const c=await caches.open('banagar-snap'),r=await c.match('/snap.json');if(!r)return toast('نسخهٔ ایمنی پیدا نشد');const j=await r.json();if(!confirm('داده‌ها به وضعیت قبل از آخرین ادغام ('+new Date(j.ts).toLocaleString('fa-IR')+') برگردد؟ فایل‌هایی که اضافه شده‌اند حذف نمی‌شوند.'))return;Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,j.D);US=j.US;S('bn3_users',US);normD();sv();render();toast('به قبل از ادغام برگشت')}catch(e){toast('بازگشت ممکن نشد')}}
+async function snapRestore(){if(U?.role!=='admin')return toast('ورود مدیر لازم است.');try{const c=await caches.open('banagar-snap'),r=await c.match('/snap.json');if(!r)return toast('نسخهٔ ایمنی پیدا نشد');const j=await r.json();if(!confirm('داده‌ها به وضعیت قبل از آخرین ادغام ('+new Date(j.ts).toLocaleString('fa-IR')+') برگردد؟ فایل‌هایی که اضافه شده‌اند حذف نمی‌شوند.'))return;Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,j.D);US=j.US;S('bn3_users',US);normD();sv();render();toast('به قبل از ادغام برگشت')}catch(e){toast('بازگشت ممکن نشد')}}
 /* small modal */
 function v8Modal(html,btns){return new Promise(ok=>{let m=$('v8m');if(m)m.remove();m=document.createElement('div');m.id='v8m';m.innerHTML=`<div class="v8b"></div><div class="v8c">${html}<div class="v8a">${btns.map((b,i)=>`<button class="${b[1]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;document.body.append(m);m.onclick=e=>{const b=e.target.closest('button[data-i]');if(b){m.remove();ok(+b.dataset.i)}}})}
 function mReport(st,u,f,pk){const rows=Object.entries(st.by).map(([k,v])=>`<tr><td>${MRG.NAMES[k]||k}</td><td>${fa(v[0])}</td><td>${fa(v[1])}</td></tr>`).join('');
@@ -2103,9 +2103,9 @@ if(p.logo&&!L('bn5_logo',null)){S('bn5_logo',p.logo);applyLogo()}
 normD();if(typeof norm7==='function')norm7();sv();render();S('bn8_rep',{ts:Date.now(),add:st.add,upd:st.upd,u,f});
 await v8Modal(mReport(st,u,f),[['باشه','']]);return st}
 function mRead(f,cb){if(!f)return;const r=new FileReader();r.onload=async()=>{try{let t=String(r.result).trim();if(t.startsWith('BANAGAR:'))t=ub64u(t.slice(8));await cb(JSON.parse(t),f.name)}catch(e){if(e!==0&&e&&e.message)console.warn(e);toast('فایل بکاپ معتبر نیست')}};r.readAsText(f)}
-async function bkImport(f){mRead(f,async(p,n)=>{$('bki').textContent='در حال ادغام...';const s=await mergeBackup(p,n);$('bki').textContent=s?'ادغام انجام شد ✓ ('+fa(s.add)+' اضافه، '+fa(s.upd)+' به‌روز)':''})}
-function restoreFull(txt){try{const p=parsePack(txt);mergeBackup(p,'نسخهٔ کامل').catch(()=>toast('فایل پشتیبان کامل معتبر نیست'))}catch(e){toast('فایل پشتیبان کامل معتبر نیست')}}
-function imp(f){mRead(f,(p,n)=>mergeBackup(p,n))}
+async function bkImport(f){const owner=U;if(owner?.role!=='admin')return toast('بازیابی فقط با ورود مدیر ممکن است.');mRead(f,async(p,n)=>{if(U!==owner)throw Error('حساب تغییر کرد.');if(p.idb){for(const k of ['files','imgs'])for(const x of p.idb[k]||[])if(typeof x.d!=='string'||!/^data:[^,;]+;base64,/.test(x.d))throw Error('پیوست غیرمحلی در بکاپ پذیرفته نیست.')}if(!confirm('ابتدا بکاپ کامل دستگاه فعلی را در محل امن ذخیره کنید و سپس ادغام را تأیید کنید. ادامه؟'))return;const safety=await vltExport({name:'PRE-RESTORE_BANAGAR',files:true});if(!(safety instanceof Blob)||U!==owner)return toast('نسخه ایمنی کامل نشد؛ بازیابی متوقف شد.');$('bki').textContent='در حال ادغام...';const r=await mergeBackup(p,n);$('bki').textContent=r?'ادغام انجام شد ✓ ('+fa(r.add)+' اضافه، '+fa(r.upd)+' به‌روز)':''})}
+function restoreFull(txt){if(U?.role!=='admin')return toast('ورود مدیر لازم است.');return bkImport(new File([txt],'banagar-full.banagar',{type:'application/json'}))}
+function imp(f){return bkImport(f)}
 function packMerge(txt,withData){try{const p=parsePack(txt);if(!withData)delete p.data;mergeBackup(p,'بستهٔ انتقال').then(()=>render())}catch(e){toast('بستهٔ انتقال معتبر نیست')}}
 function packLock(txt){try{const p=parsePack(txt);if(!p.users.every(u=>u.u&&u.h&&u.salt))throw 0;mUsers(p.users);if(p.data){mergeData(p.data,true);normD();sv()}if(p.ai){const c=getAI();Object.keys(p.ai.keys||{}).forEach(k=>{if(!c.keys[k])c.keys[k]=p.ai.keys[k]});S('bn3_ai',c)}lockUI();toast('بسته وارد شد؛ با نام کاربری و رمز خود وارد شوید')}catch(e){$('err').textContent='بسته انتقال معتبر نیست'}}
 /* bkp page add-ons */
@@ -3321,22 +3321,22 @@ const VLT={pkg:null,res:null};
 const ex=()=>JSON.parse(JSON.stringify(D));
 async function aesEnc(txt,pw){const s=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:200000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt']);const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(txt)));return JSON.stringify({alg:'AES-256-GCM/PBKDF2-200k',s:b64(s),iv:b64(iv),c:b64(c)})}
 async function aesDec(j,pw){const o=JSON.parse(j),k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(o.s),iterations:200000,hash:'SHA-256'},await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(o.iv)},k,ub(o.c)))}
-async function vltExport(o){o=o||{};const st=$('vlts');const say=t=>{if(st)st.textContent=t};say('در حال ساخت بسته…');const enc=new TextEncoder(),F=[],add=(n,t)=>F.push({n,u:typeof t==='string'?enc.encode(t):t});
+async function vltExport(o){if(U?.role!=='admin')return toast('پشتیبان کامل فقط با ورود مدیر ممکن است.');o=o||{};const owner=U,snap=await bnFullAttachmentSnapshot17419();if(U!==owner)throw Error('حساب تغییر کرد.');const st=$('vlts');const say=t=>{if(st)st.textContent=t};say('در حال ساخت بسته…');const enc=new TextEncoder(),F=[],add=(n,t)=>F.push({n,u:typeof t==='string'?enc.encode(t):t});
 const db=ex();add('data/db.json',JSON.stringify(db));add('data/users.json',JSON.stringify((US||[]).map(u=>({u:u.u,n:u.n,t:u.t,role:u.role,pg:u.pg||[]}))));add('data/logo.json',JSON.stringify(L('bn5_logo',null)));add('data/sections.json',JSON.stringify(Object.fromEntries(Object.entries(SEC).map(([k,v])=>[k,{title:v[0],keys:v[1],counts:Object.fromEntries(v[1].map(x=>[x,Array.isArray(db[x])?db[x].length:db[x]?1:0]))}]))));
-const idx={files:[],imgs:[]};if(o.files!==false){for(const r of await IDB.all('files')){const m=D.fl.find(x=>x.id===r.id)||{};idx.files.push({id:r.id,n:m.n||'',ty:r.blob.type||m.ty||''});add('files/'+r.id,new Uint8Array(await r.blob.arrayBuffer()))}for(const r of await IDB.all('imgs')){idx.imgs.push({id:r.id,ty:r.blob.type||'image/jpeg'});add('images/'+r.id,new Uint8Array(await r.blob.arrayBuffer()))}add('data/thumbs.json',JSON.stringify(await IDB.all('thumbs')))}
+const idx={files:[],imgs:[]};{for(const r of snap.files){const m=D.fl.find(x=>x.id===r.id)||{};idx.files.push({id:r.id,n:m.n||'',ty:r.blob.type||m.ty||''});add('files/'+r.id,new Uint8Array(await r.blob.arrayBuffer()))}for(const r of snap.imgs){idx.imgs.push({id:r.id,ty:r.blob.type||'image/jpeg'});add('images/'+r.id,new Uint8Array(await r.blob.arrayBuffer()))}add('data/thumbs.json',JSON.stringify(snap.thumbs))}
 add('data/files-index.json',JSON.stringify(idx));
 if(o.pw){const sec=JSON.stringify({users:US,ai:L('bn3_ai',{})});add('secrets.enc',await aesEnc(sec,o.pw))}
 const man={app:'BANAGAR',format:'BANAGAR_BACKUP',appVersion:APP_V10,dataSchema:10,created:new Date().toISOString(),by:U?U.u:'',encryptedSecrets:!!o.pw,files:[]};for(const f of F)man.files.push({path:f.n,size:f.u.length,sha256:await H256(f.u)});F.unshift({n:'manifest.json',u:enc.encode(JSON.stringify(man,null,1))});F.push({n:'README.txt',u:enc.encode('BANAGAR_BACKUP_V10\nبرای بازیابی: Data Vault › ورود بسته پشتیبان.\nرمزها و کلیدهای API در این بسته نیستند مگر در secrets.enc (رمزگذاری‌شده).\n')});
-const b=zipMake(F),nm=(o.name||'BANAGAR_BACKUP_V10')+'_'+tdy()+'.zip';D.s.lb=Date.now();sv();log10('backup',nm+' '+Math.round(b.size/1024)+'KB');say('بسته ساخته شد: '+nf(Math.round(b.size/1024))+' کیلوبایت · '+fa(F.length)+' فایل');
-const f=new File([b],nm,{type:'application/zip'});if(o.share&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'پشتیبان بناگر'}).catch(()=>{});else dl(f,nm);vltR(1);return b}
-function vltPick(f){if(!f)return;const r=new FileReader();r.onload=async()=>{try{const u=new Uint8Array(r.result);if(u[0]===0x50&&u[1]===0x4b){await vltLoad(r.result,f.name)}else{await bkImport(f)}}catch(e){console.warn(e);toast('فایل بسته معتبر نیست')}};r.readAsArrayBuffer(f)}
+const b=zipMake(F),nm=(o.name||'BANAGAR_BACKUP_V10')+'_'+tdy()+'.zip';say('بسته آماده ذخیره است: '+nf(Math.round(b.size/1024))+' کیلوبایت · '+fa(F.length)+' فایل');
+const f=new File([b],nm,{type:'application/zip'});if(U!==owner)throw Error('حساب تغییر کرد.');if(window.BanagarAmir?.isNative&&typeof bnRawFile17419==='function')await bnRawFile17419(f,nm,o.share?'choose':'save');else if(o.share&&navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'پشتیبان بناگر'});else dl(f,nm);D.s.lb=Date.now();sv();log10('backup',nm+' '+Math.round(b.size/1024)+'KB');vltR(1);return b}
+function vltPick(f){if(U?.role!=='admin')return toast('ورود مدیر لازم است.');if(!f)return;const r=new FileReader();r.onload=async()=>{try{const u=new Uint8Array(r.result);if(u[0]===0x50&&u[1]===0x4b){await vltLoad(r.result,f.name)}else{await bkImport(f)}}catch(e){console.warn(e);toast('فایل بسته معتبر نیست')}};r.readAsArrayBuffer(f)}
 async function vltLoad(buf,name){const z=await zipRead(buf);if(!z['manifest.json'])throw new Error('manifest');const man=JSON.parse(new TextDecoder().decode(z['manifest.json'])),res=[];for(const f of man.files){const d=z[f.path];if(!d){res.push([f.path,0,'گم‌شده']);continue}const h=await H256(d);res.push([f.path,h===f.sha256&&d.length===f.size?1:0,h===f.sha256?'':'هش نامعتبر'])}VLT.pkg={z,man,name};VLT.res=res;VLT.sel=new Set(Object.keys(SEC));VLT.mode='merge';log10('vault-open',name);vltR(1)}
-async function vltRestore(){const P=VLT.pkg;if(!P)return;const bad=VLT.res.filter(r=>!r[1]).length;if(bad&&!confirm(fa(bad)+' فایل خراب یا ناقص است. ادامه می‌دهید؟ (فقط موارد سالم خوانده می‌شود)'))return;const sel=[...VLT.sel];if(!sel.length)return toast('بخشی انتخاب نشده');if(VLT.mode==='replace'&&!confirm('جایگزینی بخش‌های انتخابی، داده‌های فعلی همان بخش‌ها را عوض می‌کند. ادامه؟'))return;
-toast('نسخهٔ ایمنی فعلی ساخته می‌شود…');await snapSave();await vltExport({name:'PRE-RESTORE_BANAGAR',files:false});
+async function vltRestore(){const owner=U;if(owner?.role!=='admin')return toast('بازیابی فقط با ورود مدیر ممکن است.');const P=VLT.pkg;if(!P)return;const bad=VLT.res.filter(r=>!r[1]).length;if(bad)return toast(fa(bad)+' فایل یا هش ناقص است؛ بازیابی برای حفاظت از اطلاعات متوقف شد.');const sel=[...VLT.sel];if(!sel.length)return toast('بخشی انتخاب نشده');if(VLT.mode==='replace')return toast('برای حفظ اطلاعات، فقط ادغام غیرحذفی در این نسخه فعال است.');
+toast('نسخهٔ ایمنی فعلی ساخته می‌شود…');try{const safety=await vltExport({name:'PRE-RESTORE_BANAGAR',files:true});if(!(safety instanceof Blob)||U!==owner)return toast('بکاپ ایمنی کامل نشد؛ بازیابی متوقف شد.');await snapSave()}catch(e){return toast('بکاپ ایمنی کامل نشد؛ بازیابی متوقف شد: '+e.message)}
 const db=JSON.parse(new TextDecoder().decode(P.z['data/db.json'])),keys=sel.flatMap(s=>SEC[s][1]),part={};keys.forEach(k=>{if(db[k]!==undefined)part[k]=db[k]});
 let users=null,ai=null;if(P.z['secrets.enc']){const pw=prompt('بسته شامل کاربران و کلیدهای رمزگذاری‌شده است. رمز بسته را وارد کنید (برای رد کردن، خالی بگذارید):');if(pw){try{const s=JSON.parse(await aesDec(new TextDecoder().decode(P.z['secrets.enc']),pw));users=s.users;ai=s.ai}catch(e){toast('رمز بسته نادرست است؛ بدون کاربران و کلیدها ادامه می‌دهیم')}}}
 const idx=JSON.parse(new TextDecoder().decode(P.z['data/files-index.json']||new TextEncoder().encode('{"files":[],"imgs":[]}'))),idb={files:[],imgs:[],thumbs:[]};if(sel.includes('docs')){for(const f of idx.files)if(P.z['files/'+f.id])idb.files.push({id:f.id,d:await blob2d(new Blob([P.z['files/'+f.id]],{type:f.ty}))});for(const f of idx.imgs)if(P.z['images/'+f.id])idb.imgs.push({id:f.id,d:await blob2d(new Blob([P.z['images/'+f.id]],{type:f.ty}))});if(P.z['data/thumbs.json'])idb.thumbs=JSON.parse(new TextDecoder().decode(P.z['data/thumbs.json']))}
-const k10=part.k10;delete part.k10;
+if(U!==owner||VLT.mode!=='merge')return toast('جلسه بازیابی تغییر کرد؛ هیچ تغییر داده‌ای اعمال نشد.');const k10=part.k10;delete part.k10;
 if(VLT.mode==='replace'){Object.assign(D,JSON.parse(JSON.stringify(part)));if(k10)D.k10=k10;for(const f of idb.files)if(!(await IDB.get('files',f.id)))await IDB.put('files',{id:f.id,blob:await(await fetch(f.d)).blob()});for(const f of idb.imgs)if(!(await IDB.get('imgs',f.id)))await IDB.put('imgs',{id:f.id,blob:await(await fetch(f.d)).blob()});for(const t of idb.thumbs)await IDB.put('thumbs',t);normD();sv();render();log10('restore','replace '+sel.join());VLT.pkg=null;return await v8Modal('<h3>✓ بازیابی انجام شد</h3><p class="mu">بخش‌های انتخابی جایگزین شد. نسخهٔ ایمنی قبلی دانلود شد.</p>',[['باشه','']])}
 const r=await mergeBackup({app:'banagar',ts:Date.parse(P.man.created),data:part,users:users||undefined,idb:idb.files.length||idb.imgs.length?idb:undefined,ai:ai||undefined},P.name);
 if(r!==null&&k10){const U1=(a,b)=>{const m=new Set((a||[]).map(x=>x.id||JSON.stringify(x)));(b||[]).forEach(x=>{if(!m.has(x.id||JSON.stringify(x)))a.push(x)})};U1(D.k10.kb,k10.kb);U1(D.k10.proc,k10.proc);U1(D.k10.mt,k10.mt);U1(D.k10.med,k10.med);if(k10.soc){U1(D.k10.soc.inbox,k10.soc.inbox);U1(D.k10.soc.tpl,k10.soc.tpl)}if(k10.ai)U1(D.k10.ai.hist,k10.ai.hist);if(k10.lab){['bmc','vpc'].forEach(g=>Object.keys(k10.lab[g]||{}).forEach(x=>{if(!D.k10.lab[g][x])D.k10.lab[g][x]=k10.lab[g][x]}));U1(D.k10.lab.raci,k10.lab.raci);U1(D.k10.lab.kpi,k10.lab.kpi)}U1(D.k10.log,k10.log);sv();render()}
@@ -3346,12 +3346,12 @@ function vltDocs(files){if(files&&files.length)vtAdd(files)}
 function vltR(f){const s=$('vlt');if(!s||!U)return;if(!f&&s.contains(document.activeElement)&&/INPUT/.test(document.activeElement.tagName))return;const P=VLT.pkg,lb=D.s.lb?new Date(D.s.lb).toLocaleString('fa-IR'):'هرگز';
 s.innerHTML=`<div class="sh"><h2>🔐 BANAGAR DATA VAULT</h2><button class="sm s" onclick="gdOpen('vlt')">راهنما</button></div>
 <div class="pn"><b>وضعیت</b><div class="rw"><span>آخرین پشتیبان</span><b>${lb}</b></div><div class="rw"><span>مخاطبین / پروژه‌ها / اقدامات</span><b>${fa(D.c.length)} / ${fa(D.p.length)} / ${fa(D.t.length)}</b></div><div class="rw"><span>فایل‌ها و تصاویر</span><b>${fa(D.fl.length)} / ${fa(D.gi.length)}</b></div></div>
-<div class="pn"><b>⬇ خروجی کامل ‌(BANAGAR_BACKUP_V10.zip)</b><label class="ci"><input type="checkbox" id="vlf" checked> فایل‌ها و تصاویر هم باشد</label><label class="ci"><input type="checkbox" id="vlk" onchange="$('vlp').hidden=!this.checked"> کاربران و کلیدهای API (رمزگذاری‌شده)</label><input id="vlp" type="password" hidden placeholder="رمز بسته (حداقل ۸ نویسه)" autocomplete="new-password"><div class="row"><button onclick="vltGo(0)">دانلود بسته</button><button class="s" onclick="vltGo(1)">اشتراک‌گذاری</button></div><small class="mu" id="vlts">شامل: پایگاه داده، مخاطبین، پروژه‌ها، اقدامات، مالی، اسناد، تصاویر، فرایندها، جلسات و Manifest با هش هر فایل. رمز ورود و کلیدها در حالت عادی داخل بسته نیستند.</small></div>
+<div class="pn"><b>⬇ خروجی کامل ‌(BANAGAR_BACKUP_V10.zip)</b><label class="ci"><input type="checkbox" id="vlf" checked disabled> اصل فایل‌ها و تصاویر همیشه در بسته باشد</label><label class="ci"><input type="checkbox" id="vlk" onchange="$('vlp').hidden=!this.checked"> کاربران و کلیدهای API (رمزگذاری‌شده)</label><input id="vlp" type="password" hidden placeholder="رمز بسته (حداقل ۸ نویسه)" autocomplete="new-password"><div class="row"><button onclick="vltGo(0)">دانلود بسته</button><button class="s" onclick="vltGo(1)">اشتراک‌گذاری</button></div><small class="mu" id="vlts">شامل: پایگاه داده، مخاطبین، پروژه‌ها، اقدامات، مالی، اسناد، تصاویر، فرایندها، جلسات و Manifest با هش هر فایل. رمز ورود و کلیدها در حالت عادی داخل بسته نیستند.</small></div>
 <div class="pn"><b>⬆ ورود و بازیابی</b><label class="sm s fl" style="display:block;text-align:center">انتخاب فایل بسته (.zip) یا نسخهٔ قبلی (.banagar)<input type="file" hidden accept=".zip,.banagar,.json,application/zip,application/json" onchange="vltPick(this.files[0]);this.value=''"></label>${P?`<h4 class="mgh">${esc(P.name)} · نسخه ${esc(P.man.appVersion||'?')} · ${esc((P.man.created||'').slice(0,10))}</h4><div class="chk">${VLT.res.map(r=>`<span class="chip ${r[1]?'ch-g':'ch-r'}" title="${esc(r[2])}">${r[1]?'✓':'✗'} ${esc(r[0].split('/').pop().slice(0,22))}</span>`).join('')}</div><h4 class="mgh">بخش‌های قابل بازیابی</h4>${Object.entries(SEC).map(([k,v])=>`<label class="ci"><input type="checkbox" ${VLT.sel.has(k)?'checked':''} onchange="vltSel('${k}',this.checked)"> ${v[0]}</label>`).join('')}<div class="seg wide"><button class="${VLT.mode==='merge'?'on':''}" onclick="VLT.mode='merge';vltR(1)">ادغام (چیزی پاک نمی‌شود)</button><button class="${VLT.mode==='replace'?'on':''}" onclick="VLT.mode='replace';vltR(1)">جایگزینی</button></div><button onclick="vltRestore()">بازیابی بخش‌های انتخابی</button><small class="mu">پیش از بازیابی، نسخهٔ ایمنی فعلی ساخته و یک بستهٔ PRE-RESTORE دانلود می‌شود.</small>`:''}</div>
 <div class="pn"><b>📥 ورود اطلاعات</b><div class="row"><button class="s" onclick="go('imp')">مشتریان از Excel/CSV</button><label class="s fl" style="padding:10px 14px;border-radius:12px">اسناد و تصاویر<input type="file" hidden multiple onchange="vltDocs(this.files)"></label><button class="s" onclick="go('bkp')">پشتیبان‌گیری قدیمی</button></div></div>
 <div class="pn"><b>↩ بازگشت به نسخهٔ ایمنی</b><p class="mu">آخرین نسخهٔ ایمنی قبل از ادغام/بازیابی یا به‌روزرسانی</p><button class="s" onclick="snapRestore()">بازگرداندن</button></div>
 <p class="mu">فایل پشتیبان جایگزین همگام‌سازی زندهٔ چند دستگاه نیست؛ برای کار هم‌زمان چند کاربر روی داده‌های مشترک به Backend و Sync نیاز است.</p>`}
-function vltGo(sh){const k=$('vlk').checked,pw=$('vlp').value;if(k&&pw.length<8)return toast('رمز بسته حداقل ۸ نویسه باشد');vltExport({files:$('vlf').checked,pw:k?pw:'',share:sh})}
+function vltGo(sh){const k=$('vlk').checked,pw=$('vlp').value;if(k&&pw.length<8)return toast('رمز بسته حداقل ۸ نویسه باشد');if(!confirm('بسته کامل داده‌های خصوصی شرکت را دارد؛ فقط در محل امن نگهداری کنید. ادامه؟'))return;vltExport({files:true,pw:k?pw:'',share:sh}).catch(e=>{if($('vlts'))$('vlts').textContent='پشتیبان کامل نشد: '+e.message;toast(e.message||'پشتیبان کامل نشد.')})}
 
 /* v10 · PRESENTATION MODE + studio templates + feature status + help */
 const PRS={i:0,sl:[],tm:null,auto:0,vids:[]};
@@ -3373,8 +3373,8 @@ const TPL10=[['ویلای پیش‌ساخته','ویلای پیش‌ساخته �
 function stTpl(i){const t=TPL10[i];if(STU.tab===0){$('stn').value=t[1];$('sta').value=$('sta').value||'مشتریان پروژه‌ای و سازمانی'}else if(STU.tab===1){$('stpn').value=t[1]}else{$('stvn').value=t[1]}toast('قالب «'+t[0]+'» اعمال شد')}
 {const _s=stuR;stuR=function(){_s.apply(this,arguments);const s=$('stu');if(!s||$('tpl10'))return;s.querySelector('.sh').insertAdjacentHTML('afterend',`<div class="pn" id="tpl10"><b>قالب‌های آمادهٔ بناگر</b><div class="ck">${TPL10.map((t,i)=>`<button class="cp" onclick="stTpl(${i})">${t[0]}</button>`).join('')}</div></div>`)}}
 /* feature status */
-const FX=[['ورود جدید، داشبورد، تقویم هفتگی/ماهانه/روزانه، منوی ۶ بخشی','فعال و تست‌شده'],['جزئیات اقدام: وضعیت، اولویت، انتقال تاریخ، پیوست‌پذیری','فعال و تست‌شده'],['جستجوی هوشمند و کارت‌های مدیریتی','فعال و تست‌شده'],['هستهٔ مرکزی · پایگاه دانش، منبع‌نما، تأیید مدیر','فعال و تست‌شده'],['هستهٔ مرکزی · اتصال چندمدلی و جایگزین هنگام خطا','فعال ولی نیازمند API یا تنظیمات'],['هستهٔ مرکزی · خواندن PDF/Word/تصویر','نیازمند Backend'],['Social Center: صندوق پیام، الگو، سرنخ، گزارش (ثبت دستی)','فعال و تست‌شده'],['Social Center: دریافت خودکار دایرکت/کامنت اینستاگرام','نیازمند Backend'],['Social Center: مجوز Meta و OAuth','در انتظار مجوز سرویس خارجی'],['Social Center: لایک خودکار','در نسخهٔ بعدی'],['Creative Studio: متن، عکس، ویدئوی اسلایدی، قالب‌های بناگر','فعال ولی نیازمند API یا تنظیمات'],['Creative Studio: ویدئوی متن‌به‌ویدئو، تقویم محتوایی','در نسخهٔ بعدی'],['اتاق جلسه و تماس گروهی (Jitsi)','فعال ولی نیازمند API یا تنظیمات'],['تماس WebRTC داخلی، وضعیت آنلاین زنده','نیازمند Backend'],['ضبط مکالمه با رضایت، متن، تحلیل AI و تأیید','فعال و تست‌شده'],['گفتار به متن خودکار فایل ضبط‌شده','نیازمند Backend'],['Organization OS و Process Lab (BMC, VPC, RACI, KPI, SOP)','فعال و تست‌شده'],['Data Vault: ZIP، Manifest، هش، بازیابی بخشی و ادغام','فعال و تست‌شده'],['رمزگذاری کاربران و کلیدها در بسته انتقال','فعال و تست‌شده'],['حالت ارائه تمام‌صفحه','فعال و تست‌شده'],['Cast مستقیم به تلویزیون','فعال ولی نیازمند API یا تنظیمات'],['دعوت عضو، تأیید سمت سرور، کنترل دسترسی Backend','نیازمند Backend'],['همگام‌سازی زندهٔ چند دستگاه','نیازمند Backend'],['به‌روزرسانی از GitHub با تأیید و Rollback','فعال ولی نیازمند API یا تنظیمات']];
-const FXC={'فعال و تست‌شده':'ch-g','فعال ولی نیازمند API یا تنظیمات':'ch-y','نیازمند Backend':'ch-r','در انتظار مجوز سرویس خارجی':'ch-r','در نسخهٔ بعدی':''};
+const FX=[['ورود جدید، داشبورد، تقویم هفتگی/ماهانه/روزانه، منوی ۶ بخشی','فعال و تست‌شده'],['جزئیات اقدام: وضعیت، اولویت، انتقال تاریخ، پیوست‌پذیری','فعال و تست‌شده'],['جستجوی هوشمند و کارت‌های مدیریتی','فعال و تست‌شده'],['هستهٔ مرکزی · پایگاه دانش، منبع‌نما، تأیید مدیر','فعال و تست‌شده'],['هستهٔ مرکزی · اتصال چندمدلی و جایگزین هنگام خطا','فعال ولی نیازمند API یا تنظیمات'],['ذخیره و بازیابی PDF/Word/تصویر در مخزن محلی','آماده محلی'],['خوانش معنایی و OCR خودکار همه قالب‌ها','نیازمند مدل یا Backend'],['Social Center: صندوق پیام، الگو، سرنخ، گزارش (ثبت دستی)','فعال و تست‌شده'],['Social Center: دریافت خودکار دایرکت/کامنت اینستاگرام','نیازمند Backend'],['Social Center: مجوز Meta و OAuth','در انتظار مجوز سرویس خارجی'],['Social Center: لایک خودکار','فقط اقدام دستی مجاز'],['Creative Studio: متن، عکس، ویدئوی اسلایدی، قالب‌های بناگر','فعال ولی نیازمند API یا تنظیمات'],['Creative Studio: ویدئوی متن‌به‌ویدئو، تقویم محتوایی','در نسخهٔ بعدی'],['اتاق جلسه و تماس گروهی (Jitsi)','فعال ولی نیازمند API یا تنظیمات'],['تماس WebRTC داخلی، وضعیت آنلاین زنده','نیازمند Backend'],['ضبط مکالمه با رضایت، متن، تحلیل AI و تأیید','فعال و تست‌شده'],['گفتار به متن فایل ضبط‌شده (نه فرمان زنده)','نیازمند مدل یا Backend'],['Organization OS و Process Lab (BMC, VPC, RACI, KPI, SOP)','فعال و تست‌شده'],['Data Vault: ZIP، Manifest، هش، بازیابی بخشی و ادغام','فعال و تست‌شده'],['رمزگذاری کاربران و کلیدها در بسته انتقال','فعال و تست‌شده'],['حالت ارائه تمام‌صفحه','فعال و تست‌شده'],['Cast مستقیم به تلویزیون','فعال ولی نیازمند API یا تنظیمات'],['دعوت و تأیید همکار در تبادل خصوصی','آماده محلی'],['کنترل دسترسی و ابطال نشست زنده سمت سرور','نیازمند Backend'],['همگام‌سازی زندهٔ چند دستگاه','نیازمند Backend'],['به‌روزرسانی امضاشده از GitHub با تأیید مالک','نیازمند انتشار رسمی']];
+const FXC={'آماده محلی':'ch-g','نیازمند مدل یا Backend':'ch-y','فقط اقدام دستی مجاز':'ch-y','نیازمند انتشار رسمی':'ch-y','فعال و تست‌شده':'ch-g','فعال ولی نیازمند API یا تنظیمات':'ch-y','نیازمند Backend':'ch-r','در انتظار مجوز سرویس خارجی':'ch-r','در نسخهٔ بعدی':''};
 const FXT={};
 function fxCheck(){const t=[['نسخه یکسان',APP_VERSION===APP_V10],['Manifest',!!document.querySelector('link[rel=manifest]')],['Service Worker',!!navigator.serviceWorker],['ذخیره‌سازی محلی',(()=>{try{localStorage.setItem('_t','1');localStorage.removeItem('_t');return true}catch(e){return false}})()],['IndexedDB',!!window.indexedDB],['Web Crypto',!!(window.crypto&&crypto.subtle)],['ضبط صدا',!!window.MediaRecorder],['گفتار به متن مرورگر',!!(window.SpeechRecognition||window.webkitSpeechRecognition)],['اشتراک‌گذاری فایل',!!navigator.canShare],['تمام‌صفحه',!!document.documentElement.requestFullscreen],['اتصال شبکه',navigator.onLine],['داده‌های قبلی (bn_d)',!!localStorage.getItem(NSK12('bn_d'))],['کلید bn3_users',!!localStorage.getItem(NSK12('bn3_users'))]];Object.assign(FXT,{r:t});fxR(1)}
 function fxR(f){const s=$('fx10');if(!s)return;s.innerHTML=`<div class="sh"><h2>📋 وضعیت قابلیت‌ها · نسخه ${APP_V10}</h2></div><div class="pn"><button onclick="fxCheck()">اجرای خودآزمایی دستگاه</button>${(FXT.r||[]).map(x=>`<div class="rw"><span>${x[0]}</span><span class="chip ${x[1]?'ch-g':'ch-r'}">${x[1]?'✓':'✗'}</span></div>`).join('')}</div><div class="pn">${FX.map(x=>`<div class="cap10"><div><b>${x[0]}</b></div><span class="chip ${FXC[x[1]]}">${x[1]}</span></div>`).join('')}</div><button class="s" onclick="go('std')">استانداردها و کیفیت</button>`}
@@ -3453,9 +3453,9 @@ const b2u12=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result)
 async function idbDump(name){return new Promise(res=>{let q;try{q=indexedDB.open(name,1)}catch(e){return res({})}q.onerror=()=>res({});q.onupgradeneeded=()=>{q.transaction.abort()};q.onsuccess=async()=>{const db=q.result,out={};try{for(const st of [...db.objectStoreNames]){const all=await new Promise(r=>{const g=db.transaction(st).objectStore(st).getAll();g.onsuccess=()=>r(g.result);g.onerror=()=>r([])});out[st]=[];for(const o of all){const c={};for(const[k,v]of Object.entries(o))c[k]=v instanceof Blob?{__b:await b2u12(v)}:v;out[st].push(c)}}}catch(e){}db.close();res(out)}})}
 async function idbLoad(name,data){if(!data||!Object.keys(data).length)return;const conv={};for(const[st,rows]of Object.entries(data)){conv[st]=[];for(const o of rows){const c={};for(const[k,v]of Object.entries(o))c[k]=v&&v.__b?await(await fetch(v.__b)).blob():v;conv[st].push(c)}}
 return new Promise(res=>{const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{['files','imgs'].forEach(s=>{if(!q.result.objectStoreNames.contains(s))q.result.createObjectStore(s,{keyPath:'id'})})};q.onerror=()=>res();q.onsuccess=()=>{const db=q.result,sts=Object.keys(conv).filter(x=>db.objectStoreNames.contains(x));if(!sts.length){db.close();return res()}const tx=db.transaction(sts,'readwrite');sts.forEach(st=>conv[st].forEach(o=>tx.objectStore(st).put(o)));tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>{db.close();res()}}})}
-async function fullBkp12(){const pw=prompt('یک رمز برای رمزگذاری فایل پشتیبان وارد کنید (حداقل ۶ نویسه). بدون این رمز بازیابی ممکن نیست:');if(!pw||pw.length<6)return toast('رمز لازم است');toast('در حال تهیه پشتیبان…');try{const out={fmt:'bn12-full',v:12,at:Date.now(),ws:[]};for(const w of wsList()){const kv={};wsKeys(w.id).forEach(k=>kv[k]=localStorage.getItem(k));out.ws.push({id:w.id,n:w.n,t:w.t,c:w.c,kv,idb:await idbDump('banagar5'+(w.id==='main'?'':'_'+w.id))})}
+async function fullBkp12(){if(U?.role!=='admin')return toast('ورود مدیر لازم است.');const pw=prompt('یک رمز برای رمزگذاری فایل پشتیبان وارد کنید (حداقل ۶ نویسه). بدون این رمز بازیابی ممکن نیست:');if(!pw||pw.length<6)return toast('رمز لازم است');toast('در حال تهیه پشتیبان…');try{const out={fmt:'bn12-full',v:12,at:Date.now(),ws:[]};for(const w of wsList()){const kv={};wsKeys(w.id).forEach(k=>kv[k]=localStorage.getItem(k));out.ws.push({id:w.id,n:w.n,t:w.t,c:w.c,kv,idb:await idbDump('banagar5'+(w.id==='main'?'':'_'+w.id))})}
 const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await aesKey(pw,salt,'encrypt'),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(out)));const b=new Blob([JSON.stringify({fmt:'bn12-enc',s:B64(salt),i:B64(iv),c:B64(ct)})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='BANAGAR_FULL_BACKUP_'+tdy()+'.bn12';a.click();log10('full-backup',out.ws.length+' ws');toast('پشتیبان کامل ذخیره شد ('+out.ws.length+' کسب‌وکار)')}catch(e){toast('خطا در پشتیبان: '+e.message)}}
-async function fullRst12(f,pw0){if(!f)return;try{const j=JSON.parse(await f.text());if(j.fmt!=='bn12-enc')return toast('فایل پشتیبان معتبر نیست');const pw=pw0||prompt('رمز فایل پشتیبان:');if(!pw)return;let out;try{out=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:UB64(j.i)},await aesKey(pw,UB64(j.s),'decrypt'),UB64(j.c))))}catch(e){return toast('رمز نادرست یا فایل آسیب‌دیده است')}
+async function fullRst12(f,pw0){if(U?.role!=='admin')return toast('ورود مدیر لازم است.');if(!f)return;try{const j=JSON.parse(await f.text());if(j.fmt!=='bn12-enc')return toast('فایل پشتیبان معتبر نیست');const pw=pw0||prompt('رمز فایل پشتیبان:');if(!pw)return;let out;try{out=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:UB64(j.i)},await aesKey(pw,UB64(j.s),'decrypt'),UB64(j.c))))}catch(e){return toast('رمز نادرست یا فایل آسیب‌دیده است')}
 const l=wsList();let n=0;for(const w of out.ws){const id='r'+Date.now().toString(36)+(n++),pre=w.id==='main'?null:'w_'+w.id+'_';for(const[k,v]of Object.entries(w.kv)){const bare=pre?k.slice(pre.length):k;localStorage.setItem('w_'+id+'_'+bare,v)}await idbLoad('banagar5_'+id,w.idb);l.push({id,n:w.n+' (بازیابی)',t:w.t,c:w.c})}wsSet(l);log10('full-restore',n+' ws');toast(n+' کسب‌وکار اضافه شد؛ دادهٔ فعلی دست‌نخورده ماند');wsR(1)}catch(e){toast('بازیابی ناموفق: '+e.message)}}
 
 /* v12 · onboarding: choose business -> key questions -> automatic business engineering -> modules */
@@ -4294,7 +4294,7 @@ if(U)window.bnQueueReminder17417(true);bnNotificationUi17417();
 /* BANAGAR kinetic navigation: independently layered, native theme, no layout work during motion. */
 #bnKinetic17418[hidden]{display:none!important}
 #bnKinetic17418{position:fixed;inset:0;z-index:10010;isolation:isolate;display:flex;justify-content:center;direction:rtl;background:rgba(7,11,15,.91);color:#f5eee7;font-family:inherit;overscroll-behavior:contain}
-#bnKinetic17418 .bk18-panel{display:flex;flex-direction:column;position:relative;width:min(100%,520px);height:100%;min-height:0;padding:16px 18px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden;background:radial-gradient(ellipse at 92% 9%,#3a291d 0%,transparent 36%),linear-gradient(150deg,#111a21 15%,#101418 64%,#090e12);border-inline:1px solid #63452e55;box-shadow:0 0 70px #000b;animation:bk18In .29s cubic-bezier(.2,.8,.2,1) both}
+#bnKinetic17418 .bk18-panel{display:flex;flex-direction:column;position:relative;width:min(100%,520px);height:100%;min-height:0;padding:max(15px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:hidden;background:radial-gradient(ellipse at 92% 9%,#3a291d 0%,transparent 36%),linear-gradient(150deg,#111a21 15%,#101418 64%,#090e12);border-inline:1px solid #63452e55;box-shadow:0 0 70px #000b;animation:bk18In .29s cubic-bezier(.2,.8,.2,1) both}
 #bnKinetic17418.bk18-out .bk18-panel{animation:bk18Out .19s ease-in both}
 @keyframes bk18In{from{opacity:0;transform:translateX(24px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes bk18Out{to{opacity:0;transform:translateX(24px) scale(.98)}}
@@ -4308,27 +4308,27 @@ if(U)window.bnQueueReminder17417(true);bnNotificationUi17417();
 #bnKinetic17418 .bk18-gem{height:36px;width:36px;flex:none;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#d18846,#ffc47c 45%,#63412b 46%,#171c20 75%);box-shadow:0 0 24px #ec924435;transform:rotate(45deg);border:1px solid #edb47a}
 #bnKinetic17418 .bk18-gem:after{content:'';width:15px;height:15px;border:1px solid #fff9;border-radius:2px}
 #bnKinetic17418 .bk18-search{width:100%;box-sizing:border-box;background:#0b1117;border:1px solid #65513e;border-radius:12px;padding:10px 12px;color:#fff;font:inherit;min-height:44px;margin:0 0 10px}
-#bnKinetic17418 .bk18-tabs{display:flex;gap:6px;overflow-x:auto;flex:none;scrollbar-width:thin;padding:2px 0 6px;overscroll-behavior-x:contain}
+#bnKinetic17418 .bk18-tabs{display:flex;direction:rtl;justify-content:flex-start;gap:6px;overflow-x:auto;flex:none;scrollbar-width:thin;padding:2px 0 6px;overscroll-behavior-x:contain}
 #bnKinetic17418 .bk18-tabs button{white-space:nowrap;min-height:40px;padding:6px 12px;border:1px solid #574c43;border-radius:22px;background:#1a2228;color:#c5c6c7;font-size:12px}
 #bnKinetic17418 .bk18-tabs button[aria-pressed=true]{color:#ffbe7b;border-color:#c9874e;background:#442a1a}
 #bnKinetic17418 .bk18-scroll{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:5px 0 8px;scrollbar-width:thin;scrollbar-color:#835b39 transparent}
 #bnKinetic17418 .bk18-list{position:relative;isolation:isolate;display:grid;gap:3px;padding:5px 0}
-#bnKinetic17418 .bk18-node{position:relative;z-index:1;isolation:isolate;display:flex;text-align:right;align-items:center;gap:12px;min-height:59px!important;width:100%;padding:5px 5px 5px 6px;padding-inline-start:calc(6px + var(--offset));border:0;border-radius:12px;background:transparent;animation:bk18Node .3s ease-out both;animation-delay:calc(min(var(--i),8) * 28ms)}
+#bnKinetic17418 .bk18-node{position:relative;z-index:1;isolation:isolate;display:flex;direction:rtl;text-align:right;align-items:center;gap:9px;min-height:59px!important;width:100%;padding:5px 5px 5px 6px;padding-inline-start:calc(2px + var(--offset));border:0;border-radius:12px;background:transparent;animation:bk18Node .3s ease-out both;animation-delay:calc(min(var(--i),8) * 28ms)}
 @keyframes bk18Node{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 #bnKinetic17418 .bk18-node:hover,#bnKinetic17418 .bk18-node[aria-current=page]{background:#e5a46412}
 #bnKinetic17418 .bk18-node[aria-current=page] .bk18-orb{border-color:#ffbb69;background:radial-gradient(#744522,#271a13 65%);box-shadow:0 0 16px #fc9b535c,0 0 0 4px #ea9c4430}
 #bnKinetic17418 .bk18-orb{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:50%;border:1px solid #ad7b50;color:#ffbe83;background:radial-gradient(circle at 30% 20%,#2d2726,#12191e 70%);box-shadow:0 0 0 3px #a77a5121,0 3px 9px #0009}
 #bnKinetic17418 .bk18-orb svg{width:22px;height:22px}
-#bnKinetic17418 .bk18-copy{min-width:0;flex:1;display:grid;gap:3px}
+#bnKinetic17418 .bk18-copy{min-width:0;flex:1;display:grid;text-align:right;justify-items:start;gap:3px}
 #bnKinetic17418 .bk18-copy b{font-size:14px;line-height:1.5;overflow-wrap:anywhere;color:#f5eee7}
 #bnKinetic17418 .bk18-copy small{font-size:11px;line-height:1.45;color:#aab5bc;overflow-wrap:anywhere}
 #bnKinetic17418 .bk18-arrow{flex:none;color:#b78b66;font-size:22px;margin-inline-start:2px}
 #bnKinetic17418 .bk18-track{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #bnKinetic17418 .bk18-foot{flex:none;padding-top:9px;border-top:1px solid #8e694540;display:grid;gap:6px}
-#bnKinetic17418 .bk18-pager,#bnKinetic17418 .bk18-links{display:flex;gap:6px;align-items:center;justify-content:space-between}
-#bnKinetic17418 .bk18-pager button,#bnKinetic17418 .bk18-links button{border:1px solid #78614b;background:#141e25;padding:6px 10px;border-radius:10px;font-size:12px}
+#bnKinetic17418 .bk18-pager,#bnKinetic17418 .bk18-links{display:flex;direction:ltr;gap:6px;align-items:center;justify-content:space-between}
+#bnKinetic17418 .bk18-pager button,#bnKinetic17418 .bk18-links button{direction:rtl;border:1px solid #78614b;background:#141e25;padding:6px 10px;border-radius:10px;font-size:12px}
 #bnKinetic17418 .bk18-links button{flex:1}
-#bnKinetic17418 .bk18-pager span{font-size:11px;color:#c8b29d;text-align:center;min-width:0;overflow-wrap:anywhere}
+#bnKinetic17418 .bk18-pager span{direction:rtl;font-size:11px;color:#c8b29d;text-align:center;min-width:0;overflow-wrap:anywhere}
 #bnKinetic17418 .bk18-hint{margin:0;color:#9ba8b2;font-size:11px;text-align:center;line-height:1.5}
 #bnKinetic17418 .bk18-empty{padding:42px 12px;text-align:center;color:#b9c3c9}
 body.bk18-modal{overflow:hidden}
@@ -4341,7 +4341,8 @@ let bk18Group=0,bk18Return=null,bk18CloseTimer=0,bk18Swipe=null,bk18Suppress=0;
 function bk18Groups(){
  const permitted=id=>!!$(id)&&can(id)&&(!D.s.simple||id==='home'||SIMPLE9.has(id));
  const journey=[['home','home','خانه','نمای کلی بناگر'],...bnJourney17416].filter(x=>permitted(x[0]));
- const groups=[{n:'مسیر سازمانی',items:journey}];
+ const quick=[['home','home','خانه','نمای کلی بناگر'],...['tasks','cal','projects','contacts','sales','vault','aic','team'].filter(id=>MM[id]).map(id=>[id,MM[id].ic,SHN[id]||MM[id].t,MM[id].d||''])].filter(x=>permitted(x[0]));
+ const groups=[{n:'فعالیت‌های اصلی',items:quick},{n:'مسیر سازمانی',items:journey}];
  for(const c of catsOk()){const items=c.ids.filter(permitted).map(id=>[id,MM[id].ic,SHN[id]||MM[id].t,MM[id].d||'']);if(items.length)groups.push({n:c.n,items})}
  return groups;
 }
@@ -4350,9 +4351,10 @@ function bk18Render(){
  $('bk18Tabs').innerHTML=groups.map((c,i)=>`<button type="button" data-group="${i}" aria-pressed="${i===bk18Group}">${esc(c.n)}</button>`).join('');
  let items=groups[bk18Group]?.items||[];
  if(q){const uniq=new Map();for(const c of groups)for(const x of c.items)if((x[2]+' '+x[3]).toLocaleLowerCase().includes(q)&&!uniq.has(x[0]))uniq.set(x[0],x);items=[...uniq.values()]}
- const width=Math.min(48,Math.max(14,(d.clientWidth-250)*.23)),n=items.length;
- $('bk18List').innerHTML=items.map((x,i)=>{const shift=n<=2?0:Math.round(width*(1-Math.sin(i/(n-1)*Math.PI)));return `<button class="bk18-node" type="button" data-route="${esc(x[0])}" ${CUR===x[0]?'aria-current="page"':''} style="--offset:${shift}px;--i:${i}"><span class="bk18-orb">${ic(x[1])}</span><span class="bk18-copy"><b>${esc(x[2])}</b><small>${esc(x[3])}</small></span><span aria-hidden="true" class="bk18-arrow">‹</span></button>`}).join('')||'<p class="bk18-empty">بخشی مطابق جستجو پیدا نشد.</p>';
+ const width=Math.min(19,Math.max(6,(d.clientWidth-250)*.10)),n=items.length;
+ $('bk18List').innerHTML=items.map((x,i)=>{const shift=n<=2?0:Math.round(width*Math.sin(i/(n-1)*Math.PI));return `<button class="bk18-node" type="button" data-route="${esc(x[0])}" ${CUR===x[0]?'aria-current="page"':''} style="--offset:${shift}px;--i:${i}"><span class="bk18-orb">${ic(x[1])}</span><span class="bk18-copy"><b>${esc(x[2])}</b><small>${esc(x[3])}</small></span><span aria-hidden="true" class="bk18-arrow">‹</span></button>`}).join('')||'<p class="bk18-empty">بخشی مطابق جستجو پیدا نشد.</p>';
  $('bk18Prev').disabled=!!q||bk18Group===0;$('bk18Next').disabled=!!q||bk18Group===groups.length-1;
+ $('bk18Tabs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'});
  $('bk18Count').textContent=q?'نتیجه: '+fa(n):fa(bk18Group+1)+' از '+fa(groups.length)+' · '+groups[bk18Group].n;
  $('bk18Back').disabled=!NAVH.length&&CUR==='home';$('bk18Forward').disabled=!NAVF.length;
  // Center the copper line on actual button orbs; independent of font and row height.
@@ -4360,7 +4362,7 @@ function bk18Render(){
 }
 function bk18Page(delta){if($('bk18Search')?.value.trim())return;const i=bk18Group+delta;if(i<0||i>=bk18Groups().length)return;bk18Group=i;bk18Render();$('bk18Scroll').scrollTop=0;$('bk18Tabs').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 function bk18Ensure(){
- if($('bnKinetic17418'))return;const d=document.createElement('div');d.id='bnKinetic17418';d.hidden=true;d.innerHTML=`<section class="bk18-panel" role="dialog" aria-modal="true" aria-labelledby="bk18Title"><div class="bk18-head"><span class="bk18-gem" aria-hidden="true"></span><div><div class="bk18-brand">BANAGAR</div><h2 id="bk18Title">مسیر و ماژول‌ها</h2></div><button class="bk18-close" type="button" aria-label="بستن منو" data-act="close">${ic('x')}</button></div><input id="bk18Search" class="bk18-search" type="search" placeholder="جستجوی همه بخش‌ها…" aria-label="جستجوی ماژول‌ها"><div class="bk18-tabs" id="bk18Tabs" aria-label="دسته‌ها"></div><div class="bk18-scroll" id="bk18Scroll"><div class="bk18-list" id="bk18List"></div></div><div class="bk18-foot"><div class="bk18-pager"><button id="bk18Prev" data-act="prev" type="button">قبلی</button><span id="bk18Count" aria-live="polite"></span><button id="bk18Next" data-act="next" type="button">بعدی</button></div><div class="bk18-links"><button id="bk18Back" data-act="back" type="button">صفحه قبل</button><button id="bk18Forward" data-act="forward" type="button">صفحه بعد</button><button data-act="orbit" type="button">منوی گرد</button><button data-act="classic" type="button">فهرست</button></div><p class="bk18-hint">کشیدن افقی برای مرور دسته‌ها · پیمایش عمودی برای دیدن بخش‌ها</p></div></section>`;document.body.append(d);
+ if($('bnKinetic17418'))return;const d=document.createElement('div');d.id='bnKinetic17418';d.hidden=true;d.innerHTML=`<section class="bk18-panel" role="dialog" aria-modal="true" aria-labelledby="bk18Title"><div class="bk18-head"><span class="bk18-gem" aria-hidden="true"></span><div><div class="bk18-brand">BANAGAR</div><h2 id="bk18Title">مسیر و ماژول‌ها</h2></div><button class="bk18-close" type="button" aria-label="بستن منو" data-act="close">${ic('x')}</button></div><input id="bk18Search" class="bk18-search" type="search" placeholder="جستجوی همه بخش‌ها…" aria-label="جستجوی ماژول‌ها"><div class="bk18-tabs" id="bk18Tabs" aria-label="دسته‌ها"></div><div class="bk18-scroll" id="bk18Scroll"><div class="bk18-list" id="bk18List"></div></div><div class="bk18-foot"><div class="bk18-pager"><button id="bk18Prev" data-act="prev" type="button">قبلی</button><span id="bk18Count" aria-live="polite"></span><button id="bk18Next" data-act="next" type="button">بعدی</button></div><div class="bk18-links"><button id="bk18Back" data-act="back" type="button">صفحه قبل</button><button id="bk18Forward" data-act="forward" type="button">صفحه بعد</button><button data-act="orbit" type="button">منوی گرد</button><button data-act="classic" type="button">فهرست</button></div><p class="bk18-hint">کشیدن به راست: دسته بعد · کشیدن به چپ: دسته قبل</p></div></section>`;document.body.append(d);
  d.addEventListener('click',e=>{if(Date.now()<bk18Suppress){e.preventDefault();return}if(e.target===d){bk18Close();return}const button=e.target.closest('button');if(!button||button.disabled)return;if(button.dataset.group!==undefined){bk18Group=+button.dataset.group;$('bk18Search').value='';bk18Render();$('bk18Scroll').scrollTop=0;$('bk18Tabs').querySelector('[aria-pressed=true]')?.focus();return}const id=button.dataset.route;if(id&&U&&can(id)&&$(id)){bk18Close(true,false);go(id);$('ttl')?.setAttribute('tabindex','-1');$('ttl')?.focus({preventScroll:true});return}switch(button.dataset.act){case'close':bk18Close();break;case'prev':bk18Page(-1);break;case'next':bk18Page(1);break;case'back':bk18Close(true,false);goBack();break;case'forward':bk18Close(true,false);goForward();break;case'orbit':bk18Close(true,false);rmOpen();break;case'classic':bk18Close(true,false);bk18Classic();break}});
  $('bk18Search').addEventListener('input',()=>{bk18Render();$('bk18Scroll').scrollTop=0});
  d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();bk18Close(true);return}if(e.key==='Tab'){const all=[...d.querySelectorAll('button:not(:disabled),input')].filter(el=>el.getClientRects().length);if(!all.length)return;const a=all[0],b=all.at(-1);if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}}});
@@ -4376,9 +4378,381 @@ window.bnNativeBack17418=()=>!!(U&&goBack());
 // Only an intentional horizontal swipe: menu body anywhere; pages at an inner edge.
 // Never intercept form fields, carousels, draggable controls, other overlays, or vertical scrolling.
 function bk18SwipeStart(e){const t=e.touches[0];if(e.touches.length!==1||!U){bk18Swipe=null;return}const target=e.target,menu=$('bnKinetic17418'),inside=menu&&!menu.hidden&&target.closest('#bk18Scroll');if(!inside&&(overlayOpen()||!target.closest('#app')||target.closest('input,textarea,select,button,a,[contenteditable],canvas,svg,.lcpg,#lcpg,[draggable],.floating,.table-wrap')||!((t.clientX>=12&&t.clientX<=40)||(t.clientX>=innerWidth-40&&t.clientX<=innerWidth-12)))){bk18Swipe=null;return}bk18Swipe={x:t.clientX,y:t.clientY,menu:!!inside}}
-function bk18SwipeEnd(e){const s=bk18Swipe;bk18Swipe=null;if(!s||!U||e.changedTouches.length!==1)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dx)<64||Math.abs(dx)<Math.abs(dy)*1.8)return;if(s.menu){bk18Suppress=Date.now()+320;bk18Page(dx<0?1:-1);return}if(overlayOpen())return;if(dx>0&&s.x<=40)goBack();else if(dx<0&&s.x>=innerWidth-40)goForward()}
+function bk18SwipeEnd(e){const s=bk18Swipe;bk18Swipe=null;if(!s||!U||e.changedTouches.length!==1)return;const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;if(Math.abs(dx)<64||Math.abs(dx)<Math.abs(dy)*1.8)return;if(s.menu){bk18Suppress=Date.now()+320;bk18Page(dx>0?1:-1);return}if(overlayOpen())return;if(dx<0&&s.x>=innerWidth-40)goBack();else if(dx>0&&s.x<=40)goForward()}
 document.addEventListener('touchstart',bk18SwipeStart,{passive:true});document.addEventListener('touchend',bk18SwipeEnd,{passive:true});document.addEventListener('touchcancel',()=>{bk18Swipe=null},{passive:true});
 addEventListener('resize',()=>{const d=$('bnKinetic17418');if(d&&!d.hidden)bk18Render()});
 </script>
 
+
+<script>
+/* 17.4.19 — native exact-file sharing and honest device diagnostics. */
+let bnDocBusy17419=false;
+const bnRawExt17419=new Set('pdf png jpg jpeg webp gif doc docx xls xlsx ppt pptx zip banagar bn19core txt csv json dwg dxf odt ods mp3 wav mp4 bin'.split(' '));
+async function bnRawFile17419(blob,name,mode='save'){
+ if(!(blob instanceof Blob)||blob.size<1||blob.size>128*1024*1024)throw new Error('فایل خالی یا بیش از ۱۲۸ مگابایت است.');
+ if(!['save','choose'].includes(mode))throw new Error('روش دریافت نامعتبر است.');
+ name=String(name||'Banagar.bin').replace(/[\\/\u0000-\u001f]/g,'_');
+ const ext=(name.split('.').pop()||'').toLowerCase();if(!bnRawExt17419.has(ext))throw new Error('نوع فایل برای انتقال اصلی پشتیبانی نمی‌شود.');
+ if(!window.BanagarAmir?.isNative){const file=new File([blob],name,{type:blob.type||'application/octet-stream'});if(mode==='choose'&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:name});return true}dl(file,name);return true}
+ const api=window.BanagarAmir;if(!api.documentShare)throw new Error('پل بومی اشتراک‌گذاری آماده نیست.');
+ if(bnDocBusy17419)throw new Error('انتقال فایل قبلی در حال اجرا است.');
+ bnDocBusy17419=true;let session='';const check=r=>{if(!r?.ok)throw new Error(r?.error||'انتقال فایل کامل نشد.');return r};
+ try{
+  session=check(await api.documentShare('docShareBegin',{count:1,raw:true})).session;
+  check(await api.documentShare('docShareFile',{session,ext,size:blob.size}));
+  for(let pos=0;pos<blob.size;pos+=120000){
+   const bytes=new Uint8Array(await blob.slice(pos,pos+120000).arrayBuffer());let binary='';
+   for(let j=0;j<bytes.length;j+=8192)binary+=String.fromCharCode(...bytes.subarray(j,j+8192));
+   check(await api.documentShare('docShareChunk',{session,index:0,data:btoa(binary)}));
+  }
+  check(await api.documentShare('docShareFinish',{session,format:'raw',text:'',recipient:'',channel:mode,name:name.slice(0,-ext.length-1)},600000));return true
+ }catch(e){if(session)try{await api.documentShare('docShareAbort',{session},3000)}catch(_e){}throw e}finally{bnDocBusy17419=false}
+}
+{const previous=sndNativeShare;sndNativeShare=async function(){if(bnDocBusy17419)throw new Error('انتقال فایل قبلی در حال اجرا است.');bnDocBusy17419=true;try{return await previous.apply(this,arguments)}finally{bnDocBusy17419=false}}}
+window.bnRawFile17419=bnRawFile17419;
+async function bnFileDiag17419(){
+ const el=$('bnFileTest17419');if(el)el.textContent='در حال آماده‌سازی فایل آزمایشی…';
+ try{await bnRawFile17419(new Blob(['BANAGAR 17.4.19\nفایل آزمایشی بدون داده سازمانی.'],{type:'text/plain'}),'Banagar-file-test.txt','choose');if(el)el.textContent='فایل نمونه به انتخابگر دستگاه منتقل شد؛ دریافت در مقصد را بررسی کنید.'}catch(e){if(el)el.textContent='لغو یا خطا: '+(e.message||'انتقال انجام نشد')}
+}
+const bnFxOriginal17419=fxCheck;
+fxCheck=async function(){bnFxOriginal17419();const native=!!window.BanagarAmir?.isNative;
+ let ok=false,reason='مرورگر باید اشتراک فایل را پشتیبانی کند؛ دانلود جایگزین است.';
+ if(native){try{const caps=await window.BanagarAmir.capabilities();ok=!!(caps?.rawFileShare&&caps?.documentShare);reason=ok?'پل اندروید آماده است؛ برای آزمون واقعی، فایل نمونه ارسال کنید.':'پل بومی فایل تأیید نشد.'}catch(e){reason='پاسخ پل بومی دریافت نشد.'}}
+ else try{ok=!!navigator.canShare?.({files:[new File(['test'],'banagar-test.txt',{type:'text/plain'})]});if(ok)reason='قابلیت اشتراک فایل توسط مرورگر اعلام شد؛ ارسال واقعی جداگانه تست شود.'}catch(e){}
+ const row=(FXT.r||[]).find(x=>x[0]==='اشتراک‌گذاری فایل');if(row){row[0]='اشتراک‌گذاری فایل · '+(native?'بومی اندروید':'مرورگر');row[1]=ok;row[2]=reason}
+ if(CUR==='fx10'){fxR(1);const el=$('bnFileTest17419');if(el)el.textContent=reason}
+};
+{const old=fxR;fxR=function(){old.apply(this,arguments);const s=$('fx10');if(!s)return;const box=s.querySelector('.pn');if(box&&!$('bnFileTest17419')){const node=document.createElement('div');node.className='pn';node.innerHTML='<b>آزمون واقعی انتقال فایل</b><p class="mu" id="bnFileTest17419">فایل نمونه بدون اطلاعات شخصی؛ هیچ گیرنده‌ای خودکار انتخاب نمی‌شود.</p><button class="s" onclick="bnFileDiag17419()">انتخاب برنامه دریافت فایل نمونه</button>';box.after(node)}}}
+</script>
+
+<style id="bn19-intro-style">
+/* BANAGAR 17.4.19 · an original, non-blocking opening sequence.
+   The approved architectural photograph stays fixed. Only the title, copper
+   light and existing independent sky clouds move. */
+#lock #sky{position:relative}
+#lock #sky .bn19-lightrail{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1;background:linear-gradient(180deg,#13181f50,transparent 58%)}
+#lock #sky .bn19-lightrail::before{content:"";position:absolute;top:7%;left:-46%;width:30%;height:68%;opacity:0;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,#f8b96c2d 40%,#ffe4b074 55%,transparent 100%);filter:blur(7px)}
+#lock #sky .bn19-lightrail::after{content:"";position:absolute;top:6%;left:50%;width:68%;height:2px;transform:translateX(-50%) scaleX(0);opacity:0;background:linear-gradient(90deg,transparent,#bd7f50,#ffe3a2,#b67749,transparent)}
+#lock #bnStage.bn19-intro-on #sky .bn19-lightrail::before{animation:bn19CopperSweep 1.55s cubic-bezier(.15,.55,.35,1) .18s both}
+#lock #bnStage.bn19-intro-on #sky .bn19-lightrail::after{animation:bn19CopperLine 1.5s cubic-bezier(.17,.65,.25,1) both}
+#lock #bnStage.bn19-intro-on #sky strong{animation:bn19TitleReveal .8s cubic-bezier(.17,.65,.25,1) both}
+#lock #bnStage.bn19-intro-on #sky>span[dir=ltr]{animation:bn19TitleReveal .8s cubic-bezier(.17,.65,.25,1) .16s both}
+#lock #bnStage.bn19-intro-on #sky>small{animation:bn19TitleReveal .82s cubic-bezier(.17,.65,.25,1) .26s both}
+#lock #bnStage.bn19-intro-on #bnWelcome17416{animation:bn19TitleReveal .8s cubic-bezier(.17,.65,.25,1) .4s both}
+#lock #bnStage.bn19-intro-on #welcomeModules>div{animation:bn19ModuleReveal .55s cubic-bezier(.17,.65,.25,1) both}
+#lock #bnStage.bn19-intro-on #welcomeModules>div:nth-child(1){animation-delay:.58s}
+#lock #bnStage.bn19-intro-on #welcomeModules>div:nth-child(2){animation-delay:.65s}
+#lock #bnStage.bn19-intro-on #welcomeModules>div:nth-child(3){animation-delay:.72s}
+#lock #bnStage.bn19-intro-on #welcomeModules>div:nth-child(4){animation-delay:.79s}
+#lock #bnStage.bn19-intro-on #welcomeModules>div:nth-child(5){animation-delay:.86s}
+@keyframes bn19CopperSweep{0%{left:-46%;opacity:0}25%{opacity:.64}85%{opacity:.28}100%{left:116%;opacity:0}}
+@keyframes bn19CopperLine{0%{opacity:0;transform:translateX(-50%) scaleX(0)}38%{opacity:.8;transform:translateX(-50%) scaleX(1)}100%{opacity:0;transform:translateX(-50%) scaleX(1)}}
+@keyframes bn19TitleReveal{0%{opacity:.48;transform:translateY(9px)}100%{opacity:1;transform:none}}
+@keyframes bn19ModuleReveal{0%{opacity:.55;transform:translateY(7px)}100%{opacity:1;transform:none}}
+#lock .bn19-introctl{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 12px;width:min(93%,510px);margin:-9px auto 10px;padding:2px 6px;border:0;isolation:isolate;direction:rtl}
+#lock .bn19-introctl button{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:42px;min-height:44px;padding:5px;color:#ffdfbd;background:transparent;border:0;box-shadow:none;border-radius:10px;font-size:12px;font-family:inherit;line-height:1.55;text-shadow:0 2px 6px #000;cursor:pointer}
+#lock .bn19-introctl button:focus-visible{outline:2px solid #ffc889;outline-offset:2px}
+#lock .bn19-introctl button[aria-pressed=true]{color:#ffb36b}
+#lock .bn19-introctl button:disabled{opacity:.6;cursor:not-allowed}
+#lock .bn19-introctl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#lock .bn19-introctl [role=status]{flex-basis:100%;margin:0;text-align:center;color:#ffdfbd;line-height:1.4;font-size:11px}
+#lock .bn19-introctl [role=status]:empty{display:none}
+@media(max-width:355px){#lock .bn19-introctl{gap:4px;margin-bottom:8px}#lock .bn19-introctl button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){
+#lock #bnStage.bn19-intro-on #sky .bn19-lightrail::before,#lock #bnStage.bn19-intro-on #sky .bn19-lightrail::after,#lock #bnStage.bn19-intro-on #sky strong,#lock #bnStage.bn19-intro-on #sky>span,#lock #bnStage.bn19-intro-on #sky>small,#lock #bnStage.bn19-intro-on #welcomeModules>div{animation:none!important}
+}
+</style>
+<script>
+/* Original sonic signature (no URL, file download, sample, third-party API or
+   Sony recording). AudioContext is created/resumed only by explicit gestures.
+   Default muted; the saved preference is device-local. Authentication is never
+   delayed, wrapped, replaced or made dependent upon audio. */
+(()=>{
+ const lock=document.getElementById('lock'),stage=document.getElementById('bnStage'),sky=document.getElementById('sky'),cine=document.getElementById('cine');
+ if(!lock||!stage||!sky||!cine||document.getElementById('bn19Sound'))return;
+ const rail=document.createElement('span');rail.className='bn19-lightrail';rail.setAttribute('aria-hidden','true');sky.prepend(rail);
+ const controls=document.createElement('div');controls.className='bn19-introctl';controls.innerHTML='<button id="bn19Sound" type="button" aria-pressed="false" aria-label="صدای ورود"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/></svg><span>صدای ورود: خاموش</span></button><button id="bn19Replay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 2 7M4 4v6h6"/></svg>بازپخش معرفی</button><button id="bn19Skip" type="button" hidden>رد کردن جلوه</button><p role="status" aria-live="polite"></p>';
+ cine.insertAdjacentElement('afterend',controls);
+ const sound=document.getElementById('bn19Sound'),replay=document.getElementById('bn19Replay'),skip=document.getElementById('bn19Skip'),status=controls.querySelector('[role=status]'),Audio=window.AudioContext||window.webkitAudioContext,pref='bn19_intro_sound_v1';
+ let enabled=false,ctx=null,master=null,lastPlayed=0,introTimer=0;
+ try{enabled=localStorage.getItem(pref)==='1'}catch(e){}
+ function update(){
+  sound.setAttribute('aria-pressed',String(enabled));sound.querySelector('span').textContent='صدای ورود: '+(enabled?'روشن':'خاموش');
+  sound.querySelector('path').setAttribute('d',enabled?'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14':'M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6');
+ }
+ function finish(){
+  clearTimeout(introTimer);stage.classList.remove('bn19-intro-on');skip.hidden=true;
+ }
+ function visual(){
+  finish();if(lock.hidden)return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // Reflow only this static opening region to restart the short CSS sequence.
+  void sky.offsetWidth;stage.classList.add('bn19-intro-on');skip.hidden=false;introTimer=setTimeout(finish,1900);
+ }
+ function prepareAudio(){
+  if(!enabled||!Audio)return Promise.resolve(false);
+  try{
+   if(!ctx||ctx.state==='closed')ctx=new Audio();
+   return Promise.resolve(ctx.state==='running'?null:ctx.resume()).then(()=>ctx.state==='running').catch(()=>false);
+  }catch(e){return Promise.resolve(false)}
+ }
+ function stopAudio(){
+  if(master&&ctx){try{master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.0001,ctx.currentTime,.015)}catch(e){}}
+ }
+ function play(){
+  if(!enabled||!ctx||ctx.state!=='running'||document.hidden||Date.now()-lastPlayed<950)return false;
+  lastPlayed=Date.now();stopAudio();
+  const audio=ctx,out=audio.createGain();master=out;out.gain.setValueAtTime(.46,audio.currentTime);out.connect(audio.destination);
+  const t=audio.currentTime+.025;
+  // 4-note ascending architectural motif: D4–E4–A4–E5, with a soft
+  // resolved D5/A4 bed. Quiet sine/triangle partials; no loud impulse.
+  const motif=[[293.665,0,.62,.074],[329.628,.16,.62,.07],[440,.37,.77,.073],[659.255,.62,.71,.041],[587.33,.68,.67,.037],[440,.68,.67,.033]];
+  for(const [hz,delay,len,amp] of motif){
+   for(const [partial,level,type] of [[1,1,'sine'],[2,.18,'sine'],[3.01,.07,'triangle']]){
+    const o=audio.createOscillator(),g=audio.createGain(),a=t+delay,b=a+len;
+    o.type=type;o.frequency.value=hz*partial;
+    g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(amp*level,a+.045);g.gain.exponentialRampToValueAtTime(.0001,b);
+    o.connect(g);g.connect(out);o.start(a);o.stop(b+.02);o.onended=()=>{try{o.disconnect();g.disconnect()}catch(e){}};
+   }
+  }
+  setTimeout(()=>{if(master===out)master=null;try{out.disconnect()}catch(e){}},1650);return true;
+ }
+ function preview(){
+  if(!enabled)return;
+  status.textContent='';
+  prepareAudio().then(ok=>{if(!enabled||document.hidden)return;if(ok)play();else status.textContent='صدای ورود روی این دستگاه پخش نشد؛ ورود به برنامه همچنان فعال است.'});
+ }
+ update();
+ if(!Audio){sound.disabled=true;sound.title='پخش صدای محلی در این محیط پشتیبانی نمی‌شود'}
+ sound.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem(pref,enabled?'1':'0')}catch(e){}update();status.textContent='';if(enabled)preview();else stopAudio()});
+ replay.addEventListener('click',()=>{visual();preview()});
+ skip.addEventListener('click',()=>{finish();stopAudio()});
+ // Unlock audio on the user's actual login gesture, but do not sound a
+ // successful-entry chime on a rejected password or before login.
+ lock.addEventListener('click',e=>{if(enabled&&e.target.closest('#go,#fp'))prepareAudio()},true);
+ lock.addEventListener('keydown',e=>{if(enabled&&e.key==='Enter'&&e.target.closest('#pw,#pw2,#un'))prepareAudio()},true);
+ let wasHidden=lock.hidden;
+ new MutationObserver(()=>{
+  const hidden=lock.hidden;if(hidden&&!wasHidden){finish();play()}wasHidden=hidden;
+ }).observe(lock,{attributes:true,attributeFilter:['hidden']});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){finish();stopAudio()}});
+ // Only the hero animates; all inputs, Google status, biometric and updater
+ // remain visible/clickable during the sequence. No forced splash wait.
+ visual();
+})();
+</script>
+
+<style id="bnCoreStyle17419">
+#bnCore17419{border:1px solid #a87b4e45;border-radius:20px;padding:14px;background:linear-gradient(145deg,#17232d,#12191e);margin:.65rem 0 1rem}
+#bnCore17419 .bn19head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+#bnCore17419 .bn19head h3{margin:0;color:#ffbb74;font-size:17px} #bnCore17419 .bn19row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 0;border-bottom:1px solid #c3d6e016;flex-wrap:wrap}
+#bnCore17419 .bn19row:last-child{border-bottom:0} #bnCore17419 .bn19item{flex:1;min-width:0;overflow-wrap:anywhere} #bnCore17419 .bn19item small{display:block;color:#aab8c3;line-height:1.75} #bnCore17419 .bn19actions{display:flex;gap:5px;flex-wrap:wrap} #bnCore17419 .bn19actions button{min-height:44px;font-size:12px;padding:7px 10px} #bnCore17419 .bn19label{font-size:12px;color:#b9c9d4;line-height:1.7} #bnCore17419 .bn19pin{color:#ffb778}
+</style>
+<script>
+/* 17.4.19 · approved core documents; original bytes in the workspace IDB, no network. */
+const BNCORE17419={cats:{general:'جنرال کاتالوگ',catalog:'کاتالوگ و رزومه',plans:'نقشه‌های مصوب',administration:'اسناد اداری و سازمانی',other:'سایر اسناد قطعی'},maxFile:40*1024*1024,maxPacket:75*1024*1024,maxCount:120,busy:false};
+function bnCoreList17419(){
+ const files=Array.isArray(D.fl)?D.fl:[],pdfs=Array.isArray(D.catPDFs)?D.catPDFs:[];
+ return [...files.map(m=>({m,id:m.id,name:String(m.n||'سند'),category:m.bnCore17419?.category||(/نقشه/.test(m.cat)?'plans':/کاتالوگ|رزومه/.test(m.cat)?'catalog':/ثبت|ادار|گواهی|مجوز/.test(m.cat)?'administration':'other'),mime:m.ty||'',size:m.sz||0,kind:'file'})),...pdfs.filter(m=>!files.some(f=>f.id===m.id)).map(m=>({m,id:m.id,name:/\.pdf$/i.test(m.name||'')?String(m.name):String(m.name||'کاتالوگ')+'.pdf',category:m.bnCore17419?.category||(m.kind==='general'?'general':'catalog'),mime:'application/pdf',size:m.size||0,kind:'catalog'}))].filter(x=>x.m&&typeof x.id==='string'&&/^[a-zA-Z0-9_-]{1,120}$/.test(x.id));
+}
+function bnCoreFind17419(id){return bnCoreList17419().find(x=>x.id===id)}
+function bnCoreAllowed17419(x){return !!U&&!!x&&(U.role==='admin'||(x.kind==='catalog'?can('catalog'):((can('vault')||can('shr')||((x.category==='plans')&&can('sales')))&&aclOk(x.m))))}
+function bnCorePinned17419(id){return !!bnCoreFind17419(id)?.m.bnCore17419?.approved}
+function bnCoreName17419(name){return String(name||'سند').replace(/[\\/\u0000-\u001f\u007f]/g,'_').replace(/^\.+/,'').trim().slice(0,160)||'سند.bin'}
+async function bnCoreHash17419(blob){return H256(new Uint8Array(await blob.arrayBuffer()))}
+function bnCoreOutputName17419(name,mime){const n=bnCoreName17419(name),m=bnCoreMime17419(mime),ext=(n.match(/\.([a-z0-9]{1,14})$/i)||[])[1]?.toLowerCase();if(typeof bnRawExt17419==='undefined'||ext&&bnRawExt17419.has(ext))return n;const known={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif','text/plain':'txt','application/msword':'doc','application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx','application/vnd.ms-excel':'xls','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'xlsx','application/zip':'zip'};const e=known[m]||'bin';return n+'.'+(bnRawExt17419.has(e)?e:'bin')}
+function bnCoreMime17419(mime){return /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(mime||'')?String(mime).slice(0,120):'application/octet-stream'}
+function bnCoreData17419(blob){return new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=()=>no(Error('خواندن سند ناموفق بود.'));reader.onabort=()=>no(Error('خواندن سند لغو شد.'));reader.readAsDataURL(blob)})}
+function bnCoreCategory17419(category){return ({general:'کاتالوگ و بروشور',catalog:'کاتالوگ و بروشور',plans:'نقشه‌ها',administration:'اسناد اداری و سازمانی',other:'سایر'})[category]||'سایر'}
+async function bnCoreStore17419(file,category='other',approved=false,share=false,ordinaryCat=''){
+ const owner=U,db=D;
+ if(!owner||(!can('vault')&&!can('shr')&&!can('catalog')&&!can('vlt'))||(approved&&owner.role!=='admin'))throw Error('دسترسی ثبت سند ندارید.');
+ if(!file?.size||file.size>BNCORE17419.maxFile)throw Error('حجم هر سند باید ۱ بایت تا ۴۰ مگابایت باشد.');
+ if(!Object.hasOwn(BNCORE17419.cats,category))throw Error('دسته سند معتبر نیست.');
+ const name=bnCoreName17419(file.name),mime=bnCoreMime17419(file.type),blob=new Blob([file],{type:mime}),digest=await bnCoreHash17419(blob);
+ if(category==='general'&&approved&&!new TextDecoder().decode(await blob.slice(0,1024).arrayBuffer()).includes('%PDF-'))throw Error('جنرال کاتالوگ باید PDF معتبر باشد.');
+ if(owner!==U||db!==D)throw Error('حساب کاربری تغییر کرد.');
+ // A new approved general PDF is registered in the same catalogue metadata used for direct PDF sending.
+ const pdf=category==='general'&&approved,id=(pdf?'catalogpdf-':'bncore-')+(crypto.randomUUID?.()||uid());let stored=false;const oldFiles=D.fl,oldPDF=D.catPDFs,oldDefault=D.catDefaultPdf,oldDrawing=D.dw;
+ try{
+  await IDB.put('files',{id,blob});stored=true;
+  if(U!==owner||D!==db)throw Error('حساب تغییر کرد.');
+  const readback=await fileGet(id);if(!readback||readback.size!==blob.size||await bnCoreHash17419(readback)!==digest)throw Error('بازخوانی سند تطبیق ندارد.');
+  if(U!==owner)throw Error('حساب تغییر کرد.');
+  const meta=approved?{category,approved:true,share:!!share,sha256:digest,approvedAt:Date.now()}:null;
+  if(pdf){D.catPDFs=[...(Array.isArray(oldPDF)?oldPDF:[]),{id,kind:'general',name:name.replace(/\.pdf$/i,''),size:blob.size,ts:Date.now(),bnCore17419:meta}];if(!D.catDefaultPdf)D.catDefaultPdf=id}
+  else{D.fl=[{id,n:name,cat:ordinaryCat||bnCoreCategory17419(category),ty:mime,sz:blob.size,ts:Date.now(),acl:share&&approved?['*']:[owner.u],...(meta?{bnCore17419:meta}:{})},...D.fl];if(category==='plans'&&approved)D.dw=[{id:uid(),title:name.replace(/\.[^.]+$/,''),code:'',ty:'نقشه مصوب',fid:id,nt:''},...D.dw]}
+  try{sv()}catch(e){D.fl=oldFiles;D.catPDFs=oldPDF;D.catDefaultPdf=oldDefault;D.dw=oldDrawing;throw e}
+  return id;
+ }catch(e){if(stored)try{await IDB.del('files',id)}catch{}throw e}
+}
+async function bnCoreApprove17419(id,on){
+ const owner=U,x=bnCoreFind17419(id);if(owner?.role!=='admin'||!x)return;
+ if(!on){if(!confirm('سند از فهرست قطعی خارج می‌شود؛ اصل فایل حذف نمی‌شود. ادامه؟'))return;const before=x.m.bnCore17419;delete x.m.bnCore17419;try{sv()}catch(e){x.m.bnCore17419=before;return toast('ذخیره نشد.')}bnCorePaint17419();return}
+ const previous=x.m.bnCore17419,b=await fileGet(id);if(!b)return toast('اصل فایل پیدا نشد؛ دوباره بارگذاری کنید.');
+ try{const hash=await bnCoreHash17419(b);if(U!==owner)return; x.m.bnCore17419={category:x.category,approved:true,share:previous?.share===true,sha256:hash,approvedAt:Date.now()};try{sv()}catch(e){x.m.bnCore17419=previous;throw e}bnCorePaint17419();toast('سند در فهرست قطعی ثبت شد.')}catch(e){toast(e.message||'تأیید سند ناموفق بود.')}
+}
+function bnCoreTransferSwitch17419(id){const x=bnCoreFind17419(id);if(U?.role!=='admin'||!x?.m.bnCore17419?.approved)return;const m=x.m.bnCore17419,next=!m.share,oldAcl=x.m.acl;
+ if(next&&!confirm('این سند قطعی برای انتقال به دستگاه همکار مجاز شود؟ قبل از تولید بسته، فایل‌های مجاز را جداگانه بررسی کنید.'))return;
+ m.share=next;
+ // A shared document is visible to an authorized collaborator. Do not broaden an existing restrictive ACL without explicit approval.
+ if(next&&x.kind==='file')x.m.acl=['*'];
+ if(!next&&x.kind==='file'&&Array.isArray(x.m.acl)&&x.m.acl.includes('*'))x.m.acl=[U.u];
+ try{sv()}catch(e){m.share=!next;x.m.acl=oldAcl;return toast('ذخیره نشد.')}bnCorePaint17419();toast(next?'برای انتقال مجاز شد.':'انتقال بعدی این سند غیرفعال شد؛ نسخه‌های قبلی دستگاه‌های دیگر باقی می‌ماند.')
+}
+async function bnCorePresent17419(id,mode){
+ const owner=U,x=bnCoreFind17419(id);if(!bnCoreAllowed17419(x))return toast('دسترسی به سند ندارید.');
+ try{const b=await fileGet(id);if(!b||U!==owner||!bnCoreAllowed17419(x))throw Error('اصل فایل در دسترس نیست.');const name=bnCoreOutputName17419(x.name,b.type||x.mime);
+ if(x.m.bnCore17419?.approved&&await bnCoreHash17419(b)!==x.m.bnCore17419.sha256)throw Error('هش سند قطعی تغییر کرده است؛ پیش از ارسال آن را بررسی کنید.');
+ if(U!==owner)throw Error('حساب تغییر کرد.');
+ // Preview only safe image formats and plain text; unknown/PDF/Word/CAD are saved for a trusted viewer.
+ if(mode==='preview'&&/^image\/(png|jpeg|gif|webp)$/.test(b.type)){const u=URL.createObjectURL(b),d=catLibDialog17413(name,'<img alt="پیش‌نمایش سند" style="width:100%;max-height:70vh;object-fit:contain">');d.querySelector('img').src=u;d.addEventListener('close',()=>URL.revokeObjectURL(u),{once:true});return}
+ if(mode==='preview'&&/^text\/plain$/.test(b.type)&&b.size<=1024*1024){const d=catLibDialog17413(name,'<pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>');d.querySelector('pre').textContent=await b.text();return}
+ if(window.BanagarAmir?.isNative&&typeof bnRawFile17419==='function'){await bnRawFile17419(b,name,mode==='share'?'choose':'save');toast(mode==='share'?'انتخاب برنامه دریافت‌کننده؛ تحویل را در برنامه مقصد بررسی کنید.':'ذخیره فایل تأیید شد.');return}
+ const f=new File([b],name,{type:bnCoreMime17419(b.type||x.mime)});if(mode==='share'&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:name});return}dl(f,name);toast('درخواست ذخیره فایل ارسال شد؛ فایل را در مدیریت دانلود بررسی کنید.')
+ }catch(e){if(e.name!=='AbortError')toast(e.message||'دریافت سند ممکن نشد.')}
+}
+async function bnCoreExport17419(options={}){
+ const owner=U;if(owner?.role!=='admin')throw Error('فقط مدیر می‌تواند اسناد قطعی را منتقل کند.');
+ const xs=bnCoreList17419().filter(x=>x.m.bnCore17419?.approved===true&&x.m.bnCore17419?.share===true&&(x.kind==='catalog'||Array.isArray(x.m.acl)&&x.m.acl.includes('*')));const output=[];let total=0;const max=Math.min(BNCORE17419.maxPacket,Number(options.maxBytes)||BNCORE17419.maxPacket);
+ if(xs.length>BNCORE17419.maxCount)throw Error('تعداد اسناد قطعی بیش از سقف بسته است.');
+ for(const x of xs){const b=await fileGet(x.id);if(U!==owner)throw Error('حساب تغییر کرد.');if(!b?.size||b.size>BNCORE17419.maxFile)throw Error('اصل سند یا حجم مجاز در دسترس نیست: '+x.name);total+=b.size;if(total>max)throw Error('حجم اسناد قطعی برای بسته بیش از حد مجاز است.');const digest=await bnCoreHash17419(b);if(digest!==x.m.bnCore17419.sha256)throw Error('هش سند تطبیق ندارد: '+x.name);output.push({id:x.id,name:bnCoreName17419(x.name),category:x.m.bnCore17419.category,mime:bnCoreMime17419(b.type||x.mime),size:b.size,sha256:digest,data:await bnCoreData17419(new Blob([b],{type:bnCoreMime17419(b.type||x.mime)}))})}
+ if(U!==owner)throw Error('حساب تغییر کرد.');return output;
+}
+async function bnCoreImport17419(records,options={}){
+ const owner=U;if(owner?.role!=='admin'&&!(options.pairedReceipt===true&&!owner))throw Error('دریافت اسناد قطعی فقط با تأیید مدیر یا بسته جفت‌سازی معتبر ممکن است.');
+ if(!Array.isArray(records)||records.length>BNCORE17419.maxCount)throw Error('ساختار اسناد قطعی معتبر نیست.');
+ // Validate every incoming record and all hashes before inserting anything. Never fetch a remote URL.
+ const parsed=[];let total=0;const digests=new Set();
+ for(const r of records){if(!r||!Object.hasOwn(BNCORE17419.cats,r.category)||typeof r.name!=='string'||typeof r.data!=='string'||!Number.isSafeInteger(r.size)||r.size<1||r.size>BNCORE17419.maxFile||typeof r.id!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(r.id)||!/^[a-f0-9]{64}$/.test(r.sha256||''))throw Error('مشخصات سند نامعتبر است.');total+=r.size;if(total>BNCORE17419.maxPacket)throw Error('حجم بسته اسناد خارج از محدوده است.');
+  const mime=bnCoreMime17419(r.mime),prefix='data:'+mime+';base64,';if(!r.data.startsWith(prefix)||r.data.length!==prefix.length+4*Math.ceil(r.size/3))throw Error('داده سند نامعتبر است.');const raw=atob(r.data.slice(prefix.length));if(raw.length!==r.size)throw Error('حجم سند تطبیق ندارد.');const buf=Uint8Array.from(raw,c=>c.charCodeAt(0)),blob=new Blob([buf],{type:mime});if(await bnCoreHash17419(blob)!==r.sha256)throw Error('هش سند تطبیق ندارد.');if(r.category==='general'&&!new TextDecoder().decode(buf.slice(0,1024)).includes('%PDF-'))throw Error('جنرال کاتالوگ معتبر نیست.');
+  const k=r.category+':'+r.sha256;if(digests.has(k))continue;digests.add(k);parsed.push({r,blob,mime})
+ }
+ if(U!==owner)throw Error('حساب تغییر کرد.');
+ const oldFiles=D.fl,oldPDF=D.catPDFs,oldDefault=D.catDefaultPdf,oldDw=D.dw,created=[];let count=0;
+ try{
+  for(const {r,blob,mime} of parsed){const candidate=bnCoreList17419().find(x=>x.m.bnCore17419?.approved&&x.m.bnCore17419?.sha256===r.sha256&&x.category===r.category);if(candidate){const existing=await fileGet(candidate.id);if(existing&&await bnCoreHash17419(existing)===r.sha256)continue}
+   const id=(r.category==='general'?'catalogpdf-':'bncore-')+(crypto.randomUUID?.()||uid());await IDB.put('files',{id,blob});created.push(id);const actual=await fileGet(id);if(!actual||await bnCoreHash17419(actual)!==r.sha256)throw Error('بازخوانی فایل تطبیق ندارد.');if(U!==owner)throw Error('حساب تغییر کرد.');
+   const meta={category:r.category,approved:true,share:false,sha256:r.sha256,approvedAt:Date.now(),received:true},name=bnCoreName17419(r.name);
+   if(r.category==='general'){D.catPDFs=[...(D.catPDFs||[]),{id,kind:'general',name:name.replace(/\.pdf$/i,''),size:blob.size,ts:Date.now(),bnCore17419:meta}];if(!D.catDefaultPdf)D.catDefaultPdf=id}
+   else{D.fl=[{id,n:name,cat:bnCoreCategory17419(r.category),ty:mime,sz:blob.size,ts:Date.now(),acl:['*'],bnCore17419:meta},...D.fl];if(r.category==='plans')D.dw=[{id:uid(),title:name.replace(/\.[^.]+$/,''),code:'',ty:'نقشه مصوب',fid:id,nt:''},...D.dw]};count++
+  }
+  sv();return {added:count,skipped:parsed.length-count};
+ }catch(e){D.fl=oldFiles;D.catPDFs=oldPDF;D.catDefaultPdf=oldDefault;D.dw=oldDw;for(const id of created)try{await IDB.del('files',id)}catch{}try{sv()}catch{}throw e}
+}
+function bnCorePaint17419(){const root=$('vault');if(!root||!U)return;let host=$('bnCore17419');if(!host){host=document.createElement('section');host.id='bnCore17419';root.querySelector('.sh').after(host)}const admin=U.role==='admin',all=bnCoreList17419().filter(bnCoreAllowed17419),xs=all.filter(x=>x.m.bnCore17419?.approved),send=xs.filter(x=>x.m.bnCore17419?.share===true&&(x.kind==='catalog'||Array.isArray(x.m.acl)&&x.m.acl.includes('*'))).length;
+ const rows=xs.map(x=>'<div class="bn19row"><div class="bn19item"><b>'+esc(x.name)+'</b><small>'+esc(BNCORE17419.cats[x.category]||'سند قطعی')+' · '+fa(Math.round(x.size/1024))+' KB · '+(x.m.bnCore17419?.share?'مجاز برای انتقال':'محلی')+'</small></div><div class="bn19actions"><button class="s" data-action="preview" data-id="'+esc(x.id)+'">دریافت</button><button class="s" data-action="share" data-id="'+esc(x.id)+'">اشتراک فایل</button>'+(admin?'<button class="sm s" data-action="transfer" data-id="'+esc(x.id)+'">'+(x.m.bnCore17419.share?'قطع انتقال':'اجازه انتقال')+'</button><button class="sm s" data-action="unpin" data-id="'+esc(x.id)+'">خروج از قطعی</button>':'')+'</div></div>').join('');
+ host.innerHTML='<div class="bn19head"><h3>کتابخانه اسناد قطعی</h3><span class="chip ch-g">'+fa(xs.length)+' سند</span></div><p class="bn19label">اصل فایل در حافظه همین کسب‌وکار ذخیره می‌شود؛ در پشتیبان کامل هم قرار می‌گیرد. انتقال بین گوشی‌ها از طریق بسته تأییدشده است، نه همگام‌سازی خودکار. </p>'+(rows||'<p class="mu">هنوز سند قطعی تعیین نشده است.</p>')+(admin?'<details><summary>ثبت سند قطعی یا انتخاب از اسناد موجود</summary><label>دسته سند</label><select id="bnCoreCat17419">'+Object.entries(BNCORE17419.cats).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select><label>انتخاب فایل (حداکثر ۴۰ مگابایت برای هر فایل)</label><input id="bnCorePick17419" type="file" multiple><label class="ci"><input type="checkbox" id="bnCoreShare17419"> مجاز برای انتقال به همکارِ تأییدشده</label><button data-action="upload">ثبت اصل فایل به عنوان سند قطعی</button><p class="bn19label">مدیر تعیین می‌کند کدام سند قابل انتقال باشد؛ '+fa(send)+' سند اکنون مجاز است. از انتقال فایل محرمانه خودداری کنید.</p><label>اسناد موجود</label><select id="bnCoreExisting17419">'+(all.filter(x=>!x.m.bnCore17419?.approved).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')||'<option value="">فایلی باقی نمانده</option>')+'</select><button class="s" data-action="pin">تأیید سند موجود</button></details><div class="row"><button class="s" data-action="backup">بکاپ کامل دستگاه با اسناد</button></div>':'');
+ host.onclick=async e=>{const b=e.target.closest('button[data-action]');if(!b||BNCORE17419.busy)return;const a=b.dataset.action,id=b.dataset.id;if(a==='preview'||a==='share')return bnCorePresent17419(id,a);if(!admin)return;if(a==='pin')return bnCoreApprove17419($('bnCoreExisting17419').value,true);if(a==='unpin')return bnCoreApprove17419(id,false);if(a==='transfer')return bnCoreTransferSwitch17419(id);if(a==='backup'){go('bkp');return}if(a==='upload'){const files=[...$('bnCorePick17419').files],cat=$('bnCoreCat17419').value,sharing=$('bnCoreShare17419').checked;if(!files.length)return toast('فایل انتخاب کنید.');if(sharing&&!confirm('تأیید می‌کنید این فایل‌ها با همکاران تأییدشده قابل انتقال باشند؟'))return;BNCORE17419.busy=true;b.disabled=true;const owner=U;let n=0;try{for(const f of files){if(U!==owner)throw Error('حساب تغییر کرد.');await bnCoreStore17419(f,cat,true,sharing);n++}toast(fa(n)+' سند قطعی ذخیره شد.')}catch(x){toast(fa(n)+' سند ذخیره شد؛ '+x.message)}finally{BNCORE17419.busy=false;bnCorePaint17419()}}};
+}
+// All ordinary vault files use the same persistent store and share/save path.
+vtAdd=async function(files){if(!U)return;let n=0;const cat=$('vcat')?.value||'سایر',owner=U;for(const f of Array.from(files||[])){if(U!==owner)break;try{await bnCoreStore17419(f,'other',false,false,cat);n++}catch(e){toast(e.message||'ثبت فایل ممکن نشد.');break}}if(U===owner){render();bnCorePaint17419();if(n)toast(fa(n)+' فایل ذخیره شد.')}};
+vtOpen=id=>bnCorePresent17419(id,'preview');vtShare=id=>bnCorePresent17419(id,'share');
+// Full backup: require actual stored attachment data, not merely metadata.
+async function bnFullAttachmentSnapshot17419(){
+ const snap={files:await IDB.all('files'),imgs:await IDB.all('imgs'),thumbs:await IDB.all('thumbs')};
+ const fileIds=new Set(snap.files.filter(x=>x.blob instanceof Blob&&x.blob.size>0).map(x=>x.id)),imageIds=new Set(snap.imgs.filter(x=>x.blob instanceof Blob&&x.blob.size>0).map(x=>x.id)),missing=[];
+ for(const x of [...(D.fl||[]),...(D.catPDFs||[])])if(typeof x.id==='string'&&x.id&&!fileIds.has(x.id))missing.push(x.n||x.name||x.id);
+ for(const x of D.dw||[])if(x.fid&&!fileIds.has(x.fid))missing.push(x.title||x.fid);
+ for(const x of [...(D.gi||[]),...(D.catLibPhotos17413||[])])if(typeof x.id==='string'&&x.id&&!imageIds.has(x.id))missing.push(x.n||x.id);
+ for(const x of bnCoreList17419().filter(x=>x.m.bnCore17419?.approved)){const b=snap.files.find(r=>r.id===x.id)?.blob;if(b&&await bnCoreHash17419(b)!==x.m.bnCore17419.sha256)missing.push(x.name+' (هش تغییر کرده)')}
+ if(missing.length)throw Error(fa(missing.length)+' پیوست ناقص است؛ اصل فایل‌ها را بازیابی کنید: '+missing.slice(0,3).join('، '));return snap;
+}
+async function bnFullBackup17419(share=false){
+ const owner=U;if(owner?.role!=='admin')return toast('بکاپ کامل حاوی داده‌های خصوصی و حساب‌هاست؛ ورود مدیر لازم است.');if(BNCORE17419.busy)return;BNCORE17419.busy=true;const status=$('bkm'),say=t=>{if(status)status.textContent=t};say('در حال بررسی اصل پیوست‌ها و ساخت بکاپ کامل…');
+ try{const stamp=JSON.stringify(D),snap=await bnFullAttachmentSnapshot17419(),p={app:'banagar',v:2,full:1,ts:Date.now(),users:JSON.parse(JSON.stringify(US)),data:JSON.parse(stamp),logo:L('bn5_logo',null),idb:{files:[],imgs:[],thumbs:snap.thumbs}};
+  if($('bkk')?.checked)throw Error('کلیدهای API در بکاپ کامل عادی ذخیره نمی‌شوند؛ از بخش سازمان، بکاپ رمزدار جداگانه بگیرید.');
+  for(const k of ['files','imgs'])for(const x of snap[k])p.idb[k].push({id:x.id,d:await bnCoreData17419(x.blob)});
+  if(U!==owner||JSON.stringify(D)!==stamp)throw Error('داده‌ها در زمان تهیه بکاپ تغییر کرد؛ دوباره تلاش کنید.');
+  const fn='banagar-full-'+tdy()+'.banagar',f=new File([JSON.stringify(p)],fn,{type:'application/json'});
+  if(!confirm('این بکاپ تمام داده‌ها، تصاویر، اسناد و حساب‌های دستگاه را دارد. خصوصی نگه دارید؛ برای همکار از بسته اسناد مجاز استفاده کنید. ادامه؟'))return say('ذخیره لغو شد.');
+  if(window.BanagarAmir?.isNative&&typeof bnRawFile17419==='function')await bnRawFile17419(f,fn,share?'choose':'save');else if(share&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f],title:'بکاپ خصوصی بناگر'});else dl(f,fn);
+  D.s.lb=Date.now();sv();say('بسته کامل آماده شد: '+fa(p.idb.files.length)+' فایل، '+fa(p.idb.imgs.length)+' تصویر، '+nf(Math.round(f.size/1024))+' KB؛ فایل خروجی را بررسی کنید.');toast('بکاپ کامل ساخته شد.');
+ }catch(e){say('بکاپ کامل ذخیره نشد: '+e.message);toast(e.message||'ساخت بکاپ کامل ناموفق بود.')}finally{BNCORE17419.busy=false}
+}
+bkExport=bnFullBackup17419;fullBackup=()=>bnFullBackup17419(false);exp=()=>bnFullBackup17419(false);
+const bnCoreOldGo17419=go;go=function(id){const r=bnCoreOldGo17419.apply(this,arguments);if(id==='vault'&&can(id))bnCorePaint17419();return r};
+if($('bkp')){const f=$('bkf');if(f){f.checked=true;f.disabled=true;f.parentElement.append(' (همیشه شامل اصل فایل‌ها)')}const k=$('bkk');if(k){k.checked=false;k.disabled=true;k.parentElement.append(' (برای کلیدها از بسته رمزدار سازمان استفاده کنید)')}}
+if(!VC.includes('اسناد اداری و سازمانی'))VC.push('اسناد اداری و سازمانی');
+if(typeof FX!=='undefined'){const x=FX.find(x=>x[0]==='هستهٔ مرکزی · خواندن PDF/Word/تصویر');if(x)x[0]='هسته مرکزی · استخراج معنایی PDF/Word/تصویر (انتخابی)';FX.push(['ذخیره و دریافت اصل PDF/Word/نقشه/تصویر · حافظه محلی و اسناد قطعی','فعال؛ آزمون روی دستگاه']);FXC['فعال؛ آزمون روی دستگاه']='ch-y'}
+</script>
+
+
+<script>
+/* 17.4.19: invitation codes identify local invitations, never act as login passwords.
+   Random 256-bit invitation token + separately communicated ten digits bind authenticated encrypted request and receipt. No backend. */
+const BNPair19=(()=>{
+ const TE=new TextEncoder(),TD=new TextDecoder('utf-8',{fatal:true}),LIFE=72*3600*1000,MAX=48*1024*1024;
+ const rand=n=>crypto.getRandomValues(new Uint8Array(n)),hex=a=>[...a].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const to64=a=>{let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
+ function from64(s,n,max=MAX){if(typeof s!=='string'||s.length>Math.ceil(max/3)*4+4||s.length%4!==0||/[^A-Za-z0-9+/=]/.test(s)||/=.+[^=]$|={3,}$/.test(s))throw Error('کد بسته معتبر نیست');const a=Uint8Array.from(atob(s),x=>x.charCodeAt(0));if((n!=null&&a.length!==n)||a.length>max||to64(a)!==s)throw Error('اندازه بسته معتبر نیست');return a}
+ const digits=s=>String(s??'').trim().replace(/[۰-۹]/g,x=>String(x.charCodeAt(0)-1776)).replace(/[٠-٩]/g,x=>String(x.charCodeAt(0)-1632));
+ function code(){let k;do{k=rand(5).reduce((a,b)=>a*256+b,0)}while(k>=109*10000000000);return String(k%10000000000).padStart(10,'0')}
+ const id=()=>hex(rand(16)),validId=s=>typeof s==='string'&&/^[a-f0-9]{32}$/.test(s),validName=s=>typeof s==='string'&&/^[a-z0-9_.]{3,20}$/.test(s)&&!['__proto__','constructor','prototype'].includes(s);
+ function expiry(inv,now=Date.now()){if(!validId(inv?.i)||!Number.isSafeInteger(inv.exp)||inv.exp<=now||inv.exp>now+LIFE+300000)throw Error('اعتبار دعوت پایان یافته یا کد نامعتبر است');return inv}
+ function invite(){return {v:1,i:id(),code:code(),token:to64(rand(32)),exp:Date.now()+LIFE}}
+ function type(kind){return ['req','ok'].includes(kind)}
+ function aad(kind,i,code){if(!type(kind)||!validId(i)||!/^\d{10}$/.test(code))throw Error('کد ۱۰ رقمی معتبر نیست');return TE.encode('BANAGAR/PAIR/1/'+kind+'/'+i+'/'+code)}
+ const key=token=>crypto.subtle.importKey('raw',from64(token,32),{name:'AES-GCM'},false,['encrypt','decrypt']);
+ function expose(inv){expiry(inv);return JSON.stringify({app:'banagar-pair',v:1,kind:'invite',i:inv.i,exp:inv.exp,token:inv.token})}
+ function parse(t,kind){if(typeof t!=='string'||t.length>MAX)throw Error('بسته بیش از اندازه مجاز است');let p;try{p=JSON.parse(t.trim())}catch{throw Error('فایل یا متن بسته معتبر نیست')}if(p?.app!=='banagar-pair'||p.v!==1||p.kind!==kind||!validId(p.i))throw Error('نوع بسته معتبر نیست');return p}
+ function acceptInvite(t,short){const inv=expiry(parse(t,'invite'));from64(inv.token,32);const pin=digits(short);if(!/^\d{10}$/.test(pin))throw Error('کد دعوت ۱۰ رقمی را وارد کنید');return {i:inv.i,token:inv.token,exp:inv.exp,code:pin}}
+ async function seal(kind,inv,obj){expiry(inv);const iv=rand(12),p=TE.encode(JSON.stringify(obj));if(p.length>24*1024*1024)throw Error('بسته بیش از ۲۴ مگابایت است؛ اسناد را جداگانه ارسال کنید');const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad(kind,inv.i,inv.code),tagLength:128},await key(inv.token),p));return JSON.stringify({app:'banagar-pair',v:1,kind,i:inv.i,iv:to64(iv),ct:to64(ct)})}
+ async function open(kind,inv,t){expiry(inv);const p=parse(t,kind);if(p.i!==inv.i)throw Error('بسته متعلق به این دعوت نیست');try{return JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(p.iv,12),additionalData:aad(kind,inv.i,inv.code),tagLength:128},await key(inv.token),from64(p.ct,null,24*1024*1024+16))))}catch{throw Error('کد دعوت یا اصالت بسته تأیید نشد')}}
+ function validateReq(req,inv,now=Date.now()){expiry(inv,now);if(!req||!validName(req.u)||!validId(req.nonce)||!Number.isSafeInteger(req.at)||req.at>now+300000||req.at<inv.exp-LIFE-300000||req.at>inv.exp)throw Error('درخواست نامعتبر یا منقضی است');from64(req.salt,16);from64(req.h,32);return {u:req.u,nonce:req.nonce,at:req.at,salt:req.salt,h:req.h}}
+ function matchReceipt(p,pending){if(!p||p.nonce!==pending.nonce||p.u!==pending.u||!p.member||p.member.u!==pending.u||p.member.role!=='user'||p.member.h!==pending.h||p.member.salt!==pending.salt||p.member.bnPair17419?.i!==pending.i||!Array.isArray(p.docs)||!Number.isSafeInteger(p.at)||p.at>pending.exp||p.at>Date.now()+300000)throw Error('تأییدیه مربوط به درخواست این دستگاه نیست');return p}
+ function approvalState(inv,req,users){if(inv.revoked)throw Error('دعوت لغو شده است');if(inv.approved||users.some(x=>x.bnPair17419?.i===inv.i))throw Error('این دعوت قبلاً استفاده شده است');if(users.some(x=>x.u===req.u))throw Error('نام کاربری قبلاً ثبت شده است');return true}
+ return {id,invite,expiry,expose,parse,acceptInvite,seal,open,validateReq,matchReceipt,approvalState,validName,validId,digits,from64,to64,LIFE,MAX}
+})();
+
+/* The manager's pending token and the applicant's pending token remain on their respective devices.
+   Do not include transient invitation secrets in business backups. */
+const bpInvKey='bn19_pair_inv',bpPendingKey='bn19_pair_pending',bpAllowed17419=['home','mods','tasks','cal','contacts','projects','sales','gal','catalog','fin','letters','contracts','vault','pmd','meet','mkt','org','adm','circ','shr'];
+const bpAdmin=()=>!!U&&U.role==='admin',bpList=()=>L(bpInvKey,[]).filter(x=>x&&BNPair19.validId(x.i)),bpSave=a=>S(bpInvKey,a);
+const bpFields=(v,n=160)=>typeof v==='string'?v.slice(0,n):'';
+const bpPages=a=>[...new Set((Array.isArray(a)?a:[]).filter(x=>bpAllowed17419.includes(x)))];
+let bpReview=null,bpReceipt='',bpBusy=false,bpActiveInvite='',bpApprovalFile='';
+function bpError(id,e){const el=$(id);if(el)el.textContent=String(e?.message||e||'عملیات انجام نشد');}
+function bpStatus(id,s){const e=$(id);if(e)e.textContent=s}
+function bpFileText(el,out,max=BNPair19.MAX){const f=el.files?.[0];el.value='';if(!f)return;if(f.size>max)return toast('اندازه فایل بیش از حد مجاز است');f.text().then(s=>{if(out==='bpApproveIn'){bpApprovalFile=s;$(out).value='';$(out).placeholder='فایل '+f.name+' انتخاب شد'}else $(out).value=s}).catch(e=>toast('خواندن فایل ممکن نشد: '+e.message))}
+async function bpCopy(s){if(!s)return;try{await navigator.clipboard.writeText(s);toast('کپی شد')}catch{toast('برای کپی، متن را انتخاب کنید یا فایل را ذخیره کنید')}}
+async function bpShare(s,name){if(!s)return;try{const blob=new Blob([s],{type:'application/json'});if(typeof bnRawFile17419==='function'&&window.BanagarAmir?.isNative){await bnRawFile17419(blob,name,'choose');return}const f=new File([blob],name,{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({title:'بسته خصوصی عضویت بناگر',files:[f]});return}dl(f,f.name)}catch(e){if(e.name!=='AbortError')toast('ارسال/ذخیره ممکن نشد: '+e.message)}}
+function bpInvPaint(){if(!bpAdmin()||!$('bpInvList'))return;const now=Date.now();$('bpInvList').innerHTML=bpList().slice(0,40).map(x=>`<div class="li row"><span><b>${esc(x.n)}</b><small>${x.approved?'تأییدشده':x.revoked?'لغوشده':x.exp<=now?'منقضی':'در انتظار پاسخ'} · ${x.exp>now&&!x.approved&&!x.revoked?esc(fa(x.code)):'—'}</small></span>${!x.approved&&!x.revoked&&x.exp>now?`<span><button class="sm s" onclick="bpShowInvite('${x.i}')">نمایش</button> <button class="sm d" onclick="bpRevoke('${x.i}')">لغو</button></span>`:''}</div>`).join('')||'<p class="mu">دعوت فعالی وجود ندارد.</p>'}
+function bpShowInvite(i){if(!bpAdmin())return;try{const x=bpList().find(y=>y.i===i);if(!x||x.approved||x.revoked)throw Error('این دعوت قابل ارسال نیست');const text=BNPair19.expose(x);bpActiveInvite=i;$('bpPinOut').textContent=fa(x.code);$('tvl1').value=text;$('tvout').hidden=false;bpInvPaint();}catch(e){toast(e.message)}}
+function bpRevoke(i){if(!bpAdmin()||!confirm('این دعوت استفاده‌نشده لغو شود؟'))return;const a=bpList(),x=a.find(y=>y.i===i);if(!x||x.approved)return;x.revoked=true;delete x.token;bpSave(a);if(bpActiveInvite===i){bpActiveInvite='';$('tvout').hidden=true;$('tvl1').value=''}bpInvPaint();toast('دعوت روی دستگاه مدیر لغو شد')}
+function bpInvite(){if(!bpAdmin())return toast('فقط مدیر');const n=$('tvn').value.trim().slice(0,120),pages=bpPages([...document.querySelectorAll('#tvp input:checked')].map(e=>e.value));if(!n)return toast('نام همکار را وارد کنید');if(!pages.length)return toast('حداقل یک بخش قابل دسترس را انتخاب کنید');try{const a=bpList(),x={...BNPair19.invite(),n,t:bpFields($('tvt').value.trim()),unit:bpFields($('tvu').value),duty:bpFields($('tvd').value.trim(),1200),pg:pages,approved:false,revoked:false};if(a.some(y=>y.code===x.code&&!y.approved&&!y.revoked&&y.exp>Date.now()))return toast('دوباره تلاش کنید');const keep=a.filter(y=>y.exp>Date.now()||y.approved||y.revoked).slice(0,99);bpSave([x,...keep]);bpShowInvite(x.i);toast('دعوت ۷۲ ساعته آماده است')}catch(e){toast(e.message)}}
+function bpInvitationSend(){if(!bpAdmin())return;const x=bpList().find(i=>i.i===bpActiveInvite);if(!x||x.approved||x.revoked)return toast('دعوت قابل استفاده نیست');try{bpShare(BNPair19.expose(x),'banagar-invite.banagar')}catch(e){toast(e.message)}}
+
+function bpPending(){const p=L(bpPendingKey,null);if(!p)return null;try{BNPair19.expiry(p);return p}catch{return null}}
+function bpJoinPaint(){const e=$('bpJoin17419');if(!e)return;e.hidden=!!U||!!US.length;const p=bpPending();$('bpPendingJoined').hidden=!p;if(p){$('bpRequestOut').value=p.request;$('bpPinConfirm').textContent=fa(p.code);$('bpPendingLabel').textContent='درخواست نام کاربری '+p.u+' آماده ارسال است.'}else{$('bpRequestOut').value='';$('bpPinConfirm').textContent='';$('bpPendingLabel').textContent=''}}
+function bpCancelJoin(){if(US.length||U||!confirm('درخواست عضویت در انتظار حذف شود؟'))return;localStorage.removeItem(NSK12(bpPendingKey));bpJoinPaint();toast('درخواست در این دستگاه حذف شد')}
+async function bpRequest(){if(bpBusy||U||US.length)return;bpBusy=true;const btn=$('bpRequestBtn');btn.disabled=true;const a=$('bpPass'),b=$('bpPass2');try{const p=BNPair19.acceptInvite($('bpInviteIn').value,$('bpCodeIn').value),u=$('bpNameIn').value.trim().toLowerCase();if(!BNPair19.validName(u))throw Error('نام کاربری از ۳ تا ۲۰ حرف یا عدد انگلیسی باشد');if(a.value.length<8||a.value.length>128||a.value!==b.value)throw Error('رمز باید ۸ تا ۱۲۸ نویسه و تکرار آن یکسان باشد');if(bpPending()&&!confirm('درخواست قبلی جایگزین شود؟ فقط درخواست تازه معتبر خواهد بود. مدیر باید همان درخواست را تأیید کند.'))return;const salt=rnd(16),h=await hash(a.value,salt);const req={u,nonce:BNPair19.id(),at:Date.now(),salt:b64(salt),h};if(U||US.length)throw Error('این روش فقط برای نصب تازه است');const request=await BNPair19.seal('req',p,req);if(U||US.length)throw Error('حساب دیگری روی دستگاه ثبت شده است');S(bpPendingKey,{...p,...req,request});$('bpInviteIn').value='';$('bpCodeIn').value='';bpJoinPaint();bpStatus('bpJoinMsg','درخواست رمزگذاری‌شده را برای مدیر بفرستید. کد ۱۰رقمی را در تماس یا پیام خصوصی با مدیر تطبیق دهید.');}catch(e){bpError('bpJoinMsg',e)}finally{a.value='';b.value='';bpBusy=false;btn.disabled=false}}
+
+async function bpReviewRequest(txt){if(bpBusy||!bpAdmin())return;bpBusy=true;const owner=U;bpReview=null;$('bpReview17419').innerHTML='';try{const outer=BNPair19.parse(txt,'req'),inv=bpList().find(x=>x.i===outer.i);if(!inv||inv.revoked||inv.approved)throw Error('این دعوت در این گوشی ساخته نشده، لغو شده یا قبلاً تأیید شده است');const req=BNPair19.validateReq(await BNPair19.open('req',inv,txt),inv);if(U!==owner||!bpAdmin())throw Error('نشست مدیر تغییر کرد');BNPair19.approvalState(inv,req,US);bpReview={i:inv.i,req,owner};$('bpReview17419').innerHTML=`<div class="pn"><b>درخواست معتبر · ${esc(inv.n)}</b><p class="mu">نام کاربری: <bdi>${esc(req.u)}</bdi><br>کد قابل تطبیق با همکار: <bdi>${esc(fa(inv.code))}</bdi><br>نقش: کاربر عادی · دسترسی به بخش‌های انتخاب‌شده: ${esc(bpPages(inv.pg).map(x=>PGN2[x]||x).join('، '))}</p><label><input id="bpDocsCheck" type="checkbox" ${typeof bnCoreExport17419==='function'&&bpPages(inv.pg).some(x=>['catalog','vault','shr'].includes(x))?'':'disabled'}> اضافه کردن همه اسناد هسته که مدیر قبلاً برای اشتراک تأیید کرده (فقط با اجازه صریح، هیچ داده مالی/مشتری/رمز مدیر ارسال نمی‌شود)</label><p class="mu">ابتدا نام و کد را با خود همکار از راهی خصوصی تطبیق دهید. تأیید در این گوشی ثبت می‌شود، نه سرور.</p><div class="row"><button id="bpApproveBtn" onclick="bpApprove()">تأیید و ساخت حساب</button><button class="s" onclick="bpReview=null;$('bpReview17419').innerHTML=''">انصراف</button></div></div>`;bpStatus('bpReviewMsg','بسته با رمز دعوت باز شد؛ هویت همکار را شخصاً بررسی کنید. تضمین هویت سروری وجود ندارد.')}catch(e){bpError('bpReviewMsg',e)}finally{bpBusy=false}}
+async function bpApprove(){if(bpBusy||!bpAdmin()||!bpReview)return;const review=bpReview,owner=U;if(review.owner!==owner)return;const btn=$('bpApproveBtn');btn.disabled=true;bpBusy=true;try{const records=bpList(),inv=records.find(x=>x.i===review.i);if(!inv)throw Error('دعوت پیدا نشد');const r=BNPair19.validateReq(review.req,inv);BNPair19.approvalState(inv,r,US);if(!confirm('نام کاربری و کد را با خود همکار تطبیق دادید و با ایجاد حساب عادی موافقید؟'))return;let docs=[];if($('bpDocsCheck').checked){if(typeof bnCoreExport17419!=='function')throw Error('کتابخانه هسته آماده نیست');docs=await bnCoreExport17419({maxBytes:12*1024*1024});if(!Array.isArray(docs))throw Error('خروجی اسناد معتبر نیست');if(!confirm('ارسال '+fa(docs.length)+' سند تأییدشده هسته به این همکار؟'))return}const u={u:r.u,n:bpFields(inv.n,120),t:bpFields(inv.t),role:'user',pg:bpPages(inv.pg),unit:bpFields(inv.unit),duty:bpFields(inv.duty,1200),scope:'own',salt:r.salt,h:r.h,bnPair17419:{i:inv.i,at:Date.now()}};if(!u.pg.length)throw Error('حداقل یک بخش لازم است');const receipt=await BNPair19.seal('ok',inv,{nonce:r.nonce,u:r.u,member:u,docs,at:Date.now()});if(U!==owner||!bpAdmin())throw Error('نشست مدیر تغییر کرد');const fresh=bpList(),found=fresh.find(x=>x.i===inv.i);if(!found||found.code!==inv.code||found.token!==inv.token)throw Error('دعوت تغییر کرده است');BNPair19.approvalState(found,r,US);BNPair19.expiry(found);const next=[...US,u];S('bn3_users',next);US=next;found.approved=true;found.approvedUser=u.u;delete found.token;try{bpSave(fresh)}catch(e){console.warn('دعوت مصرف‌شده؛ ثبت حساب انجام شد',e)};try{const un=D.org.units.find(x=>x.id===u.unit);if(un&&!un.mem.includes(u.u))un.mem.push(u.u);sv()}catch(e){console.warn('حساب ثبت شد؛ انتساب واحد را بازبینی کنید',e)}bpReceipt=receipt;bpReview=null;$('bpReview17419').innerHTML=`<div class="pn"><b>✓ حساب ${esc(u.n)} ثبت شد</b><p class="mu">بسته تأیید رمزگذاری‌شده را اکنون ذخیره و ارسال کنید. چون این دعوت یک‌بارمصرف است، قبل از خروج فایل را ذخیره کنید.</p><button onclick="bpShare(bpReceipt,'banagar-approval.banagar')">ذخیره / ارسال فایل تأیید</button><button class="s" onclick="bpCopy(bpReceipt)" ${receipt.length>500000?'disabled':''}>کپی تأییدیه</button><p class="mu">${fa(docs.length)} سند · ${fa(Math.ceil(receipt.length/1024))} کیلوبایت · وابسته به درخواست ثبت‌شده</p></div>`;bpInvPaint();bpStatus('bpReviewMsg','حساب عادی افزوده شد؛ فایل را برای همکار بفرستید.')}catch(e){bpError('bpReviewMsg',e)}finally{bpBusy=false;if(btn.isConnected)btn.disabled=false}}
+
+async function bpAccept(){if(bpBusy||U||US.length)return;bpBusy=true;const b=$('bpAcceptBtn');b.disabled=true;try{const p=bpPending();if(!p)throw Error('ابتدا درخواست این دستگاه را بسازید؛ دعوت باید هنوز معتبر باشد');const receipt=BNPair19.matchReceipt(await BNPair19.open('ok',p,$('bpApproveIn').value.trim()||bpApprovalFile),p),m=receipt.member;const pages=bpPages(m.pg);if(!pages.length)throw Error('بخش‌های حساب معتبر نیست');if(U||US.length)throw Error('این دستگاه حساب موجود دارد؛ هیچ داده‌ای بازنویسی نمی‌شود');if(receipt.docs.length){if(typeof bnCoreImport17419!=='function')throw Error('کتابخانه اسناد این نسخه آماده نیست');await bnCoreImport17419(receipt.docs,{pairedReceipt:true})}if(U||US.length)throw Error('وضعیت حساب تغییر کرده؛ اطلاعات قبلی دست‌نخورده است');const u={u:p.u,n:bpFields(m.n,120)||p.u,t:bpFields(m.t),role:'user',pg:pages,unit:bpFields(m.unit),duty:bpFields(m.duty,1200),scope:'own',salt:p.salt,h:p.h,bnPair17419:{i:p.i,at:m.bnPair17419.at}};S('bn3_users',[u]);US=[u];localStorage.removeItem(NSK12(bpPendingKey));$('bpApproveIn').value='';bpApprovalFile='';lockUI();$('un').value=u.u;toast('حساب روی این دستگاه آماده شد. با رمز خود وارد شوید.');}catch(e){bpError('bpJoinMsg',e)}finally{bpBusy=false;b.disabled=false}}
+
+/* Integrate with existing invite page without changing existing user records. */
+(function(){const lock=$('lkmain'),iv=$('t-iv'),rq=$('t-rq');if(!lock||!iv||!rq)return;
+ const join=document.createElement('details');join.id='bpJoin17419';join.style.cssText='text-align:right;margin:14px 0;padding:12px;border:1px solid #ad794c70;border-radius:14px';join.innerHTML=`<summary><b>ورود همکار با دعوت ۱۰ رقمی</b></summary><p class="mu">برای نصب تازه: ابتدا فایل خصوصی دعوت و کد ۱۰رقمی را از مدیر بگیرید. این فرایند آفلاین و دستی است؛ کد به‌تنهایی رمز ورود یا مجوز سرور نیست.</p><label>کد ۱۰ رقمی</label><input id="bpCodeIn" inputmode="numeric" maxlength="10" dir="ltr" autocomplete="off" placeholder="0123456789"><label>فایل یا متن خصوصی دعوت</label><textarea id="bpInviteIn" dir="ltr" rows="2" autocapitalize="none"></textarea><input type="file" accept=".banagar,.json,.txt" aria-label="انتخاب فایل دعوت" onchange="bpFileText(this,'bpInviteIn',4096)"><label>نام کاربری (انگلیسی)</label><input id="bpNameIn" dir="ltr" maxlength="20" autocomplete="username"><label>رمز دلخواه</label><input type="password" id="bpPass" maxlength="128" autocomplete="new-password"><label>تکرار رمز</label><input type="password" id="bpPass2" maxlength="128" autocomplete="new-password"><button id="bpRequestBtn" onclick="bpRequest()">ساخت درخواست عضویت</button><div id="bpPendingJoined" hidden><p id="bpPendingLabel"></p><p>کد تطبیق: <bdi id="bpPinConfirm"></bdi></p><textarea id="bpRequestOut" readonly rows="2" dir="ltr"></textarea><div class="row"><button onclick="bpShare($('bpRequestOut').value,'banagar-request.banagar')">ارسال / فایل درخواست</button><button class="s" onclick="bpCopy($('bpRequestOut').value)">کپی</button><button class="s" onclick="bpCancelJoin()">لغو درخواست</button></div><label>فایل یا متن تأییدیه‌ای که مدیر فرستاده</label><textarea id="bpApproveIn" dir="ltr" rows="2"></textarea><input type="file" accept=".banagar,.json,.txt" aria-label="انتخاب فایل تأیید" onchange="bpFileText(this,'bpApproveIn')"><button id="bpAcceptBtn" onclick="bpAccept()">ثبت تأییدیه و ساخت حساب محلی</button></div><p id="bpJoinMsg" role="status" class="mu"></p>`;$('pkl').before(join);
+ const intro=iv.querySelector('.pn p.mu');if(intro)intro.textContent='کد ۱۰ رقمی و فایل خصوصی دعوت را به همکار بدهید. درخواست رمزگذاری‌شده او را روی همین گوشی تأیید کنید. هیچ رمزِ مدیر یا داده کاری در دعوت نیست. اعتبار دعوت ۷۲ ساعت؛ عضویت آفلاین و یک‌بارمصرف.';
+ const role=$('tvr'),scope=$('tvs');role.value='user';role.disabled=true;scope.value='own';scope.disabled=true;
+ const invitebutton=iv.querySelector('button[onclick="tvInvite()"]');if(invitebutton){invitebutton.textContent='ساخت کد ۱۰ رقمی و فایل دعوت';invitebutton.onclick=bpInvite;invitebutton.removeAttribute('onclick');invitebutton.onclick=bpInvite}
+ const out=$('tvout');out.innerHTML=`<label>کد ۱۰ رقمی — جداگانه به همکار بگویید</label><b id="bpPinOut" style="font-size:24px;letter-spacing:3px;display:block;text-align:center" dir="ltr"></b><label>فایل خصوصی دعوت (باید همراه کد دریافت شود)</label><textarea id="tvl1" rows="2" dir="ltr" readonly></textarea><div class="row"><button onclick="bpInvitationSend()">ارسال / ذخیره دعوت</button><button class="s" onclick="bpCopy($('tvl1').value)">کپی دعوت</button></div><p class="mu">همکار همان APK رسمی و امضاشده بناگر را جداگانه نصب می‌کند؛ فایل دعوت APK سفارشی نیست. کلید دعوت را در GitHub یا گروه عمومی پخش نکنید.</p>`;const card=document.createElement('div');card.className='pn';card.innerHTML='<b>دعوت‌های ۱۰ رقمی این دستگاه</b><div id="bpInvList"></div>';iv.append(card);
+ const rev=document.createElement('div');rev.className='pn';rev.innerHTML=`<b>بررسی درخواست ۱۰ رقمی</b><p class="mu">فایل درخواست را که همکار فرستاده انتخاب کنید. پس از تطبیق کد، حساب عادی ساخته و فقط بسته تأیید برای او صادر می‌شود.</p><textarea id="bpReqIn" dir="ltr" rows="3" placeholder="متن بسته درخواست"></textarea><input type="file" accept=".banagar,.json,.txt" aria-label="انتخاب درخواست همکار" onchange="bpFileText(this,'bpReqIn',65536)"><button onclick="bpReviewRequest($('bpReqIn').value)">بررسی درخواست</button><p id="bpReviewMsg" role="status" class="mu"></p><div id="bpReview17419"></div>`;rq.prepend(rev);
+ const oldTeamR=teamR;teamR=function(){const r=oldTeamR.apply(this,arguments);if(bpAdmin()){bpInvPaint();for(const b of $('tvh').querySelectorAll('button'))b.hidden=true;for(let i=0;i<US.length;i++)if(US[i]?.bnPair17419){const x=$('tr_'+i),y=$('ts_'+i);if(x)x.disabled=true;if(y)y.disabled=true}}return r};
+ const oldTeamSave=teamSave;teamSave=function(i){if(!bpAdmin())return toast('فقط مدیر');const u=US[i];if(u?.bnPair17419){u.role='user';u.scope='own';const x=$('tr_'+i),y=$('ts_'+i);if(x)x.value='user';if(y)y.value='own';for(const el of document.querySelectorAll('#tp_'+i+' input'))if(!bpAllowed17419.includes(el.value))el.checked=false}return oldTeamSave(i)};
+ // Legacy invitation records remain intact, but new approvals use the safer protocol.
+ reqRead=function(){toast('دعوت قدیمی: برای ثبت همکار با روش تازه، کد ۱۰ رقمی جدید بسازید')};reqOk=function(){toast('تأیید دعوت قدیمی غیرفعال است')};
+ const legacyReq=[...rq.children].filter(x=>x!==rev);for(const x of legacyReq)x.hidden=true;
+ const oldJoinUI=joinUI;joinUI=function(){oldJoinUI();if(!US.length&&!$('jnx').hidden){$('jnx').hidden=true;$('lkmain').hidden=false;const el=$('bpJoin17419');if(el){el.open=true;bpStatus('bpJoinMsg','این لینک دعوت قدیمی است. فایل دعوت و کد ۱۰ رقمی تازه را از مدیر بگیرید.')}}};
+ const oldLock=lockUI;lockUI=function(){bpReview=null;bpReceipt='';bpActiveInvite='';bpApprovalFile='';if($('bpReview17419'))$('bpReview17419').innerHTML='';if($('bpReqIn'))$('bpReqIn').value='';if($('tvl1'))$('tvl1').value='';if($('tvout'))$('tvout').hidden=true;const r=oldLock.apply(this,arguments);bpJoinPaint();return r};
+ const oldLogin=$('go').onclick;$('go').onclick=function(){if(!US.length&&bpPending())return toast('درخواست عضویت در انتظار است؛ ابتدا تأییدیه مدیر را وارد کنید یا درخواست را لغو کنید.');return oldLogin.apply(this,arguments)};
+ const oldCan=can;can=function(id){if(U?.bnPair17419&&U.role==='user'){const k=id==='pmx'?'pmd':id;return ['home','mods'].includes(k)||bpPages(U.pg).includes(k)}return oldCan(id)};
+ const oldExport=apkSend;apkSend=function(un){if(!bpAdmin())return toast('فقط مدیر');const u=US.find(x=>x.u===un);if(u?.bnPair17419)return toast('برای کاربر ۱۰ رقمی، از انتقال جداگانه اسناد هسته استفاده کنید؛ بسته اطلاعات کامل مجاز نیست.');if(!confirm('بسته قدیمی ممکن است شامل اطلاعات کاری مجاز و مشخصات حساب باشد. برای ارسال فقط از مسیر خصوصی استفاده کنید. ادامه؟'))return;return oldExport(un)};
+ if(window.V14)window.V14.teamLink=function(){if(!bpAdmin())return toast('فقط مدیر');go('team')};if(!US.length&&!$('jnx').hidden)joinUI();bpJoinPaint();bpInvPaint();
+})();
+
+</script>
 </body></html>

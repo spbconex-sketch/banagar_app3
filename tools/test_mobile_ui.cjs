@@ -14,8 +14,13 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'});
  const page=await context.newPage();let errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action.startsWith('notification')){(window.__notifyFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'nativeNotification',ok:true,granted:true,posted:m.action==='notificationTest',scheduled:m.action==='notificationPlan'?m.times.length:0,message:'وضعیت آزمایشی اعلان'})}),0)}if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,ttsBundled:true,persianStt:true,publicSiteRead:true,ttsSynthesisSucceeded:false,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='publicSiteRead'){(window.__siteFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'publicSite',requestId:m.requestId,ok:true,data:{schema:1,visibility:'public',source:m.url,title:'نمونه عمومی',sections:[{category:'products',title:'محصول عمومی',summary:'شرح عمومی',url:'https://www.banagar.com/products'},{category:'private',title:'نباید نمایش داده شود',summary:'محرمانه'},{category:'news',title:'<script>invalid</script>',summary:'plain',url:'https://evil.example/'}]}})}),0)}if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'17.4.18',version:'17.4.19',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action.startsWith('bio'))setTimeout(()=>this.onmessage({data:JSON.stringify({type:'biometric',requestId:m.requestId,ok:true,enabled:false})}),0);if(m.action==='listen'){const transcript=(window.__speechFixture||[]).shift()||'';setTimeout(()=>this.onmessage({data:JSON.stringify({type:'speechResult',transcript,error:transcript?'':'mock no match'})}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
+ await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action.startsWith('notification')){(window.__notifyFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'nativeNotification',ok:true,granted:true,posted:m.action==='notificationTest',scheduled:m.action==='notificationPlan'?m.times.length:0,message:'وضعیت آزمایشی اعلان'})}),0)}if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,documentShare:true,rawFileShare:true,ttsBundled:true,persianStt:true,publicSiteRead:true,ttsSynthesisSucceeded:false,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='publicSiteRead'){(window.__siteFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'publicSite',requestId:m.requestId,ok:true,data:{schema:1,visibility:'public',source:m.url,title:'نمونه عمومی',sections:[{category:'products',title:'محصول عمومی',summary:'شرح عمومی',url:'https://www.banagar.com/products'},{category:'private',title:'نباید نمایش داده شود',summary:'محرمانه'},{category:'news',title:'<script>invalid</script>',summary:'plain',url:'https://evil.example/'}]}})}),0)}if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'17.4.19',version:'17.4.20',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action.startsWith('bio'))setTimeout(()=>this.onmessage({data:JSON.stringify({type:'biometric',requestId:m.requestId,ok:true,enabled:false})}),0);if(m.action==='listen'){const transcript=(window.__speechFixture||[]).shift()||'';setTimeout(()=>this.onmessage({data:JSON.stringify({type:'speechResult',transcript,error:transcript?'':'mock no match'})}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
  await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
+ assert.equal(await page.locator('#bn19Sound').getAttribute('aria-pressed'),'false');
+ assert.equal(await page.locator('#bn19Skip').isVisible(),false,'reduced motion respected');
+ await page.locator('#bn19Replay').click();
+ assert.equal(await page.locator('#bn19Skip').isVisible(),false);
+
  await page.evaluate(()=>{U={u:'ui-fixture',n:'آزمون',role:'admin',pg:[]};document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;rmOpen()});
  await page.waitForTimeout(380);
  const test=await page.evaluate(()=>{
@@ -57,7 +62,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  assert.equal(await page.locator('#legacyUpdate1749').isVisible(),false);
  await page.locator('#nuCheck').click();
  await page.locator('#nuDownload').waitFor({state:'visible'});
- assert.match(await page.locator('#nuVersion').innerText(),/17.4.19/);
+ assert.match(await page.locator('#nuVersion').innerText(),/17.4.20/);
  await page.waitForTimeout(600);
  await page.screenshot({path:path.join(dir,'android-updater-393.png')});
  await page.locator('#nuDownload').click();
@@ -170,6 +175,11 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  assert.ok(await page.locator('#bk18List .bk18-node').count()>0);
  assert.ok(await page.locator('#bnKinetic17418 .bk18-panel').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
  assert.equal(await page.locator('#app').evaluate(e=>e.inert),true);
+ assert.equal(await page.locator('#bk18Tabs [aria-pressed=true]').innerText(),'فعالیت‌های اصلی');
+ const reversal=await page.evaluate(()=>{const target=$('bk18Scroll');bk18SwipeStart({touches:[{clientX:80,clientY:100}],target});bk18SwipeEnd({changedTouches:[{clientX:170,clientY:102}]});const next=bk18Group;bk18SwipeStart({touches:[{clientX:180,clientY:100}],target});bk18SwipeEnd({changedTouches:[{clientX:80,clientY:102}]});return {next,previous:bk18Group}});
+ assert.deepEqual(reversal,{next:1,previous:0});
+ await page.waitForTimeout(330);
+
  await page.locator('#bk18Next').click();
  assert.equal(await page.locator('#bk18Tabs [aria-pressed=true]').innerText(),await page.evaluate(()=>bk18Groups()[1].n));
  await page.locator('#bk18Search').fill('پروژه');
@@ -186,9 +196,22 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  await page.evaluate(()=>{mr10();goBack()});
  assert.equal(await page.locator('#bnKinetic17418').isVisible(),false);
  assert.equal(await page.evaluate(()=>CUR),'projects');
+ if(width===393){
+ const raw=await page.evaluate(async()=>{window.__shareFixture=[];const bytes=new Uint8Array([0,17,255,90]);await bnRawFile17419(new Blob([bytes]),'sample.docx','save');const request=window.__shareFixture;return {begin:request.find(x=>x.action==='docShareBegin'),file:request.find(x=>x.action==='docShareFile'),chunk:request.find(x=>x.action==='docShareChunk'),finish:request.find(x=>x.action==='docShareFinish')}});
+ assert.equal(raw.begin.raw,true);assert.equal(raw.file.ext,'docx');assert.equal(raw.file.size,4);assert.equal(raw.chunk.data,Buffer.from([0,17,255,90]).toString('base64'));assert.equal(raw.finish.format,'raw');assert.equal(raw.finish.channel,'save');
+ await page.evaluate(async()=>{go('fx10');await fxCheck()});
+ assert.ok(await page.locator('#bnFileTest17419').innerText().then(s=>s.includes('پل اندروید آماده است')));
+ const core=await page.evaluate(async()=>{go('vault');const id=await bnCoreStore17419(new File(['fixture office bytes'],'minutes-test.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),'administration',true,true);bnCorePaint17419();const blob=await fileGet(id),items=await bnCoreExport17419();return {bytes:await blob.text(),pinned:bnCorePinned17419(id),exported:items.some(x=>x.name==='minutes-test.docx')}});
+ assert.deepEqual(core,{bytes:'fixture office bytes',pinned:true,exported:true});
+ assert.ok(await page.locator('#bnCore17419').innerText().then(s=>s.includes('minutes-test.docx')));
+ assert.equal(await page.locator('#bpJoin17419').count(),1);
+ const invite=await page.evaluate(()=>{go('team');teamR();$('tvn').value='همکار نمونه';for(const el of document.querySelectorAll('#tvp input'))el.checked=el.value==='tasks';bpInvite();const packet=JSON.parse($('tvl1').value);return {kind:packet.kind,hasToken:!!packet.token,hasCode:Object.hasOwn(packet,'code'),pin:BNPair19.digits($('bpPinOut').textContent)}});
+ assert.equal(invite.kind,'invite');assert.equal(invite.hasToken,true);assert.equal(invite.hasCode,false);assert.match(invite.pin,/^\d{10}$/);
+
+ }
  const limited=await page.evaluate(()=>{U.role='member';U.pg=['tasks'];const ids=bk18Groups().flatMap(c=>c.items.map(x=>x[0]));U.role='admin';U.pg=[];return ids.includes('tasks')&&!ids.includes('fin')});
  assert.equal(limited,true);
- // 17.4.18: permission-filtered journey and safe empty process flow.
+ // 17.4.19: permission-filtered journey and safe empty process flow.
  await page.evaluate(()=>{rmClose(1);U.role='admin';bnRenderRoute17416();go('home')});
  assert.ok(await page.locator('#bnRoute17416 .bn17416-step').count()>0);
  assert.ok(await page.locator('#bnRoute17416').evaluate(e=>e.scrollWidth<=e.clientWidth+1));

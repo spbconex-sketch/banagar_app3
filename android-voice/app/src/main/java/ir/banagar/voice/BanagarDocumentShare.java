@@ -20,6 +20,21 @@ import java.util.concurrent.ExecutorService;
 /** Private, bounded staging. The OS chooser never asserts delivery to a recipient. */
 final class BanagarDocumentShare {
     private static final long LIMIT = 80L * 1024 * 1024;
+    private static final long RAW_LIMIT = 128L * 1024 * 1024;
+    private static final Map<String,String> RAW_MIME = new HashMap<>();
+    static {
+        RAW_MIME.put("pdf","application/pdf"); RAW_MIME.put("png","image/png"); RAW_MIME.put("jpg","image/jpeg");
+        RAW_MIME.put("jpeg","image/jpeg"); RAW_MIME.put("webp","image/webp"); RAW_MIME.put("gif","image/gif");
+        RAW_MIME.put("doc","application/msword"); RAW_MIME.put("docx","application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+        RAW_MIME.put("xls","application/vnd.ms-excel"); RAW_MIME.put("xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        RAW_MIME.put("ppt","application/vnd.ms-powerpoint"); RAW_MIME.put("pptx","application/vnd.openxmlformats-officedocument.presentationml.presentation");
+        RAW_MIME.put("zip","application/zip"); RAW_MIME.put("banagar","application/octet-stream"); RAW_MIME.put("bn19core","application/octet-stream");
+        RAW_MIME.put("txt","text/plain"); RAW_MIME.put("csv","text/csv"); RAW_MIME.put("json","application/json");
+        RAW_MIME.put("dwg","application/octet-stream"); RAW_MIME.put("dxf","application/octet-stream");
+        RAW_MIME.put("odt","application/vnd.oasis.opendocument.text"); RAW_MIME.put("ods","application/vnd.oasis.opendocument.spreadsheet");
+        RAW_MIME.put("mp3","audio/mpeg"); RAW_MIME.put("wav","audio/wav"); RAW_MIME.put("mp4","video/mp4");
+        RAW_MIME.put("bin","application/octet-stream");
+    }
     private static final int MAX_FILES = 80, MAX_PAGES = 120;
     private final Activity activity;
     private final File root;
@@ -33,7 +48,7 @@ final class BanagarDocumentShare {
     private final Set<String> landscapeFiles = new HashSet<>();
     static final int PICK_SAVE_PDF=7815;
     private File saveFile; private JavaScriptReplyProxy saveReply;
-    private boolean busy, closed;
+    private boolean busy, closed, rawMode;
     BanagarDocumentShare(Activity activity) {
         this.activity=activity;
         root=new File(activity.getCacheDir(),"banagar-share");
@@ -56,15 +71,15 @@ final class BanagarDocumentShare {
     private void reset(boolean delete) {
         if(out!=null)try{out.close();}catch(IOException ignored){}
         out=null; if(delete&&dir!=null)remove(dir);
-        dir=null;session=null;files.clear();landscapeFiles.clear();total=remaining=0;index=expected=0;
+        dir=null;session=null;files.clear();landscapeFiles.clear();total=remaining=0;index=expected=0;rawMode=false;
     }
     boolean handle(String action,JSONObject r,JavaScriptReplyProxy p) {
         if(!action.startsWith("docShare"))return false;
         try {
             if(busy)throw new IOException("آماده‌سازی قبلی هنوز در جریان است");
             if(action.equals("docShareBegin")){
-                reset(true);expected=r.getInt("count");
-                if(expected<1||expected>MAX_FILES)throw new IOException("تعداد اسناد خارج از محدوده است");
+                reset(true);expected=r.getInt("count");rawMode=r.optBoolean("raw",false);
+                if(expected<1||expected>MAX_FILES||(rawMode&&expected!=1))throw new IOException("تعداد اسناد خارج از محدوده است");
                 session=UUID.randomUUID().toString();dir=new File(root,session);
                 if(!dir.mkdir())throw new IOException("ساخت فضای موقت ممکن نیست");
                 respond(p,true,session,null);return true;
@@ -74,7 +89,7 @@ final class BanagarDocumentShare {
             if(action.equals("docShareFile")){
                 if(out!=null||index>=expected)throw new IOException("ترتیب فایل‌ها نادرست است");
                 long size=r.getLong("size");String ext=r.getString("ext");
-                if(!ext.matches("pdf|png|jpg")||size<1||size>LIMIT-total)throw new IOException("نوع یا حجم فایل پذیرفته نیست (حداکثر ۸۰ مگابایت)");
+                if((rawMode?!RAW_MIME.containsKey(ext):!ext.matches("pdf|png|jpg"))||size<1||size>(rawMode?RAW_LIMIT:LIMIT)-total)throw new IOException("نوع یا حجم فایل پذیرفته نیست");
                 File file=new File(dir,String.format(Locale.ROOT,"%03d.%s",index,ext));
                 out=new BufferedOutputStream(new FileOutputStream(file));files.add(file);
                 if(r.optBoolean("landscape",false)&&!ext.equals("pdf"))landscapeFiles.add(file.getName());
@@ -93,16 +108,23 @@ final class BanagarDocumentShare {
             if(action.equals("docShareFinish")){
                 if(index!=expected||out!=null)throw new IOException("همه فایل‌ها دریافت نشدند");
                 String text=r.optString("text"), recipient=r.optString("recipient"), channel=r.optString("channel"), format=r.optString("format","pdf");
-                if(text.length()>1000||recipient.length()>180||!format.matches("pdf|png|jpg")||!channel.matches("wa|bl|choose|save"))throw new IOException("تنظیمات ارسال نامعتبر است");
-                if(!format.equals("pdf")&&(files.size()!=1||!files.get(0).getName().endsWith("."+format)))throw new IOException("فقط یک تصویر هم‌قالب مجاز است");
+                if(text.length()>1000||recipient.length()>180||(rawMode?!format.equals("raw")||!channel.matches("choose|save"):!format.matches("pdf|png|jpg")||!channel.matches("wa|bl|choose|save")))throw new IOException("تنظیمات ارسال نامعتبر است");
+                if(!rawMode&&!format.equals("pdf")&&(files.size()!=1||!files.get(0).getName().endsWith("."+format)))throw new IOException("فقط یک تصویر هم‌قالب مجاز است");
                 String rawName=r.optString("name","Banagar-documents").replaceAll("[^\\p{L}\\p{N} _.-]","_").replaceAll("^\\.+","");
                 final String safeName=rawName.trim().isEmpty()?"Banagar-documents":rawName.substring(0,Math.min(75,rawName.length())).trim();
+                final boolean raw=rawMode;
+                final String outputExt=raw?files.get(0).getName().substring(files.get(0).getName().lastIndexOf('.')+1):format;
+                final String mime=RAW_MIME.get(outputExt);
                 final File folder=dir;final List<File> inputs=new ArrayList<>(files);final Set<String> landscapes=new HashSet<>(landscapeFiles);busy=true;reset(false);
                 worker.execute(()->{
                     try {
-                        File output=new File(folder,safeName+"."+format);
+                        File output=new File(folder,safeName+"."+outputExt);
                         int pages=0;
-                        if(format.equals("pdf")&&inputs.size()==1&&inputs.get(0).getName().endsWith(".pdf")){
+                        if(raw){
+                            // Raw documents are never parsed, converted or executed. Preserve exact bytes.
+                            File original=inputs.get(0);
+                            if(!original.equals(output)&&!original.renameTo(output))throw new IOException("raw file");
+                        }else if(format.equals("pdf")&&inputs.size()==1&&inputs.get(0).getName().endsWith(".pdf")){
                             // One uploaded PDF is shared unchanged, preserving vector text and signatures.
                             File original=inputs.get(0);
                             try(PdfRenderer rr=new PdfRenderer(ParcelFileDescriptor.open(original,ParcelFileDescriptor.MODE_READ_ONLY))){
@@ -111,21 +133,21 @@ final class BanagarDocumentShare {
                             if(!original.renameTo(output))throw new IOException("original PDF");
                         }else if(format.equals("pdf"))pages=makePdf(inputs,output,landscapes);
                         else if(!inputs.get(0).renameTo(output))throw new IOException("آماده‌سازی تصویر ممکن نیست");
-                        for(File f:inputs)f.delete();
+                        for(File f:inputs)if(!f.equals(output))f.delete();
                         final int count=pages;
                         activity.runOnUiThread(()->{
                             if(closed){remove(folder);return;}
                             if(channel.equals("save")){
                                 saveFile=output;saveReply=p;
-                                try{Intent pick=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/pdf").putExtra(Intent.EXTRA_TITLE,output.getName());activity.startActivityForResult(pick,PICK_SAVE_PDF);}
+                                try{Intent pick=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE,output.getName());activity.startActivityForResult(pick,PICK_SAVE_PDF);}
                                 catch(Exception e){saveFile=null;saveReply=null;busy=false;remove(folder);respond(p,false,null,"ذخیره فایل ممکن نیست");}return;
                             }
-                            String msg=(count>0?count+" صفحه PDF":"یک تصویر")+" آماده است.\n"+(recipient.isEmpty()?"":"گیرندهٔ پیشنهادی: "+recipient+"\n")+"در پیام‌رسان "+(channel.equals("wa")?"واتساپ":channel.equals("bl")?"بله":"دلخواه")+"، گیرنده را دوباره بررسی کنید.\n"+text;
+                            String msg=(raw?"فایل اصلی بدون تغییر":count>0?count+" صفحه PDF":"یک تصویر")+" آماده است.\n"+(recipient.isEmpty()?"":"گیرندهٔ پیشنهادی: "+recipient+"\n")+"در پیام‌رسان "+(channel.equals("wa")?"واتساپ":channel.equals("bl")?"بله":"دلخواه")+"، گیرنده را دوباره بررسی کنید.\n"+text;
                             AlertDialog dialog=new AlertDialog.Builder(activity).setTitle("بازبینی ارسال اسناد").setMessage(msg)
                                 .setPositiveButton("انتخاب پیام‌رسان",(d,w)->{
                                     try {
                                         Uri uri=FileProvider.getUriForFile(activity,activity.getPackageName()+".updates",output);
-                                        String mime=format.equals("pdf")?"application/pdf":format.equals("png")?"image/png":"image/jpeg";
+                                        
                                         Intent send=new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM,uri).putExtra(Intent.EXTRA_TEXT,text);
                                         send.setClipData(ClipData.newRawUri("Banagar",uri));
                                         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -137,7 +159,7 @@ final class BanagarDocumentShare {
                                 .setOnCancelListener(d->{busy=false;remove(folder);respond(p,false,null,"ارسال لغو شد");}).create();
                             dialog.show();
                         });
-                    }catch(Exception|OutOfMemoryError e){remove(folder);activity.runOnUiThread(()->{busy=false;respond(p,false,null,"ساخت PDF کامل ممکن نشد؛ هیچ فایلی ارسال نشد. تعداد یا حجم اسناد را کم کنید.");});}
+                    }catch(Exception|OutOfMemoryError e){remove(folder);activity.runOnUiThread(()->{busy=false;respond(p,false,null,raw?"آماده‌سازی فایل اصلی ممکن نشد؛ هیچ فایلی ارسال نشد.":"ساخت PDF کامل ممکن نشد؛ هیچ فایلی ارسال نشد. تعداد یا حجم اسناد را کم کنید.");});}
                 });return true;
             }
             throw new IOException("فرمان نامعتبر");
