@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'});
  const page=await context.newPage();let errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='hadiPickContact'||m.action==='hadiSaveContact'){(window.__hadiContactFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'hadiContact',requestId:m.requestId,ok:true,name:'مخاطب آزمایشی هادی',phone:'09000000001'})}),0)}if(m.action.startsWith('hadiLan')){(window.__hadiLanFixture||=[]).push(m);const items=[{id:'a'.repeat(64),name:'نقشه آزمایشی.pdf',size:256,mime:'application/pdf',ext:'.pdf'},{id:'b'.repeat(64),name:'کاتالوگ آزمایشی.pdf',size:512,mime:'application/pdf',ext:'.pdf'}],local=(window.__hadiLanLocal||=[]),r={type:'hadiLan',requestId:m.requestId,ok:true};if(m.action==='hadiLanProbe'){r.fingerprint='A1B2-C3D4-E5F6-7890'}else if(m.action==='hadiLanPairShort'){if(m.code!=='123456'||m.fingerprint!=='A1B2-C3D4-E5F6-7890'){r.ok=false;r.error='کد اشتباه'}else{window.__hadiLanPaired=true;r.items=items}}else if(m.action==='hadiLanLocal'){r.items=local;r.paired=!!window.__hadiLanPaired;r.availableBytes=10000000}else if(m.action==='hadiLanList'){if(window.__hadiLanOffline){r.ok=false;r.error='شبکه قطع است'}else r.items=items}else if(m.action==='hadiLanDownload'){const item=items.find(x=>x.id===m.id);if(!local.some(x=>x.id===m.id))local.push(item);r.item=item}else if(m.action==='hadiLanDisconnect'){window.__hadiLanPaired=false}setTimeout(()=>this.onmessage({data:JSON.stringify(r)}),0)}if(m.action.startsWith('notification')){(window.__notifyFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'nativeNotification',ok:true,granted:true,posted:m.action==='notificationTest',scheduled:m.action==='notificationPlan'?m.times.length:0,message:'وضعیت آزمایشی اعلان'})}),0)}if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,documentShare:true,rawFileShare:true,ttsBundled:true,persianStt:true,publicSiteRead:true,ttsSynthesisSucceeded:false,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='publicSiteRead'){(window.__siteFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'publicSite',requestId:m.requestId,ok:true,data:{schema:1,visibility:'public',source:m.url,title:'نمونه عمومی',sections:[{category:'products',title:'محصول عمومی',summary:'شرح عمومی',url:'https://www.banagar.com/products'},{category:'private',title:'نباید نمایش داده شود',summary:'محرمانه'},{category:'news',title:'<script>invalid</script>',summary:'plain',url:'https://evil.example/'}]}})}),0)}if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'18.2.5',version:'18.2.6',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action.startsWith('bio'))setTimeout(()=>this.onmessage({data:JSON.stringify({type:'biometric',requestId:m.requestId,ok:true,enabled:false})}),0);if(m.action==='listen'){const transcript=(window.__speechFixture||[]).shift()||'';setTimeout(()=>this.onmessage({data:JSON.stringify({type:'speechResult',transcript,error:transcript?'':'mock no match'})}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
+ await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='hadiPickContact'||m.action==='hadiSaveContact'){(window.__hadiContactFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'hadiContact',requestId:m.requestId,ok:true,name:'مخاطب آزمایشی هادی',phone:'09000000001'})}),0)}if(m.action.startsWith('hadiLan')){(window.__hadiLanFixture||=[]).push(m);const items=[{id:'a'.repeat(64),name:'نقشه آزمایشی.pdf',size:256,mime:'application/pdf',ext:'.pdf'},{id:'b'.repeat(64),name:'کاتالوگ آزمایشی.pdf',size:512,mime:'application/pdf',ext:'.pdf'}],local=(window.__hadiLanLocal||=[]),r={type:'hadiLan',requestId:m.requestId,ok:true};if(m.action==='hadiLanProbe'){r.fingerprint='A1B2-C3D4-E5F6-7890'}else if(m.action==='hadiLanPairShort'){if(m.code!=='123456'||m.fingerprint!=='A1B2-C3D4-E5F6-7890'){r.ok=false;r.error='کد اشتباه'}else{window.__hadiLanPaired=true;r.items=items}}else if(m.action==='hadiLanLocal'){r.items=local;r.paired=!!window.__hadiLanPaired;r.availableBytes=10000000}else if(m.action==='hadiLanList'){if(window.__hadiLanOffline){r.ok=false;r.error='شبکه قطع است'}else r.items=items}else if(m.action==='hadiLanDownload'){const item=items.find(x=>x.id===m.id);if(!local.some(x=>x.id===m.id))local.push(item);r.item=item}else if(m.action==='hadiLanDisconnect'){window.__hadiLanPaired=false}setTimeout(()=>this.onmessage({data:JSON.stringify(r)}),0)}if(m.action.startsWith('notification')){(window.__notifyFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'nativeNotification',ok:true,granted:true,posted:m.action==='notificationTest',scheduled:m.action==='notificationPlan'?m.times.length:0,message:'وضعیت آزمایشی اعلان'})}),0)}if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,documentShare:true,rawFileShare:true,ttsBundled:true,persianStt:true,publicSiteRead:true,ttsSynthesisSucceeded:false,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='publicSiteRead'){(window.__siteFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'publicSite',requestId:m.requestId,ok:true,data:{schema:1,visibility:'public',source:m.url,title:'نمونه عمومی',sections:[{category:'products',title:'محصول عمومی',summary:'شرح عمومی',url:'https://www.banagar.com/products'},{category:'private',title:'نباید نمایش داده شود',summary:'محرمانه'},{category:'news',title:'<script>invalid</script>',summary:'plain',url:'https://evil.example/'}]}})}),0)}if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'18.2.6',version:'18.2.7',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action.startsWith('bio'))setTimeout(()=>this.onmessage({data:JSON.stringify({type:'biometric',requestId:m.requestId,ok:true,enabled:false})}),0);if(m.action==='listen'){const transcript=(window.__speechFixture||[]).shift()||'';setTimeout(()=>this.onmessage({data:JSON.stringify({type:'speechResult',transcript,error:transcript?'':'mock no match'})}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
  await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('#bn19Sound').getAttribute('aria-pressed'),'false');
  assert.equal(await page.locator('#bn19Skip').isVisible(),false,'reduced motion respected');
@@ -69,10 +69,10 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  assert.equal(await page.locator('#legacyUpdate1749').isVisible(),false);
  await page.locator('#nuCheck').click();
  await page.locator('#bnVersion1822').waitFor({state:'visible'});
- assert.match(await page.locator('#bnVersion1822Title').innerText(),/18.2.6/);
+ assert.match(await page.locator('#bnVersion1822Title').innerText(),/18.2.7/);
  await page.locator('#bnVersion1822').getByRole('button',{name:'باز کردن صفحه به‌روزرسانی',exact:true}).click();
  await page.locator('#nuDownload').waitFor({state:'visible'});
- assert.match(await page.locator('#nuVersion').innerText(),/18.2.6/);
+ assert.match(await page.locator('#nuVersion').innerText(),/18.2.7/);
  await page.waitForTimeout(600);
  await page.screenshot({path:path.join(dir,'android-updater-393.png')});
  await page.locator('#nuDownload').click();
@@ -277,7 +277,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  // Local guide shows previous versions, opens the correct section, and does not offer restricted routes.
  await page.evaluate(()=>{window.bnShowVersionHistory()});
  assert.ok(await page.locator('#bnVersion1822').isVisible());
- assert.match(await page.locator('#bnVersion1822Title').innerText(),/18.2.5/);
+ assert.match(await page.locator('#bnVersion1822Title').innerText(),/18.2.6/);
  await page.locator('#bnVersion1822 select').selectOption('18.2.1');
  await page.locator('#bnVersion1822').getByRole('button',{name:'باز کردن سه تم با چیدمان یکسان',exact:true}).click();
  assert.equal(await page.evaluate(()=>CUR),'settings');
@@ -365,6 +365,36 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
   assert.deepEqual(prepared,{count:1,ext:'png',size:png.length});
   await page.evaluate(async()=>{const f=D.fl.find(f=>f.n==='org-fixture.png');if(f){await IDB.del('files',f.id);D.fl=D.fl.filter(x=>x.id!==f.id)}SND.sel.clear();SND.rc.clear();SND.owner=null;});
 
+  // Actual LAN-import logic on synthetic originals, using the same read protocol as the native bridge.
+  const sales26=await page.evaluate(async()=>{
+    const bytes=new TextEncoder().encode('%PDF-1.4\n%%EOF\n'),pdf=new Blob([bytes],{type:'application/pdf'}),sha=await bnCoreHash17419(pdf);
+    const m={schema:'banagar-sales-catalog-v1',source:'qa-desktop-sales',sequence:1,products:[{id:'qa-sales-product26',n:'محصول فروش آزمایشی',p:1234,c:'آزمون',u:'عدد',dim:'۱۲ × ۳'}],attachments:[{id:'qa-plan26',sha,kind:'file',name:'qa-plan26.pdf',mime:'application/pdf',size:pdf.size,category:'plans',title:'نقشه آزمایشی فروش'}]};
+    const manifest=new Blob([JSON.stringify(m)],{type:BanagarSales26.MIME}),mh=await bnCoreHash17419(manifest),items=[{id:sha,mime:pdf.type,size:pdf.size,name:'qa-plan26.pdf'},{id:mh,mime:manifest.type,size:manifest.size,name:BanagarSales26.NAME,at:'2026-01-01'}],blobs={[sha]:pdf,[mh]:manifest};
+    const mock={hadiLan:async(action,args)=>{if(action!=='hadiLanRead')throw Error('invalid fixture action');const b=await blobs[args.id].slice(args.offset,args.offset+args.length).arrayBuffer();return{ok:true,offset:args.offset,size:blobs[args.id].size,data:btoa(String.fromCharCode(...new Uint8Array(b)))}}};
+    const first=await BanagarLanSales26.apply(items,mock),again=await BanagarLanSales26.apply(items,mock);
+    const f=D.fl.find(x=>x.bn26Sha===sha),blob=await fileGet(f.id);return{first:first.count,again:again.count,sha:await bnCoreHash17419(blob)===sha,plan:D.dw.some(x=>x.fid===f.id),product:D.pr.some(x=>x.id==='qa-sales-product26')};
+  });
+  assert.deepEqual(sales26,{first:1,again:0,sha:true,plan:true,product:true});
+  await page.evaluate(()=>{go('sales');stab('pr')});
+  await page.locator('#prl input[aria-label="جست‌وجوی محصولات"]').fill('محصول فروش آزمایشی');
+  assert.match(await page.locator('#prl .b26-card').innerText(),/۱۲ × ۳/);
+  await page.locator('#prl .b26-card').getByRole('button',{name:'کاتالوگ محصول',exact:true}).click();
+  assert.equal(await page.evaluate(()=>CUR),'snd');
+  assert.deepEqual(await page.evaluate(()=>[...SND.sel]),['product26:qa-sales-product26']);
+  await page.evaluate(()=>go('promo36026'));
+  await page.locator('#promo36026 input[aria-label="جست‌وجوی محتوای بسته"]').fill('محصول فروش آزمایشی');
+  await page.locator('#promo36026 .b26-choice input').check();
+  await page.locator('#promo36026').getByRole('button',{name:'ذخیره بسته',exact:true}).click();
+  assert.deepEqual(await page.evaluate(()=>D.bnPromo36026.keys),['product26:qa-sales-product26']);
+  await page.evaluate(()=>{go('home');go('promo36026')});
+  assert.equal(await page.locator('#promo36026 .b26-choice').filter({hasText:'محصول فروش آزمایشی'}).locator('input').isChecked(),true);
+  await page.evaluate(()=>{go('sales');stab('pf')});
+  const follow=await page.evaluate(()=>{D.c.unshift({id:'qa-follow26',n:'مخاطب پیگیری آزمایشی',ph:'09000000009',by:U.u});sv();render();return D.pf.length});
+  assert.ok(follow>0);
+  await page.locator('#pfa').getByRole('button',{name:'ثبت یادآوری ۲ روزه',exact:true}).first().click();
+  await page.locator('dialog select[aria-label="گیرنده پیش‌فاکتور"]').selectOption('qa-follow26');
+  await page.locator('dialog').getByRole('button',{name:'ثبت پس از تأیید ارسال',exact:true}).click();
+  assert.equal(await page.evaluate(()=>D.bnInvoiceFollow26.some(x=>x.recipient==='qa-follow26'&&x.due===BanagarSales26.followupDay()&&D.t.some(t=>t.id===x.task))),true);
   await page.evaluate(()=>{window.confirm=window.__confirmOrgFixture;delete window.__confirmOrgFixture;delete D.bnOrgKnowledge25;sv();go('home')});
  }
 
@@ -376,4 +406,5 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'test_office_logic1824.cjs')],{cwd:root,stdio:'inherit'});
  require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'test_office1824.cjs')],{cwd:root,stdio:'inherit'});
  require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'test_org_logic25.cjs')],{cwd:root,stdio:'inherit'});
+ require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'test_sales26.cjs')],{cwd:root,stdio:'inherit'});
 })().catch(e=>{console.error(e);server.close();process.exitCode=1});

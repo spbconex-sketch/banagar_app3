@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='18.2.5',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='18.2.6',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
   "v16.html": "17f7cd1f5b3d75cc569dd8036e518961a0d7a92a109fc355bf5e9770e9413aa5",
   "portal16.js": "7fdf03c08d594cdafea4429ba8ed4f373e62652388e5210e140bcb973da1cac4",
@@ -10,7 +10,10 @@ const FILES={
   "bn-org-engine25.js": "307da7c2f5de47363164b7f0f8ef88536df7bfac825aebaa81662747c82e7a4b",
   "bn-org-ui25.js": "b5abaf1b0c751bea5294bac0ca1808eb02312fd5029652b55d023f92d9c94f7b",
   "bn-pdf25.js": "0d29c4871eff0b72f3896825f2673ddf7dfbccf815a7095a5d14f5aa68fab0e5",
-  "bn-pdf-worker25.js": "7fc442c268d107d656755252cf38c422a88e825b7f0caaac6a5f58364dff4179"
+  "bn-pdf-worker25.js": "7fc442c268d107d656755252cf38c422a88e825b7f0caaac6a5f58364dff4179",
+  "bn-sales-engine26.js": "5f66264d5676ae2be228b553beb9cce3d40d84e7aaf270d2cd1df12882f73184",
+  "bn-sales-sync26.js": "85755497d349c0a0002bb2e2c3872231ba04d7c3d8838a55c182855fb0e4df9d",
+  "bn-sales-ui26.js": "c25c2440187510a2d701056594cc76b5da4870c97cc7db9e61ae0b090d0d3807"
 };
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
