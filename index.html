@@ -2011,7 +2011,7 @@ function rmCat(i){const n=catsOk().length;if(!n)return;RMC=(i+n)%n;RMP=0;rmBuild
 function rmPage(delta){RMP=Math.max(0,RMP+delta);rmBuild(false)}
 function rmGeometry(w,h,total,categories){
  const R=Math.max(0,Math.floor(Math.min(170,w/2-51,h/2-55))),compact=R<96;
- const label=Math.max(64,Math.min(88,Math.floor(w/4))),outer=R>=138?48:R>=115?46:46,inner=R>=128?36:34,hub=R>=128?57:54,ri=Math.round(R*.49);
+ const label=Math.max(62,Math.min(78,Math.floor(w/5))),outer=R>=138?48:R>=115?46:46,inner=R>=128?36:34,hub=R>=128?57:54,ri=Math.round(R*.49);
  let capacity=compact?Math.max(1,total):Math.min(10,Math.max(1,total));
  while(!compact&&capacity>3&&2*R*Math.sin(Math.PI/capacity)<label+7)capacity--;
  const pages=Math.max(1,Math.ceil(total/capacity)),perPage=Math.ceil(total/pages);

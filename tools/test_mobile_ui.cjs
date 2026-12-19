@@ -33,6 +33,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  });
  if(!test.compact){assert.equal(test.bad.length,0,JSON.stringify(test));assert.ok(test.offset<2,JSON.stringify(test));}
  assert.ok(test.count>0);
+ if(width>=360&&width<=430)assert.ok(test.count>=9,'compact menu should keep more modules on a portrait screen');
  assert.ok(await page.locator('#rmi .mi>svg').first().evaluate(e=>e.getBoundingClientRect().width>=22),'radial icon too small');
  console.log('mobile layout',width,height,JSON.stringify(test));
  if(width===393){
@@ -255,11 +256,11 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
   await page.evaluate(value=>{S('bn182_theme',value);document.documentElement.dataset.hadiTheme=value},palette);
   assert.equal(await tile.boundingBox().then(b=>b.width),size.width);
   assert.equal(await page.locator('#lcw .lc-a[data-id="hadiOffice"]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
-  if(width===393){await page.waitForTimeout(200);await page.screenshot({path:path.join(root,'ui-test-output','grid-'+palette+'-393.png')});}
+  if(width===393){await page.evaluate(()=>lcQ(''));await page.waitForTimeout(300);await page.screenshot({path:path.join(root,'ui-test-output','grid-'+palette+'-393.png')});await page.evaluate(()=>lcQ('دفتر کار'));}
   await page.evaluate(()=>{rmOpen()});
   await page.waitForTimeout(100);
   assert.ok(await page.locator('#rm .rm-it').first().evaluate(e=>e.getBoundingClientRect().width>=44));
-  if(width===393)await page.screenshot({path:path.join(root,'ui-test-output','orbit-'+palette+'-393.png')});
+  if(width===393){await page.evaluate(()=>rmCat(catsOk().findIndex(c=>c.id==='sys')));await page.waitForTimeout(100);await page.screenshot({path:path.join(root,'ui-test-output','orbit-'+palette+'-393.png')});await page.evaluate(()=>rmCat(0));}
   await page.evaluate(()=>rmClose(1));
  }
  await page.evaluate(()=>{lcQ('کتابخانه شبکه');});
