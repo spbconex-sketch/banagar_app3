@@ -6,8 +6,8 @@ android {
         applicationId 'ir.banagar.automation'
         minSdk 23
         targetSdk 35
-        versionCode 18203
-        versionName '18.2.3'
+        versionCode 18204
+        versionName '18.2.4'
         manifestPlaceholders = [appLabel: 'بناگر', ttsLabel: 'هادی — صدای فارسی بناگر']
     }
     signingConfigs {

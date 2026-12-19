@@ -62,6 +62,76 @@ public class MainActivity extends Activity {
     private void contactResult(JavaScriptReplyProxy proxy,String id,boolean ok,String name,String phone,String error){
         if(proxy==null)return;try{JSONObject out=new JSONObject();out.put("type","hadiContact");out.put("requestId",id);out.put("ok",ok);out.put("name",name);out.put("phone",phone);out.put("error",error);proxy.postMessage(out.toString());}catch(Exception ignored){}
     }
+    // Bulk read is only initiated by a visible user action and requires a fresh native confirmation.
+    private static final int REQUEST_CONTACTS_BULK=7817;
+    private JavaScriptReplyProxy bulkContactReply;
+    private String bulkContactId;
+    private void bulkContactResult(JavaScriptReplyProxy proxy,String id,org.json.JSONArray contacts,String error){
+        if(proxy==null||closed)return;
+        try{JSONObject out=new JSONObject();out.put("type","hadiContact");out.put("requestId",id);
+            out.put("ok",contacts!=null);if(contacts!=null)out.put("contacts",contacts);else out.put("error",error);
+            proxy.postMessage(out.toString());
+        }catch(Exception ignored){}
+    }
+    private void finishBulkContacts(org.json.JSONArray contacts,String error){
+        JavaScriptReplyProxy proxy=bulkContactReply;String id=bulkContactId;
+        bulkContactReply=null;bulkContactId=null;bulkContactResult(proxy,id,contacts,error);
+    }
+    private void beginBulkContacts(JavaScriptReplyProxy proxy,String id){
+        if(bulkContactReply!=null){bulkContactResult(proxy,id,null,"خواندن قبلی هنوز در حال اجرا است");return;}
+        bulkContactReply=proxy;bulkContactId=id;
+        new android.app.AlertDialog.Builder(this).setTitle("دسترسی به دفترچه تلفن")
+            .setMessage("نام، شماره، ایمیل و شرکت مخاطبین خوانده می‌شوند. برنامه پیش از ثبت محلی دوباره تأیید شما را می‌گیرد. این عملیات اطلاعات را به اینترنت ارسال نمی‌کند.")
+            .setPositiveButton("اجازه خواندن",(d,w)->{
+                if(checkSelfPermission(Manifest.permission.READ_CONTACTS)==PackageManager.PERMISSION_GRANTED)readBulkContacts();
+                else requestPermissions(new String[]{Manifest.permission.READ_CONTACTS},REQUEST_CONTACTS_BULK);
+            }).setNegativeButton("لغو",(d,w)->finishBulkContacts(null,"دسترسی لغو شد"))
+            .setOnCancelListener(d->finishBulkContacts(null,"دسترسی لغو شد")).show();
+    }
+    private static final class ContactRow{
+        String name="",email="",company="";
+        final LinkedHashSet<String> phones=new LinkedHashSet<>();
+    }
+    private static String contactValue(String s,int max){return s==null?"":s.substring(0,Math.min(max,s.length())).trim();}
+    private void readBulkContacts(){
+        final JavaScriptReplyProxy p=bulkContactReply;
+        if(p==null)return;
+        new Thread(()->{
+            try{
+                final String phone=android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE;
+                final String email=android.provider.ContactsContract.CommonDataKinds.Email.CONTENT_ITEM_TYPE;
+                final String org=android.provider.ContactsContract.CommonDataKinds.Organization.CONTENT_ITEM_TYPE;
+                final String structuredName=android.provider.ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE;
+                final android.net.Uri uri=android.provider.ContactsContract.Data.CONTENT_URI;
+                final String[] fields={"contact_id","display_name","mimetype","data1"};
+                final LinkedHashMap<Long,ContactRow> rows=new LinkedHashMap<>();
+                try(Cursor c=getContentResolver().query(uri,fields,"mimetype IN (?,?,?,?)",new String[]{phone,email,org,structuredName},null)){
+                    if(c==null)throw new IOException("دفترچه تلفن در دسترس نیست");
+                    int read=0;while(c.moveToNext()){
+                        if(++read>50000)throw new IOException("دفترچه بسیار بزرگ است؛ آن را به چند فایل vCard صادر کنید");
+                        long key=c.getLong(0);ContactRow r=rows.get(key);if(r==null){r=new ContactRow();rows.put(key,r);}
+                        String name=contactValue(c.getString(1),200),mime=c.getString(2),data=contactValue(c.getString(3),200);
+                        if(!name.isEmpty())r.name=name;
+                        if(phone.equals(mime)&&!data.isEmpty())r.phones.add(data);
+                        else if(email.equals(mime)&&r.email.isEmpty())r.email=data;
+                        else if(org.equals(mime)&&r.company.isEmpty())r.company=data;
+                    }
+                }
+                org.json.JSONArray result=new org.json.JSONArray();
+                for(ContactRow r:rows.values()){
+                    if(r.phones.isEmpty())r.phones.add("");
+                    for(String ph:r.phones){
+                        if(result.length()>=12000)throw new IOException("دفترچه بسیار بزرگ است؛ فایل vCard را در چند بخش وارد کنید");
+                        JSONObject item=new JSONObject();item.put("name",r.name);item.put("phone",ph);item.put("email",r.email);item.put("company",r.company);result.put(item);
+                    }
+                }
+                if(result.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8).length>750000)
+                    throw new IOException("حجم دفترچه زیاد است؛ برای وارد کردن کامل، فایل vCard را در چند بخش وارد کنید");
+                runOnUiThread(()->{if(bulkContactReply==p)finishBulkContacts(result,"");});
+            }catch(Exception e){runOnUiThread(()->{if(bulkContactReply==p)finishBulkContacts(null,e instanceof IOException?e.getMessage():"خواندن دفترچه ممکن نشد؛ مجوز مخاطبین را بررسی کنید");});}
+        },"BanagarContactsReader").start();
+    }
+
     private final Object migrationLock = new Object();
     private static final long MAX_MODEL_BYTES = 250L * 1024 * 1024;
 
@@ -206,6 +276,7 @@ public class MainActivity extends Activity {
             String action = request.getString("action");
             if(data.length()>16000 && !"docShareChunk".equals(action))return;
             if(hadiLibrary.handle(action,request,proxy))return;
+            if("hadiListContacts".equals(action)){beginBulkContacts(proxy,request.optString("requestId"));return;}
             if("hadiPickContact".equals(action)){
                 String id=request.optString("requestId");if(contactReply!=null){contactResult(proxy,id,false,"","","انتخاب قبلی هنوز باز است");return;}
                 contactReply=proxy;contactRequestId=id;
@@ -410,6 +481,7 @@ public class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if(requestCode==REQUEST_CONTACTS_BULK){if(bulkContactReply!=null){if(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED)readBulkContacts();else finishBulkContacts(null,"مجوز خواندن مخاطبین داده نشد");}return;}
         if (requestCode == BanagarNotifications.REQUEST_NOTIFICATION) { notifications.permissionResult(); return; }
         if (requestCode == REQUEST_MIC && listenReply != null) {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startListening();
