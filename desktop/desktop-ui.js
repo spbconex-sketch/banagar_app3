@@ -61,12 +61,12 @@ body.bn18desktop #app main{max-width:1480px;margin-inline:auto}
 const bar=document.createElement('div');bar.id='bn18Winbar';bar.setAttribute('dir','rtl');bar.innerHTML='<button data-act="panel">تنظیمات ویندوز</button><button data-act="fullscreen" title="تمام‌صفحه / F11">تمام‌صفحه</button><button data-act="minimize" aria-label="کوچک‌کردن پنجره">—</button><button data-act="close" aria-label="بستن برنامه">×</button>';document.body.append(bar);
 const d=document.createElement('dialog');d.id='bn18Console';d.setAttribute('dir','rtl');d.innerHTML=`
  <div style="display:flex;justify-content:space-between;align-items:center"><h2>بناگر · ویندوز</h2><button class="bn18Secondary" data-act="dismiss">بستن</button></div>
- <p>نسخه ${APP_VERSION} | داده‌ها و فایل‌ها روی همین دستگاه باقی می‌مانند.</p>
- <div class="bn18box"><h3>موتور فارسی امیر</h3><p id="bn18VoiceState" role="status">بررسی مدل…</p>
-  <div class="bn18buttons"><button data-act="install">نصب / تعمیر مدل صوتی</button><button data-act="test">آزمایش صدای امیر</button><button data-act="mic">آزمایش میکروفون</button><button class="bn18Secondary" data-act="stop">توقف</button></div>
-  <label for="bn18Rate">سرعت خواندن</label><select id="bn18Rate"><option value=".9">آرام</option><option value="1">معمولی</option><option value="1.1">سریع</option></select><p class="mu">برای نصب اول Python 3.12 x64 و اینترنت لازم است. پس از نصب، تولید صدا و تشخیص فارسی روی رایانه انجام می‌شود. سارا و هادی هنوز مدل تأییدشده ندارند.</p>
+ <p>نسخه ${APP_VERSION} | داده‌های خصوصی روی دستگاه و بانک K؛ انتقال اسناد مجاز فقط با اتصال خصوصی.</p>
+ <div class="bn18box"><h3>موتور فارسی هادی</h3><p id="bn18VoiceState" role="status">بررسی مدل…</p>
+  <div class="bn18buttons"><button data-act="install">نصب / تعمیر مدل صوتی</button><button data-act="test">آزمایش صدای هادی</button><button data-act="mic">آزمایش میکروفون</button><button class="bn18Secondary" data-act="stop">توقف</button></div>
+  <label for="bn18Rate">سرعت خواندن</label><select id="bn18Rate"><option value=".9">آرام</option><option value="1">معمولی</option><option value="1.1">سریع</option></select><p class="mu">برای نصب اول Python 3.12 x64 و اینترنت لازم است. پس از نصب، تولید صدا و تشخیص فارسی روی رایانه انجام می‌شود. سارا هنوز مدل تأییدشده ندارد.</p>
  </div>
- <div class="bn18box" id="bn18AdminBackup"><h3>فایل‌سرور و پشتیبان کامل</h3><p id="bn18BackupState" role="status"></p><div class="bn18buttons"><button data-act="root">انتخاب پوشه</button><button data-act="probe">آزمون دسترسی</button><button data-act="backup">ذخیره بکاپ کامل</button><button data-act="hub">بانک اصلی اطلاعات</button></div><p>اصل کاتالوگ، نقشه، تصاویر، اسناد، محصولات، فروش، سوابق، کاربران و داده‌های فضای کاری انتخاب‌شده در فایل خصوصی .banagar نگه‌داری می‌شوند. برای انتقال به دستگاه بعد، در نصب تازه «انتقال از پشتیبان کامل» را انتخاب کنید. از قرار دادن فایل در GitHub یا پوشه عمومی خودداری کنید.</p></div>
+ <div class="bn18box" id="bn18AdminBackup"><h3>فایل‌سرور و پشتیبان کامل</h3><p id="bn18BackupState" role="status"></p><div class="bn18buttons"><button data-act="root">انتخاب پوشه</button><button data-act="probe">آزمون دسترسی</button><button data-act="backup">ذخیره بکاپ کامل</button><button data-act="hub">بانک اصلی اطلاعات</button><button data-act="lan">کتابخانه شبکه هادی</button></div><p>اصل کاتالوگ، نقشه، تصاویر، اسناد، محصولات، فروش، سوابق، کاربران و داده‌های فضای کاری انتخاب‌شده در فایل خصوصی .banagar نگه‌داری می‌شوند. برای انتقال به دستگاه بعد، در نصب تازه «انتقال از پشتیبان کامل» را انتخاب کنید. از قرار دادن فایل در GitHub یا پوشه عمومی خودداری کنید.</p></div>
  <div class="bn18box"><h3>به‌روزرسانی</h3><p id="bn18UpdateState" role="status">بررسی فقط انتشار رسمی GitHub؛ هیچ داده کاری ارسال نمی‌شود.</p><div class="bn18buttons"><button data-act="check">بررسی نسخه جدید</button><button data-act="download" hidden>دریافت نسخه امضاشده</button><button data-act="installUpdate" hidden>نصب نسخه تأییدشده</button><button class="bn18Secondary" data-act="release">صفحه انتشار رسمی</button></div><label><input id="bn18Auto" type="checkbox" style="width:auto"> بررسی خودکار هنگام فعالیت (بدون نصب خودکار)</label></div>`;
 document.body.append(d);
 const voiceState=t=>{document.getElementById('bn18VoiceState').textContent=t};
@@ -82,17 +82,18 @@ d.querySelector('#bn18Rate').onchange=e=>{if(!U){e.target.value=String(D.s.amirR
 d.querySelector('#bn18Auto').onchange=e=>{if(U?.role!=='admin'){e.target.checked=L('bn18_win_auto',true);return updateState('تغییر تنظیم خودکار نیازمند ورود مدیر است.')}S('bn18_win_auto',e.target.checked);if(e.target.checked)check(false)};
 d.onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;if(a==='dismiss')return d.close();if(a==='stop'){stop();voiceState('متوقف شد.');return}b.disabled=true;try{
  if(a==='install'){if(!U)return voiceState('ابتدا وارد حساب شوید.');voiceState('در حال نصب؛ دانلود اولیه ممکن است چند دقیقه طول بکشد.');const r=await api.voiceInstall();voiceState(r.ok?'نصب مدل انجام شد؛ نمونه صدا را آزمایش کنید.':r.error||'نصب کامل نشد.')}
- if(a==='test'){voiceState('در حال تولید و پخش نمونه فارسی…');const r=await speak('سلام، من امیر، دستیار هوشمند بناگر هستم.',+D.s.amirRate17412||1);voiceState(r.ok?'پخش پایان یافت؛ شنیده شدن صدا را تأیید کنید.':r.error)}
+ if(a==='test'){voiceState('در حال تولید و پخش نمونه فارسی…');const r=await speak('سلام، من هادی، دستیار هوشمند بناگر هستم.',+D.s.amirRate17412||1);voiceState(r.ok?'پخش پایان یافت؛ شنیده شدن صدا را تأیید کنید.':r.error)}
  if(a==='mic'){voiceState('پس از تأیید مجوز، تا هفت ثانیه صحبت کنید…');const r=await listen();voiceState(r.ok?'گفتار دریافت شد: '+r.transcript:r.error)}
- if(['root','probe','backup','hub'].includes(a)&&U?.role!=='admin')return backupState('دسترسی مدیر لازم است.');
+ if(['root','probe','backup','hub','lan'].includes(a)&&U?.role!=='admin')return backupState('دسترسی مدیر لازم است.');
  if(a==='root'){const r=await api.chooseBackupRoot();backupState(r.ok?r.root+' — پوشه تأیید شد.':r.error||r.message||'انتخاب انجام نشد.')}
  if(a==='probe')await probe();
+ if(a==='lan'){d.close();go('hadiLan')}
  if(a==='hub'){d.close();go('bkp')}
  if(a==='backup'){d.close();go('bkp');await bnFullBackup17419(false)}
  if(a==='check')await check(true);
  if(a==='download'||a==='installUpdate'){if(U?.role!=='admin')return updateState('دریافت و نصب نسخه رسمی به ورود مدیر نیاز دارد.');updateState(a==='download'?'در حال دریافت و اعتبارسنجی…':'در حال بررسی نهایی…');const r=await (a==='download'?api.downloadUpdate():api.installUpdate());updateState(r.message||r.error);if(a==='download')d.querySelector('[data-act=installUpdate]').hidden=!r.ok;}
  if(a==='release')await api.openRelease();
-}catch(x){(['check','release','download','installUpdate'].includes(a)?updateState:['root','probe','backup','hub'].includes(a)?backupState:voiceState)(x.message)}finally{b.disabled=false}};
+}catch(x){(['check','release','download','installUpdate'].includes(a)?updateState:['root','probe','backup','hub','lan'].includes(a)?backupState:voiceState)(x.message)}finally{b.disabled=false}};
 const originalLock=lockUI;lockUI=function(){stop();if(d.open)d.close();return originalLock.apply(this,arguments)};
 setInterval(()=>{if(!document.hidden&&U?.role==='admin'&&L('bn18_win_auto',true))check(false)},30000);
 const oldPage=go;go=function(id){const r=oldPage.apply(this,arguments);if(id==='voice'&&U&&can(id))panel();if(id==='upd'&&U&&can(id))panel();return r};

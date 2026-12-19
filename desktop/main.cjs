@@ -1,7 +1,8 @@
 'use strict';
 const {app,BrowserWindow,protocol,session,ipcMain,dialog,shell,Menu}=require('electron');
 const fs=require('node:fs/promises'),p=require('node:path'),{spawn}=require('node:child_process');
-const core=require('./core.cjs'),hub=require('./hub.cjs');
+const core=require('./core.cjs'),hub=require('./hub.cjs'),lan=require('./lan.cjs');
+const gateway=new lan.Gateway(),library=new lan.Library(),workspace=new (require("./workspace.cjs").Workspace)();
 const {createHash}=require('node:crypto');
 const trust=require('./update-trust.json');
 const ORIGIN='https://app.banagar.invalid', ENTRY=ORIGIN+'/index.html',RELEASE='https://github.com/spbconex-sketch/banagar_app3/releases';
@@ -35,7 +36,7 @@ function run(file,args,{input='',timeout=120000,max=32*1024*1024,voice=false,ext
  })
 }
 async function voiceReady(){try{for(const n of [python(),p.join(voiceRoot(),'installed-v1'),p.join(voiceRoot(),'fa.onnx'),p.join(voiceRoot(),'fa.onnx.json'),p.join(voiceRoot(),'vosk-model-small-fa-0.42','am','final.mdl')])await fs.access(n);return true}catch{return false}}
-async function voiceRun(request){if(voiceBusy||installing)throw Error('موتور در حال انجام درخواست دیگری است.');if(!await voiceReady())throw Error('ابتدا بسته فارسی امیر را نصب کنید.');voiceBusy=true;try{return JSON.parse(await run(python(),[unpacked('voice_runtime.py'),voiceRoot()],{input:JSON.stringify(request),voice:true,timeout:90000}))}finally{voiceBusy=false}}
+async function voiceRun(request){if(voiceBusy||installing)throw Error('موتور در حال انجام درخواست دیگری است.');if(!await voiceReady())throw Error('ابتدا بسته فارسی هادی را نصب کنید.');voiceBusy=true;try{return JSON.parse(await run(python(),[unpacked('voice_runtime.py'),voiceRoot()],{input:JSON.stringify(request),voice:true,timeout:90000}))}finally{voiceBusy=false}}
 async function saveSettings(){const name=cfgPath(),tmp=name+'.tmp';await fs.writeFile(tmp,JSON.stringify(config),'utf8');await fs.rename(tmp,name)}
 async function verifySigner(file,expected){
  const script="$s=Get-AuthenticodeSignature -LiteralPath $env:BANAGAR_VERIFY_PATH; if($s.Status -ne 'Valid' -or -not $s.SignerCertificate){exit 2}; $h=[Security.Cryptography.SHA256]::Create().ComputeHash($s.SignerCertificate.RawData); [BitConverter]::ToString($h).Replace('-','').ToLowerInvariant()";
@@ -45,17 +46,37 @@ async function verifySigner(file,expected){
 function registerHandlers(){
  handle('window',action=>{if(action==='fullscreen')win.setFullScreen(!win.isFullScreen());else if(action==='minimize')win.minimize();else if(action==='close')win.close();else throw Error('فرمان نامعتبر');return {ok:true}});
  handle('backupStatus',()=>core.inspectRoot(root()));
- handle('chooseBackupRoot',async()=>{const r=await dialog.showOpenDialog(win,{title:'انتخاب پوشه خصوصی پشتیبان بناگر',defaultPath:root(),properties:['openDirectory']});if(r.canceled)return {ok:false,error:'لغو شد.'};const st=await core.inspectRoot(r.filePaths[0]);if(st.ok){config.backupRoot=st.root;await saveSettings()}return st});
+ handle('chooseBackupRoot',async()=>{const r=await dialog.showOpenDialog(win,{title:'انتخاب پوشه خصوصی پشتیبان بناگر',defaultPath:root(),properties:['openDirectory']});if(r.canceled)return {ok:false,error:'لغو شد.'};const st=await core.inspectRoot(r.filePaths[0]);if(st.ok){gateway.stop();config.backupRoot=st.root;await saveSettings()}return st});
  handle('backupSave',async text=>{const st=await core.inspectRoot(root());if(!st.ok)throw Error(st.message);if(!await confirm('ذخیره پشتیبان کامل در پوشه انتخاب‌شده؟',root()+'\nفایل شامل داده‌های خصوصی و گواه حساب‌هاست. پوشه باید فقط برای کاربران مجاز قابل دسترس باشد.'))return {ok:false,error:'ذخیره لغو شد.'};const saved=await core.writeBackup(root(),text);lastBackupVerified={...saved,at:Date.now()};return saved});
  handle('backupRead',async()=>{const r=await dialog.showOpenDialog(win,{title:'انتخاب پشتیبان کامل بناگر',defaultPath:root(),properties:['openFile'],filters:[{name:'Banagar backup',extensions:['banagar','json']}]});if(r.canceled)return {ok:false,error:'انتخاب لغو شد.'};return {ok:true,text:await core.readBackup(r.filePaths[0])}});
  handle('hubStatus',()=>hub.status(root()));
  handle('hubLatest',async()=>{if(!await confirm('باز کردن نسخه مرجع خصوصی بانک؟','فقط برای مدیر مجاز؛ فایل شامل حساب‌ها و اطلاعات کاری است.'))return {ok:false,error:'لغو شد.'};return hub.latest(root())});
  handle('hubPublish',async(expected,text)=>{if(!await confirm('ثبت نسخه جدید در بانک اصلی بناگر؟','هر نسخه مستقل ذخیره می‌شود؛ در صورت تغییر مبنا عملیات متوقف می‌شود. پوشه باید فقط برای مدیران مجاز در دسترس باشد.'))return {ok:false,error:'لغو شد.'};return hub.publish(root(),expected,text)});
  handle('hubSafety',async text=>{const r=await core.inspectRoot(root());if(!r.ok)throw Error(r.message);return core.writeBackup(root(),text)});
+ handle('lanInterfaces',()=>({ok:true,items:lan.interfaces()}));
+ handle('lanStart',async host=>{if(!await confirm('فعال کردن کتابخانه خصوصی شبکه؟','تنها فایل‌های PDF و تصاویر که مدیر صریحاً در کتابخانه شبکه ثبت کرده است از طریق TLS و کد جفت‌سازی قابل دریافت هستند. کد را در پیام‌رسان عمومی نفرستید.'))return {ok:false,error:'لغو شد.'};return gateway.start(root(),host)});
+ handle('lanStop',()=>gateway.stop());
+ handle('lanList',async()=>({ok:true,items:await lan.list(await lan.ensure(root()))}));
+ handle('lanBegin',meta=>library.begin(root(),meta));
+ handle('lanChunk',data=>library.chunk(data));
+ handle('lanCommit',()=>library.commit());
+ handle('lanCancel',async()=>{await library.cancel();return {ok:true}});
+ handle('lanArchive',async()=>{if(!await confirm('پشتیبان پوشه‌ای کتابخانه شبکه ساخته شود؟','اصل فایل‌ها به صورت جریانی کپی و پس از کپی هش بررسی می‌شود؛ فضای آزاد درایو را بررسی کنید.'))return {ok:false,error:'لغو شد.'};return lan.archive(root())});
+ handle('lanOpen',async id=>{const f=await lan.fileFor(root(),id);const e=await shell.openPath(f);if(e)throw Error('نمایشگر مناسب در دسترس نیست.');return {ok:true}});
+ handle('lanRestore',async()=>{const r=await dialog.showOpenDialog(win,{title:'انتخاب پوشه پشتیبان کتابخانه شبکه',defaultPath:root(),properties:['openDirectory']});if(r.canceled)return {ok:false,error:'لغو شد.'};if(!await confirm('ادغام اصل فایل‌های کتابخانه؟','فایل‌های موجود بازنویسی نمی‌شوند؛ اصل هر سند بررسی می‌شود.'))return {ok:false,error:'لغو شد.'};return lan.restoreLibrary(root(),r.filePaths[0])});
+ handle('openHost',async value=>{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.hash||u.search||u.port)throw Error('فقط نشانی HTTPS معتبر بدون رمز و درگاه سفارشی پذیرفته می‌شود.');if(!await confirm('باز کردن هاست تنظیم‌شده؟',u.origin))return {ok:false,error:'لغو شد.'};await shell.openExternal(u.href);return {ok:true}});
+ handle('folderBegin',(text,entries)=>workspace.begin(root(),text,entries));
+ handle('folderChunk',data=>workspace.chunk(data));
+ handle('folderNext',()=>workspace.next());
+ handle('folderFinish',()=>workspace.finish());
+ handle('folderCancel',()=>workspace.cancel());
+ handle('folderOpen',async()=>{const r=await dialog.showOpenDialog(win,{title:'انتخاب پوشه پشتیبان کامل بناگر',defaultPath:root(),properties:['openDirectory']});if(r.canceled)return {ok:false,error:'لغو شد.'};return workspace.open(r.filePaths[0])});
+ handle('folderRead',(index,offset)=>workspace.read(index,offset));
+ handle('folderRecheck',index=>workspace.recheck(index));
  handle('voiceStatus',async()=>({ok:true,ready:await voiceReady(),installing}));
  handle('voiceInstall',async()=>{
    if(installing||voiceBusy)throw Error('عملیات قبلی هنوز در حال اجرا است.');
-   if(!await confirm('دریافت و نصب موتور فارسی امیر؟','نیازمند Python 3.12 x64 و اینترنت برای دریافت اولیه مدل‌ها و کتابخانه‌ها است. اطلاعات کاری ارسال نمی‌شود. پس از نصب، صدا آفلاین اجرا می‌شود.'))return {ok:false,error:'نصب لغو شد.'};
+   if(!await confirm('دریافت و نصب موتور فارسی هادی؟','نیازمند Python 3.12 x64 و اینترنت برای دریافت اولیه مدل‌ها و کتابخانه‌ها است. اطلاعات کاری ارسال نمی‌شود. پس از نصب، صدا آفلاین اجرا می‌شود.'))return {ok:false,error:'نصب لغو شد.'};
    installing=true;
    try{await fs.mkdir(voiceRoot(),{recursive:true});await fs.unlink(p.join(voiceRoot(),'installed-v1')).catch(()=>{});await run('py.exe',['-3.12','-m','venv',p.join(voiceRoot(),'.venv')],{timeout:180000});await run(python(),['-m','pip','install','piper-tts==1.9.2','vosk==0.3.45'],{timeout:600000});await run(python(),[unpacked('setup_voice.py'),voiceRoot()],{timeout:900000});const st=JSON.parse(await run(python(),[unpacked('voice_runtime.py'),voiceRoot()],{input:JSON.stringify({action:'status'})}));if(!st.ok||!await voiceReady())throw Error('نصب یا بررسی کتابخانه‌ها کامل نشد.');return {ok:true,ready:true}}
    finally{installing=false}
@@ -117,7 +138,7 @@ function create(){
  win.webContents.on('will-attach-webview',e=>e.preventDefault());
  win.webContents.on('before-input-event',(event,input)=>{if(input.type==='keyDown'&&input.key==='F11'){event.preventDefault();win.setFullScreen(!win.isFullScreen())}});
  win.once('ready-to-show',()=>win.show());win.loadURL(ENTRY);
- win.on('closed',()=>{if(voiceChild)voiceChild.kill();win=null});
+ win.on('closed',()=>{gateway.stop();library.cancel().catch(()=>{});if(voiceChild)voiceChild.kill();win=null});
 }
 if(!app.requestSingleInstanceLock())app.quit();else{
  app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}});
@@ -133,7 +154,7 @@ if(!app.requestSingleInstanceLock())app.quit();else{
   // Desktop data remains offline; explicitly opened public links leave this isolated renderer.
   session.defaultSession.webRequest.onBeforeRequest((d,cb)=>cb({cancel:!validURL(d.url)&&!d.url.startsWith('blob:https://app.banagar.invalid/')&&!d.url.startsWith('data:')}));
   session.defaultSession.setPermissionCheckHandler((wc,permission,origin,detail)=>wc===win?.webContents&&permission==='media'&&indexURL(detail?.requestingUrl||wc.getURL())&&detail?.mediaType==='audio');
-  session.defaultSession.setPermissionRequestHandler((wc,permission,cb,detail)=>{if(wc!==win?.webContents||permission!=='media'||!indexURL(detail.requestingUrl||wc.getURL())||!Array.isArray(detail.mediaTypes)||detail.mediaTypes.some(t=>t!=='audio'))return cb(false);confirm('اجازه ضبط میکروفون برای فرمان فارسی؟','ضبط فقط به پردازشگر محلی امیر فرستاده می‌شود.').then(cb,()=>cb(false))});
+  session.defaultSession.setPermissionRequestHandler((wc,permission,cb,detail)=>{if(wc!==win?.webContents||permission!=='media'||!indexURL(detail.requestingUrl||wc.getURL())||!Array.isArray(detail.mediaTypes)||detail.mediaTypes.some(t=>t!=='audio'))return cb(false);confirm('اجازه ضبط میکروفون برای فرمان فارسی؟','ضبط فقط به پردازشگر محلی هادی فرستاده می‌شود.').then(cb,()=>cb(false))});
   session.defaultSession.on('will-download',(event,item,wc)=>{if(wc!==win?.webContents||!item.getURL().startsWith('blob:https://app.banagar.invalid/')){event.preventDefault();return}item.setSaveDialogOptions({defaultPath:p.join(app.getPath('downloads'),p.basename(item.getFilename()))})});
   registerHandlers();create();
  });

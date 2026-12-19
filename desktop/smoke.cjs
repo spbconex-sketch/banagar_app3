@@ -7,7 +7,7 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
  try{
   const page=await win.firstWindow();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept().catch(()=>{}));
   await page.locator('#bn18Winbar').waitFor({state:'visible',timeout:45000});
-  assert.equal(await page.locator('#active161').textContent(),'18.1.0');
+  assert.equal(await page.locator('#active161').textContent(),'18.2.0');
   assert.equal(await win.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen()),true);
   await page.locator('#bn18Winbar [data-act=panel]').click();
   await page.locator('#bn18Console').waitFor({state:'visible'});assert.equal(await page.locator('#bn18AdminBackup').isVisible(),false);
@@ -39,6 +39,15 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
   assert.equal(saved.data.p[0].id,'qa-p');
   assert.equal(saved.hub.sequence,1);
   assert.equal((await page.evaluate(()=>BanagarDesktop.hubStatus())).head.id,first.id);
+  await page.getByRole('button',{name:'ساخت پشتیبان پوشه‌ای',exact:true}).click();
+  await page.waitForFunction(()=>document.getElementById('hadiFolderStatus')?.textContent.includes('پشتیبان کامل پوشه‌ای تأیید شد'),null,{timeout:45000});
+  const folders=(await fs.readdir(root)).filter(x=>x.startsWith('BANAGAR-full-folder-')&&!x.endsWith('.partial'));
+  assert.equal(folders.length,1);const manifest=JSON.parse(await fs.readFile(path.join(root,folders[0],'COMPLETE.json'),'utf8'));
+  assert.equal(manifest.entries.length,1);assert.equal(await fs.readFile(path.join(root,folders[0],manifest.entries[0].file),'utf8'),'Demo QA only');
+  await page.evaluate(()=>go('hadiOffice'));assert.ok(await page.locator('#hadiOffice').isVisible());
+  await page.locator('#hadiChat textarea').fill('پروژه‌ها');
+  await page.locator('#hadiChat').getByRole('button',{name:'پاسخ سریع',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.hadi-messages')?.textContent.includes('پروژه‌های ثبت‌شده'));
   assert.deepEqual(errors,[]);
   await page.screenshot({path:path.join(__dirname,'desktop-smoke.png')});
   console.log('Windows fullscreen, version, native IPC, local backup migration and attachment read-back passed (synthetic data).');
