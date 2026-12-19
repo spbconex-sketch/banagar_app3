@@ -32,7 +32,7 @@ final class HadiLibrary {
     HadiLibrary(Activity a,boolean qa){activity=a;this.qa=qa;dir=new File(a.getFilesDir(),"hadi-library");dir.mkdirs();}
     private static class Pair {final String ip,pin,token;final int port;Pair(JSONObject j)throws Exception{ip=j.getString("ip");pin=j.getString("pin");token=j.getString("token");port=j.getInt("port");if(!privateIP(ip)||port<1||port>65535||!pin.matches(HASH)||!token.matches(HASH))throw new IOException("کد اتصال نامعتبر است");}}
     static boolean privateIP(String ip){if(ip==null||!ip.matches("([0-9]{1,3}\\.){3}[0-9]{1,3}"))return false;String[] s=ip.split("\\.");int[] x=new int[4];for(int i=0;i<4;i++){x[i]=Integer.parseInt(s[i]);if(x[i]>255||!s[i].equals(""+x[i]))return false;}return x[0]==10||x[0]==192&&x[1]==168||x[0]==172&&x[1]>=16&&x[1]<=31;}
-    private String ext(String mime)throws IOException{switch(mime){case "application/pdf":return ".pdf";case "image/jpeg":return ".jpg";case "image/png":return ".png";case "image/webp":return ".webp";default:throw new IOException("نوع سند مجاز نیست");}}
+    private String ext(String mime)throws IOException{switch(mime){case "application/pdf":return ".pdf";case "image/jpeg":return ".jpg";case "image/png":return ".png";case "image/webp":return ".webp";case "application/vnd.banagar.catalog+json":return ".bnsales";case "application/vnd.banagar.dwg":return ".dwg";case "application/vnd.banagar.dxf":return ".dxf";default:throw new IOException("نوع سند مجاز نیست");}}
     private static String hex(byte[] b){StringBuilder s=new StringBuilder();for(byte x:b)s.append(String.format(Locale.ROOT,"%02x",x&255));return s.toString();}
     private static String digest(File f)throws Exception{MessageDigest d=MessageDigest.getInstance("SHA-256");try(InputStream in=new FileInputStream(f)){byte[] b=new byte[65536];int n;while((n=in.read(b))!=-1)d.update(b,0,n);}return hex(d.digest());}
     private static final class Endpoint {
@@ -147,6 +147,13 @@ final class HadiLibrary {
             }else if(action.equals("hadiLanLocal")){out.put("items",local());out.put("paired",pair!=null);out.put("availableBytes",dir.getUsableSpace());}
             else if(action.equals("hadiLanList")){Pair p=pair;if(p==null)throw new IOException("ابتدا با بانک ویندوز جفت شوید");out.put("items",remote(p));}
             else if(action.equals("hadiLanDownload")){Pair p=pair;if(p==null)throw new IOException("ابتدا با بانک ویندوز جفت شوید");out.put("item",download(p,request.optString("id")));}
+            else if(action.equals("hadiLanRead")){
+                JSONObject m=stored(request.optString("id"));File f=file(m);long size=m.getLong("size"),offset=request.optLong("offset",-1);int length=request.optInt("length",0);
+                if(size>40L*1024*1024||offset<0||length<1||length>196608||offset>size||length>size-offset||!f.isFile()||f.length()!=size)throw new IOException("درخواست خواندن سند معتبر نیست");
+                if(offset==0&&!digest(f).equals(m.getString("id")))throw new IOException("هش اصل فایل معتبر نیست");
+                byte[] bytes=new byte[length];try(RandomAccessFile r=new RandomAccessFile(f,"r")){r.seek(offset);r.readFully(bytes);}
+                out.put("data",android.util.Base64.encodeToString(bytes,android.util.Base64.NO_WRAP));out.put("offset",offset);out.put("size",size);
+            }
             else if(action.equals("hadiLanOpen")){JSONObject m=stored(request.optString("id"));File f=file(m);if(!f.isFile()||f.length()!=m.getLong("size")||!digest(f).equals(m.getString("id")))throw new IOException("اصل فایل معتبر نیست");
                 Uri uri=FileProvider.getUriForFile(activity,activity.getPackageName()+".hadi.library",f);Intent i=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,m.getString("mime")).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 activity.runOnUiThread(()->{try{activity.startActivity(Intent.createChooser(i,"باز کردن سند بناگر"));}catch(Exception e){android.widget.Toast.makeText(activity,"نمایشگر مناسب نصب نشده است",android.widget.Toast.LENGTH_LONG).show();}});
