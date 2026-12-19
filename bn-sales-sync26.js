@@ -8,7 +8,7 @@ const check=(s)=>{if(!same(s))throw Error('حساب کاربری تغییر کر
 const id=()=>crypto.randomUUID?.()||uid(), digest=async b=>bnCoreHash17419(b);
 const state=()=>D.bnSalesSync26&&typeof D.bnSalesSync26==='object'?D.bnSalesSync26:{};
 async function publish(write,known,progress=()=>{}){
- if(!admin())throw Error('ورود مدیر لازم است.');const s=session(),products=(D.pr||[]).map(E.product),attachments=[];
+ if(!admin())throw Error('ورود مدیر لازم است.');const s=session(),products=(D.pr||[]).map(E.product),attachments=[],unavailable=[];
  if(products.length>3000)throw Error('فهرست محصولات بیش از سقف ۳۰۰۰ رکورد است.');
  const add=async (blob,a)=>{
   check(s);if(!blob?.size||blob.size>E.MAX||!validMime(E.mimeFor(a.name,blob.type||a.mime)))throw Error('فایل فروش نامعتبر یا بیش از ۴۰ مگابایت: '+a.name);
@@ -18,13 +18,13 @@ async function publish(write,known,progress=()=>{}){
  const gallery=(D.gi||[]).filter(g=>E.ID.test(g?.id||'')&&(!g.pid||products.some(p=>p.id===g.pid)));
  const docs=bnCoreList17419().filter(x=>x.category==='plans'||x.m.bnCore17419?.approved&&x.m.bnCore17419?.share||x.kind==='catalog');
  if(gallery.length+docs.length>1000)throw Error('بیش از ۱۰۰۰ پیوست؛ ابتدا بخش کوچک‌تری از کتابخانه را آماده کنید.');
- for(const g of gallery){const b=(await IDB.get('imgs',g.id))?.blob;if(!b)throw Error('اصل تصویر موجود نیست: '+g.n);await add(b,{kind:'photo',id:g.id,pid:g.pid||'',name:E.clean(g.n)||'تصویر محصول',category:'other'})}
- for(const x of docs){const b=await fileGet(x.id);if(!b)throw Error('اصل سند موجود نیست: '+x.name);if(!validMime(E.mimeFor(x.name,b.type||x.mime)))continue;const drawing=(D.dw||[]).find(d=>d.fid===x.id);await add(b,{kind:'file',id:x.id,name:x.name,mime:x.mime,category:x.category,title:drawing?.title||'',code:drawing?.code||'',expected:x.m.bnCore17419?.sha256||''})}
+ for(const g of gallery){try{const b=(await IDB.get('imgs',g.id))?.blob;if(!b)throw Error('اصل تصویر موجود نیست');await add(b,{kind:'photo',id:g.id,pid:g.pid||'',name:E.clean(g.n)||'تصویر محصول',category:'other'})}catch(e){check(s);unavailable.push(E.clean(g.n,80)+': '+E.clean(e.message,80))}}
+ for(const x of docs){try{const b=await fileGet(x.id);if(!b)throw Error('اصل سند موجود نیست');if(!validMime(E.mimeFor(x.name,b.type||x.mime)))throw Error('نوع فایل برای بانک فروش پشتیبانی نمی‌شود');const drawing=(D.dw||[]).find(d=>d.fid===x.id);await add(b,{kind:'file',id:x.id,name:x.name,mime:x.mime,category:x.category,title:drawing?.title||'',code:drawing?.code||'',catalogType:x.kind==='catalog'?x.m.kind:'',expected:x.m.bnCore17419?.sha256||''})}catch(e){check(s);unavailable.push(E.clean(x.name,80)+': '+E.clean(e.message,80))}}
  let source=L('bn26_catalog_source','');if(!E.ID.test(source)){source=id();S('bn26_catalog_source',source)}
  const previous=L('bn26_catalog_publish',{}), content=JSON.stringify({products,attachments}),fingerprint=await digest(new Blob([content]));
- if(previous.fingerprint===fingerprint&&known.has(previous.sha)){progress('بانک فروش بدون تغییر است.');return}
+ const warning=unavailable.length?' · '+fa(unavailable.length)+' فایل انتقال نیافت: '+unavailable.slice(0,3).join('، '):'';if(previous.fingerprint===fingerprint&&known.has(previous.sha)){progress('بانک فروش بدون تغییر است.'+warning);return}
  const sequence=Math.max(Date.now(),(+previous.sequence||0)+1),manifest=E.parseManifest({schema:'banagar-sales-catalog-v1',source,sequence,products,attachments}),blob=new Blob([JSON.stringify(manifest)],{type:E.MIME});
- if(blob.size>2*1024*1024)throw Error('فهرست فروش بیش از ۲ مگابایت است.');check(s);const result=await write(blob,E.NAME,E.MIME);check(s);S('bn26_catalog_publish',{fingerprint,sha:result.id,sequence});progress('بانک فروش ثبت شد؛ '+fa(products.length)+' محصول و '+fa(attachments.length)+' پیوست.');
+ if(blob.size>2*1024*1024)throw Error('فهرست فروش بیش از ۲ مگابایت است.');check(s);const result=await write(blob,E.NAME,E.MIME);check(s);S('bn26_catalog_publish',{fingerprint,sha:result.id,sequence});progress('بانک فروش ثبت شد؛ '+fa(products.length)+' محصول و '+fa(attachments.length)+' پیوست.'+warning);
 }
 async function readOriginal(item,native,s){
  if(!E.SHA.test(item?.id||'')||!Number.isSafeInteger(item.size)||item.size<1||item.size>E.MAX)throw Error('مشخصات فایل دریافت‌شده معتبر نیست.');
@@ -53,10 +53,10 @@ async function apply(items,native,progress=()=>{},all=false){
     const blob=await readOriginal(item,native,s),gid='lanimg-'+id();const thumb=await imgScale(new File([blob],a.name,{type:a.mime}),320,.7);check(s);await IDB.put('imgs',{id:gid,blob});await IDB.put('thumbs',{id:gid,th:thumb.url});check(s);
     const old=D.gi;D.gi=[{id:gid,pid:a.pid,n:a.name,ts:Date.now(),bn26Sha:a.sha},...old];GT[gid]=thumb.url;try{sv()}catch(e){D.gi=old;delete GT[gid];await IDB.del('imgs',gid);await IDB.del('thumbs',gid);throw e}count++;
    }else{
-    let existing=bnCoreList17419().find(x=>x.m.bn26Sha===a.sha||x.m.bnCore17419?.sha256===a.sha);
+    const catalogType=a.catalogType&&a.size<=30*1024*1024?a.catalogType:'';let existing=bnCoreList17419().find(x=>(!catalogType||x.kind==='catalog')&&(x.m.bn26Sha===a.sha||x.m.bnCore17419?.sha256===a.sha));
     if(existing&&!(await fileGet(existing.id)))existing=null;
     let fid=existing?.id;
-    if(!fid){const blob=await readOriginal(item,native,s);fid=await bnCoreStore17419(new File([blob],a.name,{type:a.mime}),a.category||'other',false,false,bnCoreCategory17419(a.category||'other'));check(s);const row=D.fl.find(x=>x.id===fid);if(row)row.bn26Sha=a.sha;sv();count++}
+    if(!fid){const blob=await readOriginal(item,native,s);const f=new File([blob],a.name,{type:a.mime});fid=catalogType?await catStorePDF17413(f,catalogType,a.name.replace(/\.pdf$/i,''),false):await bnCoreStore17419(f,a.category||'other',false,false,bnCoreCategory17419(a.category||'other'));check(s);const row=(catalogType?D.catPDFs:D.fl).find(x=>x.id===fid);if(row)row.bn26Sha=a.sha;sv();count++}
     if(a.category==='plans'&&!D.dw.some(d=>d.fid===fid)){const before=D.dw;D.dw=[{id:id(),title:a.title||a.name.replace(/\.[^.]+$/,''),code:a.code||'',ty:'نقشه روتین',fid,nt:''},...before];try{sv()}catch(e){D.dw=before;throw e}}
    }
   }catch(e){check(s);fail.push(a.name+': '+E.clean(e.message,110))}

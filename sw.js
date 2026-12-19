@@ -11,8 +11,8 @@ const FILES={
   "bn-org-ui25.js": "b5abaf1b0c751bea5294bac0ca1808eb02312fd5029652b55d023f92d9c94f7b",
   "bn-pdf25.js": "0d29c4871eff0b72f3896825f2673ddf7dfbccf815a7095a5d14f5aa68fab0e5",
   "bn-pdf-worker25.js": "7fc442c268d107d656755252cf38c422a88e825b7f0caaac6a5f58364dff4179",
-  "bn-sales-engine26.js": "5f66264d5676ae2be228b553beb9cce3d40d84e7aaf270d2cd1df12882f73184",
-  "bn-sales-sync26.js": "85755497d349c0a0002bb2e2c3872231ba04d7c3d8838a55c182855fb0e4df9d",
+  "bn-sales-engine26.js": "c82209acd9ec512da93b8dca02f02bd53fc60bf99d8c8d83d2bd75af3f709166",
+  "bn-sales-sync26.js": "0cf634c588e7d93a2c59080cf60811f0561a00cb5990eec05a885338eb324466",
   "bn-sales-ui26.js": "c25c2440187510a2d701056594cc76b5da4870c97cc7db9e61ae0b090d0d3807"
 };
 const url=p=>new URL(p,self.registration.scope).href;

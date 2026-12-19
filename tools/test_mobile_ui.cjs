@@ -368,13 +368,13 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
   // Actual LAN-import logic on synthetic originals, using the same read protocol as the native bridge.
   const sales26=await page.evaluate(async()=>{
     const bytes=new TextEncoder().encode('%PDF-1.4\n%%EOF\n'),pdf=new Blob([bytes],{type:'application/pdf'}),sha=await bnCoreHash17419(pdf);
-    const m={schema:'banagar-sales-catalog-v1',source:'qa-desktop-sales',sequence:1,products:[{id:'qa-sales-product26',n:'محصول فروش آزمایشی',p:1234,c:'آزمون',u:'عدد',dim:'۱۲ × ۳'}],attachments:[{id:'qa-plan26',sha,kind:'file',name:'qa-plan26.pdf',mime:'application/pdf',size:pdf.size,category:'plans',title:'نقشه آزمایشی فروش'}]};
-    const manifest=new Blob([JSON.stringify(m)],{type:BanagarSales26.MIME}),mh=await bnCoreHash17419(manifest),items=[{id:sha,mime:pdf.type,size:pdf.size,name:'qa-plan26.pdf'},{id:mh,mime:manifest.type,size:manifest.size,name:BanagarSales26.NAME,at:'2026-01-01'}],blobs={[sha]:pdf,[mh]:manifest};
+    const cat=new Blob(['%PDF-1.4\n% catalogue fixture\n%%EOF\n'],{type:'application/pdf'}),ch=await bnCoreHash17419(cat);const m={schema:'banagar-sales-catalog-v1',source:'qa-desktop-sales',sequence:1,products:[{id:'qa-sales-product26',n:'محصول فروش آزمایشی',p:1234,c:'آزمون',u:'عدد',dim:'۱۲ × ۳'}],attachments:[{id:'qa-plan26',sha,kind:'file',name:'qa-plan26.pdf',mime:'application/pdf',size:pdf.size,category:'plans',title:'نقشه آزمایشی فروش'},{id:'qa-cat26',sha:ch,kind:'file',name:'qa-cat26.pdf',mime:cat.type,size:cat.size,category:'catalog',catalogType:'resume'}]};
+    const manifest=new Blob([JSON.stringify(m)],{type:BanagarSales26.MIME}),mh=await bnCoreHash17419(manifest),items=[{id:sha,mime:pdf.type,size:pdf.size,name:'qa-plan26.pdf'},{id:ch,mime:cat.type,size:cat.size,name:'qa-cat26.pdf'},{id:mh,mime:manifest.type,size:manifest.size,name:BanagarSales26.NAME,at:'2026-01-01'}],blobs={[sha]:pdf,[ch]:cat,[mh]:manifest};
     const mock={hadiLan:async(action,args)=>{if(action!=='hadiLanRead')throw Error('invalid fixture action');const b=await blobs[args.id].slice(args.offset,args.offset+args.length).arrayBuffer();return{ok:true,offset:args.offset,size:blobs[args.id].size,data:btoa(String.fromCharCode(...new Uint8Array(b)))}}};
     const first=await BanagarLanSales26.apply(items,mock),again=await BanagarLanSales26.apply(items,mock);
-    const f=D.fl.find(x=>x.bn26Sha===sha),blob=await fileGet(f.id);return{first:first.count,again:again.count,sha:await bnCoreHash17419(blob)===sha,plan:D.dw.some(x=>x.fid===f.id),product:D.pr.some(x=>x.id==='qa-sales-product26')};
+    const f=D.fl.find(x=>x.bn26Sha===sha),blob=await fileGet(f.id);return{first:first.count,again:again.count,sha:await bnCoreHash17419(blob)===sha,plan:D.dw.some(x=>x.fid===f.id),product:D.pr.some(x=>x.id==='qa-sales-product26'),catalog:catPDFList().some(x=>x.bn26Sha===ch&&x.kind==='resume')};
   });
-  assert.deepEqual(sales26,{first:1,again:0,sha:true,plan:true,product:true});
+  assert.deepEqual(sales26,{first:2,again:0,sha:true,plan:true,product:true,catalog:true});
   await page.evaluate(()=>{go('sales');stab('pr')});
   await page.locator('#prl input[aria-label="جست‌وجوی محصولات"]').fill('محصول فروش آزمایشی');
   assert.match(await page.locator('#prl .b26-card').innerText(),/۱۲ × ۳/);
