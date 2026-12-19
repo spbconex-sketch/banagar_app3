@@ -1,7 +1,10 @@
 {
-  "version": "17.4.19",
+  "version": "18.0.0",
   "date": "1405/09/28",
   "notes": [
+    "نامزد آزمایشی نسخه مشترک ۱۸: ویندوز تمام‌صفحه با صفحات و شناسه نسخه یکسان، پنل نصب و آزمون موتور فارسی محلی، پشتیبان کامل فضای کاری با فایل‌سرور انتخابی و بازخوانی هش؛ انتقال به نصب تازه با رمز مدیر.",
+    "بررسی انتشار رسمی ویندوز از داخل برنامه؛ نصب نهایی و امضای Windows و آزمون دو دستگاه هنوز تأیید نشده است.",
+    "اندروید: همان برنامه یکپارچه و مسیر ارتقای امن با حفظ شناسه و کلید دائمی؛ انتشار نهایی تا آزمون واقعی متوقف است.",
     "گروه فعالیت‌های اصلی، جهت معکوس کشیدن منو و تاریخچه، راست‌چین دقیق و مدیریت حاشیه امن اندروید",
     "کتابخانه اسناد قطعی با حفظ اصل فایل‌ها، تأیید مدیر، هش و انتقال انتخابی، ذخیره و اشتراک بومی فایل اصلی و بکاپ کامل همراه فایل‌ها و تصاویر",
     "دعوت آفلاین همکار با کد ۱۰ رقمی یک‌بارمصرف و فایل دعوت خصوصی، درخواست و تأیید رمزگذاری‌شده، دسترسی انتخابی و بسته اسناد مجاز؛ بدون همگام‌سازی سرور",
@@ -44,7 +47,7 @@
   "files": [
     {
       "p": "index.html",
-      "h": "142b15ecf7748d18e5cb13d1ca26dfe3b468b0ee475403f451206348c37fc34f"
+      "h": "a834f796b79e58368eed1504355db7bb0c142954d3f5fdc59eda02c5e7b24477"
     },
     {
       "p": "manifest.json",
@@ -68,13 +71,22 @@
     }
   ],
   "android": {
-    "version": "17.4.19",
-    "versionCode": 17059,
+    "version": "18.0.0",
+    "versionCode": 18000,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
     "deviceTested": false,
     "migrationRequired": true,
     "oldVoicePackage": "ir.banagar.voice"
+  },
+  "windows": {
+    "version": "18.0.0",
+    "appId": "ir.banagar.automation.windows",
+    "platform": "win-x64",
+    "releaseApproved": false,
+    "deviceTested": false,
+    "backupFormat": "banagar-v2-full",
+    "updateMode": "pinned-authenticode-and-sha256-gated"
   }
 }

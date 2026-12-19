@@ -853,10 +853,27 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='17.4.19';
+const APP_VERSION='18.0.0';
+
+async function bnPrompt18(label,value=''){
+ if(!window.BanagarDesktop)return window.prompt(label,value);
+ const owner=typeof U==='undefined'?null:U;
+ return new Promise(resolve=>{
+  const d=document.createElement('dialog');d.dir='rtl';d.style.cssText='max-width:min(460px,92vw);padding:24px;border-radius:12px;border:1px solid #e58b27;background:#19232a;color:white';
+  const form=document.createElement('form');form.method='dialog';
+  const text=document.createElement('label');text.textContent=label;text.style.color='white';
+  const input=document.createElement('input');input.type=/رمز/.test(label)?'password':'text';input.value=String(value??'');input.style.cssText='background:#25333a;color:white';
+  const ok=document.createElement('button');ok.type='submit';ok.value='ok';ok.textContent='تأیید';
+  const cancel=document.createElement('button');cancel.type='button';cancel.textContent='لغو';cancel.onclick=()=>d.close('cancel');
+  text.append(input);form.append(text,ok,cancel);d.append(form);document.body.append(d);
+  d.addEventListener('close',()=>{const v=d.returnValue==='ok'&&owner===U?input.value:null;input.value='';d.remove();resolve(v)},{once:true});d.showModal();input.focus();
+ });
+}
+
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
+if(window.BanagarDesktop){try{const r=await window.BanagarDesktop.checkUpdate();m.textContent=r.message||r.error||'بررسی ممکن نشد.'}finally{this.disabled=false}return}
 if(window.BanagarAmir?.isNative){try{const r=await nativeUpdateCheck(true,true);m.textContent=r?.message||'بررسی ممکن نشد.'}finally{this.disabled=false}return}
 try{const r=await fetch('version.json?safe='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();const v=(await r.json()).version;if(!/^\d+\.\d+\.\d+$/.test(v))throw Error();m.textContent=vNew(v,APP_VERSION)?'نسخه '+v+' آماده است. پس از ورود، بخش به‌روزرسانی را باز کنید.':'نسخه جدیدتری پیدا نشد.'}catch{m.textContent='بررسی ممکن نشد. اینترنت را بررسی کنید.'}finally{this.disabled=false}};
 
@@ -1029,7 +1046,7 @@ const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{nam
 U.cred=b64(c.rawId);S('bn3_users',US);toast('ورود با اثر انگشت فعال شد');render()}catch(e){toast('فعال‌سازی ممکن نشد؛ برنامه باید روی HTTPS باشد و گوشی قفل صفحه/اثر انگشت داشته باشد')}}
 async function cp(){const o=$('po').value,n=$('pn').value;if(await hash(o,ub(U.salt))!==U.h)return toast('رمز فعلی نادرست است');if(n.length<8)return toast('رمز جدید باید حداقل ۸ نویسه باشد');const oldBio=window.BanagarAmir?.isNative?bioAccount17412(U):null;const s=rnd(16);U.salt=b64(s);U.h=await hash(n,s);S('bn3_users',US);if(oldBio){await BanagarAmir.biometric('bioDisable',oldBio);bioRefresh17412(U)}$('po').value=$('pn').value='';toast('رمز عبور تغییر کرد')}
 async function addU(){const u=$('nu').value.trim().toLowerCase(),p=$('np').value;if(!/^[a-z0-9_.]{3,20}$/.test(u))return toast('نام کاربری: ۳ تا ۲۰ حرف یا عدد انگلیسی');if(US.some(x=>x.u===u))return toast('این نام کاربری قبلاً ثبت شده');if(p.length<8)return toast('رمز حداقل ۸ نویسه باشد');const s=rnd(16);US.push({u,n:$('nn').value.trim()||u,t:$('nt').value.trim(),role:$('nr').value,pg:[...document.querySelectorAll('#pcs input:checked')].map(c=>c.value),salt:b64(s),h:await hash(p,s)});S('bn3_users',US);['nu','nn','nt','np'].forEach(i=>$(i).value='');render();toast('کاربر ثبت شد')}
-async function rpw(i){const p=prompt('رمز جدید برای '+US[i].n+' (حداقل ۸ نویسه)');if(!p||p.length<8)return;const s=rnd(16);US[i].salt=b64(s);US[i].h=await hash(p,s);delete US[i].cred;S('bn3_users',US);toast('رمز تغییر کرد')}
+async function rpw(i){const p=await bnPrompt18('رمز جدید برای '+US[i].n+' (حداقل ۸ نویسه)');if(!p||p.length<8)return;const s=rnd(16);US[i].salt=b64(s);US[i].h=await hash(p,s);delete US[i].cred;S('bn3_users',US);toast('رمز تغییر کرد')}
 const dU=i=>{if(confirm('کاربر '+US[i].n+' حذف شود؟')){US.splice(i,1);S('bn3_users',US);render()}};
 
 </script>
@@ -1055,7 +1072,7 @@ const cmv=d=>{cm.m+=d;if(cm.m>12){cm.m=1;cm.y++}if(cm.m<1){cm.m=12;cm.y--}render
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
 // ---------- Projects ----------
 function addP(){const n=$('jn').value.trim();if(!n)return toast('نام پروژه را وارد کنید');D.p.unshift({by:U.u,id:uid(),n,s:P[0],p:0,c:$('jc').value,v:+$('jv').value||0,a:$('ja').dataset.iso||'',b:$('jb').dataset.iso||'',o:$('jo').value});['jn','jc','jv','jo'].forEach(i=>$(i).value='');setD('ja','');setD('jb','');sv();render();toast('پروژه ثبت شد')}
-const dP=i=>{if(confirm('این پروژه حذف شود؟')){D.p.splice(i,1);sv();render()}},eP=i=>{const n=prompt('نام پروژه',D.p[i].n);if(n){D.p[i].n=n;sv();render()}},pp=(i,v)=>{D.p[i].p=+v;if(D.s.a3&&+v>=100)D.p[i].s=P[2];sv();render()};
+const dP=i=>{if(confirm('این پروژه حذف شود؟')){D.p.splice(i,1);sv();render()}},eP=async i=>{const n=await bnPrompt18('نام پروژه',D.p[i].n);if(n){D.p[i].n=n;sv();render()}},pp=(i,v)=>{D.p[i].p=+v;if(D.s.a3&&+v>=100)D.p[i].s=P[2];sv();render()};
 
 </script>
 <script>
@@ -1115,10 +1132,10 @@ if(a.type==='content'){const o=await genContent(a.kind,a.product,{});$('co').val
 if(a.type==='go'&&can(a.page)){go(a.page)}return''}
 function msg(t,k,q){if(k==='a'&&!q)SPW.push(speak(t));const d=document.createElement('div');d.className='b'+k;d.textContent=t;$('chat').append(d);$('chat').scrollTop=1e9}
 async function send(txt,wait){txt=(txt||$('ci').value).trim();if(!txt)return;if(typeof agIntent17414==='function'&&agIntent17414(txt)){agOpen17414(false);return}$('ci').value='';msg(txt,'u');let r;
-try{r=window.BanagarAmir?.isNative?nlu(txt):hasAI()?await llm(txt):nlu(txt)}catch(e){msg('خطا در هوش مصنوعی ('+e.message+')؛ با تحلیل داخلی ادامه می‌دهم.','a');r=nlu(txt)}
-const outs=[],owner=U,epoch=bnVoiceEpoch17;for(const a of r.actions||[]){if(window.BanagarAmir?.isNative&&a.type!=='go'&&!(await confirmVoiceAction1748(a,owner,epoch)))continue;if(U!==owner||epoch!==bnVoiceEpoch17)break;const o=await run(a);if(o){outs.push(o);msg(o,'a',a.type==='content')}}if(r.reply){outs.push(r.reply);msg(r.reply,'a')}
+try{r=(window.BanagarAmir?.isNative||window.BanagarDesktop)?nlu(txt):hasAI()?await llm(txt):nlu(txt)}catch(e){msg('خطا در هوش مصنوعی ('+e.message+')؛ با تحلیل داخلی ادامه می‌دهم.','a');r=nlu(txt)}
+const outs=[],owner=U,epoch=bnVoiceEpoch17;for(const a of r.actions||[]){if((window.BanagarAmir?.isNative||window.BanagarDesktop)&&a.type!=='go'&&!(await confirmVoiceAction1748(a,owner,epoch)))continue;if(U!==owner||epoch!==bnVoiceEpoch17)break;const o=await run(a);if(o){outs.push(o);msg(o,'a',a.type==='content')}}if(r.reply){outs.push(r.reply);msg(r.reply,'a')}
 CH.push({u:txt,a:outs.join(' | ').slice(0,300)});if(CH.length>6)CH.shift();sv();render();if(wait)await Promise.all(SPW);SPW=[]}
-function listenOnce(cb,end){if(window.BanagarAmir?.isNative){let cancelled=false;RC={abort(){cancelled=true;BanagarAmir.stop()}};BanagarAmir.listen().then(r=>{if(!cancelled&&r.transcript)cb(r.transcript);else if(!cancelled&&r.error)toast(r.error)}).finally(()=>{if(end)end()});return true}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('مرورگر شما تشخیص گفتار ندارد؛ از Chrome استفاده کنید');return false}const r=new SR();r.lang='fa-IR';r.interimResults=false;r.maxAlternatives=1;r.onresult=e=>cb(e.results[0][0].transcript);r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){CV=0;toast('اجازه میکروفون داده نشده است')}else if(e.error!=='no-speech'&&e.error!=='aborted')toast('خطای صدا: '+e.error)};r.onend=()=>end&&end();RC=r;try{r.start()}catch(e){return false}return true}
+function listenOnce(cb,end){if(window.BanagarDesktopVoice){let cancelled=false;RC={abort(){cancelled=true;BanagarDesktopVoice.stop()}};BanagarDesktopVoice.listen().then(r=>{if(!cancelled&&r.transcript)cb(r.transcript);else if(!cancelled&&r.error)toast(r.error)}).finally(()=>{if(end)end()});return true}if(window.BanagarAmir?.isNative){let cancelled=false;RC={abort(){cancelled=true;BanagarAmir.stop()}};BanagarAmir.listen().then(r=>{if(!cancelled&&r.transcript)cb(r.transcript);else if(!cancelled&&r.error)toast(r.error)}).finally(()=>{if(end)end()});return true}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('مرورگر شما تشخیص گفتار ندارد؛ از Chrome استفاده کنید');return false}const r=new SR();r.lang='fa-IR';r.interimResults=false;r.maxAlternatives=1;r.onresult=e=>cb(e.results[0][0].transcript);r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){CV=0;toast('اجازه میکروفون داده نشده است')}else if(e.error!=='no-speech'&&e.error!=='aborted')toast('خطای صدا: '+e.error)};r.onend=()=>end&&end();RC=r;try{r.start()}catch(e){return false}return true}
 function mic(){if(CV)return convo();$('mc').textContent='👂';if(!listenOnce(t=>{$('ci').value=t;send(t)},()=>$('mc').textContent='🎤'))$('mc').textContent='🎤'}
 function convo(){CV=!CV;$('cv').classList.toggle('on',!!CV);$('cv').textContent=CV?'⏹':'🎧';if(!CV){try{RC&&RC.abort()}catch(e){}try{speechSynthesis.cancel()}catch(e){}return toast('گفتگوی صوتی خاموش شد')}toast('گفتگوی صوتی روشن شد؛ صحبت کنید');loop()}
 function loop(){if(!CV)return;let txt='';if(!listenOnce(t=>txt=t,async()=>{if(!CV)return;if(txt)await send(txt,true);setTimeout(loop,400)})){CV=0;$('cv').classList.remove('on');$('cv').textContent='🎧'}}
@@ -1194,7 +1211,7 @@ function salesRefresh(){
 
 // ---- product library
 function addPr(){const n=$('prn').value.trim();if(!n)return toast('نام محصول را وارد کنید');D.pr.unshift({id:uid(),n,c:$('prc').value,u:$('pru').value||'عدد',p:+$('prp').value||0,s:+$('stockQty168').value||0,m:+$('prm').value||0,d:$('prd').value,dim:$('prdim').value.trim(),ar:+$('prar').value||0});['prn','pru','prp','stockQty168','prm','prd','prdim','prar'].forEach(i=>$(i).value='');sv();render();toast('محصول ثبت شد')}
-const dPr=i=>{if(confirm('محصول حذف شود؟')){D.pr.splice(i,1);sv();render()}},pPr=i=>{const v=prompt('قیمت جدید (تومان)',D.pr[i].p);if(v!==null&&v!==''&&!isNaN(+v)){D.pr[i].p=+v;sv();render()}};
+const dPr=i=>{if(confirm('محصول حذف شود؟')){D.pr.splice(i,1);sv();render()}},pPr=async i=>{const v=await bnPrompt18('قیمت جدید (تومان)',D.pr[i].p);if(v!==null&&v!==''&&!isNaN(+v)){D.pr[i].p=+v;sv();render()}};
 // ---- proforma
 const RT=x=>nf(Math.round(x)),pfC=(items,vat)=>{let sub=0,dis=0,tax=0,tot=0;const rows=items.map(x=>{const g=x.q*x.p,a=g-(x.d||0),t=a*vat/100;sub+=g;dis+=x.d||0;tax+=t;tot+=a+t;return{g,a,t,s:a+t}});return{rows,sub,dis,net:sub-dis,tax,tot}};
 const PFB=[['pfeco','eco'],['pfreg','reg'],['pfnid','nid'],['pfpost','post'],['pfprov','prov'],['pfcity','city'],['pfmob','mob'],['pftel','tel'],['pfaddr','addr']];let pfCur=0;
@@ -1293,7 +1310,7 @@ if(hasAI()){try{return String(await callAI(SYS_CONTENT,`${ins}. ${info} لحن: 
 return(FB[kind]||FB.instagram)(n)}
 async function genC(){const b=$('gc');b.disabled=true;$('co').value='⏳ در حال تولید...';try{$('co').value=await genContent($('ck').value,$('cpr').value,{tone:$('ctn').value,aud:$('cau').value,extra:$('cex').value})}finally{b.disabled=false}}
 const cpC=()=>navigator.clipboard.writeText($('co').value).then(()=>toast('کپی شد')),svC=()=>{const t=$('co').value.trim();if(!t)return;D.g.unshift({k:CT[$('ck').value][0],txt:t,d:sh().t});sv();render();toast('در کتابخانه محتوا ذخیره شد')};
-function listen(cb){if(window.BanagarAmir?.isNative)return listenOnce(cb);const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('مرورگر شما تشخیص گفتار ندارد؛ از Chrome استفاده کنید');const r=new SR();r.lang='fa-IR';r.interimResults=false;r.onresult=e=>cb(e.results[0][0].transcript);r.onerror=e=>toast('خطای صدا: '+e.error);r.start()}
+function listen(cb){if(window.BanagarDesktopVoice)return listenOnce(cb);if(window.BanagarAmir?.isNative)return listenOnce(cb);const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('مرورگر شما تشخیص گفتار ندارد؛ از Chrome استفاده کنید');const r=new SR();r.lang='fa-IR';r.interimResults=false;r.onresult=e=>cb(e.results[0][0].transcript);r.onerror=e=>toast('خطای صدا: '+e.error);r.start()}
 const micTo=id=>listen(t=>{$(id).value=($(id).value?$(id).value+' ':'')+t});
 
 </script>
@@ -1326,7 +1343,7 @@ const faVoice=()=>VCS.find(v=>/^fa/i.test(v.lang)&&/natural|neural|premium|enhan
 const spk=t=>String(t||'').replace(/[\p{Extended_Pictographic}\uFE0F✓✗•·←→«»*_#`]/gu,' ').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim().slice(0,350);
 function speak(t,o={}){return speakSharedAmir(t,o)}
 function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();setTimeout(()=>{o.stop();a.close()},180)}catch(e){}}
-function speakTest(){if(window.BanagarAmir?.isNative){speak('سلام. من امیر، دستیار بناگر هستم.',{force:true,now:true});return}if(!window.speechSynthesis)return toast('این مرورگر گفتار را پشتیبانی نمی‌کند');ldv();speak('سلام. صدای فارسی برنامه بناگر فعال است.',{force:true,now:true});setTimeout(()=>{if(!faVoice())toast('صدای فارسی روی این گوشی پیدا نشد؛ در تنظیمات گوشی › تبدیل متن به گفتار، فارسی را نصب کنید')},800)}
+function speakTest(){if(window.BanagarDesktopVoice){speak('سلام. من امیر، دستیار بناگر هستم.',{force:true,now:true});return}if(window.BanagarAmir?.isNative){speak('سلام. من امیر، دستیار بناگر هستم.',{force:true,now:true});return}if(!window.speechSynthesis)return toast('این مرورگر گفتار را پشتیبانی نمی‌کند');ldv();speak('سلام. صدای فارسی برنامه بناگر فعال است.',{force:true,now:true});setTimeout(()=>{if(!faVoice())toast('صدای فارسی روی این گوشی پیدا نشد؛ در تنظیمات گوشی › تبدیل متن به گفتار، فارسی را نصب کنید')},800)}
 const netU=()=>{$('net').hidden=navigator.onLine};addEventListener('online',netU);addEventListener('offline',netU);netU();
 function postEnter(u){pfDefaults();wlOn();postEnter5(u);if(D.s.a7)setTimeout(()=>{const td=tdy(),op=D.t.filter(t=>!t.x);speak('سلام '+u.n+'. امروز '+op.filter(t=>t.d===td).length+' اقدام دارید و '+op.filter(t=>t.d&&t.d<td).length+' اقدام معوق.',{now:true,force:true})},900);
 if(u.role==='admin'&&Date.now()-(D.s.lb||0)>7*864e5)setTimeout(()=>toast('بیش از یک هفته از آخرین پشتیبان‌گیری گذشته؛ از تنظیمات پشتیبان بگیرید'),3300);if(navigator.onLine&&L('bn4_uc','')!==tdy()){S('bn4_uc',tdy());checkUpd(true)}}
@@ -1351,7 +1368,7 @@ function packLock(txt){try{const p=parsePack(txt);if(!p.users.every(u=>u.u&&u.h&
 function packMerge(txt,withData){try{const p=parsePack(txt);let n=0;p.users.forEach(u=>{if(u.u&&u.h&&u.salt&&!US.some(x=>x.u===u.u)){US.push(u);n++}});S('bn3_users',US);if(withData&&p.data&&confirm('داده‌های فعلی با داده‌های بسته جایگزین شود؟')){Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,p.data);normD();sv()}if(p.ai&&confirm('کلیدهای هوش مصنوعی بسته هم وارد شود؟'))S('bn3_ai',p.ai);render();toast(fa(n)+' کاربر جدید اضافه شد')}catch(e){toast('بسته انتقال معتبر نیست')}}
 
 // ---- update check
-async function checkUpd(q){if(window.BanagarAmir?.isNative)return nativeUpdateCheck(!q);try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}const j=await(await fetch('version.json',{cache:'no-store'})).json();if(j.version!==APP_VERSION){toast('نسخه جدید '+j.version+' موجود است؛ بارگذاری مجدد را بزنید');$('rl').hidden=false}else if(!q)toast('برنامه به‌روز است (نسخه '+APP_VERSION+')')}catch(e){if(!q)toast('بررسی به‌روزرسانی ممکن نشد (اینترنت؟)')}}
+async function checkUpd(q){if(window.BanagarDesktop)return window.bn18DesktopCheck?.(!q);if(window.BanagarAmir?.isNative)return nativeUpdateCheck(!q);try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();if(r)await r.update()}const j=await(await fetch('version.json',{cache:'no-store'})).json();if(j.version!==APP_VERSION){toast('نسخه جدید '+j.version+' موجود است؛ بارگذاری مجدد را بزنید');$('rl').hidden=false}else if(!q)toast('برنامه به‌روز است (نسخه '+APP_VERSION+')')}catch(e){if(!q)toast('بررسی به‌روزرسانی ممکن نشد (اینترنت؟)')}}
 
 </script>
 <script>
@@ -1449,7 +1466,7 @@ else if(eng==='eleven'){if(!tk.el)throw new Error('کلید ElevenLabs ثبت ن
 else if(eng==='gemini'){if(!ai.gemini)throw new Error('کلید Gemini ثبت نشده است');const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+(tk.gm||'gemini-2.5-flash-preview-tts')+':generateContent?key='+encodeURIComponent(ai.gemini),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'با لحن آرام، گرم و دلنشین به فارسی بخوان: '+text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:vn||'Kore'}}}}})}),j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||'Gemini '+r.status);b=pcm2wav(j.candidates[0].content.parts[0].inlineData.data)}
 else throw new Error('engine');try{c&&await c.put(ck,new Response(b))}catch(e){}return b}
 async function ttsPlay(text,eng,o={}){const b=await ttsBlob(text,eng);try{CURA&&CURA.pause()}catch(e){}return new Promise(ok=>{const a=new Audio(URL.createObjectURL(b));CURA=a;a.playbackRate=+D.s.sr||1;a.onended=()=>ok(true);a.onerror=()=>ok(false);a.play().catch(()=>ok(false))})}
-function speakSharedAmir(t,o={}){return new Promise(async res=>{try{if(!(o.force||D.s.a4||(o.now&&D.s.a6)))return res(false);const s=spk(t);if(!s)return res(false);if(window.BanagarAmir?.isNative){if(o.now)BanagarAmir.stop();const r=await BanagarAmir.speak(s,+D.s.amirRate17412||1);if(!r.ok&&typeof toast==='function')toast(r.error||'پخش امیر ناموفق بود');return res(!!r.ok)}const te=o.device?'device':D.s.te||(getAI().keys.gemini?'gemini':'device');if(te!=='device'){try{if(te==='team')toast('صدای تولیدشده با هوش مصنوعی');if(await ttsPlay(s,te,o))return res(true)}catch(e){}if(te==='team')toast('صدای تیم در دسترس نیست؛ پخش با صدای دستگاه')}
+function speakSharedAmir(t,o={}){return new Promise(async res=>{try{if(!(o.force||D.s.a4||(o.now&&D.s.a6)))return res(false);const s=spk(t);if(!s)return res(false);if(window.BanagarDesktopVoice){if(o.now)BanagarDesktopVoice.stop();const r=await BanagarDesktopVoice.speak(s,+D.s.amirRate17412||1);if(!r.ok&&typeof toast==='function')toast(r.error||'پخش امیر ناموفق بود');return res(!!r.ok)}if(window.BanagarAmir?.isNative){if(o.now)BanagarAmir.stop();const r=await BanagarAmir.speak(s,+D.s.amirRate17412||1);if(!r.ok&&typeof toast==='function')toast(r.error||'پخش امیر ناموفق بود');return res(!!r.ok)}const te=o.device?'device':D.s.te||(getAI().keys.gemini?'gemini':'device');if(te!=='device'){try{if(te==='team')toast('صدای تولیدشده با هوش مصنوعی');if(await ttsPlay(s,te,o))return res(true)}catch(e){}if(te==='team')toast('صدای تیم در دسترس نیست؛ پخش با صدای دستگاه')}
 if(!window.speechSynthesis)return res(false);if(o.now)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='fa-IR';const v=faVoice();if(v)u.voice=v;u.rate=(+D.s.sr||1)*.95;u.pitch=D.s.vg==='m'?.75:1.05;let d=0;const f=ok=>{if(!d){d=1;res(ok)}};u.onend=()=>f(true);u.onerror=()=>f(false);setTimeout(()=>f(false),s.length*150+5000);speechSynthesis.speak(u)}catch(e){res(false)}})}
 // ---- absence alarm (gentle spoken reminder)
 const addr=()=>U?(U.ad||(U.role==='admin'&&/راد/.test(U.n)?'مدیر':U.n)):(()=>{const l=US.find(x=>x.u===L('bn3_last',''));return l?(l.ad||(l.role==='admin'&&/راد/.test(l.n)?'مدیر':l.n)):''})();
@@ -1514,7 +1531,7 @@ const ciAdd=()=>{const k=$('cik').value.trim();if(!k)return;D.ci.unshift({k,v:$(
 // ---------- drawings (sales)
 let DWS=new Set();
 async function dwAdd(files){const ty=$('dwt').value.trim();let n=0;for(const f of files){try{const id=uid();await IDB.put('files',{id,blob:f});D.fl.unshift({id,n:f.name,cat:'نقشه‌ها',ty:f.type,sz:f.size,ts:Date.now()});D.dw.unshift({id:uid(),code:'',title:f.name.replace(/\.\w+$/,''),ty,fid:id,nt:''});n++}catch(e){}}sv();render();toast(fa(n)+' نقشه افزوده شد')}
-const dwTg=id=>{DWS.has(id)?DWS.delete(id):DWS.add(id);render()},dwEd=i=>{const t=prompt('عنوان نقشه',D.dw[i].title);if(t){D.dw[i].title=t;const c=prompt('کد نقشه (اختیاری)',D.dw[i].code||'');if(c!==null)D.dw[i].code=c;sv();render()}},dwDel=async i=>{if(U?.role!=='admin')return toast('فقط مدیر می‌تواند نقشه را حذف کند.');const d=D.dw[i];if(!d)return;if(bnCorePinned17419(d.fid))return toast('نقشه قطعی محفوظ است؛ ابتدا تأیید آن را لغو کنید.');if(!confirm('نقشه حذف شود؟'))return;try{await IDB.del('files',d.fid)}catch(e){}D.fl=D.fl.filter(x=>x.id!==d.fid);D.dw.splice(i,1);sv();render()};
+const dwTg=id=>{DWS.has(id)?DWS.delete(id):DWS.add(id);render()},dwEd=async i=>{const t=await bnPrompt18('عنوان نقشه',D.dw[i].title);if(t){D.dw[i].title=t;const c=await bnPrompt18('کد نقشه (اختیاری)',D.dw[i].code||'');if(c!==null)D.dw[i].code=c;sv();render()}},dwDel=async i=>{if(U?.role!=='admin')return toast('فقط مدیر می‌تواند نقشه را حذف کند.');const d=D.dw[i];if(!d)return;if(bnCorePinned17419(d.fid))return toast('نقشه قطعی محفوظ است؛ ابتدا تأیید آن را لغو کنید.');if(!confirm('نقشه حذف شود؟'))return;try{await IDB.del('files',d.fid)}catch(e){}D.fl=D.fl.filter(x=>x.id!==d.fid);D.dw.splice(i,1);sv();render()};
 async function dwSend(mode){const cust=$('dwc').value.trim(),sel=D.dw.filter(d=>DWS.has(d.id));if(!sel.length)return toast('حداقل یک نقشه را تیک بزنید');const msg=($('dwm').value.trim()||'با سلام و احترام،\nنقشه‌های درخواستی شرکت مهندسی بناگر پیوست است.')+'\n'+sel.map(d=>'• '+(d.code?d.code+' - ':'')+d.title).join('\n');
 D.dws.unshift({d:dnow().t,c:cust,n:sel.length,t:sel.map(d=>d.title).join('، ')});sv();
 if(mode==='wa'){const p=ph98((D.by.find(b=>b.name===cust)||{}).mob||(D.c.find(c=>c.n===cust)||{}).ph||'');window.open('https://wa.me/'+p+'?text='+encodeURIComponent(msg),'_blank');toast('پیام واتساپ باز شد؛ فایل‌ها را از «ارسال فایل‌ها» بفرستید');return render()}
@@ -1582,7 +1599,7 @@ async function sample151(){
 }
 function vtv(){const e=$('vte').value,o={team:['marin','cedar'],openai:['nova','shimmer','alloy','echo','fable','onyx'],gemini:['Kore','Aoede','Leda','Puck','Charon','Zephyr']}[e]||[];$('vtv').innerHTML=o.map(x=>`<option ${x===D.s.tv?'selected':''}>${x}</option>`).join('');$('vtv').hidden=!o.length;$('vtelb').hidden=e!=='eleven';$('vtgb').hidden=e!=='gemini'}
 function vsave(){const tk=TK();D.s.te=$('vte').value;if(!$('vtv').hidden)D.s.tv=$('vtv').value;tk.el=$('vel').value.trim();tk.elv=$('velv').value.trim();tk.gm=$('vgm').value.trim();S('bn5_tts',tk);D.s.al=$('val').checked?1:0;D.s.alg=Math.max(1,+$('valg').value||3);D.s.alm=Math.max(5,+$('valm').value||15);if(U){U.ad=$('vad').value.trim();S('bn3_users',US)}sv();toast('تنظیمات صدا و آلارم ذخیره شد')}
-async function vplay(){const t=$('vsx').value.trim();if(window.BanagarAmir?.isNative){if(!t)return toast('متن را بنویسید');$('vst').textContent=(await speak(t,{force:true,now:true}))?'پخش امیر پایان یافت.':'پخش امیر ناموفق بود.';return}if(!t)return toast('متن را بنویسید');vsave();$('vst').textContent='در حال ساخت صدا...';const e=D.s.te||'device';try{if(e==='device'){await speak(t,{force:true,now:true})}else{if(!await ttsPlay(spk(t),e))throw new Error('پخش نشد')}$('vst').textContent=''}catch(x){$('vst').textContent='خطا: '+x.message+' — با صدای دستگاه پخش می‌شود';speak(t,{force:true,now:true,device:true})}}
+async function vplay(){const t=$('vsx').value.trim();if(window.BanagarDesktopVoice){if(!t)return toast('متن را بنویسید');$('vst').textContent=(await speak(t,{force:true,now:true}))?'پخش امیر پایان یافت.':'آزمایش صدای امیر ناموفق بود.';return}if(window.BanagarAmir?.isNative){if(!t)return toast('متن را بنویسید');$('vst').textContent=(await speak(t,{force:true,now:true}))?'پخش امیر پایان یافت.':'پخش امیر ناموفق بود.';return}if(!t)return toast('متن را بنویسید');vsave();$('vst').textContent='در حال ساخت صدا...';const e=D.s.te||'device';try{if(e==='device'){await speak(t,{force:true,now:true})}else{if(!await ttsPlay(spk(t),e))throw new Error('پخش نشد')}$('vst').textContent=''}catch(x){$('vst').textContent='خطا: '+x.message+' — با صدای دستگاه پخش می‌شود';speak(t,{force:true,now:true,device:true})}}
 async function vdl(){const t=spk($('vsx').value.trim()),e=D.s.te||'device';if(!t)return toast('متن را بنویسید');if(e==='device')return toast('دانلود فایل صوتی فقط با موتورهای ابری (OpenAI، ElevenLabs، Gemini) ممکن است');try{const b=await ttsBlob(t,e);dl(b,'banagar-voice-'+tdy()+(b.type.includes('wav')?'.wav':'.mp3'))}catch(x){toast('خطا: '+x.message)}}
 async function vsaveF(){const t=spk($('vsx').value.trim()),e=D.s.te||'device';if(!t||e==='device')return toast('ذخیره صدا فقط با موتورهای ابری ممکن است');try{const b=await ttsBlob(t,e),id=uid();await IDB.put('files',{id,blob:b});D.fl.unshift({id,n:'صداگذاری-'+tdy()+(b.type.includes('wav')?'.wav':'.mp3'),cat:'سایر',ty:b.type,sz:b.size,ts:Date.now()});sv();render();toast('در اسناد ذخیره شد')}catch(x){toast('خطا: '+x.message)}}
 const alTest=()=>{vsave();ALT=(alText(true)||'یک کار مهم دارید، '+addr()+'. این یک آزمایش است.');$('alt').textContent=ALT;$('alr').hidden=false;speak(ALT,{force:true,now:true})};
@@ -1664,7 +1681,7 @@ async function vcmd(){
  }catch(e){if(epoch===bnVoiceEpoch17)msg('خطا: '+e.message,'a',true)}
  finally{if(epoch===bnVoiceEpoch17){VB=0;if(b)b.textContent='🎤'}}
 }
-async function vproc(t){if(typeof agIntent17414==='function'&&agIntent17414(t)){agOpen17414(true);return}const c15=c15Route(t);if(c15){msg(c15,'a',true);await vsay(c15);return}const clean=t.trim().replace(/^بناگر[،\s]+/,'').replace(/[؟?!،.]/g,'').trim();let basic='';if(/^(سلام|درود|سلام بناگر)$/.test(clean))basic='سلام، من دستیار بناگر هستم. چه کاری انجام بدهم؟';else if(/^(ساعت چنده|ساعت چند است|الان ساعت چنده|ساعت چند)$/.test(clean))basic='ساعت '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});if(basic){msg(basic,'a',true);await vsay(basic);return}if(CANCEL.test(t)){await vsay('لغو شد.');return}let r;try{r=window.BanagarAmir?.isNative?nlu(t):(hasAI()?await llm(t):nlu(t))}catch(e){r=nlu(t)}
+async function vproc(t){if(typeof agIntent17414==='function'&&agIntent17414(t)){agOpen17414(true);return}const c15=c15Route(t);if(c15){msg(c15,'a',true);await vsay(c15);return}const clean=t.trim().replace(/^بناگر[،\s]+/,'').replace(/[؟?!،.]/g,'').trim();let basic='';if(/^(سلام|درود|سلام بناگر)$/.test(clean))basic='سلام، من دستیار بناگر هستم. چه کاری انجام بدهم؟';else if(/^(ساعت چنده|ساعت چند است|الان ساعت چنده|ساعت چند)$/.test(clean))basic='ساعت '+new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});if(basic){msg(basic,'a',true);await vsay(basic);return}if(CANCEL.test(t)){await vsay('لغو شد.');return}let r;try{r=(window.BanagarAmir?.isNative||window.BanagarDesktop)?nlu(t):(hasAI()?await llm(t):nlu(t))}catch(e){r=nlu(t)}
 const acts=r.actions||[];if(!acts.length){const x=r.reply||'متوجه نشدم.';msg(x,'a',true);await vsay(x);return}
 const outs=[],owner=U,epoch=bnVoiceEpoch17;let executed=false;for(const a of acts){if(!U||U!==owner||epoch!==bnVoiceEpoch17)break;if(await vfill(a)===false){outs.push('لغو شد');continue}if(!U||U!==owner||epoch!==bnVoiceEpoch17)break;if(!await confirmVoiceAction1748(a,owner,epoch)){outs.push('لغو شد');continue}if(!U||U!==owner||epoch!==bnVoiceEpoch17)break;const o=await run(a);executed=true;if(o){outs.push(o);msg(o,'a',true)}}
 if(r.reply&&executed){outs.push(r.reply);msg(r.reply,'a',true)}if(!U||U!==owner||epoch!==bnVoiceEpoch17)return;CH.push({u:t,a:outs.join(' | ').slice(0,300)});sv();render();await vsay(outs.join('. ')||'انجام شد.')}
@@ -1796,7 +1813,7 @@ l.sort((a,b)=>urg(b[0])-urg(a[0]));l=l.slice(0,8);const ms=D.mt.filter(m=>!m.don
 $('ht').innerHTML=ms.map(m=>`<div class="sr"><b class="tm">${m.tm?fa(m.tm):'جلسه'}</b><span class="tt2">🗓️ ${esc(m.t)}</span><button class="ib2" onclick="go('meet')">${ic('cal')}</button></div>`).join('')+l.map(([t,i])=>`<div class="sr"><input type="checkbox" class="ck2" aria-label="انجام شد" onchange="tg(${i})"><span class="tt2 ${t.d&&t.d<td?'od':''}" onclick="dEd(${i})">${t.imp?'⭐ ':''}${esc(t.t)}<small class="mu" style="display:block">${t.d?(t.d<td?'معوق · ':'')+jt(t.d):'بدون موعد'}${t.rp?' · 🔁':''}</small></span><b class="tm">${t.r?fa(t.r):''}</b><button class="ib2" aria-label="مهم" onclick="tgi(${i})">${ic('star')}</button><button class="ib2" aria-label="حذف" onclick="dT(${i})">${ic('x')}</button></div>`).join('')||'<span class="mu">اقدام بازی برای نمایش نیست؛ از کادر بالا اضافه کنید.</span>';
 const u=U;$('duty').innerHTML=u&&(u.duty||u.unit)?`<details class="pn"><summary>شرح وظایف من${u.unit?' · '+esc((D.org.units.find(x=>x.id===u.unit)||{}).n||''):''}</summary><p class="mu" style="white-space:pre-wrap">${esc(u.duty||'')}</p></details>`:''}
 async function dtAdd(){const x=$('dtq').value.trim();if(!x)return;$('dtq').value='';const r=nlu('اقدام جدید '+x),a=(r.actions||[])[0];if(a&&a.type==='task'){a.title=a.title||x;toast(await run(a));sv();render()}}
-function dEd(i){const t=D.t[i],n=prompt('عنوان اقدام',t.t);if(n===null)return;t.t=n.trim()||t.t;const tm=prompt('ساعت (مثلاً ۱۰:۳۰) یا خالی',t.r||'');if(tm!==null){t.r=timeOf('ساعت '+dg(tm))||timeOf(dg(tm))||'';t.n=0;t.n1=0}const dd=prompt('روز (امروز، فردا، ۳ روز، ۱۵ آذر) یا خالی برای بدون تغییر','');if(dd){const v=dayOf(dg(dd));if(v){t.d=v;t.n=0;t.n1=0}}sv();render()}
+async function dEd(i){const t=D.t[i],n=await bnPrompt18('عنوان اقدام',t.t);if(n===null)return;t.t=n.trim()||t.t;const tm=await bnPrompt18('ساعت (مثلاً ۱۰:۳۰) یا خالی',t.r||'');if(tm!==null){t.r=timeOf('ساعت '+dg(tm))||timeOf(dg(tm))||'';t.n=0;t.n1=0}const dd=await bnPrompt18('روز (امروز، فردا، ۳ روز، ۱۵ آذر) یا خالی برای بدون تغییر','');if(dd){const v=dayOf(dg(dd));if(v){t.d=v;t.n=0;t.n1=0}}sv();render()}
 // ---------- speed dial (animated quick menu on every page)
 const SDI=[['VOICE','mic','دستور صوتی','or'],['tasks','check','اقدام جدید','gr','tt'],['meet','cal','جلسه جدید','bl','mtt'],['sales','receipt','پیش‌فاکتور','pu','pfc'],['mkt','target','سرنخ جدید','ye','mkn'],['mods','menu','همهٔ ماژول‌ها','sl','']];
 let SDU='';function sdBuild(){$('sdl').innerHTML=SDI.filter(f=>f[0]==='VOICE'||can(f[0])).map((f,i)=>`<button class="sdb" style="--k:${i}" onclick="sdGo(${SDI.indexOf(f)})"><span class="mi m-${f[3]}">${ic(f[1])}</span><span class="l">${f[2]}</span></button>`).join('')}
@@ -2123,7 +2140,7 @@ const ghU=p=>{const c=GHC();return`https://api.github.com/repos/${c.o}/${c.r}/co
 const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const vNew=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)}return false};
 let UPD=null;
-async function updCheck(q){if(window.BanagarAmir?.isNative)return nativeUpdateCheck(!q);const c=GHC();if(!c.o||!c.r){if(!q)toast('ابتدا مخزن GitHub را در همین صفحه وارد کنید');return null}
+async function updCheck(q){if(window.BanagarDesktop)return window.bn18DesktopCheck?.(!q);if(window.BanagarAmir?.isNative)return nativeUpdateCheck(!q);const c=GHC();if(!c.o||!c.r){if(!q)toast('ابتدا مخزن GitHub را در همین صفحه وارد کنید');return null}
 try{const r=await fetch(ghU('version.json'),{headers:ghH(1),cache:'no-store'});if(!r.ok)throw new Error(r.status);const j=await r.json();UPD=j;S('bn8_uc',tdy());
 if(vNew(j.version,APP_VERSION)){if(U&&U.role==='admin')updAsk(j);else if(!q)toast('نسخهٔ '+j.version+' آمده؛ فقط مدیر می‌تواند نصب کند');return j}
 if(!q)toast('برنامه به‌روز است (نسخه '+APP_VERSION+')');return j}catch(e){if(!q)toast('بررسی GitHub ممکن نشد: '+e.message);return null}}
@@ -2248,7 +2265,7 @@ async function catPDFAdd(button){
  try{await catStorePDF17413(file,kind,name);const el=$('catPDFPanelHost');if(el)el.innerHTML=catPDFPanel();catLibR17413(true);toast('PDF در دستگاه ذخیره شد.')}catch(e){toast(e.message||'ذخیره PDF ممکن نشد.')}finally{button.disabled=false}
 }
 async function catalogPDFBlob(id){const e=catPDFList().find(x=>x.id===id);if(!e||!can('catalog'))throw Error('سند کاتالوگ در دسترس نیست.');const r=await IDB.get('files',id);if(!r?.blob)throw Error('فایل کاتالوگ در حافظه پیدا نشد؛ نسخهٔ اصلی را دوباره ثبت کنید.');return{blob:r.blob,ext:'pdf',name:e.name}}
-async function catPDFShare17412(id,kind){if(SND.busy)return toast('آماده‌سازی قبلی در حال اجرا است.');const owner=U,entry=catPDFList().find(x=>x.id===id);if(!entry)return toast('PDF را انتخاب کنید.');const recipient=prompt('نام گیرندهٔ پیشنهادی (اختیاری؛ مقصد واقعی را در پیام‌رسان بررسی کنید):');if(recipient===null)return;SND.busy=true;try{const file=await catalogPDFBlob(id);if(U!==owner)throw Error('حساب کاربری تغییر کرد.');await sndNativeShare([file],'pdf','سلام، '+entry.name+' بناگر به پیوست تقدیم می‌شود.',recipient.slice(0,180),kind==='bale'?'bl':'wa',entry.name);toast('فایل آمادهٔ ارسال است؛ مقصد را در پیام‌رسان تأیید کنید.')}catch(e){toast(e.message||'آماده‌سازی فایل ممکن نشد.')}finally{SND.busy=false}}
+async function catPDFShare17412(id,kind){if(SND.busy)return toast('آماده‌سازی قبلی در حال اجرا است.');const owner=U,entry=catPDFList().find(x=>x.id===id);if(!entry)return toast('PDF را انتخاب کنید.');const recipient=await bnPrompt18('نام گیرندهٔ پیشنهادی (اختیاری؛ مقصد واقعی را در پیام‌رسان بررسی کنید):');if(recipient===null)return;SND.busy=true;try{const file=await catalogPDFBlob(id);if(U!==owner)throw Error('حساب کاربری تغییر کرد.');await sndNativeShare([file],'pdf','سلام، '+entry.name+' بناگر به پیوست تقدیم می‌شود.',recipient.slice(0,180),kind==='bale'?'bl':'wa',entry.name);toast('فایل آمادهٔ ارسال است؛ مقصد را در پیام‌رسان تأیید کنید.')}catch(e){toast(e.message||'آماده‌سازی فایل ممکن نشد.')}finally{SND.busy=false}}
 
 /* 17.4.13 · live catalog library and local process execution */
 const CATLIB17413={tab:'products',query:'',epoch:0};
@@ -2337,7 +2354,7 @@ async function catLibSavePDF17413(id){
 async function catGeneralShare17413(channel){
  if(!can('catalog')||SND.busy)return;const d=catPDFDefault(),cfg=catLibSettings17413();
  if(!d){toast('ابتدا PDF جنرال را در تنظیمات جنرال ثبت کنید.');return catGeneralOpen17413()}
- const owner=U,ch=channel||cfg.channel||'choose',recipient=prompt('نام گیرنده (اختیاری؛ مقصد را در پیام‌رسان تأیید کنید):','');if(recipient===null)return;
+ const owner=U,ch=channel||cfg.channel||'choose',recipient=await bnPrompt18('نام گیرنده (اختیاری؛ مقصد را در پیام‌رسان تأیید کنید):','');if(recipient===null)return;
  SND.busy=true;try{const file=await catalogPDFBlob(d.id);if(owner!==U)throw Error('حساب تغییر کرد.');const text=(cfg.message||CATGENMSG17413).replace(/\{name\}/g,recipient).slice(0,500);await sndNativeShare([file],'pdf',text,recipient.slice(0,180),['wa','bl','choose'].includes(ch)?ch:'choose',d.name.replace(/\.pdf$/i,''));toast('جنرال کاتالوگ آماده است؛ ارسال را در پیام‌رسان تأیید کنید.')}catch(e){toast(e.message)}finally{SND.busy=false}
 }
 function catGeneralOpen17413(){
@@ -2431,7 +2448,7 @@ function sndMsg(name){return $('sndx').value.replace(/\{name\}/g,name||'').trim(
 function sndAll(){D.c.filter(c=>c.ph&&scO(c)).forEach(c=>SND.rc.add(c.id));sndR()}
 function sndMk(){MKS.forEach(id=>SND.rc.add(id));sndR()}
 function sndQ(){$('sndq2').innerHTML=[...SND.rc].map(id=>{const c=D.c.find(x=>x.id===id);if(!c)return'';const s=SND.sent[id]||'';return`<div class="li row"><span>${s?'آماده‌سازی شده؛ تأیید ارسال در پیام‌رسان · ':''}${esc(c.n)}<small class="mu" style="display:block">${esc(c.ph)}${BLS()[id]?' · بله: @'+esc(BLS()[id]):''}</small></span><span><button class="sm" onclick="sndGo('${id}','wa')">واتساپ</button> <button class="sm s" onclick="sndGo('${id}','bl')">بله</button> <button class="sm s" aria-label="آیدی بله" onclick="sndBl('${id}')">@</button></span></div>`}).join('')||'<p class="mu">گیرنده‌ای انتخاب نشده است.</p>'}
-function sndBl(id){const v=prompt('آیدی بلهٔ این مخاطب (بدون @) — برای باز کردن مستقیم گفتگو:',BLS()[id]||'');if(v===null)return;v.trim()?BLS()[id]=v.trim().replace(/^@/,''):delete BLS()[id];sv();sndQ()}
+async function sndBl(id){const v=await bnPrompt18('آیدی بلهٔ این مخاطب (بدون @) — برای باز کردن مستقیم گفتگو:',BLS()[id]||'');if(v===null)return;v.trim()?BLS()[id]=v.trim().replace(/^@/,''):delete BLS()[id];sv();sndQ()}
 async function sndNativeShare(files,format,text,recipient,channel,name='Banagar-documents'){
  const api=window.BanagarAmir;
  if(!api?.isNative||!api.documentShare)throw new Error('ارسال یکپارچه PDF به نسخه اندروید جدید نیاز دارد؛ هیچ پیام بدون فایل فرستاده نشد.');
@@ -2785,8 +2802,8 @@ function toggle151(i){
  try{sv()}catch{item.closed=!item.closed;return toast('ذخیره نشد')}
  $('list151').innerHTML=list151()
 }
-function issue151(i){
- const x=D.b[i],body=prompt('گیت‌هاب عمومی است. نام، تلفن، رمز و اطلاعات مالی را حذف کنید. ادامه، پیش‌نویس را در گیت‌هاب باز می‌کند. ثبت نهایی با شماست.',String(x.t).slice(0,800));
+async function issue151(i){
+ const x=D.b[i],body=await bnPrompt18('گیت‌هاب عمومی است. نام، تلفن، رمز و اطلاعات مالی را حذف کنید. ادامه، پیش‌نویس را در گیت‌هاب باز می‌کند. ثبت نهایی با شماست.',String(x.t).slice(0,800));
  if(!body?.trim())return;
  const u=new URL('https://github.com/spbconex-sketch/banagar_app3/issues/new');
  u.searchParams.set('title','بناگر '+APP_VERSION+' — '+(x.topic||'پیشنهاد'));
@@ -3163,6 +3180,7 @@ function amirPanel1748(){const native=!!window.BanagarAmir?.isNative;return `<di
 async function testAmir1748(button){const el=$('amir-test-state');if(!el||!window.BanagarAmir?.isNative)return;button.disabled=true;el.textContent='در حال پخش نمونه فارسی…';try{const r=await BanagarAmir.speak('سلام، من امیر، دستیار هوشمند بناگر هستم.',+D.s.amirRate17412||1);if(el.isConnected)el.textContent=r.ok?'پخش نمونه پایان یافت. آیا صدای فارسی شنیده شد؟':r.error||'پخش ناموفق بود.'}catch{if(el.isConnected)el.textContent='پخش ناموفق بود.'}finally{button.disabled=false}}
 function stopAmir1748(){window.BanagarAmir?.stop();const el=$('amir-test-state');if(el)el.textContent='پخش متوقف شد.'}
 function voiceSetup129(){
+ if(window.BanagarDesktop)return '<div class=pn><b>صدای فارسی امیر — ویندوز</b><p>نصب و تنظیم موتور آفلاین از پنل یکپارچه ویندوز.</p><button onclick=bn18DesktopPanel()>نصب، تنظیم و آزمایش صدا</button></div>';
  if(window.BanagarAmir?.isNative||/Android/i.test(navigator.userAgent))return amirPanel1748();
  const d=/Android/i.test(navigator.userAgent)?'android':'windows';
  const select=(name,values,def)=>{
@@ -3251,7 +3269,7 @@ async function mtAnalyze(){const d=MTG.draft;if(!d)return;d.tx=$('rcx').value;if
 function mtOk(){const d=MTG.draft;if(!d||!d.ai||d.ai==='⏳')return;d.tx=$('rcx').value;const a=d.ai;D.k10.mt.unshift({id:d.id,k:'rec',t:d.t,ppl:d.ppl,ts:d.ts,fid:d.fid,dur:d.dur,tx:d.tx,sum:a.summary||'',topic:a.topic||'',ag:a.agreements||[],dis:a.disagreements||[],cm:a.commitments||[],dc:a.decisions||[],ac:a.actions||[],fu:a.followup||'',ok:1,by:U.u,appr:U.n});log10('mt-approve',d.t);sv();MTG.draft=null;MTG.tab='rep';mtgR(1);toast('گزارش تأیید و ثبت شد')}
 function mtTasks(id){const m=D.k10.mt.find(x=>x.id===id);let n=0;(m.ac||[]).forEach(a=>{const t=typeof a==='string'?a:a.title;if(!t)return;D.t.unshift({by:U.u,t,o:(a&&a.owner)||U.n,d:(a&&/^\d{4}-\d\d-\d\d$/.test(a.due))?a.due:tdy(),r:'',p:'',x:0,imp:0,st:'انجام نشده',ds:'از مذاکرهٔ «'+m.t+'»'});n++});sv();render();toast(fa(n)+' اقدام ساخته شد')}
 function mtMeet(id){const m=D.k10.mt.find(x=>x.id===id);D.mt.unshift({id:uid(),t:m.t,d:new Date(m.ts).toLocaleDateString('en-CA'),tm:'',pl:'',at:[],af:m.ppl||'',ag:m.topic||'',min:m.sum,dec:(m.dc||[]).join('؛ '),mk:0,done:1,by:U.u});sv();render();toast('در جلسات ثبت شد')}
-function mtLead(id){const m=D.k10.mt.find(x=>x.id===id),n=prompt('نام مشتری/مخاطب برای فرصت فروش؟',(m.ppl||'').split(/[،,]/)[0]);if(!n)return;D.c.unshift({by:U.u,id:uid(),n,r:'فرصت فروش',ph:'',nt:'از مذاکره: '+(m.sum||'').slice(0,200),fu:tdy(),ts:Date.now()});sv();render();toast('مخاطب ثبت شد')}
+async function mtLead(id){const m=D.k10.mt.find(x=>x.id===id),n=await bnPrompt18('نام مشتری/مخاطب برای فرصت فروش؟',(m.ppl||'').split(/[،,]/)[0]);if(!n)return;D.c.unshift({by:U.u,id:uid(),n,r:'فرصت فروش',ph:'',nt:'از مذاکره: '+(m.sum||'').slice(0,200),fu:tdy(),ts:Date.now()});sv();render();toast('مخاطب ثبت شد')}
 async function mtPlay(fid){const b=await fileGet(fid);if(!b)return toast('فایل پیدا نشد');const u=URL.createObjectURL(b);ov10(`<h3>پخش ضبط</h3><audio controls src="${u}" style="width:100%"></audio><button class="s" onclick="dl(new Blob([],{}),'x')" hidden></button>`)}
 function mtView(id){const m=D.k10.mt.find(x=>x.id===id),L=a=>(a||[]).map(x=>'<li>'+esc(typeof x==='string'?x:Object.values(x).filter(Boolean).join(' — '))+'</li>').join('')||'<li>—</li>';const h=`<div dir="rtl" id="mtpr"><h3>گزارش: ${esc(m.t)}</h3><p><b>شرکت‌کنندگان:</b> ${esc(m.ppl||'—')}<br><b>تاریخ:</b> ${new Date(m.ts).toLocaleString('fa-IR')} <b>مدت:</b> ${fa(Math.round((m.dur||0)/60))} دقیقه<br><b>موضوع:</b> ${esc(m.topic||'—')}<br><b>تأییدکننده:</b> ${esc(m.appr||'—')}</p><h4>خلاصه</h4><p>${esc(m.sum||'—')}</p><h4>توافق‌ها</h4><ul>${L(m.ag)}</ul><h4>اختلاف‌نظرها</h4><ul>${L(m.dis)}</ul><h4>تعهدات</h4><ul>${L(m.cm)}</ul><h4>تصمیمات</h4><ul>${L(m.dc)}</ul><h4>اقدامات بعدی</h4><ul>${L(m.ac)}</ul><h4>پیگیری</h4><p>${esc(m.fu||'—')}</p>${m.tx?'<details><summary>متن پیاده‌شده</summary><p>'+esc(m.tx).replace(/\n/g,'<br>')+'</p></details>':''}</div><div class="row"><button class="sm" onclick="mtTasks('${m.id}')">→ اقدامات</button><button class="sm s" onclick="mtMeet('${m.id}')">→ جلسه</button><button class="sm s" onclick="mtLead('${m.id}')">→ فرصت فروش</button>${m.fid?`<button class="sm s" onclick="mtPlay('${m.fid}')">▶ ضبط</button>`:''}<button class="sm s" onclick="mtPrint()">چاپ/PDF</button></div>`;ov10(h,1)}
 function mtPrint(){const w=window.open('','_blank');if(!w)return toast('پنجره مسدود شد');w.document.write('<html dir="rtl" lang="fa"><meta charset="utf-8"><body style="font-family:Vazirmatn,Tahoma;padding:24px;line-height:2">'+$('mtpr').innerHTML+'</body></html>');w.document.close();w.print()}
@@ -3334,7 +3352,7 @@ async function vltLoad(buf,name){const z=await zipRead(buf);if(!z['manifest.json
 async function vltRestore(){const owner=U;if(owner?.role!=='admin')return toast('بازیابی فقط با ورود مدیر ممکن است.');const P=VLT.pkg;if(!P)return;const bad=VLT.res.filter(r=>!r[1]).length;if(bad)return toast(fa(bad)+' فایل یا هش ناقص است؛ بازیابی برای حفاظت از اطلاعات متوقف شد.');const sel=[...VLT.sel];if(!sel.length)return toast('بخشی انتخاب نشده');if(VLT.mode==='replace')return toast('برای حفظ اطلاعات، فقط ادغام غیرحذفی در این نسخه فعال است.');
 toast('نسخهٔ ایمنی فعلی ساخته می‌شود…');try{const safety=await vltExport({name:'PRE-RESTORE_BANAGAR',files:true});if(!(safety instanceof Blob)||U!==owner)return toast('بکاپ ایمنی کامل نشد؛ بازیابی متوقف شد.');await snapSave()}catch(e){return toast('بکاپ ایمنی کامل نشد؛ بازیابی متوقف شد: '+e.message)}
 const db=JSON.parse(new TextDecoder().decode(P.z['data/db.json'])),keys=sel.flatMap(s=>SEC[s][1]),part={};keys.forEach(k=>{if(db[k]!==undefined)part[k]=db[k]});
-let users=null,ai=null;if(P.z['secrets.enc']){const pw=prompt('بسته شامل کاربران و کلیدهای رمزگذاری‌شده است. رمز بسته را وارد کنید (برای رد کردن، خالی بگذارید):');if(pw){try{const s=JSON.parse(await aesDec(new TextDecoder().decode(P.z['secrets.enc']),pw));users=s.users;ai=s.ai}catch(e){toast('رمز بسته نادرست است؛ بدون کاربران و کلیدها ادامه می‌دهیم')}}}
+let users=null,ai=null;if(P.z['secrets.enc']){const pw=await bnPrompt18('بسته شامل کاربران و کلیدهای رمزگذاری‌شده است. رمز بسته را وارد کنید (برای رد کردن، خالی بگذارید):');if(pw){try{const s=JSON.parse(await aesDec(new TextDecoder().decode(P.z['secrets.enc']),pw));users=s.users;ai=s.ai}catch(e){toast('رمز بسته نادرست است؛ بدون کاربران و کلیدها ادامه می‌دهیم')}}}
 const idx=JSON.parse(new TextDecoder().decode(P.z['data/files-index.json']||new TextEncoder().encode('{"files":[],"imgs":[]}'))),idb={files:[],imgs:[],thumbs:[]};if(sel.includes('docs')){for(const f of idx.files)if(P.z['files/'+f.id])idb.files.push({id:f.id,d:await blob2d(new Blob([P.z['files/'+f.id]],{type:f.ty}))});for(const f of idx.imgs)if(P.z['images/'+f.id])idb.imgs.push({id:f.id,d:await blob2d(new Blob([P.z['images/'+f.id]],{type:f.ty}))});if(P.z['data/thumbs.json'])idb.thumbs=JSON.parse(new TextDecoder().decode(P.z['data/thumbs.json']))}
 if(U!==owner||VLT.mode!=='merge')return toast('جلسه بازیابی تغییر کرد؛ هیچ تغییر داده‌ای اعمال نشد.');const k10=part.k10;delete part.k10;
 if(VLT.mode==='replace'){Object.assign(D,JSON.parse(JSON.stringify(part)));if(k10)D.k10=k10;for(const f of idb.files)if(!(await IDB.get('files',f.id)))await IDB.put('files',{id:f.id,blob:await(await fetch(f.d)).blob()});for(const f of idb.imgs)if(!(await IDB.get('imgs',f.id)))await IDB.put('imgs',{id:f.id,blob:await(await fetch(f.d)).blob()});for(const t of idb.thumbs)await IDB.put('thumbs',t);normD();sv();render();log10('restore','replace '+sel.join());VLT.pkg=null;return await v8Modal('<h3>✓ بازیابی انجام شد</h3><p class="mu">بخش‌های انتخابی جایگزین شد. نسخهٔ ایمنی قبلی دانلود شد.</p>',[['باشه','']])}
@@ -3453,9 +3471,9 @@ const b2u12=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result)
 async function idbDump(name){return new Promise(res=>{let q;try{q=indexedDB.open(name,1)}catch(e){return res({})}q.onerror=()=>res({});q.onupgradeneeded=()=>{q.transaction.abort()};q.onsuccess=async()=>{const db=q.result,out={};try{for(const st of [...db.objectStoreNames]){const all=await new Promise(r=>{const g=db.transaction(st).objectStore(st).getAll();g.onsuccess=()=>r(g.result);g.onerror=()=>r([])});out[st]=[];for(const o of all){const c={};for(const[k,v]of Object.entries(o))c[k]=v instanceof Blob?{__b:await b2u12(v)}:v;out[st].push(c)}}}catch(e){}db.close();res(out)}})}
 async function idbLoad(name,data){if(!data||!Object.keys(data).length)return;const conv={};for(const[st,rows]of Object.entries(data)){conv[st]=[];for(const o of rows){const c={};for(const[k,v]of Object.entries(o))c[k]=v&&v.__b?await(await fetch(v.__b)).blob():v;conv[st].push(c)}}
 return new Promise(res=>{const q=indexedDB.open(name,1);q.onupgradeneeded=()=>{['files','imgs'].forEach(s=>{if(!q.result.objectStoreNames.contains(s))q.result.createObjectStore(s,{keyPath:'id'})})};q.onerror=()=>res();q.onsuccess=()=>{const db=q.result,sts=Object.keys(conv).filter(x=>db.objectStoreNames.contains(x));if(!sts.length){db.close();return res()}const tx=db.transaction(sts,'readwrite');sts.forEach(st=>conv[st].forEach(o=>tx.objectStore(st).put(o)));tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>{db.close();res()}}})}
-async function fullBkp12(){if(U?.role!=='admin')return toast('ورود مدیر لازم است.');const pw=prompt('یک رمز برای رمزگذاری فایل پشتیبان وارد کنید (حداقل ۶ نویسه). بدون این رمز بازیابی ممکن نیست:');if(!pw||pw.length<6)return toast('رمز لازم است');toast('در حال تهیه پشتیبان…');try{const out={fmt:'bn12-full',v:12,at:Date.now(),ws:[]};for(const w of wsList()){const kv={};wsKeys(w.id).forEach(k=>kv[k]=localStorage.getItem(k));out.ws.push({id:w.id,n:w.n,t:w.t,c:w.c,kv,idb:await idbDump('banagar5'+(w.id==='main'?'':'_'+w.id))})}
+async function fullBkp12(){if(U?.role!=='admin')return toast('ورود مدیر لازم است.');const pw=await bnPrompt18('یک رمز برای رمزگذاری فایل پشتیبان وارد کنید (حداقل ۶ نویسه). بدون این رمز بازیابی ممکن نیست:');if(!pw||pw.length<6)return toast('رمز لازم است');toast('در حال تهیه پشتیبان…');try{const out={fmt:'bn12-full',v:12,at:Date.now(),ws:[]};for(const w of wsList()){const kv={};wsKeys(w.id).forEach(k=>kv[k]=localStorage.getItem(k));out.ws.push({id:w.id,n:w.n,t:w.t,c:w.c,kv,idb:await idbDump('banagar5'+(w.id==='main'?'':'_'+w.id))})}
 const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),key=await aesKey(pw,salt,'encrypt'),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(out)));const b=new Blob([JSON.stringify({fmt:'bn12-enc',s:B64(salt),i:B64(iv),c:B64(ct)})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='BANAGAR_FULL_BACKUP_'+tdy()+'.bn12';a.click();log10('full-backup',out.ws.length+' ws');toast('پشتیبان کامل ذخیره شد ('+out.ws.length+' کسب‌وکار)')}catch(e){toast('خطا در پشتیبان: '+e.message)}}
-async function fullRst12(f,pw0){if(U?.role!=='admin')return toast('ورود مدیر لازم است.');if(!f)return;try{const j=JSON.parse(await f.text());if(j.fmt!=='bn12-enc')return toast('فایل پشتیبان معتبر نیست');const pw=pw0||prompt('رمز فایل پشتیبان:');if(!pw)return;let out;try{out=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:UB64(j.i)},await aesKey(pw,UB64(j.s),'decrypt'),UB64(j.c))))}catch(e){return toast('رمز نادرست یا فایل آسیب‌دیده است')}
+async function fullRst12(f,pw0){if(U?.role!=='admin')return toast('ورود مدیر لازم است.');if(!f)return;try{const j=JSON.parse(await f.text());if(j.fmt!=='bn12-enc')return toast('فایل پشتیبان معتبر نیست');const pw=pw0||await bnPrompt18('رمز فایل پشتیبان:');if(!pw)return;let out;try{out=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:UB64(j.i)},await aesKey(pw,UB64(j.s),'decrypt'),UB64(j.c))))}catch(e){return toast('رمز نادرست یا فایل آسیب‌دیده است')}
 const l=wsList();let n=0;for(const w of out.ws){const id='r'+Date.now().toString(36)+(n++),pre=w.id==='main'?null:'w_'+w.id+'_';for(const[k,v]of Object.entries(w.kv)){const bare=pre?k.slice(pre.length):k;localStorage.setItem('w_'+id+'_'+bare,v)}await idbLoad('banagar5_'+id,w.idb);l.push({id,n:w.n+' (بازیابی)',t:w.t,c:w.c})}wsSet(l);log10('full-restore',n+' ws');toast(n+' کسب‌وکار اضافه شد؛ دادهٔ فعلی دست‌نخورده ماند');wsR(1)}catch(e){toast('بازیابی ناموفق: '+e.message)}}
 
 /* v12 · onboarding: choose business -> key questions -> automatic business engineering -> modules */
@@ -3541,7 +3559,7 @@ function otSave(id){const g=n=>$('ot'+n).value,cust=g(1).trim(),item=g(3).trim()
 if(id){Object.assign(OT().find(x=>x.id===id),f)}else{const o={id:uid(),no:'OTD-'+fa(1001+OT().length),...f,paid:0,st:0,mv:Date.now(),ts:Date.now(),hist:[[0,Date.now()]],by:U.u};OT().unshift(o);if(!D.c.some(c=>(f.ph&&c.ph===f.ph)||c.n===cust))D.c.unshift({by:U.u,id:uid(),n:cust,r:'مشتری',ph:f.ph,nt:'ثبت‌شده از مسیر سفارش '+o.no,fu:''});const p=+g(6)||0;if(p>0)otPayAdd(o,p,true);otTask(o);if(o.due)D.t.unshift({by:U.u,oid:o.id,k:'due',t:'موعد تحویل سفارش '+o.no+' ('+cust+')',o:U.n,d:o.due,r:'',p:'',x:0,imp:1,ds:'',st:'انجام نشده',nt:'موعد تحویل'});if(p>0)o.st=Math.max(o.st,2)}
 log10('otd-save',cust);sv();ovX();otdR()}
 function otPayAdd(o,a,quiet){o.paid=(+o.paid||0)+a;D.f.unshift({k:'in',a,n:'پرداخت سفارش '+o.no+' - '+o.cust,p:o.item,d:sh().t});if(!quiet){log10('otd-pay',o.no+' '+a);sv()}}
-function otPay(id){const o=OT().find(x=>x.id===id),r=Math.max(0,o.amt-o.paid),v=prompt('مبلغ دریافتی (تومان) — مانده: '+money(r),r);const a=+String(v||'').replace(/[^\d.]/g,'');if(!a)return;if(a>r&&!confirm('مبلغ از مانده بیشتر است. ثبت شود؟'))return;otPayAdd(o,a);otdR()}
+async function otPay(id){const o=OT().find(x=>x.id===id),r=Math.max(0,o.amt-o.paid),v=await bnPrompt18('مبلغ دریافتی (تومان) — مانده: '+money(r),r);const a=+String(v||'').replace(/[^\d.]/g,'');if(!a)return;if(a>r&&!confirm('مبلغ از مانده بیشتر است. ثبت شود؟'))return;otPayAdd(o,a);otdR()}
 function otMove(id,d){const o=OT().find(x=>x.id===id),n=o.st+d,S=OTS();if(n<0||n>8)return;if(d>0){if(n>=3&&!o.paid&&!confirm('هنوز پیش‌پرداختی ثبت نشده است. ادامه می‌دهید؟'))return;if(n===8&&o.paid<o.amt&&!confirm('مانده‌ای '+money(o.amt-o.paid)+' تومان باقی است. بدون تسویه بسته شود؟'))return}o.st=n;o.mv=Date.now();o.hist=(o.hist||[]).concat([[n,o.mv]]);otTask(o,n>=8);if(n>=7)D.t.filter(t=>t.oid===o.id&&t.k==='due').forEach(t=>t.x=1);log10('otd-move',o.no+' → '+S[n]);sv();otdR()}
 function otWa(id){const o=OT().find(x=>x.id===id),S=OTS();if(!o.ph)return toast('شمارهٔ تلفن مشتری ثبت نشده');let p=o.ph.replace(/\D/g,'');if(p.startsWith('0'))p='98'+p.slice(1);const m=`سلام ${o.cust} عزیز\nوضعیت سفارش ${o.no} (${o.item}): «${S[o.st]}»\nتاریخ تحویل: ${fd(o.due)}\n${BRAND12()}`;window.open('https://wa.me/'+p+'?text='+encodeURIComponent(m),'_blank')}
 function otDel(id){if(!confirm('این سفارش حذف شود؟ (اقدام‌ها و ثبت‌های مالی مرتبط می‌مانند)'))return;D.k12.otd=OT().filter(o=>o.id!==id);D.t=D.t.filter(t=>t.oid!==id||t.x);sv();otdR()}
@@ -3911,7 +3929,7 @@ function catSave(){const c=V.cfg;c.catalogUrl=$('cmu').value.trim();c.catalogGui
  cfgSave();ovX();toast('تنظیمات کاتالوگ ذخیره شد');logEv('cfg','','تنظیمات کاتالوگ به‌روزرسانی شد')}
 async function catSendBtn(kind){const id=$('catPDFPick')?.value;if(id)return catPDFShare17412(id,kind);const c=V.cfg;const u=c.catalogUrl;if(!u)return toast('ابتدا فایل PDF یا لینک را ثبت کنید');if(!confirm('فایل PDF ثبت نشده؛ فقط لینک ارسال شود؟'))return;
  const txt='📘 کاتالوگ محصولات و رزومهٔ شرکت بناگر:\n'+u+'\nبرای پیش‌فاکتور و مشاوره در خدمتیم.';
- const mob=prompt('شمارهٔ مخاطب (خالی = بدون شماره، انتخاب خودتان):')||'';
+ const mob=await bnPrompt18('شمارهٔ مخاطب (خالی = بدون شماره، انتخاب خودتان):')||'';
  openChat(kind==='bale'?'bale':'wa',mob,txt);logEv('cat-link','','لینک آمادهٔ ارسال شد؛ تحویل تأیید نشده است')}
 
 /* ---------- ۴) راهنمای صوتی هر بخش ---------- */
@@ -3962,7 +3980,7 @@ function teamLink(){const inv={v:14,by:(U&&U.n)||'مدیر',at:Date.now(),pages:
  <details style="margin-top:8px"><summary>راه ساده‌تر برای همکار</summary><p>۱) نام کاربری و رمز را برایش بسازید و پیام کنید. ۲) او در گوشی سایت را باز و «افزودن به صفحهٔ اصلی» را می‌زند؛ برنامه مثل اپ نصب می‌شود. ۳) با همان رمز وارد پانل می‌شود و فقط صفحات تیک‌خورده را می‌بیند.</p></details>`,1)}
 function invCopy(){const t=$('tinvc');t.select();navigator.clipboard.writeText(t.value).then(()=>toast('کد دعوت کپی شد'))}
 function invFile(){const code=$('tinvc').value;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.download='banagar-invite.txt';a.click()}
-function invWa(){const u=prompt('آدرس همین برنامه (مثلاً https://…/index.html):')||location.href;
+async function invWa(){const u=await bnPrompt18('آدرس همین برنامه (مثلاً https://…/index.html):')||location.href;
  openChat('wa','','دعوت به پانل بناگر:\n'+u+'\nکد دعوت:\n'+$('tinvc').value)}
 
 /* ---------- ۶) گزارش روزانه → فایل برای مدیرعامل + باز کردن با آپلود ---------- */
@@ -4003,6 +4021,7 @@ function drepImport(){const f=$('drf').files[0];if(!f)return toast('فایل ا�
 /* ---------- ۷) آپدیت خودکار هنگام شروع ---------- */
 let installing16=false;
 async function updtChk(manual=false){
+ if(window.BanagarDesktop)return manual?window.bn18DesktopCheck?.(true):undefined;
  if(window.BanagarAmir?.isNative)return nativeUpdateCheck(manual);
  if(installing16||!U||U.role!=='admin'||!navigator.onLine||!navigator.serviceWorker?.controller)return;
  installing16=true;
@@ -4159,7 +4178,7 @@ root.BanagarMigration=Object.freeze({parse,LIMIT});
 <script>
 (function(){
 "use strict";
-if(!window.BanagarAmir?.isNative)return;
+if(!window.BanagarAmir?.isNative&&!window.BanagarDesktop)return;
 const host=document.getElementById("lkmain");
 if(!host)return;
 const panel=document.createElement("details");
@@ -4182,6 +4201,9 @@ pick.onclick=async()=>{
  if(!fresh()){status.textContent="برای حفاظت از داده‌های فعلی، انتقال اولیه فقط در نصب تازه و بدون حساب امکان‌پذیر است.";return}
  busy=true;pick.disabled=true;apply.disabled=true;prepared=null;counts.replaceChildren();
  try{
+  if(window.BanagarDesktop){
+   const r=await window.BanagarDesktop.backupRead();if(!r.ok)throw Error(r.error);prepared=BanagarMigration.parse(r.text);
+  }else{
   const capabilities=await BanagarAmir.capabilities();
   if(!capabilities.nativeBridge||!capabilities.bundledShell)throw Error("انتقال فقط در بسته یکپارچه جدید پشتیبانی می‌شود");
   qaMode=!!capabilities.qaBuild;
@@ -4201,6 +4223,7 @@ pick.onclick=async()=>{
   const response=await fetch(url.href,{cache:"no-store",credentials:"omit",redirect:"error"});
   if(!response.ok)throw Error("خواندن فایل محلی ناموفق بود");
   prepared=BanagarMigration.parse(await response.text());
+  }
   showCounts(prepared.summary);
   status.textContent=qaMode?"داده نمونه QA آماده است؛ هیچ داده واقعی وارد نشود. نام کاربری نمونه qa_admin و رمز BanagarTest1747! است.":prepared.summary.hasAttachments?"فایل معتبر است. شمارش را با برنامه مشکی تطبیق دهید.":"فایل داده معتبر است اما پیوست‌ها در آن نیستند؛ در صورت انتظار سند، بکاپ کامل بگیرید.";
   if(prepared.aiOmitted)status.textContent+=" کلیدهای API عمداً منتقل نمی‌شوند.";
@@ -4666,8 +4689,8 @@ async function bnFullBackup17419(share=false){
   if(U!==owner||JSON.stringify(D)!==stamp)throw Error('داده‌ها در زمان تهیه بکاپ تغییر کرد؛ دوباره تلاش کنید.');
   const fn='banagar-full-'+tdy()+'.banagar',f=new File([JSON.stringify(p)],fn,{type:'application/json'});
   if(!confirm('این بکاپ تمام داده‌ها، تصاویر، اسناد و حساب‌های دستگاه را دارد. خصوصی نگه دارید؛ برای همکار از بسته اسناد مجاز استفاده کنید. ادامه؟'))return say('ذخیره لغو شد.');
-  if(window.BanagarAmir?.isNative&&typeof bnRawFile17419==='function')await bnRawFile17419(f,fn,share?'choose':'save');else if(share&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f],title:'بکاپ خصوصی بناگر'});else dl(f,fn);
-  D.s.lb=Date.now();sv();say('بسته کامل آماده شد: '+fa(p.idb.files.length)+' فایل، '+fa(p.idb.imgs.length)+' تصویر، '+nf(Math.round(f.size/1024))+' KB؛ فایل خروجی را بررسی کنید.');toast('بکاپ کامل ساخته شد.');
+  if(window.BanagarDesktop){const r=await window.BanagarDesktop.backupSave(await f.text());if(!r.ok)throw Error(r.error||'ذخیره کامل نشد.');say('پشتیبان در '+r.file+' ذخیره و بازخوانی شد.');}else if(window.BanagarAmir?.isNative&&typeof bnRawFile17419==='function')await bnRawFile17419(f,fn,share?'choose':'save');else if(share&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f],title:'بکاپ خصوصی بناگر'});else dl(f,fn);
+  D.s.lb=Date.now();sv();if(!window.BanagarDesktop)say('بسته کامل آماده شد: '+fa(p.idb.files.length)+' فایل، '+fa(p.idb.imgs.length)+' تصویر، '+nf(Math.round(f.size/1024))+' KB؛ فایل خروجی را بررسی کنید.');toast('بکاپ کامل ساخته شد.');
  }catch(e){say('بکاپ کامل ذخیره نشد: '+e.message);toast(e.message||'ساخت بکاپ کامل ناموفق بود.')}finally{BNCORE17419.busy=false}
 }
 bkExport=bnFullBackup17419;fullBackup=()=>bnFullBackup17419(false);exp=()=>bnFullBackup17419(false);
@@ -4752,6 +4775,108 @@ async function bpAccept(){if(bpBusy||U||US.length)return;bpBusy=true;const b=$('
  const oldCan=can;can=function(id){if(U?.bnPair17419&&U.role==='user'){const k=id==='pmx'?'pmd':id;return ['home','mods'].includes(k)||bpPages(U.pg).includes(k)}return oldCan(id)};
  const oldExport=apkSend;apkSend=function(un){if(!bpAdmin())return toast('فقط مدیر');const u=US.find(x=>x.u===un);if(u?.bnPair17419)return toast('برای کاربر ۱۰ رقمی، از انتقال جداگانه اسناد هسته استفاده کنید؛ بسته اطلاعات کامل مجاز نیست.');if(!confirm('بسته قدیمی ممکن است شامل اطلاعات کاری مجاز و مشخصات حساب باشد. برای ارسال فقط از مسیر خصوصی استفاده کنید. ادامه؟'))return;return oldExport(un)};
  if(window.V14)window.V14.teamLink=function(){if(!bpAdmin())return toast('فقط مدیر');go('team')};if(!US.length&&!$('jnx').hidden)joinUI();bpJoinPaint();bpInvPaint();
+})();
+
+</script>
+<script>
+/* BANAGAR 18 · Desktop-only presentation and offline voice bridge. */
+(function(){
+"use strict";
+const api=window.BanagarDesktop;if(!api)return;
+let token=0,stream=null,context=null,audio=null,finishPlayback=null,recordDone=null,busy=false;
+const err=e=>({ok:false,error:e?.message||String(e)});
+function stop(){
+ ++token;if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}if(context){context.close().catch(()=>{});context=null}
+ if(recordDone){const f=recordDone;recordDone=null;f()}if(finishPlayback){const f=finishPlayback;finishPlayback=null;f(false)}
+ if(audio){audio.pause();audio=null}api.voiceStop().catch(()=>{});
+}
+async function speak(text,rate=1){
+ const id=++token;
+ try{
+  const r=await api.voiceSpeak(String(text).slice(0,3500),Number(rate));
+  if(id!==token)return {ok:false,error:'متوقف شد.'};
+  if(!r.ok||!r.wav)return r;
+  const bytes=Uint8Array.from(atob(r.wav),x=>x.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+  return await new Promise(resolve=>{let settled=false;const a=new Audio(url);audio=a;const done=ok=>{if(settled)return;settled=true;a.pause();URL.revokeObjectURL(url);if(audio===a)audio=null;if(finishPlayback===done)finishPlayback=null;resolve(ok?{ok:true}:{ok:false,error:'پخش صدا پایان موفق نداشت.'})};finishPlayback=done;a.onended=()=>done(true);a.onerror=()=>done(false);a.play().catch(()=>done(false))});
+ }catch(e){return err(e)}
+}
+function toPCM(parts,rate){
+ const n=parts.reduce((s,x)=>s+x.length,0),x=new Float32Array(n);let off=0;for(const p of parts){x.set(p,off);off+=p.length}
+ const len=Math.floor(n*16000/rate),out=new Uint8Array(len*2),v=new DataView(out.buffer);
+ for(let i=0;i<len;i++){const pos=i*rate/16000,lo=Math.min(n-1,Math.floor(pos)),hi=Math.min(n-1,lo+1),f=pos-lo,z=Math.max(-1,Math.min(1,x[lo]*(1-f)+x[hi]*f));v.setInt16(i*2,z<0?z*32768:z*32767,true)}
+ let s='';for(let i=0;i<out.length;i+=8192)s+=String.fromCharCode(...out.subarray(i,i+8192));return btoa(s)
+}
+async function listen(){
+ if(busy)return {ok:false,error:'میکروفون در حال استفاده است.'};
+ const id=++token;busy=true;let c=null,m=null,node=null,timer;
+ try{
+  const status=await api.voiceStatus();if(!status.ready)throw Error('ابتدا موتور فارسی را از تنظیمات ویندوز نصب کنید.');
+  m=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false});
+  if(id!==token)return {ok:false,error:'لغو شد.'};stream=m;
+  c=new AudioContext();context=c;await c.resume();
+  const src=c.createMediaStreamSource(m);node=c.createScriptProcessor(4096,1,1);const gain=c.createGain();gain.gain.value=0;
+  let frames=[];node.onaudioprocess=e=>{if(id===token)frames.push(new Float32Array(e.inputBuffer.getChannelData(0)))};
+  src.connect(node);node.connect(gain);gain.connect(c.destination);
+  await new Promise(resolve=>{recordDone=resolve;timer=setTimeout(resolve,7000)});clearTimeout(timer);recordDone=null;
+  node.disconnect();src.disconnect();m.getTracks().forEach(t=>t.stop());stream=null;
+  const pcm=toPCM(frames,c.sampleRate);await c.close();context=null;c=null;
+  if(id!==token||!pcm)return {ok:false,error:'ضبط لغو شد یا صدا دریافت نشد.'};
+  return await api.voiceRecognize(pcm);
+ }catch(e){return err(e)}finally{clearTimeout(timer);if(m)m.getTracks().forEach(t=>t.stop());if(c&&c.state!=='closed')c.close().catch(()=>{});stream=null;context=null;busy=false}
+}
+window.BanagarDesktopVoice=Object.freeze({speak,listen,stop});
+const css=document.createElement('style');css.textContent=`
+#bn18Winbar{position:fixed;top:8px;left:8px;z-index:10001;display:flex;gap:6px;align-items:center;background:#141b21ee;border:1px solid #6f563c;border-radius:12px;padding:5px;color:#fff;box-shadow:0 6px 24px #0005}
+#bn18Winbar button{font-size:12px;min-height:32px;padding:6px 10px;background:#28333a;color:#fff}
+#bn18Winbar button:first-child{background:#e58b27;color:#171c21;font-weight:700}
+#bn18Console{color:#f4efe8;background:#182128;border:1px solid #9a6a40;border-radius:18px;padding:22px;width:min(760px,94vw);max-height:88vh;overflow:auto;box-shadow:0 20px 70px #0008}
+#bn18Console::backdrop{background:#111b23b8}
+#bn18Console h2,#bn18Console h3{margin:0 0 12px;color:#ffad59}#bn18Console p{line-height:1.9;margin:6px 0 12px}
+#bn18Console .bn18box{padding:16px;border:1px solid #ffffff25;border-radius:12px;margin:12px 0}
+#bn18Console .bn18buttons{display:flex;gap:8px;flex-wrap:wrap}
+#bn18Console input,#bn18Console select{color:#fff;background:#222e36;border-color:#53606a}
+#bn18Console button{background:#e58b27;color:#161c23}#bn18Console button.bn18Secondary{background:#303e46;color:white}
+body.bn18desktop #app main{max-width:1480px;margin-inline:auto}
+@media(min-width:1050px){body.bn18desktop .pgx .g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;document.head.append(css);document.body.classList.add('bn18desktop');
+const bar=document.createElement('div');bar.id='bn18Winbar';bar.setAttribute('dir','rtl');bar.innerHTML='<button data-act="panel">تنظیمات ویندوز</button><button data-act="fullscreen" title="تمام‌صفحه / F11">تمام‌صفحه</button><button data-act="minimize" aria-label="کوچک‌کردن پنجره">—</button><button data-act="close" aria-label="بستن برنامه">×</button>';document.body.append(bar);
+const d=document.createElement('dialog');d.id='bn18Console';d.setAttribute('dir','rtl');d.innerHTML=`
+ <div style="display:flex;justify-content:space-between;align-items:center"><h2>بناگر · ویندوز</h2><button class="bn18Secondary" data-act="dismiss">بستن</button></div>
+ <p>نسخه ${APP_VERSION} | داده‌ها و فایل‌ها روی همین دستگاه باقی می‌مانند.</p>
+ <div class="bn18box"><h3>موتور فارسی امیر</h3><p id="bn18VoiceState" role="status">بررسی مدل…</p>
+  <div class="bn18buttons"><button data-act="install">نصب / تعمیر مدل صوتی</button><button data-act="test">آزمایش صدای امیر</button><button data-act="mic">آزمایش میکروفون</button><button class="bn18Secondary" data-act="stop">توقف</button></div>
+  <label for="bn18Rate">سرعت خواندن</label><select id="bn18Rate"><option value=".9">آرام</option><option value="1">معمولی</option><option value="1.1">سریع</option></select><p class="mu">برای نصب اول Python 3.12 x64 و اینترنت لازم است. پس از نصب، تولید صدا و تشخیص فارسی روی رایانه انجام می‌شود. سارا و هادی هنوز مدل تأییدشده ندارند.</p>
+ </div>
+ <div class="bn18box" id="bn18AdminBackup"><h3>فایل‌سرور و پشتیبان کامل</h3><p id="bn18BackupState" role="status"></p><div class="bn18buttons"><button data-act="root">انتخاب پوشه</button><button data-act="probe">آزمون دسترسی</button><button data-act="backup">ذخیره بکاپ کامل</button></div><p>اصل کاتالوگ، نقشه، تصاویر، اسناد، محصولات، فروش، سوابق، کاربران و داده‌های فضای کاری انتخاب‌شده در فایل خصوصی .banagar نگه‌داری می‌شوند. برای انتقال به دستگاه بعد، در نصب تازه «انتقال از پشتیبان کامل» را انتخاب کنید. از قرار دادن فایل در GitHub یا پوشه عمومی خودداری کنید.</p></div>
+ <div class="bn18box"><h3>به‌روزرسانی</h3><p id="bn18UpdateState" role="status">بررسی فقط انتشار رسمی GitHub؛ هیچ داده کاری ارسال نمی‌شود.</p><div class="bn18buttons"><button data-act="check">بررسی نسخه جدید</button><button data-act="download" hidden>دریافت نسخه امضاشده</button><button data-act="installUpdate" hidden>نصب نسخه تأییدشده</button><button class="bn18Secondary" data-act="release">صفحه انتشار رسمی</button></div><label><input id="bn18Auto" type="checkbox" style="width:auto"> بررسی خودکار هنگام فعالیت (بدون نصب خودکار)</label></div>`;
+document.body.append(d);
+const voiceState=t=>{document.getElementById('bn18VoiceState').textContent=t};
+const backupState=t=>{document.getElementById('bn18BackupState').textContent=t};
+const updateState=t=>{document.getElementById('bn18UpdateState').textContent=t};
+async function refreshVoice(){const s=await api.voiceStatus();voiceState(s.installing?'در حال نصب…':s.ready?'مدل محلی آماده بررسی صدا و میکروفون است.':'مدل هنوز نصب نشده است.')}
+async function probe(){const r=await api.backupStatus();backupState(r.root+' — '+(r.ok?'خواندن و نوشتن آزمایشی موفق بود.':r.message||r.error||'در دسترس نیست.'))}
+let checkedAt=0,checking=false;async function check(manual=true){if(checking||(!manual&&Date.now()-checkedAt<30*60*1000))return;checking=true;checkedAt=Date.now();try{const r=await api.checkUpdate();updateState(r.message||r.error||'بررسی ناموفق بود.');d.querySelector('[data-act=download]').hidden=!r.downloadEnabled;d.querySelector('[data-act=installUpdate]').hidden=true;if(r.available&&!r.downloadEnabled)updateState('نسخه رسمی پیدا شد، اما گواهی دائمی ناشر ویندوز هنوز ثبت نشده است.');if(r.available)toast('نسخه ویندوز '+r.version+' در صفحه انتشار رسمی موجود است.')}catch(e){updateState(e.message)}finally{checking=false}}
+function panel(){document.getElementById('bn18AdminBackup').hidden=U?.role!=='admin';document.getElementById('bn18Rate').value=String(D.s.amirRate17412||1);document.getElementById('bn18Auto').checked=L('bn18_win_auto',false);if(!d.open)d.showModal();refreshVoice().catch(e=>voiceState(e.message));if(U?.role==='admin')probe().catch(e=>backupState(e.message))}
+window.bn18DesktopPanel=panel;window.bn18DesktopCheck=check;
+bar.onclick=e=>{const a=e.target.closest('button')?.dataset.act;if(a==='panel')panel();else if(a==='fullscreen'||a==='minimize'||a==='close')api.windowAction(a)};
+d.querySelector('#bn18Rate').onchange=e=>{if(!U){e.target.value=String(D.s.amirRate17412||1);return voiceState('برای ذخیره تنظیم سرعت وارد برنامه شوید.')}D.s.amirRate17412=+e.target.value;sv()};
+d.querySelector('#bn18Auto').onchange=e=>{if(U?.role!=='admin'){e.target.checked=L('bn18_win_auto',false);return updateState('تغییر تنظیم خودکار نیازمند ورود مدیر است.')}S('bn18_win_auto',e.target.checked);if(e.target.checked)check(false)};
+d.onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;if(a==='dismiss')return d.close();if(a==='stop'){stop();voiceState('متوقف شد.');return}b.disabled=true;try{
+ if(a==='install'){if(!U)return voiceState('ابتدا وارد حساب شوید.');voiceState('در حال نصب؛ دانلود اولیه ممکن است چند دقیقه طول بکشد.');const r=await api.voiceInstall();voiceState(r.ok?'نصب مدل انجام شد؛ نمونه صدا را آزمایش کنید.':r.error||'نصب کامل نشد.')}
+ if(a==='test'){voiceState('در حال تولید و پخش نمونه فارسی…');const r=await speak('سلام، من امیر، دستیار هوشمند بناگر هستم.',+D.s.amirRate17412||1);voiceState(r.ok?'پخش پایان یافت؛ شنیده شدن صدا را تأیید کنید.':r.error)}
+ if(a==='mic'){voiceState('پس از تأیید مجوز، تا هفت ثانیه صحبت کنید…');const r=await listen();voiceState(r.ok?'گفتار دریافت شد: '+r.transcript:r.error)}
+ if(['root','probe','backup'].includes(a)&&U?.role!=='admin')return backupState('دسترسی مدیر لازم است.');
+ if(a==='root'){const r=await api.chooseBackupRoot();backupState(r.ok?r.root+' — پوشه تأیید شد.':r.error||r.message||'انتخاب انجام نشد.')}
+ if(a==='probe')await probe();
+ if(a==='backup'){d.close();go('bkp');await bnFullBackup17419(false)}
+ if(a==='check')await check(true);
+ if(a==='download'||a==='installUpdate'){if(U?.role!=='admin')return updateState('دریافت و نصب نسخه رسمی به ورود مدیر نیاز دارد.');updateState(a==='download'?'در حال دریافت و اعتبارسنجی…':'در حال بررسی نهایی…');const r=await (a==='download'?api.downloadUpdate():api.installUpdate());updateState(r.message||r.error);if(a==='download')d.querySelector('[data-act=installUpdate]').hidden=!r.ok;}
+ if(a==='release')await api.openRelease();
+}catch(x){(['check','release','download','installUpdate'].includes(a)?updateState:['root','probe','backup'].includes(a)?backupState:voiceState)(x.message)}finally{b.disabled=false}};
+const originalLock=lockUI;lockUI=function(){stop();if(d.open)d.close();return originalLock.apply(this,arguments)};
+setInterval(()=>{if(!document.hidden&&U?.role==='admin'&&L('bn18_win_auto',false))check(false)},30000);
+const oldPage=go;go=function(id){const r=oldPage.apply(this,arguments);if(id==='voice'&&U&&can(id))panel();if(id==='upd'&&U&&can(id))panel();return r};
+window.addEventListener('pagehide',stop);
 })();
 
 </script>

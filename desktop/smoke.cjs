@@ -1,0 +1,29 @@
+/* Windows CI only. Uses bundled synthetic fixture, never business data. */
+const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+(async()=>{
+ const root=await fs.mkdtemp(path.join(os.tmpdir(),'bn18-windows-'));
+ const fixture=path.resolve(__dirname,'..','banagar-qa-fixture.json');
+ const win=await _electron.launch({executablePath:require('electron'),args:[__dirname],env:{...process.env,APPDATA:root}});
+ try{
+  const page=await win.firstWindow();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  await page.locator('#bn18Winbar').waitFor({state:'visible',timeout:45000});
+  assert.equal(await page.locator('#active161').textContent(),'18.0.0');
+  assert.equal(await win.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen()),true);
+  await page.locator('#bn18Winbar [data-act=panel]').click();
+  await page.locator('#bn18Console').waitFor({state:'visible'});assert.equal(await page.locator('#bn18AdminBackup').isVisible(),false);
+  assert.match(await page.locator('#bn18VoiceState').textContent(),/مدل|بررسی/);
+  await page.locator('#bn18Console [data-act=dismiss]').click();
+  await win.evaluate(({dialog},f)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]});dialog.showMessageBox=async()=>({response:0})},fixture);
+  await page.locator('#nativeMigrationPanel summary').click();await page.locator('#nativeMigrationPick').click();
+  await page.waitForFunction(()=>!document.getElementById('nativeMigrationApply').disabled);
+  await page.locator('#nativeMigrationUser').fill('qa_admin');await page.locator('#nativeMigrationPassword').fill('BanagarTest1747!');
+  await page.locator('#nativeMigrationApply').click();
+  await page.waitForFunction(()=>localStorage.getItem('bn3_users')?.includes('qa_admin'),null,{timeout:30000});
+  await page.waitForTimeout(2200);
+  assert.equal(await page.evaluate(async()=>{const r=await IDB.all('files');return r.length===1&&await r[0].blob.text()==='Demo QA only'}),true);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bn_d')).p[0].id),'qa-p');
+  assert.deepEqual(errors,[]);
+  await page.screenshot({path:path.join(__dirname,'desktop-smoke.png')});
+  console.log('Windows fullscreen, version, native IPC, local backup migration and attachment read-back passed (synthetic data).');
+ }finally{await win.close();await fs.rm(root,{recursive:true,force:true}).catch(()=>{})}
+})().catch(e=>{console.error(e);process.exit(1)});
