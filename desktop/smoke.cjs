@@ -2,12 +2,13 @@
 const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
 (async()=>{
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'bn18-windows-'));
+ const expectedVersion=require('./package.json').version;
  const fixture=path.resolve(__dirname,'..','banagar-qa-fixture.json');
  const win=await _electron.launch({executablePath:require('electron'),args:[__dirname],env:{...process.env,APPDATA:root}});
  try{
   const page=await win.firstWindow();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept().catch(()=>{}));
   await page.locator('#bn18Winbar').waitFor({state:'visible',timeout:45000});
-  assert.equal(await page.locator('#active161').textContent(),'18.2.3');
+  assert.equal(await page.locator('#active161').textContent(),expectedVersion);
   assert.equal(await win.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen()),true);
   await page.locator('#bn18Winbar [data-act=panel]').click();
   await page.locator('#bn18Console').waitFor({state:'visible'});assert.equal(await page.locator('#bn18AdminBackup').isVisible(),false);
@@ -26,9 +27,9 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
   await page.locator('#un').fill('qa_admin');await page.locator('#pw').fill('BanagarTest1747!');await page.locator('#go').click();
   await page.waitForFunction(()=>U?.role==='admin');
   await page.locator('#bnVersion1822').waitFor({state:'visible'});
-  assert.match(await page.locator('#bnVersion1822Title').innerText(),/18.2.3/);
+  assert.ok((await page.locator('#bnVersion1822Title').innerText()).includes(expectedVersion));
   await page.locator('#bnVersion1822 .bn-v-head button').click();
-  await page.waitForFunction(()=>L('bn1822_release_seen',{}).qa_admin==='18.2.3');
+  await page.waitForFunction(v=>L('bn1822_release_seen',{}).qa_admin===v,expectedVersion);
   await win.evaluate(({dialog},f)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]});dialog.showMessageBox=async()=>({response:0})},root);
   const target=await page.evaluate(()=>BanagarDesktop.chooseBackupRoot());assert.equal(target.ok,true);
   await page.evaluate(async()=>{window.confirm=()=>true;go('bkp');await bnFullBackup17419(false)});
@@ -49,6 +50,8 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
   assert.equal(folders.length,1);const manifest=JSON.parse(await fs.readFile(path.join(root,folders[0],'COMPLETE.json'),'utf8'));
   assert.equal(manifest.entries.length,1);assert.equal(await fs.readFile(path.join(root,folders[0],manifest.entries[0].file),'utf8'),'Demo QA only');
   await page.evaluate(()=>go('hadiOffice'));assert.ok(await page.locator('#hadiOffice').isVisible());
+  assert.ok(await page.locator('#bnOffice1824 [data-route=tasks]').isVisible());
+  assert.ok(await page.locator('#bnOffice1824 .of-desk').count()>=8);
   await page.locator('#hadiChat textarea').fill('پروژه‌ها');
   await page.locator('#hadiChat').getByRole('button',{name:'پاسخ سریع',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('.hadi-messages')?.textContent.includes('پروژه‌های ثبت‌شده'));
