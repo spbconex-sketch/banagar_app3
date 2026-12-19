@@ -2,6 +2,10 @@ name: Banagar Android Voice APK
 on:
   workflow_dispatch:
     inputs:
+      build_signed_candidate:
+        type: boolean
+        description: "Owner-approved signed 18.2.6 Android candidate in Actions only (no release publication)"
+        default: false
       publish_phone_candidate:
         type: boolean
         description: "Owner-approved signed Android pre-release (visible to compatible in-app updaters; not stable)"
@@ -69,6 +73,8 @@ jobs:
         # never a GitHub Release or automatic updater publication.
         if: >-
           (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
+          (github.ref == 'refs/heads/feature/v18.2.6-sales-sync' && github.event_name == 'workflow_dispatch' && inputs.build_signed_candidate == true) ||
+          (github.ref == 'refs/heads/feature/v18.2.6-sales-sync' && github.event_name == 'push' && github.event.head_commit.message == 'Allow owner-approved 18.2.6 signed phone candidate in Actions only [signed-candidate-test]') ||
           (github.ref == 'refs/heads/feature/v18-windows-android' && github.event_name == 'workflow_dispatch' && inputs.publish_phone_candidate == true) ||
           (github.ref == 'refs/heads/feature/v18-windows-android' && github.event_name == 'push' && (github.event.head_commit.message == 'Banagar 18.0.0 local HTTPS cache and signed Android test [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 18.1.0 private revision bank and shared updates [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 18.2.0 Hadi office and private LAN library [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 18.2.1 compact icon menus and palette [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 18.2.2 version history navigation and update guide [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 18.2.3 short LAN pairing and offline library [signed-candidate-test]')) ||
           (github.ref == 'refs/heads/fix/amir-integrated-17.4.7-signing' &&
