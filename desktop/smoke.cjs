@@ -5,7 +5,7 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
  const fixture=path.resolve(__dirname,'..','banagar-qa-fixture.json');
  const win=await _electron.launch({executablePath:require('electron'),args:[__dirname],env:{...process.env,APPDATA:root}});
  try{
-  const page=await win.firstWindow();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
+  const page=await win.firstWindow();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept().catch(()=>{}));
   await page.locator('#bn18Winbar').waitFor({state:'visible',timeout:45000});
   assert.equal(await page.locator('#active161').textContent(),'18.0.0');
   assert.equal(await win.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen()),true);
@@ -14,6 +14,7 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
   assert.match(await page.locator('#bn18VoiceState').textContent(),/مدل|بررسی/);
   await page.locator('#bn18Console [data-act=dismiss]').click();
   await win.evaluate(({dialog},f)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]});dialog.showMessageBox=async()=>({response:0})},fixture);
+  await page.evaluate(()=>{window.confirm=()=>true});
   await page.locator('#nativeMigrationPanel summary').click();await page.locator('#nativeMigrationPick').click();
   await page.waitForFunction(()=>!document.getElementById('nativeMigrationApply').disabled);
   await page.locator('#nativeMigrationUser').fill('qa_admin');await page.locator('#nativeMigrationPassword').fill('BanagarTest1747!');

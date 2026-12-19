@@ -64,6 +64,7 @@ jobs:
         # never a GitHub Release or automatic updater publication.
         if: >-
           (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
+          (github.ref == 'refs/heads/feature/v18-windows-android' && github.event_name == 'push' && github.event.head_commit.message == 'Banagar 18.0.0 Windows QA dialog and Android signing candidate [signed-candidate-test]') ||
           (github.ref == 'refs/heads/fix/amir-integrated-17.4.7-signing' &&
           github.event_name == 'push' &&
           (github.event.head_commit.message == 'Add Amir chain control and public company site feed [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.17 native local reminders [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.18 kinetic menu and navigation [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.19 document vault pairing and motion [signed-candidate-test]'))
