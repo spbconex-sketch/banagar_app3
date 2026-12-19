@@ -52,7 +52,7 @@ async function readBackup(file){
 }
 function releaseCandidate(r,current){
   if(!r||r.draft||r.prerelease)return null;
-  const v=String(r.tag_name||'').replace(/^v/,'');
+  const v=String(r.tag_name||'').replace(/^(?:banagar-android-v|v)/,'');
   if(!newer(v,current))return null;
   const a=(r.assets||[]).find(x=>x.name==='Banagar-Windows-'+v+'-Setup.exe'&&/^sha256:[a-f0-9]{64}$/i.test(x.digest||''));
   if(!a)return null;

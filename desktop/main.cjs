@@ -1,7 +1,7 @@
 'use strict';
 const {app,BrowserWindow,protocol,session,ipcMain,dialog,shell,Menu}=require('electron');
 const fs=require('node:fs/promises'),p=require('node:path'),{spawn}=require('node:child_process');
-const core=require('./core.cjs');
+const core=require('./core.cjs'),hub=require('./hub.cjs');
 const {createHash}=require('node:crypto');
 const trust=require('./update-trust.json');
 const ORIGIN='https://app.banagar.invalid', ENTRY=ORIGIN+'/index.html',RELEASE='https://github.com/spbconex-sketch/banagar_app3/releases';
@@ -48,6 +48,10 @@ function registerHandlers(){
  handle('chooseBackupRoot',async()=>{const r=await dialog.showOpenDialog(win,{title:'انتخاب پوشه خصوصی پشتیبان بناگر',defaultPath:root(),properties:['openDirectory']});if(r.canceled)return {ok:false,error:'لغو شد.'};const st=await core.inspectRoot(r.filePaths[0]);if(st.ok){config.backupRoot=st.root;await saveSettings()}return st});
  handle('backupSave',async text=>{const st=await core.inspectRoot(root());if(!st.ok)throw Error(st.message);if(!await confirm('ذخیره پشتیبان کامل در پوشه انتخاب‌شده؟',root()+'\nفایل شامل داده‌های خصوصی و گواه حساب‌هاست. پوشه باید فقط برای کاربران مجاز قابل دسترس باشد.'))return {ok:false,error:'ذخیره لغو شد.'};const saved=await core.writeBackup(root(),text);lastBackupVerified={...saved,at:Date.now()};return saved});
  handle('backupRead',async()=>{const r=await dialog.showOpenDialog(win,{title:'انتخاب پشتیبان کامل بناگر',defaultPath:root(),properties:['openFile'],filters:[{name:'Banagar backup',extensions:['banagar','json']}]});if(r.canceled)return {ok:false,error:'انتخاب لغو شد.'};return {ok:true,text:await core.readBackup(r.filePaths[0])}});
+ handle('hubStatus',()=>hub.status(root()));
+ handle('hubLatest',async()=>{if(!await confirm('باز کردن نسخه مرجع خصوصی بانک؟','فقط برای مدیر مجاز؛ فایل شامل حساب‌ها و اطلاعات کاری است.'))return {ok:false,error:'لغو شد.'};return hub.latest(root())});
+ handle('hubPublish',async(expected,text)=>{if(!await confirm('ثبت نسخه جدید در بانک اصلی بناگر؟','هر نسخه مستقل ذخیره می‌شود؛ در صورت تغییر مبنا عملیات متوقف می‌شود. پوشه باید فقط برای مدیران مجاز در دسترس باشد.'))return {ok:false,error:'لغو شد.'};return hub.publish(root(),expected,text)});
+ handle('hubSafety',async text=>{const r=await core.inspectRoot(root());if(!r.ok)throw Error(r.message);return core.writeBackup(root(),text)});
  handle('voiceStatus',async()=>({ok:true,ready:await voiceReady(),installing}));
  handle('voiceInstall',async()=>{
    if(installing||voiceBusy)throw Error('عملیات قبلی هنوز در حال اجرا است.');

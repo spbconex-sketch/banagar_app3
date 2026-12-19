@@ -66,7 +66,7 @@ const d=document.createElement('dialog');d.id='bn18Console';d.setAttribute('dir'
   <div class="bn18buttons"><button data-act="install">نصب / تعمیر مدل صوتی</button><button data-act="test">آزمایش صدای امیر</button><button data-act="mic">آزمایش میکروفون</button><button class="bn18Secondary" data-act="stop">توقف</button></div>
   <label for="bn18Rate">سرعت خواندن</label><select id="bn18Rate"><option value=".9">آرام</option><option value="1">معمولی</option><option value="1.1">سریع</option></select><p class="mu">برای نصب اول Python 3.12 x64 و اینترنت لازم است. پس از نصب، تولید صدا و تشخیص فارسی روی رایانه انجام می‌شود. سارا و هادی هنوز مدل تأییدشده ندارند.</p>
  </div>
- <div class="bn18box" id="bn18AdminBackup"><h3>فایل‌سرور و پشتیبان کامل</h3><p id="bn18BackupState" role="status"></p><div class="bn18buttons"><button data-act="root">انتخاب پوشه</button><button data-act="probe">آزمون دسترسی</button><button data-act="backup">ذخیره بکاپ کامل</button></div><p>اصل کاتالوگ، نقشه، تصاویر، اسناد، محصولات، فروش، سوابق، کاربران و داده‌های فضای کاری انتخاب‌شده در فایل خصوصی .banagar نگه‌داری می‌شوند. برای انتقال به دستگاه بعد، در نصب تازه «انتقال از پشتیبان کامل» را انتخاب کنید. از قرار دادن فایل در GitHub یا پوشه عمومی خودداری کنید.</p></div>
+ <div class="bn18box" id="bn18AdminBackup"><h3>فایل‌سرور و پشتیبان کامل</h3><p id="bn18BackupState" role="status"></p><div class="bn18buttons"><button data-act="root">انتخاب پوشه</button><button data-act="probe">آزمون دسترسی</button><button data-act="backup">ذخیره بکاپ کامل</button><button data-act="hub">بانک اصلی اطلاعات</button></div><p>اصل کاتالوگ، نقشه، تصاویر، اسناد، محصولات، فروش، سوابق، کاربران و داده‌های فضای کاری انتخاب‌شده در فایل خصوصی .banagar نگه‌داری می‌شوند. برای انتقال به دستگاه بعد، در نصب تازه «انتقال از پشتیبان کامل» را انتخاب کنید. از قرار دادن فایل در GitHub یا پوشه عمومی خودداری کنید.</p></div>
  <div class="bn18box"><h3>به‌روزرسانی</h3><p id="bn18UpdateState" role="status">بررسی فقط انتشار رسمی GitHub؛ هیچ داده کاری ارسال نمی‌شود.</p><div class="bn18buttons"><button data-act="check">بررسی نسخه جدید</button><button data-act="download" hidden>دریافت نسخه امضاشده</button><button data-act="installUpdate" hidden>نصب نسخه تأییدشده</button><button class="bn18Secondary" data-act="release">صفحه انتشار رسمی</button></div><label><input id="bn18Auto" type="checkbox" style="width:auto"> بررسی خودکار هنگام فعالیت (بدون نصب خودکار)</label></div>`;
 document.body.append(d);
 const voiceState=t=>{document.getElementById('bn18VoiceState').textContent=t};
@@ -75,25 +75,26 @@ const updateState=t=>{document.getElementById('bn18UpdateState').textContent=t};
 async function refreshVoice(){const s=await api.voiceStatus();voiceState(s.installing?'در حال نصب…':s.ready?'مدل محلی آماده بررسی صدا و میکروفون است.':'مدل هنوز نصب نشده است.')}
 async function probe(){const r=await api.backupStatus();backupState(r.root+' — '+(r.ok?'خواندن و نوشتن آزمایشی موفق بود.':r.message||r.error||'در دسترس نیست.'))}
 let checkedAt=0,checking=false;async function check(manual=true){if(checking||(!manual&&Date.now()-checkedAt<30*60*1000))return;checking=true;checkedAt=Date.now();try{const r=await api.checkUpdate();updateState(r.message||r.error||'بررسی ناموفق بود.');d.querySelector('[data-act=download]').hidden=!r.downloadEnabled;d.querySelector('[data-act=installUpdate]').hidden=true;if(r.available&&!r.downloadEnabled)updateState('نسخه رسمی پیدا شد، اما گواهی دائمی ناشر ویندوز هنوز ثبت نشده است.');if(r.available)toast('نسخه ویندوز '+r.version+' در صفحه انتشار رسمی موجود است.')}catch(e){updateState(e.message)}finally{checking=false}}
-function panel(){document.getElementById('bn18AdminBackup').hidden=U?.role!=='admin';document.getElementById('bn18Rate').value=String(D.s.amirRate17412||1);document.getElementById('bn18Auto').checked=L('bn18_win_auto',false);if(!d.open)d.showModal();refreshVoice().catch(e=>voiceState(e.message));if(U?.role==='admin')probe().catch(e=>backupState(e.message))}
+function panel(){document.getElementById('bn18AdminBackup').hidden=U?.role!=='admin';document.getElementById('bn18Rate').value=String(D.s.amirRate17412||1);document.getElementById('bn18Auto').checked=L('bn18_win_auto',true);if(!d.open)d.showModal();refreshVoice().catch(e=>voiceState(e.message));if(U?.role==='admin')probe().catch(e=>backupState(e.message))}
 window.bn18DesktopPanel=panel;window.bn18DesktopCheck=check;
 bar.onclick=e=>{const a=e.target.closest('button')?.dataset.act;if(a==='panel')panel();else if(a==='fullscreen'||a==='minimize'||a==='close')api.windowAction(a)};
 d.querySelector('#bn18Rate').onchange=e=>{if(!U){e.target.value=String(D.s.amirRate17412||1);return voiceState('برای ذخیره تنظیم سرعت وارد برنامه شوید.')}D.s.amirRate17412=+e.target.value;sv()};
-d.querySelector('#bn18Auto').onchange=e=>{if(U?.role!=='admin'){e.target.checked=L('bn18_win_auto',false);return updateState('تغییر تنظیم خودکار نیازمند ورود مدیر است.')}S('bn18_win_auto',e.target.checked);if(e.target.checked)check(false)};
+d.querySelector('#bn18Auto').onchange=e=>{if(U?.role!=='admin'){e.target.checked=L('bn18_win_auto',true);return updateState('تغییر تنظیم خودکار نیازمند ورود مدیر است.')}S('bn18_win_auto',e.target.checked);if(e.target.checked)check(false)};
 d.onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;if(a==='dismiss')return d.close();if(a==='stop'){stop();voiceState('متوقف شد.');return}b.disabled=true;try{
  if(a==='install'){if(!U)return voiceState('ابتدا وارد حساب شوید.');voiceState('در حال نصب؛ دانلود اولیه ممکن است چند دقیقه طول بکشد.');const r=await api.voiceInstall();voiceState(r.ok?'نصب مدل انجام شد؛ نمونه صدا را آزمایش کنید.':r.error||'نصب کامل نشد.')}
  if(a==='test'){voiceState('در حال تولید و پخش نمونه فارسی…');const r=await speak('سلام، من امیر، دستیار هوشمند بناگر هستم.',+D.s.amirRate17412||1);voiceState(r.ok?'پخش پایان یافت؛ شنیده شدن صدا را تأیید کنید.':r.error)}
  if(a==='mic'){voiceState('پس از تأیید مجوز، تا هفت ثانیه صحبت کنید…');const r=await listen();voiceState(r.ok?'گفتار دریافت شد: '+r.transcript:r.error)}
- if(['root','probe','backup'].includes(a)&&U?.role!=='admin')return backupState('دسترسی مدیر لازم است.');
+ if(['root','probe','backup','hub'].includes(a)&&U?.role!=='admin')return backupState('دسترسی مدیر لازم است.');
  if(a==='root'){const r=await api.chooseBackupRoot();backupState(r.ok?r.root+' — پوشه تأیید شد.':r.error||r.message||'انتخاب انجام نشد.')}
  if(a==='probe')await probe();
+ if(a==='hub'){d.close();go('bkp')}
  if(a==='backup'){d.close();go('bkp');await bnFullBackup17419(false)}
  if(a==='check')await check(true);
  if(a==='download'||a==='installUpdate'){if(U?.role!=='admin')return updateState('دریافت و نصب نسخه رسمی به ورود مدیر نیاز دارد.');updateState(a==='download'?'در حال دریافت و اعتبارسنجی…':'در حال بررسی نهایی…');const r=await (a==='download'?api.downloadUpdate():api.installUpdate());updateState(r.message||r.error);if(a==='download')d.querySelector('[data-act=installUpdate]').hidden=!r.ok;}
  if(a==='release')await api.openRelease();
-}catch(x){(['check','release','download','installUpdate'].includes(a)?updateState:['root','probe','backup'].includes(a)?backupState:voiceState)(x.message)}finally{b.disabled=false}};
+}catch(x){(['check','release','download','installUpdate'].includes(a)?updateState:['root','probe','backup','hub'].includes(a)?backupState:voiceState)(x.message)}finally{b.disabled=false}};
 const originalLock=lockUI;lockUI=function(){stop();if(d.open)d.close();return originalLock.apply(this,arguments)};
-setInterval(()=>{if(!document.hidden&&U?.role==='admin'&&L('bn18_win_auto',false))check(false)},30000);
+setInterval(()=>{if(!document.hidden&&U?.role==='admin'&&L('bn18_win_auto',true))check(false)},30000);
 const oldPage=go;go=function(id){const r=oldPage.apply(this,arguments);if(id==='voice'&&U&&can(id))panel();if(id==='upd'&&U&&can(id))panel();return r};
 window.addEventListener('pagehide',stop);
 })();

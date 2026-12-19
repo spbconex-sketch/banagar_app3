@@ -853,7 +853,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='18.0.0';
+const APP_VERSION='18.1.0';
 
 async function bnPrompt18(label,value=''){
  if(!window.BanagarDesktop)return window.prompt(label,value);
@@ -4847,7 +4847,7 @@ const d=document.createElement('dialog');d.id='bn18Console';d.setAttribute('dir'
   <div class="bn18buttons"><button data-act="install">نصب / تعمیر مدل صوتی</button><button data-act="test">آزمایش صدای امیر</button><button data-act="mic">آزمایش میکروفون</button><button class="bn18Secondary" data-act="stop">توقف</button></div>
   <label for="bn18Rate">سرعت خواندن</label><select id="bn18Rate"><option value=".9">آرام</option><option value="1">معمولی</option><option value="1.1">سریع</option></select><p class="mu">برای نصب اول Python 3.12 x64 و اینترنت لازم است. پس از نصب، تولید صدا و تشخیص فارسی روی رایانه انجام می‌شود. سارا و هادی هنوز مدل تأییدشده ندارند.</p>
  </div>
- <div class="bn18box" id="bn18AdminBackup"><h3>فایل‌سرور و پشتیبان کامل</h3><p id="bn18BackupState" role="status"></p><div class="bn18buttons"><button data-act="root">انتخاب پوشه</button><button data-act="probe">آزمون دسترسی</button><button data-act="backup">ذخیره بکاپ کامل</button></div><p>اصل کاتالوگ، نقشه، تصاویر، اسناد، محصولات، فروش، سوابق، کاربران و داده‌های فضای کاری انتخاب‌شده در فایل خصوصی .banagar نگه‌داری می‌شوند. برای انتقال به دستگاه بعد، در نصب تازه «انتقال از پشتیبان کامل» را انتخاب کنید. از قرار دادن فایل در GitHub یا پوشه عمومی خودداری کنید.</p></div>
+ <div class="bn18box" id="bn18AdminBackup"><h3>فایل‌سرور و پشتیبان کامل</h3><p id="bn18BackupState" role="status"></p><div class="bn18buttons"><button data-act="root">انتخاب پوشه</button><button data-act="probe">آزمون دسترسی</button><button data-act="backup">ذخیره بکاپ کامل</button><button data-act="hub">بانک اصلی اطلاعات</button></div><p>اصل کاتالوگ، نقشه، تصاویر، اسناد، محصولات، فروش، سوابق، کاربران و داده‌های فضای کاری انتخاب‌شده در فایل خصوصی .banagar نگه‌داری می‌شوند. برای انتقال به دستگاه بعد، در نصب تازه «انتقال از پشتیبان کامل» را انتخاب کنید. از قرار دادن فایل در GitHub یا پوشه عمومی خودداری کنید.</p></div>
  <div class="bn18box"><h3>به‌روزرسانی</h3><p id="bn18UpdateState" role="status">بررسی فقط انتشار رسمی GitHub؛ هیچ داده کاری ارسال نمی‌شود.</p><div class="bn18buttons"><button data-act="check">بررسی نسخه جدید</button><button data-act="download" hidden>دریافت نسخه امضاشده</button><button data-act="installUpdate" hidden>نصب نسخه تأییدشده</button><button class="bn18Secondary" data-act="release">صفحه انتشار رسمی</button></div><label><input id="bn18Auto" type="checkbox" style="width:auto"> بررسی خودکار هنگام فعالیت (بدون نصب خودکار)</label></div>`;
 document.body.append(d);
 const voiceState=t=>{document.getElementById('bn18VoiceState').textContent=t};
@@ -4856,27 +4856,147 @@ const updateState=t=>{document.getElementById('bn18UpdateState').textContent=t};
 async function refreshVoice(){const s=await api.voiceStatus();voiceState(s.installing?'در حال نصب…':s.ready?'مدل محلی آماده بررسی صدا و میکروفون است.':'مدل هنوز نصب نشده است.')}
 async function probe(){const r=await api.backupStatus();backupState(r.root+' — '+(r.ok?'خواندن و نوشتن آزمایشی موفق بود.':r.message||r.error||'در دسترس نیست.'))}
 let checkedAt=0,checking=false;async function check(manual=true){if(checking||(!manual&&Date.now()-checkedAt<30*60*1000))return;checking=true;checkedAt=Date.now();try{const r=await api.checkUpdate();updateState(r.message||r.error||'بررسی ناموفق بود.');d.querySelector('[data-act=download]').hidden=!r.downloadEnabled;d.querySelector('[data-act=installUpdate]').hidden=true;if(r.available&&!r.downloadEnabled)updateState('نسخه رسمی پیدا شد، اما گواهی دائمی ناشر ویندوز هنوز ثبت نشده است.');if(r.available)toast('نسخه ویندوز '+r.version+' در صفحه انتشار رسمی موجود است.')}catch(e){updateState(e.message)}finally{checking=false}}
-function panel(){document.getElementById('bn18AdminBackup').hidden=U?.role!=='admin';document.getElementById('bn18Rate').value=String(D.s.amirRate17412||1);document.getElementById('bn18Auto').checked=L('bn18_win_auto',false);if(!d.open)d.showModal();refreshVoice().catch(e=>voiceState(e.message));if(U?.role==='admin')probe().catch(e=>backupState(e.message))}
+function panel(){document.getElementById('bn18AdminBackup').hidden=U?.role!=='admin';document.getElementById('bn18Rate').value=String(D.s.amirRate17412||1);document.getElementById('bn18Auto').checked=L('bn18_win_auto',true);if(!d.open)d.showModal();refreshVoice().catch(e=>voiceState(e.message));if(U?.role==='admin')probe().catch(e=>backupState(e.message))}
 window.bn18DesktopPanel=panel;window.bn18DesktopCheck=check;
 bar.onclick=e=>{const a=e.target.closest('button')?.dataset.act;if(a==='panel')panel();else if(a==='fullscreen'||a==='minimize'||a==='close')api.windowAction(a)};
 d.querySelector('#bn18Rate').onchange=e=>{if(!U){e.target.value=String(D.s.amirRate17412||1);return voiceState('برای ذخیره تنظیم سرعت وارد برنامه شوید.')}D.s.amirRate17412=+e.target.value;sv()};
-d.querySelector('#bn18Auto').onchange=e=>{if(U?.role!=='admin'){e.target.checked=L('bn18_win_auto',false);return updateState('تغییر تنظیم خودکار نیازمند ورود مدیر است.')}S('bn18_win_auto',e.target.checked);if(e.target.checked)check(false)};
+d.querySelector('#bn18Auto').onchange=e=>{if(U?.role!=='admin'){e.target.checked=L('bn18_win_auto',true);return updateState('تغییر تنظیم خودکار نیازمند ورود مدیر است.')}S('bn18_win_auto',e.target.checked);if(e.target.checked)check(false)};
 d.onclick=async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const a=b.dataset.act;if(a==='dismiss')return d.close();if(a==='stop'){stop();voiceState('متوقف شد.');return}b.disabled=true;try{
  if(a==='install'){if(!U)return voiceState('ابتدا وارد حساب شوید.');voiceState('در حال نصب؛ دانلود اولیه ممکن است چند دقیقه طول بکشد.');const r=await api.voiceInstall();voiceState(r.ok?'نصب مدل انجام شد؛ نمونه صدا را آزمایش کنید.':r.error||'نصب کامل نشد.')}
  if(a==='test'){voiceState('در حال تولید و پخش نمونه فارسی…');const r=await speak('سلام، من امیر، دستیار هوشمند بناگر هستم.',+D.s.amirRate17412||1);voiceState(r.ok?'پخش پایان یافت؛ شنیده شدن صدا را تأیید کنید.':r.error)}
  if(a==='mic'){voiceState('پس از تأیید مجوز، تا هفت ثانیه صحبت کنید…');const r=await listen();voiceState(r.ok?'گفتار دریافت شد: '+r.transcript:r.error)}
- if(['root','probe','backup'].includes(a)&&U?.role!=='admin')return backupState('دسترسی مدیر لازم است.');
+ if(['root','probe','backup','hub'].includes(a)&&U?.role!=='admin')return backupState('دسترسی مدیر لازم است.');
  if(a==='root'){const r=await api.chooseBackupRoot();backupState(r.ok?r.root+' — پوشه تأیید شد.':r.error||r.message||'انتخاب انجام نشد.')}
  if(a==='probe')await probe();
+ if(a==='hub'){d.close();go('bkp')}
  if(a==='backup'){d.close();go('bkp');await bnFullBackup17419(false)}
  if(a==='check')await check(true);
  if(a==='download'||a==='installUpdate'){if(U?.role!=='admin')return updateState('دریافت و نصب نسخه رسمی به ورود مدیر نیاز دارد.');updateState(a==='download'?'در حال دریافت و اعتبارسنجی…':'در حال بررسی نهایی…');const r=await (a==='download'?api.downloadUpdate():api.installUpdate());updateState(r.message||r.error);if(a==='download')d.querySelector('[data-act=installUpdate]').hidden=!r.ok;}
  if(a==='release')await api.openRelease();
-}catch(x){(['check','release','download','installUpdate'].includes(a)?updateState:['root','probe','backup'].includes(a)?backupState:voiceState)(x.message)}finally{b.disabled=false}};
+}catch(x){(['check','release','download','installUpdate'].includes(a)?updateState:['root','probe','backup','hub'].includes(a)?backupState:voiceState)(x.message)}finally{b.disabled=false}};
 const originalLock=lockUI;lockUI=function(){stop();if(d.open)d.close();return originalLock.apply(this,arguments)};
-setInterval(()=>{if(!document.hidden&&U?.role==='admin'&&L('bn18_win_auto',false))check(false)},30000);
+setInterval(()=>{if(!document.hidden&&U?.role==='admin'&&L('bn18_win_auto',true))check(false)},30000);
 const oldPage=go;go=function(id){const r=oldPage.apply(this,arguments);if(id==='voice'&&U&&can(id))panel();if(id==='upd'&&U&&can(id))panel();return r};
 window.addEventListener('pagehide',stop);
+})();
+
+</script>
+<script>
+/* Shared revision-bank controls. No cloud API. Phone transfer uses the system file picker. */
+(function(){
+"use strict";
+const api=window.BanagarDesktop,host=$('bkp');if(!host)return;
+const validId=x=>typeof x==='string'&&/^[a-f0-9-]{36}$/.test(x);
+const workspace=()=>typeof WS12==='undefined'?'main':WS12;
+const key=()=> 'bn181_hub_base_'+workspace();
+const base=()=>{const b=L(key(),null);return b&&validId(b.revision)&&Number.isSafeInteger(b.sequence)&&b.sequence>0?b:null};
+let busy=false,head=null,root='',lastAuto='',lastError='';
+const panel=document.createElement('div');panel.className='pn';panel.id='bnHub181';panel.dir='rtl';
+panel.innerHTML='<h3>بانک اصلی اطلاعات بناگر</h3><p class="mu">کتابخانه، مموری، گالری، کاتالوگ، نقشه، فروش، محصولات، تقویم و حساب‌ها؛ نسخه کامل با اصل پیوست‌ها.</p><p id="bnHubState181" role="status">هنوز نسخه مرجع دریافت نشده است.</p><p id="bnHubBase181" class="mu"></p><div id="bnHubActions181" class="row"></div><input id="bnHubFile181" type="file" accept=".banagar,.json,application/json" hidden><div id="bnHubHistory181"></div>';
+host.prepend(panel);if(workspace()!=='main')panel.hidden=true;
+const controls=$('bnHubActions181'),say=t=>{$('bnHubState181').textContent=t},paint=()=>{$('bnHubBase181').textContent=base()?'مبنای محلی: نسخه '+base().sequence+' · '+base().revision.slice(0,8):'مبنای محلی ثبت نشده است.'};
+function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>work(fn);controls.append(b);return b}
+async function work(fn){if(workspace()!=='main')return toast('بانک K فقط برای فضای اصلی بناگر است.');if(U?.role!=='admin')return toast('ورود مدیر لازم است.');if(busy)return;busy=true;try{await fn()}catch(e){say(e.message||'عملیات انجام نشد.');toast(e.message||'عملیات انجام نشد.')}finally{busy=false;paint()}}
+async function snapshot(){
+ const owner=U,db=JSON.stringify(D),us=JSON.stringify(US),logo=L('bn5_logo',null);
+ if(owner?.role!=='admin')throw Error('ورود مدیر لازم است.');
+ const snap=await bnFullAttachmentSnapshot17419(),users=JSON.parse(us).map(x=>{delete x.cred;return x});
+ const p={app:'banagar',v:2,full:1,ts:Date.now(),users,data:JSON.parse(db),logo,idb:{files:[],imgs:[],thumbs:snap.thumbs}};
+ for(const k of ['files','imgs'])for(const x of snap[k])p.idb[k].push({id:x.id,d:await bnCoreData17419(x.blob)});
+ if(U!==owner||JSON.stringify(D)!==db||JSON.stringify(US)!==us||L('bn5_logo',null)!==logo)throw Error('داده در زمان ساخت نسخه تغییر کرد؛ دوباره تلاش کنید.');
+ const text=JSON.stringify(p);
+ if(new Blob([text]).size>128*1024*1024)throw Error('بیش از حد ۱۲۸ مگابایت؛ ثبت انجام نشد.');
+ BanagarMigration.parse(text);return p;
+}
+async function refresh(){
+ if(!api)return paint();
+ const r=await api.hubStatus();if(!r.ok)throw Error(r.error);head=r.head;root=r.root;
+ say(root+' — '+(head?'نسخه مرجع '+head.seq+' با بازخوانی اصل فایل معتبر است.':'بانک خالی است؛ پس از بازیابی داده واقعی گوشی، اولین نسخه را ثبت کنید.'));
+ const list=$('bnHubHistory181');list.replaceChildren();
+ if(r.history.length){
+  const detail=document.createElement('details'),summary=document.createElement('summary');summary.textContent='تاریخچه آخرین '+r.history.length+' نسخه';detail.append(summary);
+  for(const item of r.history){const p=document.createElement('p');p.className='mu';p.textContent='نسخه '+item.seq+' | '+new Date(item.at).toLocaleString('fa-IR')+' | '+Math.ceil(item.size/1024)+' KB';detail.append(p)}list.append(detail);
+ }
+ paint();
+}
+async function savePrivate(p,name){
+ const text=JSON.stringify(p);
+ if(api){const x=await api.hubSafety(text);if(!x.ok)throw Error(x.error||'ذخیره خصوصی انجام نشد.');return x}
+ await bnRawFile17419(new Blob([text],{type:'application/json'}),name,'save');
+ return true;
+}
+async function accept(p,label,kind){
+ const owner=U,text=JSON.stringify(p),v=BanagarMigration.parse(text);
+ if(p.ai||p.users.some(u=>u.cred!==undefined))throw Error('فایل بانک نباید کلید API یا مجوز بیومتریک دستگاه داشته باشد.');
+ // Fail closed on a duplicate attachment identifier with different bytes.
+ for(const k of ['files','imgs']){
+  const current=new Map((await IDB.all(k)).map(x=>[String(x.id),x.blob]));
+  for(const x of v.records[k]){const old=current.get(String(x.id));if(old&&await bnCoreHash17419(old)!==await bnCoreHash17419(x.blob))throw Error('تداخل اصل فایل با شناسه یکسان؛ هیچ داده‌ای ادغام نشد.')}
+ }
+ if(U!==owner)throw Error('حساب تغییر کرد.');
+ if(!confirm('نسخه '+label+' شامل '+v.summary.documents+' سند و '+v.summary.images+' تصویر است. ابتدا یک نسخه ایمنی کامل ذخیره و سپس داده‌ها ادغام می‌شوند. ادامه؟'))return false;
+ await savePrivate(await snapshot(),'BANAGAR-pre-hub-'+Date.now()+'.banagar');
+ if(U!==owner)throw Error('حساب تغییر کرد.');
+ const merged=await mergeBackup(p,label);if(!merged||U!==owner)return false;
+ await bnFullAttachmentSnapshot17419();
+ // Validate every expected imported attachment, since the legacy importer can skip an error.
+ for(const k of ['files','imgs']){
+  const current=new Map((await IDB.all(k)).map(x=>[String(x.id),x.blob]));
+  for(const x of v.records[k]){const b=current.get(String(x.id));if(!b||await bnCoreHash17419(b)!==await bnCoreHash17419(x.blob))throw Error('بازخوانی پیوست ناموفق؛ نسخه ایمنی باقی است و مبنا تغییر نکرد.')}
+ }
+ if(kind==='reference'){S(key(),{revision:p.hub.revision,sequence:p.hub.sequence});say('نسخه مرجع ادغام شد؛ مبنای محلی ثبت شد.')}
+ else say('بسته گوشی ادغام شد؛ برای افزودن آن به مرجع، «ثبت در بانک اصلی» را بزنید.');
+ return true;
+}
+async function acceptReference(p){
+ if(!p.hub||p.hub.schema!==1||!validId(p.hub.revision)||!Number.isSafeInteger(p.hub.sequence)||p.hub.sequence<1)throw Error('این فایل نسخه مرجع شماره‌دار بانک نیست.');
+ if(base()&&p.hub.sequence<base().sequence)throw Error('نسخه قدیمی‌تر است؛ برای جلوگیری از بازگشت ناخواسته مبنا تغییر نکرد.');
+ return accept(p,'مرجع '+p.hub.sequence,'reference');
+}
+async function publish(){
+ const owner=U;await refresh();
+ const expected=base()?.revision??null;
+ if(head&&expected!==head.id)throw Error('مبنای دستگاه با بانک یکسان نیست؛ ابتدا آخرین نسخه مرجع را دریافت کنید.');
+ if(!head&&expected!==null)throw Error('پوشه بدون تاریخچه است ولی این دستگاه مبنای دیگری دارد؛ محل بانک اصلی را بررسی کنید.');
+ if(!head&&!confirm('اولین نسخه مرجع از داده فعلی ویندوز ثبت شود؟ اگر داده اصلی روی گوشی است ابتدا آن را از بکاپ کامل منتقل کنید.'))return;
+ const p=await snapshot();if(U!==owner)throw Error('حساب تغییر کرد.');
+ const r=await api.hubPublish(expected,JSON.stringify(p));if(!r.ok)throw Error(r.error);
+ S(key(),{revision:r.head.id,sequence:r.head.seq});await refresh();toast('نسخه مرجع '+r.head.seq+' ثبت شد.');
+}
+if(api){
+ button('بررسی بانک K',refresh);button('ثبت در بانک اصلی',publish);
+ button('دریافت و ادغام آخرین مرجع',async()=>{const r=await api.hubLatest();if(!r.ok)throw Error(r.error);await acceptReference(JSON.parse(r.text))});
+ button('ذخیره مرجع برای گوشی',async()=>{const r=await api.hubLatest();if(!r.ok)throw Error(r.error);const blob=new Blob([r.text],{type:'application/json'});dl(blob,'BANAGAR-reference-'+r.head.seq+'.banagar');say('پنجره ذخیره فایل باز شد؛ نسخه را در محل خصوصی قابل دسترس گوشی ذخیره کنید.')});
+ button('ورود بسته گوشی',async()=>$('bnHubFile181').click());
+}else{
+ button('دریافت نسخه مرجع',async()=>$('bnHubFile181').click());
+ button('ساخت بسته ثبت اطلاعات گوشی',async()=>{
+  if(!confirm('بسته کامل خصوصی برای مدیر بانک ساخته می‌شود؛ شامل حساب‌ها، داده‌ها و اصل اسناد است. تنها در پوشه خصوصی شبکه یا حافظه امن ذخیره کنید.'))return;
+  const p=await snapshot();p.hubSubmission={schema:1,base:base()?.revision??null};
+  await savePrivate(p,'BANAGAR-phone-submission-'+Date.now()+'.banagar');say('بسته به مسیر انتخابی گوشی ارسال شد. مدیر ویندوز آن را در بانک وارد و ثبت کند.');
+ });
+}
+$('bnHubFile181').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;work(async()=>{
+ if(f.size>128*1024*1024)throw Error('حجم بیش از حد مجاز.');
+ const p=JSON.parse(await f.text());
+ if(!api)return acceptReference(p);
+ await refresh();const parent=p.hubSubmission?.base;
+ if(p.hubSubmission?.schema!==1)throw Error('از بخش بانک اصلی روی گوشی «ساخت بسته ثبت اطلاعات گوشی» را انتخاب کنید.');
+ if(parent!==(head?.id??null)||parent!==(base()?.revision??null))throw Error('بسته گوشی مبتنی بر نسخه فعلی نیست. فایل را برای تطبیق دستی نگه دارید؛ بانک تغییر نکرد.');
+ await accept(p,'اطلاعات گوشی','submission');
+})};
+if(api){
+ const row=document.createElement('label'),box=document.createElement('input');box.type='checkbox';box.style.width='auto';box.checked=L('bn181_hub_auto_'+workspace(),false);row.append(box,' پشتیبان خودکار هنگام تغییر اطلاعات (هر ۲۰ دقیقه؛ بدون تغییر مرجع)');panel.append(row);
+ box.onchange=()=>{if(U?.role!=='admin'){box.checked=false;return}if(box.checked&&!confirm('هر ۲۰ دقیقه در صورت تغییر اطلاعات، فایل کامل خصوصی در پوشه انتخاب‌شده K ذخیره شود؟ نسخه‌های قبلی حذف نخواهند شد.'))box.checked=false;S('bn181_hub_auto_'+workspace(),box.checked)};
+ setInterval(()=>{if(!document.hidden&&U?.role==='admin'&&L('bn181_hub_auto_'+workspace(),false)&&!busy)work(async()=>{
+  const p=await snapshot(),stamp=await bnCoreHash17419(new Blob([JSON.stringify({...p,ts:0})]));
+  if(stamp===lastAuto)return;
+  const r=await api.hubSafety(JSON.stringify(p));if(!r.ok)throw Error(r.error);
+  lastAuto=stamp;say('پشتیبان خودکار کامل ذخیره شد؛ نسخه مرجع تغییری نکرد.');
+ })},20*60*1000);
+}
+const oldGo=go;go=function(page){const r=oldGo.apply(this,arguments);if(page==='bkp'&&U?.role==='admin'){paint();if(api)work(refresh)}return r};
+paint();
 })();
 
 </script>
