@@ -1411,7 +1411,7 @@ $('el').innerHTML=L('bn3_err',[]).map(e=>'<div class="li mu">'+esc(e)+'</div>').
 $('cg').innerHTML=`<div class="row"><button class="sm s" onclick="cmv(-1)">ماه قبل</button><b>${MN[cm.m-1]} ${fa(cm.y)}</b><button class="sm s" onclick="cmv(1)">ماه بعد</button></div>`+gridH(cm.y,cm.m,k=>({dot:it(k).length,c:k===cm.sel?'s':'',f:`cms('${k}')`}));
 $('cd').innerHTML='<div class="row"><b>'+jt(cm.sel)+'</b><button class="sm" onclick="setD(\'td\',cm.sel);go(\'tasks\')">＋ اقدام برای این روز</button></div>'+(it(cm.sel).map(x=>'<div class="li">'+esc(x)+'</div>').join('')||'<p class="mu">رویدادی ثبت نشده است.</p>')}
 salesRefresh();$('is').textContent=matchMedia('(display-mode: standalone)').matches?'برنامه به صورت نصب‌شده اجرا می‌شود ✓':'برنامه هنوز روی صفحه اصلی نصب نشده است؛ راهنمای زیر را ببینید.';$('bs').textContent=U&&(window.BanagarAmir?.isNative?nativeBioState.owner===U&&nativeBioState.enabled:U.cred)?'فعال روی همین گوشی؛ رمز عبور پشتیبان است.':'غیرفعال است. برای ورود بومی امن، ابتدا رمز حساب را تأیید کنید.';$('bb').textContent=U&&(window.BanagarAmir?.isNative?nativeBioState.owner===U&&nativeBioState.enabled:U.cred)?'غیرفعال‌سازی ورود بیومتریک':'فعال‌سازی اثر انگشت و چهره';if(window.r5)r5()}
-if(!window.BanagarAmir?.isNative&&'serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!window.BanagarDesktop&&!window.BanagarAmir?.isNative&&'serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 applyLogo();{const c=getAI();$('ap').value=c.p;$('am').value=c.models[c.p]||''}$('ver').textContent='نسخه '+APP_VERSION+' · بناگر ۱۴۰۵';
 lockUI();
 

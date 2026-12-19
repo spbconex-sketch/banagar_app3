@@ -23,6 +23,13 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
   await page.waitForTimeout(2200);
   assert.equal(await page.evaluate(async()=>{const r=await IDB.all('files');return r.length===1&&await r[0].blob.text()==='Demo QA only'}),true);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bn_d')).p[0].id),'qa-p');
+  await page.locator('#un').fill('qa_admin');await page.locator('#pw').fill('BanagarTest1747!');await page.locator('#go').click();
+  await page.waitForFunction(()=>U?.role==='admin');
+  await win.evaluate(({dialog},f)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]});dialog.showMessageBox=async()=>({response:0})},root);
+  const target=await page.evaluate(()=>BanagarDesktop.chooseBackupRoot());assert.equal(target.ok,true);
+  await page.evaluate(async()=>{window.confirm=()=>true;go('bkp');await bnFullBackup17419(false)});
+  const files=(await fs.readdir(root)).filter(x=>x.endsWith('.banagar'));assert.equal(files.length,1);
+  const exported=JSON.parse(await fs.readFile(path.join(root,files[0]),'utf8'));assert.equal(exported.idb.files.length,1);assert.equal(exported.data.p[0].id,'qa-p');assert.equal(exported.users[0].u,'qa_admin');
   assert.deepEqual(errors,[]);
   await page.screenshot({path:path.join(__dirname,'desktop-smoke.png')});
   console.log('Windows fullscreen, version, native IPC, local backup migration and attachment read-back passed (synthetic data).');

@@ -4,9 +4,9 @@ const fs=require('node:fs/promises'),p=require('node:path'),{spawn}=require('nod
 const core=require('./core.cjs');
 const {createHash}=require('node:crypto');
 const trust=require('./update-trust.json');
-const ORIGIN='banagar://app', ENTRY=ORIGIN+'/index.html',RELEASE='https://github.com/spbconex-sketch/banagar_app3/releases';
+const ORIGIN='https://app.banagar.invalid', ENTRY=ORIGIN+'/index.html',RELEASE='https://github.com/spbconex-sketch/banagar_app3/releases';
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.css':'text/css; charset=utf-8'};
-protocol.registerSchemesAsPrivileged([{scheme:'banagar',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}]);
+// Use an intercepted reserved HTTPS origin: Chromium CacheStorage requires HTTP(S). No DNS or server.
 app.setPath('userData',p.join(app.getPath('appData'),'BanagarAutomation'));
 app.setAppUserModelId('ir.banagar.automation.windows');
 let win,config={},installing=false,voiceChild=null,voiceBusy=false,selectedUpdate=null,updateBusy=false,stagedUpdate=null,lastBackupVerified=null;
@@ -16,7 +16,7 @@ const unpacked=name=>p.join(app.isPackaged?app.getAppPath().replace(/app\.asar$/
 const cfgPath=()=>p.join(app.getPath('userData'),'desktop-settings.json');
 const root=()=>typeof config.backupRoot==='string'?config.backupRoot:core.DEFAULT_BACKUP_ROOT;
 const failure=e=>({ok:false,error:e?.message||String(e)});
-const validURL=url=>{try{const u=new URL(url);return u.protocol==='banagar:'&&u.hostname==='app'&&!u.port&&!u.username&&!u.password&&/^\/(?:[A-Za-z0-9._-]+)?$/.test(u.pathname)&&!u.pathname.includes('..')}catch{return false}};
+const validURL=url=>{try{const u=new URL(url);return u.protocol==='https:'&&u.hostname==='app.banagar.invalid'&&!u.port&&!u.username&&!u.password&&/^\/(?:[A-Za-z0-9._-]+)?$/.test(u.pathname)&&!u.pathname.includes('..')}catch{return false}};
 const indexURL=url=>validURL(url)&&['/','/index.html'].includes(new URL(url).pathname);
 function handle(name,fn){ipcMain.handle('bn18:'+name,async(event,...args)=>{if(!win||event.sender!==win.webContents||!event.senderFrame||event.senderFrame!==win.webContents.mainFrame||!indexURL(event.senderFrame.url))return {ok:false,error:'دسترسی نامعتبر'};try{return await fn(...args)}catch(e){return failure(e)}})}
 async function confirm(message,detail=''){const r=await dialog.showMessageBox(win,{type:'question',title:'بناگر',message,detail,buttons:['انجام شود','لغو'],defaultId:1,cancelId:1,noLink:true});return r.response===0}
@@ -108,7 +108,7 @@ function registerHandlers(){
 }
 function create(){
  win=new BrowserWindow({title:'Banagar | بناگر',show:false,width:1440,height:950,minWidth:900,minHeight:620,fullscreen:true,backgroundColor:'#10161a',autoHideMenuBar:true,webPreferences:{preload:p.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
- win.webContents.setWindowOpenHandler(({url})=>{if(/^https:\/\//.test(url))confirm('باز کردن پیوند خارجی؟',url).then(ok=>{if(ok)shell.openExternal(url)});return {action:'deny'}});
+ win.webContents.setWindowOpenHandler(({url})=>{if(!validURL(url)&&/^https:\/\//.test(url))confirm('باز کردن پیوند خارجی؟',url).then(ok=>{if(ok)shell.openExternal(url)});return {action:'deny'}});
  win.webContents.on('will-navigate',(e,url)=>{if(!validURL(url)){e.preventDefault();if(/^https:\/\//.test(url))confirm('باز کردن پیوند خارجی؟',url).then(ok=>{if(ok)shell.openExternal(url)})}});
  win.webContents.on('will-attach-webview',e=>e.preventDefault());
  win.webContents.on('before-input-event',(event,input)=>{if(input.type==='keyDown'&&input.key==='F11'){event.preventDefault();win.setFullScreen(!win.isFullScreen())}});
@@ -120,17 +120,17 @@ if(!app.requestSingleInstanceLock())app.quit();else{
  app.whenReady().then(async()=>{
   try{config=JSON.parse(await fs.readFile(cfgPath(),'utf8'))||{}}catch{config={}}
   Menu.setApplicationMenu(null);
-  protocol.handle('banagar',async request=>{
+  protocol.handle('https',async request=>{
    if(!validURL(request.url)||request.method!=='GET')return new Response('Not found',{status:404});
    const name=new URL(request.url).pathname.slice(1)||'index.html',type=types[p.extname(name)];
    if(!type)return new Response('Not found',{status:404});
    try{return new Response(await fs.readFile(p.join(__dirname,'web',name)),{headers:{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})}catch{return new Response('Not found',{status:404})}
   });
   // Desktop data remains offline; explicitly opened public links leave this isolated renderer.
-  session.defaultSession.webRequest.onBeforeRequest((d,cb)=>cb({cancel:!validURL(d.url)&&!d.url.startsWith('blob:banagar://app/')&&!d.url.startsWith('data:')}));
+  session.defaultSession.webRequest.onBeforeRequest((d,cb)=>cb({cancel:!validURL(d.url)&&!d.url.startsWith('blob:https://app.banagar.invalid/')&&!d.url.startsWith('data:')}));
   session.defaultSession.setPermissionCheckHandler((wc,permission,origin,detail)=>wc===win?.webContents&&permission==='media'&&indexURL(detail?.requestingUrl||wc.getURL())&&detail?.mediaType==='audio');
   session.defaultSession.setPermissionRequestHandler((wc,permission,cb,detail)=>{if(wc!==win?.webContents||permission!=='media'||!indexURL(detail.requestingUrl||wc.getURL())||!Array.isArray(detail.mediaTypes)||detail.mediaTypes.some(t=>t!=='audio'))return cb(false);confirm('اجازه ضبط میکروفون برای فرمان فارسی؟','ضبط فقط به پردازشگر محلی امیر فرستاده می‌شود.').then(cb,()=>cb(false))});
-  session.defaultSession.on('will-download',(event,item,wc)=>{if(wc!==win?.webContents||!item.getURL().startsWith('blob:banagar://app/')){event.preventDefault();return}item.setSaveDialogOptions({defaultPath:p.join(app.getPath('downloads'),p.basename(item.getFilename()))})});
+  session.defaultSession.on('will-download',(event,item,wc)=>{if(wc!==win?.webContents||!item.getURL().startsWith('blob:https://app.banagar.invalid/')){event.preventDefault();return}item.setSaveDialogOptions({defaultPath:p.join(app.getPath('downloads'),p.basename(item.getFilename()))})});
   registerHandlers();create();
  });
  app.on('window-all-closed',()=>app.quit());
