@@ -1,6 +1,11 @@
 name: Banagar Android Voice APK
 on:
   workflow_dispatch:
+    inputs:
+      publish_phone_candidate:
+        type: boolean
+        description: "Owner-approved signed Android pre-release (visible to compatible in-app updaters; not stable)"
+        default: false
   push:
     paths:
       - 'android-voice/**'
@@ -64,6 +69,8 @@ jobs:
         # never a GitHub Release or automatic updater publication.
         if: >-
           (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
+          (github.ref == 'refs/heads/feature/v18-windows-android' && github.event_name == 'workflow_dispatch' && inputs.publish_phone_candidate == true) ||
+          (github.ref == 'refs/heads/feature/v18-windows-android' && github.event_name == 'push' && (github.event.head_commit.message == 'Banagar 18.0.0 local HTTPS cache and signed Android test [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 18.1.0 private revision bank and shared updates [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 18.2.0 Hadi office and private LAN library [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 18.2.1 compact icon menus and palette [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 18.2.2 version history navigation and update guide [signed-candidate-test]')) ||
           (github.ref == 'refs/heads/fix/amir-integrated-17.4.7-signing' &&
           github.event_name == 'push' &&
           (github.event.head_commit.message == 'Add Amir chain control and public company site feed [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.17 native local reminders [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.18 kinetic menu and navigation [signed-candidate-test]' || github.event.head_commit.message == 'Banagar 17.4.19 document vault pairing and motion [signed-candidate-test]'))
@@ -159,3 +166,50 @@ jobs:
         if: always()
         shell: bash
         run: rm -f "$RUNNER_TEMP/banagar-voice-release.jks"
+
+  publish_phone_candidate:
+    # Explicit manual review only. Never publish from ordinary pushes.
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_phone_candidate == true && github.ref == 'refs/heads/feature/v18-windows-android'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Banagar-Automation-Signed-Candidate-${{ github.run_number }}
+          path: candidate
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0'
+      - name: Validate downloaded build and generate native updater manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/make_android_update_manifest.py candidate publish
+          python3 - <<'PYCODE'
+          import json,os,pathlib,re,subprocess
+          m=json.loads(pathlib.Path("candidate/metadata/build-manifest.json").read_text())
+          v=json.loads(pathlib.Path("version.json").read_text())
+          a=json.loads(pathlib.Path("publish/android-update.json").read_text())
+          assert m["commit"]==os.environ["GITHUB_SHA"] and m["run_id"]==os.environ["GITHUB_RUN_ID"]
+          assert m["version"]==v["version"]==a["version"] and a["versionCode"]==v["android"]["versionCode"]
+          tool=pathlib.Path(os.environ["ANDROID_HOME"])/"build-tools/35.0.0/apksigner"
+          check=subprocess.check_output([str(tool),"verify","--print-certs",str(pathlib.Path("publish")/a["apk"])],text=True)
+          assert re.findall(r"certificate SHA-256 digest: ([0-9a-fA-F]{64})",check)==[a["certificate_sha256"]]
+          PYCODE
+      - name: Publish explicit TEST release for the phone updater
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')"
+          tag="banagar-android-v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists; refusing to overwrite"; exit 1; fi
+          gh release create "$tag" "publish/Banagar-Automation-$version.apk" publish/android-update.json --target "$GITHUB_SHA" --prerelease --title "Banagar $version — signed Android test" --notes "Owner-requested Android migration test. Update requires the existing Banagar signing identity and user confirmation. Windows physical testing and Authenticode signing remain pending; this is not a stable release. Back up the current phone before installing."

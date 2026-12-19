@@ -1,0 +1,62 @@
+name: Banagar Windows desktop candidate
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'desktop/**'
+      - 'index.html'
+      - 'version.json'
+      - '.github/workflows/windows-desktop.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Prepare identical shared application assets
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force desktop/web | Out-Null
+          Get-ChildItem -File | Where-Object { $_.Extension -in '.html','.js','.json','.png','.svg' } | Copy-Item -Destination desktop/web
+          $version=(Get-Content version.json -Raw | ConvertFrom-Json).version
+          if ($version -ne (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version) { throw 'Windows version mismatch' }
+          if ((Get-FileHash index.html).Hash -ne (Get-FileHash desktop/web/index.html).Hash) { throw 'Desktop shell mismatch' }
+      - name: Install pinned desktop dependencies
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+      - name: Check backup and release gates
+        working-directory: desktop
+        run: npm test
+      - name: Install browser test driver
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/banagar-ui" --no-save --ignore-scripts playwright@1.62.1
+          "NODE_PATH=$env:RUNNER_TEMP/banagar-ui/node_modules" >> $env:GITHUB_ENV
+      - name: Launch real Windows Electron shell and migrate synthetic backup
+        run: node desktop/smoke.cjs
+      - name: Build unsigned Windows QA installer (never publish)
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build:win
+      - name: Attach candidate build metadata
+        shell: pwsh
+        run: |
+          $file=Get-ChildItem desktop/dist/*Setup.exe | Select-Object -First 1
+          if (!$file) { throw 'No installer generated' }
+          @{version=(Get-Content version.json -Raw | ConvertFrom-Json).version;commit=$env:GITHUB_SHA;sha256=(Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant();name=$file.Name;releaseApproved=$false;windowsPhysicalTested=$false;signed=$false} | ConvertTo-Json | Set-Content desktop/dist/build-manifest.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Banagar-Windows-18-${{ github.run_number }}-QA-NOT-FOR-PRODUCTION
+          path: |
+            desktop/dist/*Setup.exe
+            desktop/dist/build-manifest.json
+            desktop/desktop-smoke.png
+          if-no-files-found: warn
