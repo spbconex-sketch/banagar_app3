@@ -856,7 +856,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='18.2.0';
+const APP_VERSION='18.2.1';
 
 async function bnPrompt18(label,value=''){
  if(!window.BanagarDesktop)return window.prompt(label,value);
@@ -2010,8 +2010,8 @@ function rmHelp(){RMH=RMH?0:1;$('rm').classList.toggle('help',!!RMH);toast(RMH?'
 function rmCat(i){const n=catsOk().length;if(!n)return;RMC=(i+n)%n;RMP=0;rmBuild(false)}
 function rmPage(delta){RMP=Math.max(0,RMP+delta);rmBuild(false)}
 function rmGeometry(w,h,total,categories){
- const R=Math.max(0,Math.floor(Math.min(190,w/2-45,h/2-49))),compact=R<96;
- const label=Math.max(64,Math.min(88,Math.floor(w/4))),outer=R>=138?54:R>=115?50:46,inner=R>=128?38:34,hub=R>=128?61:54,ri=Math.round(R*.49);
+ const R=Math.max(0,Math.floor(Math.min(170,w/2-51,h/2-55))),compact=R<96;
+ const label=Math.max(64,Math.min(88,Math.floor(w/4))),outer=R>=138?48:R>=115?46:46,inner=R>=128?36:34,hub=R>=128?57:54,ri=Math.round(R*.49);
  let capacity=compact?Math.max(1,total):Math.min(10,Math.max(1,total));
  while(!compact&&capacity>3&&2*R*Math.sin(Math.PI/capacity)<label+7)capacity--;
  const pages=Math.max(1,Math.ceil(total/capacity)),perPage=Math.ceil(total/pages);
@@ -5033,13 +5033,71 @@ paint();
 [data-hadi-theme="corporate"] #app :is(header,nav),[data-hadi-theme="modern"] #app :is(header,nav){background:var(--navy)!important;color:#effaf8!important;box-shadow:none!important}
 [data-hadi-theme="corporate"] #app nav button,[data-hadi-theme="modern"] #app nav button{color:#e0edea!important}
 [data-hadi-theme="corporate"] #app nav button.on,[data-hadi-theme="modern"] #app nav button.on{color:#fff!important;background:#1b7769!important}
-[data-hadi-theme="corporate"] #app button:not(.s):not(.d):not(.hadi-card),[data-hadi-theme="modern"] #app button:not(.s):not(.d):not(.hadi-card){box-shadow:none!important;background:var(--or)!important;color:#fff!important}
+[data-hadi-theme="corporate"] #app button:not(.s):not(.d):not(.hadi-card):not(:is(#lcw *)),[data-hadi-theme="modern"] #app button:not(.s):not(.d):not(.hadi-card):not(:is(#lcw *)){box-shadow:none!important;background:var(--or)!important;color:#fff!important}
 [data-hadi-theme="corporate"] #app :is(.hadi-card,.hadi-hero,.hadi-file,.hadi-draft){background:var(--cd);color:var(--tx)}
 [data-hadi-theme="corporate"] #app *{animation-duration:.01ms!important;transition-duration:.01ms!important}
 [data-hadi-theme="modern"] .hadi-hero{background:linear-gradient(115deg,#183239,#15232d);border-color:#3e8176}
 @media(min-width:950px){.hadi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:350px){.hadi-grid{grid-template-columns:1fr 1fr}.hadi-card{padding:10px}.hadi-actions button{padding:8px 10px}}
 
+
+/* 18.2.1: original Banagar icon launchers, shared geometry and readable palette variants. */
+[data-hadi-theme="graphic"]{--bg:#0b141b!important;--cd:#17252e!important;--cd2:#1d2c37!important;--tx:#f5f4ef!important;--mu:#b0bec7!important;--ln:#34434e!important;--or:#fb9425!important;--gold:#ffb24d!important;--navy:#0d151c!important;color-scheme:dark}
+[data-hadi-theme="corporate"]{--cd2:#e1ebe7!important;color-scheme:light}
+[data-hadi-theme="modern"]{--cd2:#213b44!important;--or:#147568!important;color-scheme:dark}
+#lcw .lc-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;padding:7px 0}
+#lcw .lc-a{min-width:0;min-height:44px;gap:4px;padding:3px 2px;background:transparent!important;color:var(--tx)!important;box-shadow:none!important;border:0}
+#lcw .lc-i{width:55px;height:55px;border-radius:17px}
+#lcw .lc-i svg{width:27px;height:27px}
+#lcw .lc-i:after{border-radius:16px 16px 40% 40%}
+#lcw .lc-a>b{font-size:12px;line-height:1.45;font-weight:750;overflow-wrap:break-word}
+#lcw .lc-a>small{font-size:10.5px;line-height:1.5;max-width:118px;color:var(--mu)!important}
+#lcw .lc-tabs,#lcw .lc-rec{gap:6px;padding-top:8px}
+#lcw .lc-t{min-height:40px;color:var(--tx);background:var(--cd);font-size:11.5px}
+#lcw .lc-t.on{border-color:var(--gold);color:var(--tx)}
+#lcw .lc-rc{min-height:36px;font-weight:650;color:#fff}
+#lcw .lc-s{border-radius:15px}
+#lcw .lc-s input::placeholder{color:var(--mu);opacity:1}
+#rm .rm-it em{font-size:12px;line-height:1.3;font-weight:700}
+#rm .rm-hint{font-size:11.5px}
+#rm .rm-bar button{min-height:50px}
+#rm .rm-it:focus-visible,#rm .rm-ct:focus-visible,#rm .rm-hub:focus-visible,#lcw button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+[data-hadi-theme="corporate"] #rm .rm-bg{background:radial-gradient(ellipse at 50% 49%,#d1e4dc 0,#eaf2ef 55%,#f7faf9 100%)}
+[data-hadi-theme="corporate"] #rm .rm-bg:after{opacity:.08}
+[data-hadi-theme="corporate"] #rm .rm-top b{background:none;color:#175347}
+[data-hadi-theme="corporate"] #rm :is(.rm-top small,.rm-pager,.rm-hint){color:#354f49}
+[data-hadi-theme="corporate"] #rm .rm-pager button{color:#173e35;background:#fff;border-color:#a1bcb0}
+[data-hadi-theme="corporate"] #rm .rm-it .mi{background:radial-gradient(ellipse at 36% 13%,#638279,#3c6057 45%,#29443d 85%);border-color:#496b60;box-shadow:0 6px 15px #1f463126,inset 0 2px 3px #ffffff38}
+[data-hadi-theme="corporate"] #rm .rm-it em{color:#183331;text-shadow:none}
+[data-hadi-theme="corporate"] #rm .r1{border-color:#78998c}
+[data-hadi-theme="corporate"] #rm .r2{border-color:#a7bdb5;background:#e2eee8}
+[data-hadi-theme="corporate"] #rm .r3{border-color:#bacdc6}
+[data-hadi-theme="corporate"] #rm .rm-hub{background:radial-gradient(circle at 35% 20%,#42796a,#163b33 70%)}
+[data-hadi-theme="corporate"] #rm .rm-bar button{background:#fff;border-color:#a9c1b7;color:#173b32}
+[data-hadi-theme="modern"] #rm .rm-bg{background:radial-gradient(ellipse at 50% 49%,#21464e 0,#122d38 45%,#0b1821 85%)}
+[data-hadi-theme="modern"] #rm .rm-top b{background:none;color:#a8f0df}
+[data-hadi-theme="modern"] #rm :is(.rm-top small,.rm-pager,.rm-hint){color:#c1dfdf}
+[data-hadi-theme="modern"] #rm .rm-pager button{color:#e6f4f3;background:#25424c;border-color:#527579}
+[data-hadi-theme="modern"] #rm .rm-it .mi{background:radial-gradient(ellipse at 36% 13%,#658e9a,#325d69 43%,#183b49 82%);border-color:#8fbdc454}
+[data-hadi-theme="modern"] #rm .rm-it em{color:#f0fffc}
+[data-hadi-theme="modern"] #rm .rm-bar button{background:#203b45;border-color:#537a7e;color:#effaf8}
+[data-hadi-theme="modern"] #rm .r1,[data-hadi-theme="modern"] #rm .r2{border-color:#65c7b66b}
+[data-hadi-theme="modern"] #rm .rm-hub{background:radial-gradient(circle at 35% 20%,#438789,#18353f 70%)}
+[data-hadi-theme="corporate"] #rm .rm-ct.on,[data-hadi-theme="modern"] #rm .rm-ct.on{background:linear-gradient(145deg,#2c987f,#176351);border-color:#9bd8c5;box-shadow:0 0 12px #2c987f60;color:white}
+[data-hadi-theme="corporate"] #lcw .m-or{background:linear-gradient(145deg,#568a72,#305444)}
+[data-hadi-theme="corporate"] #lcw .m-gr{background:linear-gradient(145deg,#438e71,#23664b)}
+[data-hadi-theme="corporate"] #lcw .m-bl{background:linear-gradient(145deg,#5b819b,#31546e)}
+[data-hadi-theme="corporate"] #lcw .m-ye{background:linear-gradient(145deg,#99834e,#68552f)}
+[data-hadi-theme="corporate"] #lcw .m-pu{background:linear-gradient(145deg,#807c9d,#56516e)}
+[data-hadi-theme="corporate"] #lcw .m-sl{background:linear-gradient(145deg,#71867e,#405952)}
+[data-hadi-theme="modern"] #lcw .m-or{background:linear-gradient(145deg,#dd9448,#a25819)}
+[data-hadi-theme="modern"] #lcw .m-gr{background:linear-gradient(145deg,#32a78c,#176759)}
+[data-hadi-theme="modern"] #lcw .m-bl{background:linear-gradient(145deg,#4c9ac5,#235c88)}
+[data-hadi-theme="modern"] #lcw .m-ye{background:linear-gradient(145deg,#b79d56,#7c6427)}
+[data-hadi-theme="modern"] #lcw .m-pu{background:linear-gradient(145deg,#977bd1,#6544a5)}
+[data-hadi-theme="modern"] #lcw .m-sl{background:linear-gradient(145deg,#698f9c,#345560)}
+@media(min-width:950px){#lcw .lc-g{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px}}
+@media(max-width:350px){#lcw .lc-i{width:51px;height:51px}#lcw .lc-a>b{font-size:11.5px}}
 </style>
 <script>
 /* Hadi 18.2: local workspace, compact navigation, selected contact access and paired library. */
@@ -5047,8 +5105,8 @@ paint();
 "use strict";
 const desk=window.BanagarDesktop,native=window.BanagarAmir;
 const admin=()=>U?.role==='admin',owner=()=>U?.u||'';
-const T={corporate:'ساده و شرکتی',graphic:'هیجان‌انگیز و گرافیکی',modern:'خلاقانه و مدرن'},M={compact:'فهرست دسته‌بندی‌شده',kinetic:'مسیر گرافیکی',orbit:'منوی دایره‌ای'};
-const applyTheme=()=>{let t=L('bn182_theme','corporate');if(!Object.hasOwn(T,t))t='corporate';document.documentElement.dataset.hadiTheme=t};
+const T={corporate:'ساده و شرکتی',graphic:'هیجان‌انگیز و گرافیکی',modern:'خلاقانه و مدرن'},M={orbit:'منوی دایره‌ای (پیش‌فرض)',grid:'شبکه آیکونی',compact:'فهرست دسته‌بندی‌شده',kinetic:'مسیر گرافیکی'};
+const applyTheme=()=>{let t=L('bn182_theme','graphic');if(!Object.hasOwn(T,t))t='graphic';document.documentElement.dataset.hadiTheme=t};
 applyTheme();
 function element(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 function action(label,fn,cls=''){const b=element('button',label,cls);b.type='button';b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await fn()}catch(e){toast(e?.message||'عملیات انجام نشد')}finally{b.disabled=false}};return b}
@@ -5059,8 +5117,10 @@ const office=mkSection('hadiOffice','دفتر کار مجازی بناگر','م�
 register('hadiOffice','دفتر کار مجازی','building','دفتر کار، گفتگو و پیشنهادها');
 const lanPage=mkSection('hadiLan','کتابخانه شبکه هادی','اصل PDF و تصاویر مجاز شرکت از بانک خصوصی ویندوز، بدون ارسال به اینترنت.');
 register('hadiLan','کتابخانه شبکه','folder','دریافت و نگهداری اصل فایل‌ها');
+// Both icon launchers share permission-filtered categories, including new Hadi modules.
+CATS.find(c=>c.id==='work').ids.push('hadiOffice');CATS.find(c=>c.id==='docs').ids.push('hadiLan');SIMPLE9.add('hadiOffice');SIMPLE9.add('hadiLan');
 const oldCan=can;can=function(id){if(id==='hadiOffice')return !!U;if(id==='hadiLan')return admin()&&typeof WS12!=='undefined'&&WS12==='main';return oldCan(id)};
-const prefs=element('div',null,'pn');prefs.id='hadiPreferences';prefs.append(element('h3','ظاهر و منو'),select('تم برنامه',T,'bn182_theme','corporate',applyTheme),select('مدل منو',M,'bn182_menu','compact'),action('باز کردن دفتر کار هادی',()=>go('hadiOffice')));$('settings')?.prepend(prefs);
+const prefs=element('div',null,'pn');prefs.id='hadiPreferences';prefs.append(element('h3','ظاهر و منو'),select('تم رنگی',T,'bn182_theme','graphic',applyTheme),select('نمای منو',M,'bn182_menu','orbit'),action('باز کردن دفتر کار هادی',()=>go('hadiOffice')));$('settings')?.prepend(prefs);
 const hostPanel=element('div',null,'pn');hostPanel.id='hadiHost';hostPanel.append(element('h3','اتصال به هاست شرکت'),element('p','نشانی HTTPS را وارد کنید. رمز، توکن یا کلید API را داخل نشانی ننویسید. تنظیمات فقط روی همین دستگاه ذخیره می‌شوند.','mu'));
 const hostLabel=element('label','نشانی HTTPS هاست'),hostInput=element('input');hostInput.type='url';hostInput.placeholder='https://your-company.example';hostLabel.append(hostInput);hostPanel.append(hostLabel);
 const hostStatus=element('p','','mu');hostPanel.append(hostStatus);
@@ -5073,7 +5133,7 @@ const menuSearch=element('input');menuSearch.type='search';menuSearch.placeholde
 const routes=[['میز کار',['home','hadiOffice','tasks','cal','aic','ai','pc']],['عملیات و ارتباطات',['projects','sales','contacts','fin','team','letters','contracts','meet','mtc']],['کتابخانه و رسانه',['hadiLan','catalog','gal','vault','snd','shr','stu','vlt']],['تنظیم و توسعه',['settings','bkp','upd','voice','org','org10','plab','tools','fx10']]];
 function menuRender(){menuBody.replaceChildren();const q=menuSearch.value.trim().toLowerCase(),seen=new Set();const groups=[...routes,['سایر بخش‌ها',Object.keys(MM)]];for(const [label,ids] of groups){const g=element('div',null,'hadi-group'),grid=element('div',null,'hadi-grid');for(const id of ids){if(seen.has(id)||!$(id)||!can(id))continue;seen.add(id);const item=MM[id],name=SHN[id]||PGN2[id]||item?.t||id;if(q&&!name.toLowerCase().includes(q))continue;const b=action(name,()=>{menuDialog.close();go(id)},'hadi-card');if(item?.ic){const span=element('span');span.innerHTML=ic(item.ic);b.prepend(span)}grid.append(b)}if(grid.childElementCount){g.append(element('h3',label),grid);menuBody.append(g)}}if(!menuBody.childElementCount)menuBody.append(element('p','بخشی پیدا نشد.','mu'))}
 menuSearch.oninput=menuRender;
-mr10=function(){if(!U)return;const m=L('bn182_menu','compact');if(m==='kinetic')return oldMenu();if(m==='orbit')return rmOpen();menuSearch.value='';menuRender();if(!menuDialog.open)menuDialog.showModal()};
+mr10=function(){if(!U)return;const m=L('bn182_menu','orbit');if(m==='kinetic')return oldMenu();if(m==='grid')return go('mods');if(m==='orbit'||!Object.hasOwn(M,m))return rmOpen();menuSearch.value='';menuRender();if(!menuDialog.open)menuDialog.showModal()};
 const oldPc=pcPick;pcPick=async function(){if(!U)return;if(!native?.isNative||!native.hadiContact)return oldPc();const who=owner(),r=await native.hadiContact('hadiPickContact',{});if(!r.ok){if(r.error)toast(r.error);return}if(owner()!==who)return;const ph=String(r.phone||'').trim(),n=String(r.name||'').trim();if(!ph)return;if(D.pc.some(x=>x.o===who&&ph98(x.ph)===ph98(ph)))return toast('این شماره قبلاً در کانتکت خصوصی ثبت شده است.');D.pc.unshift({id:uid(),o:who,n,ph,em:'',nt:''});sv();render();toast('شماره انتخاب‌شده در کانتکت خصوصی ثبت شد.')};
 const pcPanel=element('div',null,'pn');pcPanel.id='hadiSaveContact';pcPanel.append(element('h3','ذخیره در دفترچه تلفن گوشی'));const pcChoice=element('select');pcChoice.setAttribute('aria-label','انتخاب مخاطب خصوصی');pcPanel.append(pcChoice,action('باز کردن صفحه ثبت مخاطب در گوشی',async()=>{if(!native?.isNative||!native.hadiContact)throw Error('این گزینه در APK اندروید فعال است.');const p=D.pc.find(x=>x.id===pcChoice.value&&x.o===owner());if(!p||!p.ph)throw Error('مخاطب را انتخاب کنید.');const r=await native.hadiContact('hadiSaveContact',{name:p.n||'',phone:p.ph});if(!r.ok)throw Error(r.error);toast('در دفترچه تلفن، ذخیره شماره را تأیید کنید.')}));$('pc')?.append(pcPanel);
 function pcPaint(){pcChoice.replaceChildren();for(const p of D.pc.filter(x=>x.o===owner())){const o=element('option',(p.n||'بدون نام')+' — '+p.ph);o.value=p.id;pcChoice.append(o)}pcPanel.hidden=!native?.isNative}

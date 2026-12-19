@@ -7,7 +7,7 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
  try{
   const page=await win.firstWindow();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept().catch(()=>{}));
   await page.locator('#bn18Winbar').waitFor({state:'visible',timeout:45000});
-  assert.equal(await page.locator('#active161').textContent(),'18.2.0');
+  assert.equal(await page.locator('#active161').textContent(),'18.2.1');
   assert.equal(await win.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen()),true);
   await page.locator('#bn18Winbar [data-act=panel]').click();
   await page.locator('#bn18Console').waitFor({state:'visible'});assert.equal(await page.locator('#bn18AdminBackup').isVisible(),false);
