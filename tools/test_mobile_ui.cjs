@@ -2,6 +2,9 @@
 const {chromium}=require('playwright');
 const http=require('node:http'), fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'), sizes=[[320,640],[360,800],[393,873],[430,932],[740,360]];
+const releaseManifest=JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8'));
+const historyTag=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/<script type="application\/json" id="bnReleaseHistory1822">([^]*?)<\/script>/);
+assert.ok(historyTag);assert.deepEqual(JSON.parse(historyTag[1]),releaseManifest.releaseHistory);assert.equal(releaseManifest.releaseHistory[0].version,releaseManifest.version);
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,'http://127.0.0.1').pathname);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404);return res.end()}res.setHeader('content-type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).pipe(res)});
 (async()=>{
@@ -14,15 +17,17 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:'reduce',serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'});
  const page=await context.newPage();let errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
- await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action.startsWith('notification')){(window.__notifyFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'nativeNotification',ok:true,granted:true,posted:m.action==='notificationTest',scheduled:m.action==='notificationPlan'?m.times.length:0,message:'وضعیت آزمایشی اعلان'})}),0)}if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,documentShare:true,rawFileShare:true,ttsBundled:true,persianStt:true,publicSiteRead:true,ttsSynthesisSucceeded:false,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='publicSiteRead'){(window.__siteFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'publicSite',requestId:m.requestId,ok:true,data:{schema:1,visibility:'public',source:m.url,title:'نمونه عمومی',sections:[{category:'products',title:'محصول عمومی',summary:'شرح عمومی',url:'https://www.banagar.com/products'},{category:'private',title:'نباید نمایش داده شود',summary:'محرمانه'},{category:'news',title:'<script>invalid</script>',summary:'plain',url:'https://evil.example/'}]}})}),0)}if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'17.4.19',version:'17.4.20',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action.startsWith('bio'))setTimeout(()=>this.onmessage({data:JSON.stringify({type:'biometric',requestId:m.requestId,ok:true,enabled:false})}),0);if(m.action==='listen'){const transcript=(window.__speechFixture||[]).shift()||'';setTimeout(()=>this.onmessage({data:JSON.stringify({type:'speechResult',transcript,error:transcript?'':'mock no match'})}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
+ await page.addInitScript(()=>{window.BanagarTTS={postMessage(s){const m=JSON.parse(s);if(m.action==='hadiPickContact'||m.action==='hadiSaveContact'){(window.__hadiContactFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'hadiContact',requestId:m.requestId,ok:true,name:'مخاطب آزمایشی هادی',phone:'09000000001'})}),0)}if(m.action.startsWith('hadiLan')){(window.__hadiLanFixture||=[]).push(m);const items=[{id:'a'.repeat(64),name:'نقشه آزمایشی.pdf',size:256,mime:'application/pdf',ext:'.pdf'},{id:'b'.repeat(64),name:'کاتالوگ آزمایشی.pdf',size:512,mime:'application/pdf',ext:'.pdf'}],local=(window.__hadiLanLocal||=[]),r={type:'hadiLan',requestId:m.requestId,ok:true};if(m.action==='hadiLanProbe'){r.fingerprint='A1B2-C3D4-E5F6-7890'}else if(m.action==='hadiLanPairShort'){if(m.code!=='123456'||m.fingerprint!=='A1B2-C3D4-E5F6-7890'){r.ok=false;r.error='کد اشتباه'}else{window.__hadiLanPaired=true;r.items=items}}else if(m.action==='hadiLanLocal'){r.items=local;r.paired=!!window.__hadiLanPaired;r.availableBytes=10000000}else if(m.action==='hadiLanList'){if(window.__hadiLanOffline){r.ok=false;r.error='شبکه قطع است'}else r.items=items}else if(m.action==='hadiLanDownload'){const item=items.find(x=>x.id===m.id);if(!local.some(x=>x.id===m.id))local.push(item);r.item=item}else if(m.action==='hadiLanDisconnect'){window.__hadiLanPaired=false}setTimeout(()=>this.onmessage({data:JSON.stringify(r)}),0)}if(m.action.startsWith('notification')){(window.__notifyFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'nativeNotification',ok:true,granted:true,posted:m.action==='notificationTest',scheduled:m.action==='notificationPlan'?m.times.length:0,message:'وضعیت آزمایشی اعلان'})}),0)}if(m.action==='capabilities')setTimeout(()=>this.onmessage({data:JSON.stringify({type:'amirCapabilities',nativeBridge:true,documentShare:true,rawFileShare:true,ttsBundled:true,persianStt:true,publicSiteRead:true,ttsSynthesisSucceeded:false,offlineSttVerified:false,offlineLanguageModel:false,systemTtsService:true,qaBuild:false})}),0);if(m.action==='publicSiteRead'){(window.__siteFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'publicSite',requestId:m.requestId,ok:true,data:{schema:1,visibility:'public',source:m.url,title:'نمونه عمومی',sections:[{category:'products',title:'محصول عمومی',summary:'شرح عمومی',url:'https://www.banagar.com/products'},{category:'private',title:'نباید نمایش داده شود',summary:'محرمانه'},{category:'news',title:'<script>invalid</script>',summary:'plain',url:'https://evil.example/'}]}})}),0)}if(m.action.startsWith('update')&&m.action!=='updateCancel'){const st=window.__updateFixture||(window.__updateFixture={type:'androidUpdate',current:'18.2.3',version:'18.2.4',size:173000000,notes:'آزمایش به‌روزرسانی',state:'idle',message:'آماده بررسی',progress:0});if(m.action==='updateCheck'){st.state='available';st.message='نسخهٔ جدید آماده دریافت است.'}if(m.action==='updateDownload'){st.state='ready';st.progress=100;st.message='فایل و امضا تأیید شد.'}if(m.action==='updateInstall'){st.message='تأیید نصب در اندروید'}setTimeout(()=>this.onmessage({data:JSON.stringify(st)}),0)}if(m.action.startsWith('docShare')){(window.__shareFixture||=[]).push(m);setTimeout(()=>this.onmessage({data:JSON.stringify({type:'documentShare',ok:true,session:'fixture'})}),0)}if(m.action.startsWith('bio'))setTimeout(()=>this.onmessage({data:JSON.stringify({type:'biometric',requestId:m.requestId,ok:true,enabled:false})}),0);if(m.action==='listen'){const transcript=(window.__speechFixture||[]).shift()||'';setTimeout(()=>this.onmessage({data:JSON.stringify({type:'speechResult',transcript,error:transcript?'':'mock no match'})}),0)}if(m.action==='speak')setTimeout(()=>this.onmessage({data:JSON.stringify([m.id,''])}),0)}}})
  await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
  assert.equal(await page.locator('#bn19Sound').getAttribute('aria-pressed'),'false');
  assert.equal(await page.locator('#bn19Skip').isVisible(),false,'reduced motion respected');
  await page.locator('#bn19Replay').click();
  assert.equal(await page.locator('#bn19Skip').isVisible(),false);
 
- await page.evaluate(()=>{U={u:'ui-fixture',n:'آزمون',role:'admin',pg:[]};document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;rmOpen()});
+ await page.evaluate(()=>{U={u:'ui-fixture',n:'آزمون',role:'admin',pg:[]};document.getElementById('lock').hidden=true;document.getElementById('app').hidden=false;mr10()});
  await page.waitForTimeout(380);
+ assert.equal(await page.locator('html').getAttribute('data-hadi-theme'),'graphic');
+ assert.ok(await page.locator('#rm').isVisible());
  const test=await page.evaluate(()=>{
  const root=document.getElementById('rm').getBoundingClientRect(),st=document.getElementById('rmst').getBoundingClientRect(),compact=document.getElementById('rmst').classList.contains('compact');
  const nodes=[...document.querySelectorAll('#rmi .rm-it,#rmi em,#rmc .rm-ct')],bad=nodes.map(e=>({label:e.textContent,rect:e.getBoundingClientRect().toJSON()})).filter(x=>x.rect.left<-1||x.rect.right>root.width+1||x.rect.top<0||x.rect.bottom>root.height+1);
@@ -31,6 +36,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  });
  if(!test.compact){assert.equal(test.bad.length,0,JSON.stringify(test));assert.ok(test.offset<2,JSON.stringify(test));}
  assert.ok(test.count>0);
+ if(width>=360&&width<=430)assert.ok(test.count>=9,'compact menu should keep more modules on a portrait screen');
  assert.ok(await page.locator('#rmi .mi>svg').first().evaluate(e=>e.getBoundingClientRect().width>=22),'radial icon too small');
  console.log('mobile layout',width,height,JSON.stringify(test));
  if(width===393){
@@ -61,8 +67,11 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  await page.locator('#nativeUpdate1749').waitFor({state:'visible'});
  assert.equal(await page.locator('#legacyUpdate1749').isVisible(),false);
  await page.locator('#nuCheck').click();
+ await page.locator('#bnVersion1822').waitFor({state:'visible'});
+ assert.match(await page.locator('#bnVersion1822Title').innerText(),/18.2.4/);
+ await page.locator('#bnVersion1822').getByRole('button',{name:'باز کردن صفحه به‌روزرسانی',exact:true}).click();
  await page.locator('#nuDownload').waitFor({state:'visible'});
- assert.match(await page.locator('#nuVersion').innerText(),/17.4.20/);
+ assert.match(await page.locator('#nuVersion').innerText(),/18.2.4/);
  await page.waitForTimeout(600);
  await page.screenshot({path:path.join(dir,'android-updater-393.png')});
  await page.locator('#nuDownload').click();
@@ -170,7 +179,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
 
  }
  // Kinetic menu: all permitted modules, usable on portrait/landscape, preserves classic navigation.
- await page.evaluate(()=>{rmClose(1);U.role='admin';go('home');navReset17418();mr10()});
+ await page.evaluate(()=>{rmClose(1);U.role='admin';go('home');S('bn182_menu','kinetic');navReset17418();mr10()});
  await page.locator('#bnKinetic17418').waitFor({state:'visible'});
  assert.ok(await page.locator('#bk18List .bk18-node').count()>0);
  assert.ok(await page.locator('#bnKinetic17418 .bk18-panel').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
@@ -238,6 +247,93 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  await page.waitForFunction(()=>window.__notifyFixture.some(x=>x.action==='notificationTest'));
  await page.evaluate(()=>{D.s.nativeReminder17417=false;window.bnQueueReminder17417(true)});
 
+ await page.evaluate(()=>go('bkp'));
+ assert.ok(await page.locator('#bnHub181').isVisible());
+ assert.ok(await page.getByRole('button',{name:'دریافت نسخه مرجع',exact:true}).isVisible());
+ assert.ok(await page.getByRole('button',{name:'ساخت بسته ثبت اطلاعات گوشی',exact:true}).isVisible());
+
+ // Original icon launcher is the default, with the grid and identical proportions in all palettes.
+ await page.evaluate(()=>{rmClose(1);go('mods');lcQ('دفتر کار')});
+ assert.ok(await page.locator('#lcw .lc-a[data-id="hadiOffice"]').isVisible());
+ const tile=page.locator('#lcw .lc-a[data-id="hadiOffice"] .lc-i');
+ const size=await tile.boundingBox();
+ assert.ok(size.width>=48&&size.width<=56);
+ for(const palette of ['corporate','modern','graphic']){
+  await page.evaluate(value=>{S('bn182_theme',value);document.documentElement.dataset.hadiTheme=value},palette);
+  assert.equal(await tile.boundingBox().then(b=>b.width),size.width);
+  assert.equal(await page.locator('#lcw .lc-a[data-id="hadiOffice"]').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+  if(width===393){await page.evaluate(()=>lcQ(''));await page.waitForTimeout(300);await page.screenshot({path:path.join(root,'ui-test-output','grid-'+palette+'-393.png')});await page.evaluate(()=>lcQ('دفتر کار'));}
+  await page.evaluate(()=>{rmOpen()});
+  await page.waitForTimeout(100);
+  assert.ok(await page.locator('#rm .rm-it').first().evaluate(e=>e.getBoundingClientRect().width>=44));
+  if(width===393){await page.evaluate(()=>rmCat(catsOk().findIndex(c=>c.id==='sys')));await page.waitForTimeout(100);await page.screenshot({path:path.join(root,'ui-test-output','orbit-'+palette+'-393.png')});await page.evaluate(()=>rmCat(0));}
+  await page.evaluate(()=>rmClose(1));
+ }
+ await page.evaluate(()=>{lcQ('کتابخانه شبکه');});
+ assert.ok(await page.locator('#lcw .lc-a[data-id="hadiLan"]').isVisible());
+ await page.evaluate(()=>{lcQ('');S('bn182_menu','grid');mr10()});
+ assert.equal(await page.evaluate(()=>CUR),'mods');
+ // Local guide shows previous versions, opens the correct section, and does not offer restricted routes.
+ await page.evaluate(()=>{window.bnShowVersionHistory()});
+ assert.ok(await page.locator('#bnVersion1822').isVisible());
+ assert.match(await page.locator('#bnVersion1822Title').innerText(),/18.2.3/);
+ await page.locator('#bnVersion1822 select').selectOption('18.2.1');
+ await page.locator('#bnVersion1822').getByRole('button',{name:'باز کردن سه تم با چیدمان یکسان',exact:true}).click();
+ assert.equal(await page.evaluate(()=>CUR),'settings');
+ await page.evaluate(()=>{window.bnShowVersionHistory()});
+ await page.locator('#bnVersion1822 select').selectOption('18.2.0');
+ await page.locator('#bnVersion1822').getByRole('button',{name:'باز کردن دفتر کار مجازی و چت هادی',exact:true}).click();
+ assert.equal(await page.evaluate(()=>CUR),'hadiOffice');
+ await page.evaluate(()=>{U.role='member';U.pg=['tasks'];window.bnShowVersionHistory()});
+ await page.locator('#bnVersion1822 select').selectOption('18.2.0');
+ assert.equal(await page.locator('#bnVersion1822').getByRole('button',{name:'باز کردن کتابخانه شبکه هادی',exact:true}).count(),0);
+ await page.locator('#bnVersion1822 .bn-v-head button').click();
+ await page.evaluate(()=>{U.role='admin';U.pg=[];go('mods')});
+
+ assert.equal(await page.evaluate(()=>CUR),'mods');
+ await page.evaluate(()=>{S('bn182_menu','compact');go('hadiOffice');mr10()});
+ assert.ok(await page.locator('#hadiCompact').isVisible());
+ assert.ok(await page.locator('#hadiCompact').getByRole('button',{name:'دفتر کار مجازی'}).isVisible());
+ await page.locator('#hadiCompact').getByRole('button',{name:'بستن'}).click();
+ await page.locator('#hadiChat textarea').fill('امروز چه اقداماتی دارم؟');
+ await page.locator('#hadiChat').getByRole('button',{name:'پاسخ سریع',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.hadi-messages')?.textContent.includes('اقدامات باز مجاز'));
+ await page.evaluate(()=>go('pc'));await page.evaluate(()=>pcPick());
+ assert.ok(await page.evaluate(()=>D.pc.some(c=>c.n==='مخاطب آزمایشی هادی'&&c.o===U.u)));
+ await page.locator('#hadiSaveContact select').selectOption({label:'مخاطب آزمایشی هادی — 09000000001'});
+ await page.locator('#hadiSaveContact button').click();
+ await page.waitForFunction(()=>window.__hadiContactFixture.some(x=>x.action==='hadiSaveContact'));
+ await page.evaluate(()=>go('hadiLan'));assert.ok(await page.locator('#hadiLan').isVisible());
+ await page.waitForTimeout(100);
+ await page.locator('#bnLanAddress1823').fill('https://192.168.10.2:8443');
+ await page.locator('#bnLanPin1823').fill('۱۲۳۴۵۶');
+ await page.evaluate(()=>{window.__hadiConfirmOriginal=window.confirm;window.confirm=()=>false});
+ await page.locator('#hadiLan').getByRole('button',{name:'بررسی و ثبت اتصال',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#hadiLan .bn-lan-state')?.textContent.includes('کد ارسال نشد'));
+ assert.equal(await page.evaluate(()=>window.__hadiLanFixture.some(x=>x.action==='hadiLanPairShort')),false);
+ await page.evaluate(()=>window.confirm=()=>true);
+ await page.locator('#hadiLan').getByRole('button',{name:'بررسی و ثبت اتصال',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#hadiLan .bn-lan-state')?.textContent.includes('اتصال خصوصی تأیید شد'));
+ assert.equal(await page.evaluate(()=>window.__hadiLanFixture.find(x=>x.action==='hadiLanPairShort').code),'123456');
+ assert.equal(await page.evaluate(()=>L('bn1823_lan_address','')),'https://192.168.10.2:8443');
+ assert.equal(await page.locator('#bnLanPin1823').inputValue(),'');
+ await page.locator('#hadiLan').getByRole('button',{name:'ذخیره همه روی گوشی',exact:true}).click();
+ await page.waitForFunction(()=>window.__hadiLanLocal?.length===2&&document.querySelector('#hadiLan .bn-lan-state')?.textContent.includes('آماده آفلاین'));
+ assert.equal(await page.locator('#hadiLan').getByText('● آماده مطالعه آفلاین',{exact:true}).count(),2);
+ if(width===393)await page.screenshot({path:path.join(root,'ui-test-output','lan-paired-library-393.png')});
+ await page.evaluate(()=>{window.__hadiLanOffline=true});
+ await page.locator('#hadiLan').getByRole('button',{name:'تازه‌سازی فهرست',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#hadiLan .bn-lan-state')?.textContent.includes('سرور در دسترس نیست'));
+ assert.equal(await page.locator('#hadiLan').getByText('● آماده مطالعه آفلاین',{exact:true}).count(),2);
+ await page.locator('#hadiLan').getByRole('button',{name:'باز کردن نسخه محلی',exact:true}).first().click();
+ await page.waitForFunction(()=>window.__hadiLanFixture.some(x=>x.action==='hadiLanOpen'));
+ await page.locator('#hadiLan').getByRole('button',{name:'قطع اتصال',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('#hadiLan .bn-lan-state')?.textContent.includes('فایل‌های ذخیره‌شده باقی ماندند'));
+ assert.equal(await page.locator('#hadiLan').getByText('● آماده مطالعه آفلاین',{exact:true}).count(),2);
+ await page.evaluate(()=>{window.confirm=window.__hadiConfirmOriginal});
+
+ await page.evaluate(()=>go('settings'));await page.locator('#hadiPreferences select').first().selectOption('modern');
+ assert.equal(await page.locator('html').getAttribute('data-hadi-theme'),'modern');
  assert.deepEqual(errors,[]);
  await context.close();
  }

@@ -6,9 +6,9 @@ android {
         applicationId 'ir.banagar.automation'
         minSdk 23
         targetSdk 35
-        versionCode 17059
-        versionName '17.4.19'
-        manifestPlaceholders = [appLabel: 'بناگر', ttsLabel: 'امیر — صدای فارسی بناگر']
+        versionCode 18203
+        versionName '18.2.3'
+        manifestPlaceholders = [appLabel: 'بناگر', ttsLabel: 'هادی — صدای فارسی بناگر']
     }
     signingConfigs {
         stableRelease {
@@ -22,7 +22,7 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix ".qa"
-            manifestPlaceholders = [appLabel: "بناگر — آزمایش یکپارچه (QA)", ttsLabel: "امیر — فقط QA"]
+            manifestPlaceholders = [appLabel: "بناگر — آزمایش یکپارچه (QA)", ttsLabel: "هادی — فقط QA"]
         }
         release {
             minifyEnabled false

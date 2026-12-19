@@ -55,6 +55,13 @@ public class MainActivity extends Activity {
     private BanagarBiometric biometric;
     private BanagarPublicSite publicSite;
     private BanagarNotifications notifications;
+    private HadiLibrary hadiLibrary;
+    private static final int PICK_CONTACT=7816;
+    private JavaScriptReplyProxy contactReply;
+    private String contactRequestId;
+    private void contactResult(JavaScriptReplyProxy proxy,String id,boolean ok,String name,String phone,String error){
+        if(proxy==null)return;try{JSONObject out=new JSONObject();out.put("type","hadiContact");out.put("requestId",id);out.put("ok",ok);out.put("name",name);out.put("phone",phone);out.put("error",error);proxy.postMessage(out.toString());}catch(Exception ignored){}
+    }
     private final Object migrationLock = new Object();
     private static final long MAX_MODEL_BYTES = 250L * 1024 * 1024;
 
@@ -108,6 +115,7 @@ public class MainActivity extends Activity {
         biometric=new BanagarBiometric(this);
         publicSite=new BanagarPublicSite(this);
         notifications=new BanagarNotifications(this);
+        hadiLibrary=new HadiLibrary(this,qaBuild);
         // The WebView runs the exact bundled shell, not a different main-branch web release.
         final WebViewAssetLoader.AssetsPathHandler assets = new WebViewAssetLoader.AssetsPathHandler(this);
         shellLoader = new WebViewAssetLoader.Builder().setDomain("spbconex-sketch.github.io")
@@ -197,6 +205,19 @@ public class MainActivity extends Activity {
             JSONObject request = new JSONObject(data);
             String action = request.getString("action");
             if(data.length()>16000 && !"docShareChunk".equals(action))return;
+            if(hadiLibrary.handle(action,request,proxy))return;
+            if("hadiPickContact".equals(action)){
+                String id=request.optString("requestId");if(contactReply!=null){contactResult(proxy,id,false,"","","انتخاب قبلی هنوز باز است");return;}
+                contactReply=proxy;contactRequestId=id;
+                try{startActivityForResult(new Intent(Intent.ACTION_PICK,android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI),PICK_CONTACT);}
+                catch(Exception e){contactReply=null;contactResult(proxy,id,false,"","","انتخابگر دفترچه تلفن در دسترس نیست");}return;
+            }
+            if("hadiSaveContact".equals(action)){
+                String id=request.optString("requestId"),name=request.optString("name"),phone=request.optString("phone");
+                if(name.length()>200||phone.length()>100||phone.trim().isEmpty()){contactResult(proxy,id,false,"","","شماره نامعتبر است");return;}
+                try{Intent i=new Intent(Intent.ACTION_INSERT).setType(android.provider.ContactsContract.Contacts.CONTENT_TYPE).putExtra(android.provider.ContactsContract.Intents.Insert.NAME,name).putExtra(android.provider.ContactsContract.Intents.Insert.PHONE,phone);startActivity(i);contactResult(proxy,id,true,"","","");}
+                catch(Exception e){contactResult(proxy,id,false,"","","ویرایشگر مخاطبین در دسترس نیست");}return;
+            }
             if(notifications.handle(action,request,proxy)||documentShare.handle(action,request,proxy)||biometric.handle(action,request,proxy)||publicSite.handle(action,request,proxy))return;
             if ("capabilities".equals(action)) {
                 JSONObject out = new JSONObject();
@@ -206,6 +227,8 @@ public class MainActivity extends Activity {
                 out.put("documentShare",true);
                 out.put("rawFileShare",true);
                 out.put("nativeNotifications",true);
+                out.put("nativeContacts",true);
+                out.put("hadiLibrary",!qaBuild);
                 out.put("notificationGranted",BanagarNotifications.permitted(this));
                 out.put("publicSiteRead",true);
                 out.put("persianTts",AmirEngine.isVerified());
@@ -258,11 +281,11 @@ public class MainActivity extends Activity {
                 return;
             }
             if ("amirModelStatus".equals(action)) {
-                modelReply(proxy, AmirEngine.isVerified() ? "ready" : "status", "مدل گفتار امیر همراه APK است؛ " + (AmirEngine.isVerified() ? "تولید صوت انجام شده است." : "برای اعتبارسنجی، صدا را آزمایش کنید.") + "\n" + getPreferences(MODE_PRIVATE).getString("amir_model_info", "هیچ فایل واردشده‌ای ثبت نشده است"));
+                modelReply(proxy, AmirEngine.isVerified() ? "ready" : "status", "مدل گفتار هادی همراه APK است؛ " + (AmirEngine.isVerified() ? "تولید صوت انجام شده است." : "برای اعتبارسنجی، صدا را آزمایش کنید.") + "\n" + getPreferences(MODE_PRIVATE).getString("amir_model_info", "هیچ فایل واردشده‌ای ثبت نشده است"));
                 return;
             }
             if ("approveAmirModel".equals(action)) {
-                modelReply(proxy, "not_ready", "فایل ذخیره شده است؛ فعال‌سازی موتور امیر نیازمند مفسر مدل سازگار و آزمون خروجی صوتی است. تأیید فایل به معنی فعال‌شدن موتور نیست.");
+                modelReply(proxy, "not_ready", "فایل ذخیره شده است؛ فعال‌سازی موتور هادی نیازمند مفسر مدل سازگار و آزمون خروجی صوتی است. تأیید فایل به معنی فعال‌شدن موتور نیست.");
                 return;
             }
             if ("openTtsSettings".equals(action)) {
@@ -306,13 +329,13 @@ public class MainActivity extends Activity {
                         player.setDataSource(result.getAbsolutePath());
                         player.setOnPreparedListener(mp -> { if (player == mp && token == speechGeneration) mp.start(); });
                         player.setOnCompletionListener(mp -> { if (player == mp) { releasePlayer(); finishSpeech(id,""); } });
-                        player.setOnErrorListener((mp,what,extra) -> { if (player == mp) { releasePlayer(); finishSpeech(id,"خطای پخش صدای امیر"); } return true; });
+                        player.setOnErrorListener((mp,what,extra) -> { if (player == mp) { releasePlayer(); finishSpeech(id,"خطای پخش صدای هادی"); } return true; });
                         player.prepareAsync();
-                    } catch (Exception e) { releasePlayer(); finishSpeech(id,"پخش صدای امیر ممکن نشد"); }
+                    } catch (Exception e) { releasePlayer(); finishSpeech(id,"پخش صدای هادی ممکن نشد"); }
                 });
             } catch (Exception | LinkageError e) {
                 if (wav != null) wav.delete();
-                runOnUiThread(() -> { if (token == speechGeneration) finishSpeech(id,"آماده‌سازی موتور آفلاین امیر ناموفق بود"); });
+                runOnUiThread(() -> { if (token == speechGeneration) finishSpeech(id,"آماده‌سازی موتور آفلاین هادی ناموفق بود"); });
             }
         });
     }
@@ -468,6 +491,16 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode,resultCode,data);
+        if(requestCode==PICK_CONTACT){
+            JavaScriptReplyProxy proxy=contactReply;String id=contactRequestId;contactReply=null;contactRequestId=null;
+            if(resultCode!=RESULT_OK||data==null||data.getData()==null){contactResult(proxy,id,false,"","","انتخاب لغو شد");return;}
+            String[] fields={android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER};
+            try(Cursor c=getContentResolver().query(data.getData(),fields,null,null,null)){
+                if(c!=null&&c.moveToFirst()){String name=c.getString(0),phone=c.getString(1);if(phone==null||phone.trim().isEmpty())throw new IOException();contactResult(proxy,id,true,name==null?"":name,phone,"");}
+                else contactResult(proxy,id,false,"","","شماره پیدا نشد");
+            }catch(Exception e){contactResult(proxy,id,false,"","","خواندن مخاطب انتخاب‌شده ممکن نشد");}
+            return;
+        }
         if(documentShare!=null&&documentShare.saveResult(requestCode,resultCode,data))return;
         if(requestCode==PICK_MIGRATION){
             JavaScriptReplyProxy proxy=migrationReply;
@@ -555,6 +588,7 @@ public class MainActivity extends Activity {
         if(biometric!=null)biometric.close();
         if(publicSite!=null)publicSite.close();
         if(notifications!=null)notifications.close();
+        if(hadiLibrary!=null)hadiLibrary.close();
         web.destroy();
         super.onDestroy();
     }
