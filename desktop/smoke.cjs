@@ -7,7 +7,7 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
  try{
   const page=await win.firstWindow();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept().catch(()=>{}));
   await page.locator('#bn18Winbar').waitFor({state:'visible',timeout:45000});
-  assert.equal(await page.locator('#active161').textContent(),'18.2.1');
+  assert.equal(await page.locator('#active161').textContent(),'18.2.2');
   assert.equal(await win.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen()),true);
   await page.locator('#bn18Winbar [data-act=panel]').click();
   await page.locator('#bn18Console').waitFor({state:'visible'});assert.equal(await page.locator('#bn18AdminBackup').isVisible(),false);
@@ -25,6 +25,10 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('bn_d')).p[0].id),'qa-p');
   await page.locator('#un').fill('qa_admin');await page.locator('#pw').fill('BanagarTest1747!');await page.locator('#go').click();
   await page.waitForFunction(()=>U?.role==='admin');
+  await page.locator('#bnVersion1822').waitFor({state:'visible'});
+  assert.match(await page.locator('#bnVersion1822Title').innerText(),/18.2.2/);
+  await page.locator('#bnVersion1822 .bn-v-head button').click();
+  await page.waitForFunction(()=>L('bn1822_release_seen',{}).qa_admin==='18.2.2');
   await win.evaluate(({dialog},f)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]});dialog.showMessageBox=async()=>({response:0})},root);
   const target=await page.evaluate(()=>BanagarDesktop.chooseBackupRoot());assert.equal(target.ok,true);
   await page.evaluate(async()=>{window.confirm=()=>true;go('bkp');await bnFullBackup17419(false)});
