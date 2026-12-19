@@ -7,7 +7,7 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
  try{
   const page=await win.firstWindow();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept().catch(()=>{}));
   await page.locator('#bn18Winbar').waitFor({state:'visible',timeout:45000});
-  assert.equal(await page.locator('#active161').textContent(),'18.2.2');
+  assert.equal(await page.locator('#active161').textContent(),'18.2.3');
   assert.equal(await win.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].isFullScreen()),true);
   await page.locator('#bn18Winbar [data-act=panel]').click();
   await page.locator('#bn18Console').waitFor({state:'visible'});assert.equal(await page.locator('#bn18AdminBackup').isVisible(),false);
@@ -26,9 +26,9 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
   await page.locator('#un').fill('qa_admin');await page.locator('#pw').fill('BanagarTest1747!');await page.locator('#go').click();
   await page.waitForFunction(()=>U?.role==='admin');
   await page.locator('#bnVersion1822').waitFor({state:'visible'});
-  assert.match(await page.locator('#bnVersion1822Title').innerText(),/18.2.2/);
+  assert.match(await page.locator('#bnVersion1822Title').innerText(),/18.2.3/);
   await page.locator('#bnVersion1822 .bn-v-head button').click();
-  await page.waitForFunction(()=>L('bn1822_release_seen',{}).qa_admin==='18.2.2');
+  await page.waitForFunction(()=>L('bn1822_release_seen',{}).qa_admin==='18.2.3');
   await win.evaluate(({dialog},f)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]});dialog.showMessageBox=async()=>({response:0})},root);
   const target=await page.evaluate(()=>BanagarDesktop.chooseBackupRoot());assert.equal(target.ok,true);
   await page.evaluate(async()=>{window.confirm=()=>true;go('bkp');await bnFullBackup17419(false)});
@@ -52,6 +52,12 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
   await page.locator('#hadiChat textarea').fill('پروژه‌ها');
   await page.locator('#hadiChat').getByRole('button',{name:'پاسخ سریع',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('.hadi-messages')?.textContent.includes('پروژه‌های ثبت‌شده'));
+  await page.evaluate(()=>go('hadiLan'));assert.ok(await page.locator('#hadiLan').isVisible());
+  assert.ok(await page.locator('#hadiLan').getByRole('button',{name:'فعال کردن اتصال و ساخت کد',exact:true}).isVisible());
+  await page.locator('#hadiLan').getByRole('button',{name:'بررسی شبکه',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#hadiLan .bn-lan-state')?.textContent.includes('نشانی'));
+  const privateAddresses=await page.locator('#hadiLan select option').count();
+  if(privateAddresses){await page.locator('#hadiLan').getByRole('button',{name:'فعال کردن اتصال و ساخت کد',exact:true}).click();await page.waitForFunction(()=>/^\d{6}$/.test(document.querySelector('#hadiLan .bn-lan-code')?.value||''));await page.locator('#hadiLan').getByRole('button',{name:'کد کوتاه جدید',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#hadiLan .bn-lan-state')?.textContent.includes('کد جدید صادر شد'));await page.locator('#hadiLan').getByRole('button',{name:'توقف اتصال',exact:true}).click();}
   assert.deepEqual(errors,[]);
   await page.screenshot({path:path.join(__dirname,'desktop-smoke.png')});
   console.log('Windows fullscreen, version, native IPC, local backup migration and attachment read-back passed (synthetic data).');

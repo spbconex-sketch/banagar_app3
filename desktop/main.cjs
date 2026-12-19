@@ -55,6 +55,7 @@ function registerHandlers(){
  handle('hubSafety',async text=>{const r=await core.inspectRoot(root());if(!r.ok)throw Error(r.message);return core.writeBackup(root(),text)});
  handle('lanInterfaces',()=>({ok:true,items:lan.interfaces()}));
  handle('lanStart',async host=>{if(!await confirm('فعال کردن کتابخانه خصوصی شبکه؟','تنها فایل‌های PDF و تصاویر که مدیر صریحاً در کتابخانه شبکه ثبت کرده است از طریق TLS و کد جفت‌سازی قابل دریافت هستند. کد را در پیام‌رسان عمومی نفرستید.'))return {ok:false,error:'لغو شد.'};return gateway.start(root(),host)});
+ handle('lanPairCode',()=>gateway.makePairCode());
  handle('lanStop',()=>gateway.stop());
  handle('lanList',async()=>({ok:true,items:await lan.list(await lan.ensure(root()))}));
  handle('lanBegin',meta=>library.begin(root(),meta));

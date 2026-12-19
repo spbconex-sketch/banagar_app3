@@ -8,6 +8,9 @@ import androidx.webkit.JavaScriptReplyProxy;
 import org.json.*;
 import java.io.*;
 import java.net.URL;
+import java.net.Socket;
+import java.net.InetSocketAddress;
+import java.util.regex.*;
 import java.security.*;
 import java.security.cert.X509Certificate;
 import java.util.*;
@@ -21,6 +24,8 @@ final class HadiLibrary {
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final File dir;
     private volatile Pair pair;
+    private volatile Probe pendingProbe;
+    private final java.util.concurrent.atomic.AtomicLong epoch=new java.util.concurrent.atomic.AtomicLong();
     private volatile HttpsURLConnection active;
     private static final long META_MAX=4L*1024*1024;
     private static final String HASH="[a-f0-9]{64}";
@@ -30,22 +35,71 @@ final class HadiLibrary {
     private String ext(String mime)throws IOException{switch(mime){case "application/pdf":return ".pdf";case "image/jpeg":return ".jpg";case "image/png":return ".png";case "image/webp":return ".webp";default:throw new IOException("نوع سند مجاز نیست");}}
     private static String hex(byte[] b){StringBuilder s=new StringBuilder();for(byte x:b)s.append(String.format(Locale.ROOT,"%02x",x&255));return s.toString();}
     private static String digest(File f)throws Exception{MessageDigest d=MessageDigest.getInstance("SHA-256");try(InputStream in=new FileInputStream(f)){byte[] b=new byte[65536];int n;while((n=in.read(b))!=-1)d.update(b,0,n);}return hex(d.digest());}
-    private HttpsURLConnection connection(Pair p,String route)throws Exception{
+    private static final class Endpoint {
+        final String ip; final int port;
+        Endpoint(String address)throws IOException {
+            Matcher m=Pattern.compile("^(?:https://)?([0-9.]+):([0-9]{1,5})/?$").matcher(address.trim());
+            if(!m.matches())throw new IOException("نشانی را دقیقاً از ویندوز وارد کنید: https://192.168.x.x:port");
+            ip=m.group(1);port=Integer.parseInt(m.group(2));
+            if(!privateIP(ip)||port<1||port>65535)throw new IOException("فقط نشانی IPv4 خصوصی با درگاه معتبر پذیرفته می‌شود");
+        }
+    }
+    private static final class Probe {
+        final Endpoint endpoint; final String pin; final long expires;
+        Probe(Endpoint e,String p){endpoint=e;pin=p;expires=System.currentTimeMillis()+120000;}
+        String fingerprint(){return pin.substring(0,4)+"-"+pin.substring(4,8)+"-"+pin.substring(8,12)+"-"+pin.substring(12,16);}
+    }
+    // This first handshake carries no credentials or HTTP request. The user must compare its fingerprint with the Windows display.
+    private Probe probe(Endpoint e)throws Exception {
+        final String[] pin={null};
         SSLContext ssl=SSLContext.getInstance("TLS");
         X509TrustManager trust=new X509TrustManager(){
             public X509Certificate[] getAcceptedIssuers(){return new X509Certificate[0];}
             public void checkClientTrusted(X509Certificate[] chain,String auth)throws java.security.cert.CertificateException{throw new java.security.cert.CertificateException("Client cert not accepted");}
             public void checkServerTrusted(X509Certificate[] chain,String auth)throws java.security.cert.CertificateException{
-                try{if(chain==null||chain.length!=1)throw new GeneralSecurityException();chain[0].checkValidity();String h=hex(MessageDigest.getInstance("SHA-256").digest(chain[0].getEncoded()));if(!MessageDigest.isEqual(h.getBytes("US-ASCII"),p.pin.getBytes("US-ASCII")))throw new GeneralSecurityException();}
+                try {if(chain==null||chain.length!=1)throw new GeneralSecurityException();chain[0].checkValidity();pin[0]=hex(MessageDigest.getInstance("SHA-256").digest(chain[0].getEncoded()));}
+                catch(Exception ex){throw new java.security.cert.CertificateException("Invalid BANAGAR certificate");}
+            }
+        };
+        ssl.init(null,new TrustManager[]{trust},new SecureRandom());
+        try(Socket raw=new Socket()){
+            raw.connect(new InetSocketAddress(e.ip,e.port),12000);raw.setSoTimeout(12000);
+            try(SSLSocket tls=(SSLSocket)ssl.getSocketFactory().createSocket(raw,e.ip,e.port,true)){tls.setSoTimeout(12000);tls.startHandshake();}
+        }
+        if(pin[0]==null||!pin[0].matches(HASH))throw new IOException("گواهی رایانه دریافت نشد");
+        return new Probe(e,pin[0]);
+    }
+    private HttpsURLConnection connection(Pair p,String route)throws Exception{return connection(p.ip,p.port,p.pin,route,p.token);}
+    private HttpsURLConnection connection(String ip,int port,String pin,String route,String token)throws Exception{
+        SSLContext ssl=SSLContext.getInstance("TLS");
+        X509TrustManager trust=new X509TrustManager(){
+            public X509Certificate[] getAcceptedIssuers(){return new X509Certificate[0];}
+            public void checkClientTrusted(X509Certificate[] chain,String auth)throws java.security.cert.CertificateException{throw new java.security.cert.CertificateException("Client cert not accepted");}
+            public void checkServerTrusted(X509Certificate[] chain,String auth)throws java.security.cert.CertificateException{
+                try{if(chain==null||chain.length!=1)throw new GeneralSecurityException();chain[0].checkValidity();String h=hex(MessageDigest.getInstance("SHA-256").digest(chain[0].getEncoded()));if(!MessageDigest.isEqual(h.getBytes("US-ASCII"),pin.getBytes("US-ASCII")))throw new GeneralSecurityException();}
                 catch(Exception e){throw new java.security.cert.CertificateException("BANAGAR certificate pin mismatch");}
             }};
         ssl.init(null,new TrustManager[]{trust},new SecureRandom());
-        HttpsURLConnection conn=(HttpsURLConnection)new URL("https://"+p.ip+":"+p.port+route).openConnection();
+        HttpsURLConnection conn=(HttpsURLConnection)new URL("https://"+ip+":"+port+route).openConnection();
         conn.setSSLSocketFactory(ssl.getSocketFactory());
         // The exact numeric host and pinned certificate are both carried by the private pairing code.
-        conn.setHostnameVerifier((host,session)->host.equals(p.ip));
+        conn.setHostnameVerifier((host,session)->host.equals(ip));
         conn.setInstanceFollowRedirects(false);conn.setConnectTimeout(12000);conn.setReadTimeout(60000);
-        conn.setRequestProperty("Authorization","Bearer "+p.token);conn.setRequestMethod("GET");return conn;
+        if(token!=null)conn.setRequestProperty("Authorization","Bearer "+token);conn.setRequestMethod("GET");return conn;
+    }
+    private Pair pairShort(Probe p,String code,String fingerprint)throws Exception {
+        if(p==null||System.currentTimeMillis()>p.expires||!p.fingerprint().equalsIgnoreCase(fingerprint))throw new IOException("تأیید هویت منقضی یا نامعتبر است؛ دوباره بررسی اتصال را بزنید");
+        if(!code.matches("[0-9]{6}"))throw new IOException("کد اتصال باید شش رقم باشد");
+        HttpsURLConnection conn=connection(p.endpoint.ip,p.endpoint.port,p.pin,"/v2/pair",null);active=conn;
+        try {
+            conn.setRequestMethod("POST");conn.setRequestProperty("X-Banagar-Pair-Code",code);conn.setFixedLengthStreamingMode(0);conn.setDoOutput(true);try(OutputStream out=conn.getOutputStream()){}
+            int status=conn.getResponseCode();
+            if(status==410)throw new IOException("کد منقضی یا مصرف شده است؛ در ویندوز کد جدید بسازید");
+            if(status==401)throw new IOException("کد کوتاه اشتباه است؛ دوباره بررسی کنید");
+            if(status!=200)throw new IOException("اتصال کوتاه ممکن نشد؛ نسخه ویندوز را بررسی کنید");
+            JSONObject j=new JSONObject(read(conn.getInputStream(),4096));if(j.getInt("schema")!=2)throw new IOException("نسخه اتصال ناسازگار است");
+            return new Pair(new JSONObject().put("ip",p.endpoint.ip).put("port",p.endpoint.port).put("pin",p.pin).put("token",j.getString("token")));
+        }finally{conn.disconnect();active=null;}
     }
     private static String read(InputStream is,long max)throws Exception{try(InputStream in=is;ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] b=new byte[16384];long n=0;int k;while((k=in.read(b))!=-1){n+=k;if(n>max)throw new IOException("فهرست بیش از حد مجاز است");out.write(b,0,k);}return out.toString("UTF-8");}}
     private JSONObject meta(JSONObject m)throws Exception{String id=m.getString("id"),mime=m.getString("mime"),name=m.getString("name");long size=m.getLong("size");if(!id.matches(HASH)||size<=0||name.length()>160||!m.getString("ext").equals(ext(mime)))throw new IOException("اطلاعات سند نامعتبر");return m;}
@@ -73,14 +127,24 @@ final class HadiLibrary {
     private void writeMeta(File f,JSONObject m)throws Exception{if(f.exists()){stored(m.getString("id"));return;}File tmp=File.createTempFile("hadi-meta-",".partial",dir);try{try(FileOutputStream out=new FileOutputStream(tmp)){out.write(m.toString().getBytes("UTF-8"));out.getFD().sync();}if(!tmp.renameTo(f))throw new IOException("ثبت مشخصات فایل ممکن نشد");}finally{tmp.delete();}}
     private void reply(JavaScriptReplyProxy proxy,JSONObject o){activity.runOnUiThread(()->{try{proxy.postMessage(o.toString());}catch(Exception ignored){}});}
     boolean handle(String action,JSONObject request,JavaScriptReplyProxy proxy){if(!action.startsWith("hadiLan"))return false;
-        if(action.equals("hadiLanDisconnect")){pair=null;HttpsURLConnection x=active;if(x!=null)x.disconnect();}
+        if(action.equals("hadiLanDisconnect")){epoch.incrementAndGet();pair=null;pendingProbe=null;HttpsURLConnection x=active;if(x!=null)x.disconnect();}
+        final long requestEpoch=epoch.get();
         worker.execute(()->{JSONObject out=new JSONObject();try{out.put("type","hadiLan");out.put("requestId",request.optString("requestId"));
-            if(action.equals("hadiLanPair")){
+            if(action.equals("hadiLanProbe")){
+                if(qa)throw new IOException("نسخه QA به بانک واقعی متصل نمی‌شود");
+                pendingProbe=null;Probe q=probe(new Endpoint(request.optString("address","")));if(epoch.get()!=requestEpoch)throw new IOException("اتصال لغو شد");pendingProbe=q;
+                out.put("fingerprint",q.fingerprint().toUpperCase(Locale.ROOT));out.put("expiresAt",q.expires);
+            }else if(action.equals("hadiLanPairShort")){
+                if(qa)throw new IOException("نسخه QA به بانک واقعی متصل نمی‌شود");
+                Probe q=pendingProbe;pendingProbe=null;
+                Pair p=pairShort(q,request.optString("code",""),request.optString("fingerprint",""));
+                JSONArray items=remote(p);if(epoch.get()!=requestEpoch)throw new IOException("اتصال لغو شد");pair=p;out.put("items",items);
+            }else if(action.equals("hadiLanPair")){
                 if(qa)throw new IOException("نسخه QA به بانک واقعی متصل نمی‌شود");
                 String code=request.optString("code","").trim();if(!code.startsWith("HADI1.")||code.length()>700)throw new IOException("کد جفت‌سازی نامعتبر است");
                 Pair p=new Pair(new JSONObject(new String(android.util.Base64.decode(code.substring(6),android.util.Base64.URL_SAFE|android.util.Base64.NO_WRAP|android.util.Base64.NO_PADDING),"UTF-8")));
-                JSONArray items=remote(p);pair=p;out.put("items",items);
-            }else if(action.equals("hadiLanLocal"))out.put("items",local());
+                JSONArray items=remote(p);if(epoch.get()!=requestEpoch)throw new IOException("اتصال لغو شد");pair=p;out.put("items",items);
+            }else if(action.equals("hadiLanLocal")){out.put("items",local());out.put("paired",pair!=null);out.put("availableBytes",dir.getUsableSpace());}
             else if(action.equals("hadiLanList")){Pair p=pair;if(p==null)throw new IOException("ابتدا با بانک ویندوز جفت شوید");out.put("items",remote(p));}
             else if(action.equals("hadiLanDownload")){Pair p=pair;if(p==null)throw new IOException("ابتدا با بانک ویندوز جفت شوید");out.put("item",download(p,request.optString("id")));}
             else if(action.equals("hadiLanOpen")){JSONObject m=stored(request.optString("id"));File f=file(m);if(!f.isFile()||f.length()!=m.getLong("size")||!digest(f).equals(m.getString("id")))throw new IOException("اصل فایل معتبر نیست");
@@ -91,5 +155,5 @@ final class HadiLibrary {
         }catch(Exception e){try{out.put("ok",false);out.put("error",e.getMessage()==null?"عملیات کتابخانه انجام نشد":e.getMessage());}catch(Exception ignored){}}
         reply(proxy,out);});return true;
     }
-    void close(){pair=null;HttpsURLConnection c=active;if(c!=null)c.disconnect();worker.shutdownNow();}
+    void close(){epoch.incrementAndGet();pair=null;pendingProbe=null;HttpsURLConnection c=active;if(c!=null)c.disconnect();worker.shutdownNow();}
 }

@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('BanagarDesktop',Object.freeze({
   hubSafety:text=>invoke('hubSafety',text),
   lanInterfaces:()=>invoke('lanInterfaces'),
   lanStart:host=>invoke('lanStart',host),
+  lanPairCode:()=>invoke('lanPairCode'),
   lanStop:()=>invoke('lanStop'),
   lanList:()=>invoke('lanList'),
   lanBegin:meta=>invoke('lanBegin',meta),

@@ -57,10 +57,20 @@ async function restoreLibrary(root,source){
 }
 async function fileFor(root,id){const dir=await ensure(root),m=await readMeta(dir,id),f=path.join(dir,m.id+m.ext);if(await hashFile(f)!==m.id)throw Error('اصل فایل معتبر نیست.');return f}
 class Gateway{
- constructor(){this.server=null}
- async start(root,host,port=0){if(this.server)throw Error('ابتدا اتصال قبلی را متوقف کنید');if(!interfaces().includes(host))throw Error('فقط نشانی IPv4 خصوصی همین رایانه مجاز است');const dir=await ensure(root),tls=cert(),token=c.randomBytes(32).toString('hex');
+ constructor(allowedHosts=interfaces){this.server=null;this.allowedHosts=allowedHosts;this.short=null;this.identity=null}
+ // The displayed PIN is single-use, expires after five minutes, and is only accepted after TLS pin verification on the phone.
+ makePairCode(){if(!this.server||!this.identity)throw Error('ابتدا اتصال شبکه را فعال کنید');this.short={code:String(c.randomInt(1000000)).padStart(6,'0'),expiresAt:Date.now()+5*60000,attempts:5};return {ok:true,...this.identity,shortCode:this.short.code,expiresAt:this.short.expiresAt}}
+ async start(root,host,port=0){if(this.server)throw Error('ابتدا اتصال قبلی را متوقف کنید');if(!this.allowedHosts().includes(host))throw Error('فقط نشانی IPv4 خصوصی همین رایانه مجاز است');const dir=await ensure(root),tls=cert(),token=c.randomBytes(32).toString('hex');
  const server=https.createServer({key:tls.key,cert:tls.cert,minVersion:'TLSv1.2'},async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
+  if(req.url==='/v2/pair'){
+   // No credentials in URLs, no file access without a successful pairing. No request body accepted.
+   if(req.method!=='POST'||req.headers['transfer-encoding']||Number(req.headers['content-length']||0)!==0){res.writeHead(405,{'Connection':'close'}).end();return}
+   const x=this.short,code=String(req.headers['x-banagar-pair-code']||'');
+   if(!x||Date.now()>=x.expiresAt||x.attempts<=0){res.writeHead(410).end();return}
+   if(!/^[0-9]{6}$/.test(code)||!c.timingSafeEqual(Buffer.from(code),Buffer.from(x.code))){x.attempts--;res.writeHead(401).end();return}
+   this.short=null;const body=JSON.stringify({schema:2,token});res.writeHead(200,{'Content-Type':'application/json','Content-Length':Buffer.byteLength(body)}).end(body);return
+  }
   const a=String(req.headers.authorization||'');if(!/^Bearer [a-f0-9]{64}$/.test(a)||!c.timingSafeEqual(Buffer.from(a),Buffer.from('Bearer '+token))){res.writeHead(401).end();return}
   if(req.method!=='GET'){res.writeHead(405).end();return}
   try{if(req.url==='/v1/list'){const json=JSON.stringify({schema:1,items:await list(dir)});if(Buffer.byteLength(json)>4*1024*1024){res.writeHead(413).end();return}res.writeHead(200,{'Content-Type':'application/json','Content-Length':Buffer.byteLength(json)}).end(json);return}
@@ -70,8 +80,9 @@ class Gateway{
  });
  server.requestTimeout=120000;server.headersTimeout=15000;server.maxConnections=6;
  await new Promise((ok,no)=>{server.once('error',no);server.listen(port,host,ok)});this.server=server;
- const address=server.address();return {ok:true,host,port:address.port,code:'HADI1.'+Buffer.from(JSON.stringify({ip:host,port:address.port,pin:tls.pin,token})).toString('base64url')};
+ const address=server.address();this.identity={host,port:address.port,address:'https://'+host+':'+address.port,fingerprint:tls.pin.slice(0,16).toUpperCase().match(/.{4}/g).join('-')};
+ return {...this.makePairCode(),code:'HADI1.'+Buffer.from(JSON.stringify({ip:host,port:address.port,pin:tls.pin,token})).toString('base64url')};
  }
- stop(){if(this.server){this.server.closeAllConnections();this.server.close();this.server=null}return {ok:true}}
+ stop(){this.short=null;this.identity=null;if(this.server){this.server.closeAllConnections();this.server.close();this.server=null}return {ok:true}}
 }
 module.exports={privateIP,interfaces,cert,Library,Gateway,archive,restoreLibrary,fileFor,list,ensure,hashFile};
