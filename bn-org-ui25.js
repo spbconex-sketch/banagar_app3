@@ -7,7 +7,7 @@ const admin=()=>!!U&&U.role==='admin';
 const oldCan=can;can=function(id){if(id===route)return admin()&&oldCan('vault')&&oldCan('org');return oldCan(id)};
 const allowed=()=>admin()&&can(route);
 reg12(route,'puzzle','مرکز دانش و مهندسی سازمان','بررسی مدارک، نقش‌ها، مسیر فروش و اقدامات تأییدشده','or','sys',null);
-SIMPLE9.add(route);for(const id of ['sale','docs','work']){const c=CATS.find(x=>x.id===id);if(c&&!c.ids.includes(route))c.ids.push(route)}
+SIMPLE9.add(route);
 const root=$(route),doc=document,el=(tag,txt,cls)=>{const a=doc.createElement(tag);if(txt!=null)a.textContent=txt;if(cls)a.className=cls;return a};
 const css=el('style');css.textContent=`
 #orgIntel25{color:var(--tx)}

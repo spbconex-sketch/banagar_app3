@@ -28,38 +28,6 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  await page.waitForTimeout(380);
  assert.equal(await page.locator('html').getAttribute('data-hadi-theme'),'graphic');
  assert.ok(await page.locator('#rm').isVisible());
- if(width===393){
-  await page.evaluate(()=>window.bnOrgOpen25('sales'));
-  assert.equal(await page.evaluate(()=>CUR),'orgIntel25');
-  assert.match(await page.locator('#orgIntel25').innerText(),/راهنمای اجرایی فروش/);
-  const pdfResult=await page.evaluate(async()=>{
-   const p=await import('./bn-pdf25.js');p.GlobalWorkerOptions.workerSrc=new URL('./bn-pdf-worker25.js',location.href).href;
-   const stream='BT /F1 14 Tf 50 700 Td (customer quote sample) Tj ET';
-   const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'];
-   let s='%PDF-1.4\n',offs=[];objects.forEach((v,i)=>{offs.push(s.length);s+=(i+1)+' 0 obj\n'+v+'\nendobj\n'});const x=s.length;s+='xref\n0 6\n0000000000 65535 f \n'+offs.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF\n';
-   return BanagarOrgEngine25.pdfText(p,new TextEncoder().encode(s));
-  });
-  assert.equal(pdfResult.status,'extracted');assert.match(pdfResult.pages[0].text,/customer quote sample/);
-  await page.evaluate(()=>window.bnOrgOpen25('roles'));
-  assert.match(await page.locator('#orgIntel25').innerText(),/مرجع پیشین سازمان/);
-  const ref={schema:'banagar-org-reference-v1',source:'UI fixture',sourceDate:'2026-01-01',units:[{id:'qa-unit',name:'واحد نمونه',duties:['ثبت مشتری آزمایشی']}],procedures:[{id:'qa-sop',code:'QA',title:'فرایند آزمایشی',unit:'qa-unit',steps:['ثبت مشتری آزمایشی']}]};
-  await page.evaluate(()=>{window.__confirmOrgFixture=window.confirm;window.confirm=()=>true});
-  await page.locator('#orgIntel25 input[aria-label="بسته مرجع سازمانی"]').setInputFiles({name:'reference.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(ref))});
-  await page.locator('#orgIntel25').getByRole('button',{name:'ثبت مرجع تاریخی',exact:true}).click();
-  await page.waitForFunction(()=>D.bnOrgKnowledge25?.reference?.source==='UI fixture');
-  await page.evaluate(()=>window.bnOrgOpen25('docs'));
-  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jC/kAAAAASUVORK5CYII=','base64');
-  await page.locator('#orgIntel25 input[aria-label="وارد کردن اصل مدارک"]').setInputFiles({name:'org-fixture.png',mimeType:'image/png',buffer:png});
-  await page.locator('#orgIntel25').getByRole('button',{name:'ثبت فایل‌های انتخابی در کتابخانه',exact:true}).click();
-  await page.waitForFunction(()=>D.fl.some(f=>f.n==='org-fixture.png'));
-  await page.locator('#orgIntel25 .oi-row').filter({hasText:'org-fixture.png'}).getByRole('button',{name:'فرم ارسال مشتری',exact:true}).click();
-  assert.equal(await page.evaluate(()=>CUR),'snd');
-  const prepared=await page.evaluate(async()=>{const f=await sndFiles([...SND.sel],[]);return {count:f.length,ext:f[0].ext,size:f[0].blob.size}});
-  assert.deepEqual(prepared,{count:1,ext:'png',size:png.length});
-  await page.evaluate(async()=>{const f=D.fl.find(f=>f.n==='org-fixture.png');if(f){await IDB.del('files',f.id);D.fl=D.fl.filter(x=>x.id!==f.id)}SND.sel.clear();SND.rc.clear();SND.owner=null;});
-
-  await page.evaluate(()=>{window.confirm=window.__confirmOrgFixture;delete window.__confirmOrgFixture;delete D.bnOrgKnowledge25;sv();go('home')});
- }
 
  const test=await page.evaluate(()=>{
  const root=document.getElementById('rm').getBoundingClientRect(),st=document.getElementById('rmst').getBoundingClientRect(),compact=document.getElementById('rmst').classList.contains('compact');
@@ -367,6 +335,39 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
 
  await page.evaluate(()=>go('settings'));await page.locator('#hadiPreferences select').first().selectOption('modern');
  assert.equal(await page.locator('html').getAttribute('data-hadi-theme'),'modern');
+ if(width===393){
+  await page.evaluate(()=>window.bnOrgOpen25('sales'));
+  assert.equal(await page.evaluate(()=>CUR),'orgIntel25');
+  assert.match(await page.locator('#orgIntel25').innerText(),/راهنمای اجرایی فروش/);
+  const pdfResult=await page.evaluate(async()=>{
+   const p=await import('./bn-pdf25.js');p.GlobalWorkerOptions.workerSrc=new URL('./bn-pdf-worker25.js',location.href).href;
+   const stream='BT /F1 14 Tf 50 700 Td (customer quote sample) Tj ET';
+   const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'];
+   let s='%PDF-1.4\n',offs=[];objects.forEach((v,i)=>{offs.push(s.length);s+=(i+1)+' 0 obj\n'+v+'\nendobj\n'});const x=s.length;s+='xref\n0 6\n0000000000 65535 f \n'+offs.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF\n';
+   return BanagarOrgEngine25.pdfText(p,new TextEncoder().encode(s));
+  });
+  assert.equal(pdfResult.status,'extracted');assert.match(pdfResult.pages[0].text,/customer quote sample/);
+  await page.evaluate(()=>window.bnOrgOpen25('roles'));
+  assert.match(await page.locator('#orgIntel25').innerText(),/مرجع پیشین سازمان/);
+  const ref={schema:'banagar-org-reference-v1',source:'UI fixture',sourceDate:'2026-01-01',units:[{id:'qa-unit',name:'واحد نمونه',duties:['ثبت مشتری آزمایشی']}],procedures:[{id:'qa-sop',code:'QA',title:'فرایند آزمایشی',unit:'qa-unit',steps:['ثبت مشتری آزمایشی']}]};
+  await page.evaluate(()=>{window.__confirmOrgFixture=window.confirm;window.confirm=()=>true});
+  await page.locator('#orgIntel25 input[aria-label="بسته مرجع سازمانی"]').setInputFiles({name:'reference.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(ref))});
+  await page.locator('#orgIntel25').getByRole('button',{name:'ثبت مرجع تاریخی',exact:true}).click();
+  await page.waitForFunction(()=>D.bnOrgKnowledge25?.reference?.source==='UI fixture');
+  await page.evaluate(()=>window.bnOrgOpen25('docs'));
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jC/kAAAAASUVORK5CYII=','base64');
+  await page.locator('#orgIntel25 input[aria-label="وارد کردن اصل مدارک"]').setInputFiles({name:'org-fixture.png',mimeType:'image/png',buffer:png});
+  await page.locator('#orgIntel25').getByRole('button',{name:'ثبت فایل‌های انتخابی در کتابخانه',exact:true}).click();
+  await page.waitForFunction(()=>D.fl.some(f=>f.n==='org-fixture.png'));
+  await page.locator('#orgIntel25 .oi-row').filter({hasText:'org-fixture.png'}).getByRole('button',{name:'فرم ارسال مشتری',exact:true}).click();
+  assert.equal(await page.evaluate(()=>CUR),'snd');
+  const prepared=await page.evaluate(async()=>{const f=await sndFiles([...SND.sel],[]);return {count:f.length,ext:f[0].ext,size:f[0].blob.size}});
+  assert.deepEqual(prepared,{count:1,ext:'png',size:png.length});
+  await page.evaluate(async()=>{const f=D.fl.find(f=>f.n==='org-fixture.png');if(f){await IDB.del('files',f.id);D.fl=D.fl.filter(x=>x.id!==f.id)}SND.sel.clear();SND.rc.clear();SND.owner=null;});
+
+  await page.evaluate(()=>{window.confirm=window.__confirmOrgFixture;delete window.__confirmOrgFixture;delete D.bnOrgKnowledge25;sv();go('home')});
+ }
+
  assert.deepEqual(errors,[]);
  await context.close();
  }
