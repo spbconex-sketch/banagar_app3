@@ -387,7 +387,7 @@ public class MainActivity extends Activity {
             if (token != speechGeneration) return;
             File wav = null;
             try {
-                com.k2fsa.sherpa.onnx.GeneratedAudio audio = AmirEngine.generate(this,text,rate);
+                HadiAudio audio = AmirEngine.generate(this,text,rate);
                 if (token != speechGeneration) return;
                 wav = File.createTempFile("amir-",".wav",getCacheDir());
                 if (!audio.save(wav.getPath())) throw new IOException("Cannot save audio");
