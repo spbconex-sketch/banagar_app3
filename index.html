@@ -876,8 +876,8 @@ async function bnPrompt18(label,value=''){
 document.getElementById('active161').textContent=APP_VERSION;
 document.getElementById('rev161').onclick=async function(){
 const m=document.getElementById('msg161');this.disabled=true;m.textContent='در حال بررسی…';
-if(window.BanagarDesktop){try{const r=await window.BanagarDesktop.checkUpdate();m.textContent=r.message||r.error||'بررسی ممکن نشد.'}finally{this.disabled=false}return}
-if(window.BanagarAmir?.isNative){try{const r=await nativeUpdateCheck(true,true);m.textContent=r?.message||'بررسی ممکن نشد.'}finally{this.disabled=false}return}
+if(window.BanagarDesktop){try{const r=await window.BanagarDesktop.checkUpdate();window.bnShowAvailableRelease?.(r);m.textContent=r.message||r.error||'بررسی ممکن نشد.'}finally{this.disabled=false}return}
+if(window.BanagarAmir?.isNative){try{const r=await nativeUpdateCheck(true,true);window.bnShowAvailableRelease?.(r);m.textContent=r?.message||'بررسی ممکن نشد.'}finally{this.disabled=false}return}
 try{const r=await fetch('version.json?safe='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();const v=(await r.json()).version;if(!/^\d+\.\d+\.\d+$/.test(v))throw Error();m.textContent=vNew(v,APP_VERSION)?'نسخه '+v+' آماده است. پس از ورود، بخش به‌روزرسانی را باز کنید.':'نسخه جدیدتری پیدا نشد.'}catch{m.textContent='بررسی ممکن نشد. اینترنت را بررسی کنید.'}finally{this.disabled=false}};
 
 /* v12 · workspace namespace (each business = fully separate data). 'main' keeps legacy keys untouched. */
@@ -4858,7 +4858,7 @@ const backupState=t=>{document.getElementById('bn18BackupState').textContent=t};
 const updateState=t=>{document.getElementById('bn18UpdateState').textContent=t};
 async function refreshVoice(){const s=await api.voiceStatus();voiceState(s.installing?'در حال نصب…':s.ready?'مدل محلی آماده بررسی صدا و میکروفون است.':'مدل هنوز نصب نشده است.')}
 async function probe(){const r=await api.backupStatus();backupState(r.root+' — '+(r.ok?'خواندن و نوشتن آزمایشی موفق بود.':r.message||r.error||'در دسترس نیست.'))}
-let checkedAt=0,checking=false;async function check(manual=true){if(checking||(!manual&&Date.now()-checkedAt<30*60*1000))return;checking=true;checkedAt=Date.now();try{const r=await api.checkUpdate();updateState(r.message||r.error||'بررسی ناموفق بود.');d.querySelector('[data-act=download]').hidden=!r.downloadEnabled;d.querySelector('[data-act=installUpdate]').hidden=true;if(r.available&&!r.downloadEnabled)updateState('نسخه رسمی پیدا شد، اما گواهی دائمی ناشر ویندوز هنوز ثبت نشده است.');if(r.available){toast('نسخه ویندوز '+r.version+' در صفحه انتشار رسمی موجود است.');window.bnShowAvailableRelease?.(r)}}catch(e){updateState(e.message)}finally{checking=false}}
+let checkedAt=0,checking=false;async function check(manual=true){if(checking||(!manual&&Date.now()-checkedAt<30*60*1000))return;checking=true;checkedAt=Date.now();try{const r=await api.checkUpdate();updateState(r.message||r.error||'بررسی ناموفق بود.');d.querySelector('[data-act=download]').hidden=!r.downloadEnabled;d.querySelector('[data-act=installUpdate]').hidden=true;if(r.available&&!r.downloadEnabled)updateState('نسخه رسمی پیدا شد، اما گواهی دائمی ناشر ویندوز هنوز ثبت نشده است.');if(r.available&&r.downloadEnabled)window.bnShowAvailableRelease?.(r)}catch(e){updateState(e.message)}finally{checking=false}}
 function panel(){document.getElementById('bn18AdminBackup').hidden=U?.role!=='admin';document.getElementById('bn18Rate').value=String(D.s.amirRate17412||1);document.getElementById('bn18Auto').checked=L('bn18_win_auto',true);if(!d.open)d.showModal();refreshVoice().catch(e=>voiceState(e.message));if(U?.role==='admin')probe().catch(e=>backupState(e.message))}
 window.bn18DesktopPanel=panel;window.bn18DesktopCheck=check;
 bar.onclick=e=>{const a=e.target.closest('button')?.dataset.act;if(a==='panel')panel();else if(a==='fullscreen'||a==='minimize'||a==='close')api.windowAction(a)};
@@ -5558,19 +5558,49 @@ function draw(v){const release=historyData.find(r=>r.version===v)||historyData[0
 }
 function showHistory(first=false){if(modal.open)return false;activeType=first?'installed':'history';activeOwner=U?.u||'';draw(version);modal.showModal();return true}
 window.bnShowVersionHistory=()=>showHistory(false);
-function onEnter(){const user=U?.u;if(!user)return;const token=++loginToken;let attempt=0;
- const run=()=>{if(token!==loginToken||U?.u!==user||shownFor===user||L('bn1822_release_seen',{})[user]===version)return;if(document.querySelector('dialog[open]')||$('v8m')){if(++attempt<8)setTimeout(run,650);return}if(showHistory(true))shownFor=user};
+function onEnter(){setTimeout(startupCheck,50);const user=U?.u;if(!user)return;const token=++loginToken;let attempt=0;
+ const run=()=>{if(starting||activeType==="available"||asked||token!==loginToken||U?.u!==user||shownFor===user||L('bn1822_release_seen',{})[user]===version)return;if(document.querySelector('dialog[open]')||$('v8m')){if(++attempt<8)setTimeout(run,650);return}if(showHistory(true))shownFor=user};
  setTimeout(run,750)}
 const oldEnter=enter;enter=function(){const r=oldEnter.apply(this,arguments);onEnter();return r};
 const oldLock=lockUI;lockUI=function(){loginToken++;shownFor='';if(modal.open){activeType='';activeOwner='';modal.close()}return oldLock.apply(this,arguments)};
-window.bnShowAvailableRelease=(r)=>{if(!U||U.role!=='admin'||!r?.version||!/^\d+\.\d+\.\d+$/.test(r.version)||!vNew(r.version,version)||notifyVersion===r.version||modal.open)return;
- notifyVersion=r.version;activeType='available';activeOwner=U.u;header('نسخه جدید '+r.version+' آماده بررسی است');
- modal.append(el('p','نسخه نصب‌شده: '+version),el('p',String(r.message||'نسخه جدید یافت شد. دریافت و نصب با تأیید شما انجام می‌شود.').slice(0,600)));
- if(r.notes)modal.append(el('p',String(r.notes).slice(0,2500)));
- modal.append(el('span',desktop?'مسیر: تنظیمات ویندوز ← به‌روزرسانی':'مسیر: بیشتر ← به‌روزرسانی','bn-v-path'),el('p','پس از نصب، راهنمای امکانات جدید و مسیر هر ماژول نمایش داده می‌شود.'));
- const foot=el('div',null,'bn-v-foot');if(allowed(updateItem()))foot.append(button('باز کردن صفحه به‌روزرسانی',()=>openRoute(updateItem())));foot.append(button('بعداً',()=>modal.close(),'s'));modal.append(foot);modal.showModal()
+let pendingUpdate='',asked='',starting=false;
+function startupCheck(){
+ if(document.hidden||starting||(!desktop&&!android)||(U&&U.role!=='admin'))return;
+ if(!L(desktop?'bn18_win_auto':'bn1749_auto_update',true)&&!pendingUpdate)return;
+ starting=true;
+ Promise.resolve(desktop?window.bn18DesktopCheck?.(!!pendingUpdate):nativeUpdateCheck(!!pendingUpdate,!U))
+ .catch(()=>{}).finally(()=>{starting=false});
+}
+window.bnShowAvailableRelease=(r)=>{
+ if((U&&U.role!=='admin')||!r?.version||!/^\d+\.\d+\.\d+$/.test(r.version)||!vNew(r.version,version))return;
+ if(desktop?!(r.available&&r.downloadEnabled):!(android&&r.type==='androidUpdate'&&r.state==='available'))return;
+ const owner=U?.u||'',key=owner+'@'+r.version;
+ if(asked===key||notifyVersion===r.version)return;
+ if(modal.open||document.hidden){
+   if(asked!==key){const retry=()=>{if((U?.u||'')===owner)window.bnShowAvailableRelease(r)};
+   if(modal.open)modal.addEventListener('close',retry,{once:true});else document.addEventListener('visibilitychange',retry,{once:true})}
+   return;
+ }
+ if(owner&&!allowed(updateItem()))return;
+ asked=key;activeType='available';activeOwner=owner;
+ header('رئیس، به‌روزرسانی دارید');
+ const card=el('div');card.style.cssText='background:linear-gradient(120deg,#132038,#263c60);border-radius:18px;padding:18px;color:#fff;text-align:right;border-inline-start:4px solid #ff9339';
+ card.append(el('strong','بناگر '+r.version+' • '+(desktop?'ویندوز':'اندروید')),el('p',owner?'نسخه آمادهٔ دریافت است. نصب با تأیید شما انجام می‌شود.':'برای دریافت نسخه، ابتدا با حساب مدیر وارد شوید.'));
+ const foot=el('div',null,'bn-v-foot');
+ const action=button(owner?'به‌روزرسانی':'ورود برای به‌روزرسانی',()=>{
+   if(!owner){pendingUpdate=r.version;modal.close();return}
+   if(U?.u!==owner||U.role!=='admin'||!allowed(updateItem()))return modal.close();
+   pendingUpdate='';notifyVersion=r.version;
+   if(desktop){openRoute(updateItem());const b=document.querySelector('#bn18Console [data-act="download"]');if(b&&!b.hidden&&!b.disabled)b.click()}
+   else {if(nuState.state==='available'&&nuState.version===r.version&&!nuInFlight)nativeUpdateAct('download').catch(()=>toast('دریافت انجام نشد؛ دوباره بررسی کنید.'));openRoute(updateItem())}
+ });
+ action.style.cssText='background:#ff953d;color:#101c31;font-weight:800;min-height:46px;border-radius:14px;padding:10px 18px';
+ foot.append(action,button('بعداً',()=>{notifyVersion=r.version;pendingUpdate='';modal.close()},'s'));
+ modal.append(card,foot);modal.showModal()
 };
-const nuOriginal=nuAccept;nuAccept=function(r,notify=false){const z=nuOriginal.apply(this,arguments);if(notify&&z?.state==='available')window.bnShowAvailableRelease(z);return z};
+const nuOriginal=nuAccept;nuAccept=function(r,notify=false){const z=nuOriginal.apply(this,arguments);if((notify||starting)&&r?.state==='available')window.bnShowAvailableRelease(r);return z};
+setTimeout(startupCheck,350);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!asked)startupCheck()});
 const panel=el('div',null,'pn');panel.id='bnVersionHistory1822';panel.append(el('h3','تاریخچه و راهنمای نسخه‌ها'),el('p','نسخه فعال '+version+' — مسیر تغییرات، محل ماژول‌ها و دریافت و نصب نسخه جدید.','mu'));const row=el('div',null,'row');row.append(button('تازه‌های نسخه و تغییرات',()=>showHistory(false)),button('محل دریافت و نصب',()=>{const item=updateItem();if(allowed(item)){if(desktop)window.bn18DesktopPanel?.();else {const a=$(item.anchor);if(a&&!a.hidden)a.scrollIntoView({block:'start',behavior:'smooth'})}}},'s'));panel.append(row);$('upd')?.prepend(panel);
 const pref=button('تاریخچه و راهنمای نسخه‌ها',()=>showHistory(false),'s');$('hadiPreferences')?.append(pref);
 $('release161')?.append(button('تغییرات این نسخه',()=>showHistory(false),'s'));
