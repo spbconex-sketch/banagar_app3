@@ -2014,7 +2014,7 @@ function rmGeometry(w,h,total,categories){
  const label=Math.max(62,Math.min(78,Math.floor(w/5))),outer=R>=138?48:R>=115?46:46,inner=R>=128?36:34,hub=R>=128?57:54,ri=Math.round(R*.49);
  let capacity=compact?Math.max(1,total):Math.min(10,Math.max(1,total));
  while(!compact&&capacity>3&&2*R*Math.sin(Math.PI/capacity)<label+7)capacity--;
- const pages=Math.max(1,Math.ceil(total/capacity)),perPage=Math.ceil(total/pages);
+ const pages=Math.max(1,Math.ceil(total/capacity)),perPage=capacity;
  return {R,ri,outer,inner,hub,label,compact,pages,perPage};
 }
 function rmBuild(first){
