@@ -856,7 +856,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='18.2.8';
+const APP_VERSION='18.2.9';
 
 async function bnPrompt18(label,value=''){
  if(!window.BanagarDesktop)return window.prompt(label,value);
@@ -1014,13 +1014,13 @@ const out=new Uint8Array(32),ov=new DataView(out.buffer);H.forEach((x,i)=>ov.set
 const hx=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join(''),TH='d475b26880e096db065cec5f51d2a1941bb921e399fa7ecd9510a03f394d4e84';let T=(WS12!=='main'?1:0);
 async function hash(p,salt){const e=new TextEncoder().encode(p);if(window.crypto&&crypto.subtle){const k=await crypto.subtle.importKey('raw',e,'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,256))}
 let d=new Uint8Array([...e,...salt]);for(let i=0;i<5000;i++)d=sha256(new Uint8Array([...d,...salt]));return b64(d)}
-function lockUI(){if(U&&window.bnNotificationLock17417)window.bnNotificationLock17417();if(typeof agLock17414==='function')agLock17414();teamAccess=teamModelActive='';U=null;$('app').hidden=true;$('lock').hidden=false;$('pw').value=$('pw2').value='';$('err').textContent='';const tm=!US.length&&!T,f=!US.length&&T,ls=L('bn3_last','');$('un').hidden=tm;$('un').value=f?'':(ls||(US.length===1?US[0].u:''));$('pw2').hidden=!f;
+function lockUI(){if(U&&window.bnNotificationLock17417)window.bnNotificationLock17417();if(typeof agLock17414==='function')agLock17414();teamAccess=teamModelActive='';U=null;window.bnReset29?.();$('app').hidden=true;$('lock').hidden=false;$('pw').value=$('pw2').value='';$('err').textContent='';const tm=!US.length&&!T,f=!US.length&&T,ls=L('bn3_last','');$('un').hidden=tm;$('un').value=f?'':(ls||(US.length===1?US[0].u:''));$('pw2').hidden=!f;
 $('un').placeholder=f?'نام کاربری مدیر (انگلیسی، مثلاً admin)':'نام کاربری';$('pw').placeholder=tm?'رمز موقت':f?'رمز دائمی (حداقل ۸ نویسه)':'رمز عبور';
 $('lm').hidden=!(tm||f);$('lm').textContent=tm?'ورود اولیه: رمز موقت را وارد کنید؛ سپس حساب مدیر را می‌سازید':f?'نام کاربری و رمز دائمی مدیر را تعیین کنید':'نام کاربری و رمز عبور را وارد کنید';$('go').textContent=tm?'ورود با رمز موقت':f?'ثبت حساب مدیر و ورود':'ورود به بناگر';
 $('rs').hidden=!US.length;$('pkl').hidden=!!US.length;$('fp').hidden=!US.length;$('fp').classList.add('bn-office-fp');$('fp').textContent='ورود با اثر انگشت / چهره';$('pw').before($('fp'));const lu=fpUser165();const generation=(window.bnOfficeBioGeneration=(window.bnOfficeBioGeneration||0)+1);if(lu&&window.BanagarAmir?.isNative){setTimeout(async()=>{if(U||$('lock').hidden||fpUser165()!==lu||$('pw').value||generation!==window.bnOfficeBioGeneration)return;try{const status=await BanagarAmir.biometric('bioStatus',bioAccount17412(lu));if(status.ok&&status.enabled&&!U&&!$('lock').hidden&&fpUser165()===lu&&!$('pw').value&&generation===window.bnOfficeBioGeneration)await bio()}catch(e){}},450)}else if(lu?.cred)setTimeout(()=>{if(!U&&!$('lock').hidden&&fpUser165()===lu&&!$('pw').value)bio()},350)}
 const PG=[['home','خانه'],['tasks','اقدامات'],['cal','تقویم'],['contacts','مخاطبین'],['pc','کانکت خصوصی'],['projects','پروژه‌ها'],['sales','فروش'],['gal','گالری'],['catalog','کاتالوگ و رزومه'],['fin','مالی'],['tools','ابزارها'],['letters','نامه‌ها'],['contracts','قراردادها'],['invest','سرمایه‌گذاری'],['vault','اسناد'],['org','سازمان'],['circ','بخشنامه'],['content','تولید محتوا'],['voice','صداگذار'],['ai','هسته هوشمند'],['adm','اداری و دستورالعمل‌ها'],['bkp','پشتیبان‌گیری'],['pmd','پایش پروژه'],['meet','جلسات'],['mkt','بازاریابی'],['imp','ورود از CRM'],['shr','اشتراک فایل'],['team','همکاران'],['settings','تنظیمات']],PGN2=Object.fromEntries(PG);
 let can=id=>!!U&&!bizOff(id)&&(U.role==='admin'||id==='v14'||/^cm_/.test(id)||['gd12','home','settings','pc','circ','org','mods','adm','shr','snd','stu','std','lrn','aic','soc','mtg','org10','plab','fx10'].includes(id)||(Array.isArray(U.pg)&&!U.pg.length)||(U.pg||[]).includes(id==='pmx'?'pmd':id));
-function enter(u){setTimeout(()=>window.V14?.updtChk(),3000);teamAccess=teamModelActive='';AIC.last=null;AIC.tab='chat';U=u;S('bn3_last',u.u);$('lock').hidden=true;$('app').hidden=false;$('hi').textContent='سلام، '+u.n;$('hr').textContent=u.t||(u.role==='admin'?'مدیر سامانه':'کاربر سامانه');$('dt').textContent=sh().t;document.querySelectorAll('[data-p]').forEach(b=>b.hidden=!can(b.dataset.p));render();go('home');remChk();postEnter(u);bioRefresh17412(u);
+function enter(u){setTimeout(()=>window.V14?.updtChk(),3000);teamAccess=teamModelActive='';AIC.last=null;AIC.tab='chat';U=u;window.bnReset29?.();S('bn3_last',u.u);$('lock').hidden=true;$('app').hidden=false;$('hi').textContent='سلام، '+u.n;$('hr').textContent=u.t||(u.role==='admin'?'مدیر سامانه':'کاربر سامانه');$('dt').textContent=sh().t;document.querySelectorAll('[data-p]').forEach(b=>b.hidden=!can(b.dataset.p));render();go('home');remChk();postEnter(u);bioRefresh17412(u);
 if(D.s.a2){const td=new Date().toLocaleDateString('en-CA'),op=D.t.filter(t=>!t.x);toast('امروز '+fa(op.filter(t=>t.d===td).length)+' اقدام و '+fa(op.filter(t=>t.d&&t.d<td).length)+' اقدام معوق دارید')}}
 const bad=(lk,e,m)=>{lk.n++;if(lk.n>=5){lk.t=Date.now()+30000;lk.n=0}S('bn2_lock',lk);e.textContent=m||'رمز عبور نادرست است'};
 $('go').onclick=async()=>{const e=$('err');e.textContent='';try{const lk=L('bn2_lock',{n:0,t:0});if(Date.now()<lk.t)return e.textContent='تلاش بیش از حد؛ '+fa(Math.ceil((lk.t-Date.now())/1000))+' ثانیه صبر کنید';const p=$('pw').value,un=$('un').value.trim().toLowerCase();
@@ -5254,13 +5254,102 @@ function localAnswer(question){const q=question.trim(),lines=[];
  if(/کار|اقدام|پیگیری|امروز|موعد/.test(q)&&can('tasks')){const a=tasks();lines.push('اقدامات باز مجاز: '+fa(a.length));for(const t of a.slice(0,6))lines.push('• '+String(t.t||'').slice(0,150)+(t.d?' — '+t.d:''))}
  if(admin()&&can('projects')&&/پروژه/.test(q)){lines.push('پروژه‌های ثبت‌شده: '+fa((D.p||[]).length));for(const p of (D.p||[]).slice(0,5))lines.push('• '+String(p.n||'').slice(0,130))}
  if(admin()&&can('sales')&&/فروش|محصول|مشتری|پیش.?فاکتور/.test(q))lines.push('محصولات: '+fa((D.pr||[]).length)+' | پیش‌فاکتورها: '+fa((D.pf||[]).length)+'؛ برای جزئیات به بخش فروش بروید.');
- if(admin()&&/سند|کاتالوگ|رزومه|کتابخانه|نقشه/.test(q))lines.push('اسناد قطعی: '+fa(bnCoreList17419().filter(x=>x.m.bnCore17419?.approved).length)+'؛ از کتابخانه برای اصل فایل استفاده کنید.');
- if(!lines.length&&admin()){try{for(const x of ret10(q).slice(0,4))lines.push('• '+x.src+': '+x.text+' ('+x.st+')')}catch(e){}}
+ if(/سند|مدرک|کاتالوگ|رزومه|کتابخانه|نقشه/.test(q))return 'برای بررسی فایل، مدارک من را بزنید و دسترسی را تأیید کنید.';
+
  return lines.length?lines.join('\n')+'\nپاسخ سریع محلی از اطلاعات ثبت‌شده؛ تصمیم نهایی با شماست.':'اطلاعات کافی در بخش‌های مجاز پیدا نشد. می‌توانید سؤال دقیق‌تری بپرسید یا مدل هوش مصنوعی تنظیم‌شده را انتخاب کنید.';
 }
+const panel=element('section'), bar=element('div'),menu=element('details'),docs=element('div');
+panel.id='manager29';bar.className='bar29';
+document.head.append(element('style',`
+#manager29{background:#10203a;color:#fff;border-radius:18px;padding:14px;margin:10px 0;text-align:right;overflow-wrap:anywhere}
+#manager29 .bar29,#manager29 .hadi-actions,.week29{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#manager29 button,#manager29 summary,.week29 button{min-height:46px;padding:10px 13px;border:1px solid #627b9f;border-radius:12px;background:#233e64;color:white;cursor:pointer;font-weight:700;white-space:normal;max-width:100%}
+#manager29 button:first-child,.week29 button[aria-pressed=true]{background:#ff993d;color:#101e32}
+#manager29 :focus-visible,.week29 :focus-visible{outline:3px solid #ffd45b;outline-offset:2px}
+#manager29 #hadiChat{background:#162e50;color:white;margin:10px 0 0;padding:12px;min-width:0}
+#manager29 .hadi-msg,#manager29 textarea,#manager29 .hadi-messages{background:#f3f6fc;color:#122039;white-space:pre-wrap;overflow-wrap:anywhere}
+#manager29 textarea{box-sizing:border-box;width:100%;font-size:16px}
+#manager29 summary{margin-top:8px}#manager29 .mu{color:#dfeafa}
+.week29 button{flex:1 1 98px}.week29{margin:12px 0}
+`));
+messages.setAttribute('role','log');
+const toggle=action('گفت‌وگو با هادی',()=>{
+ chat.hidden=!chat.hidden;toggle.setAttribute('aria-expanded',String(!chat.hidden));
+ if(!chat.hidden){chatPaint();chatInput.focus()}
+});
+toggle.setAttribute('aria-controls',chat.id);
+bar.append(toggle);
+const weekBtn=action('هفته کاری',()=>go('desk27'));
+bar.append(weekBtn);
+const sound=action('',()=>{S('voice29_'+owner(),!voice());labelSound()});
+const voice=()=>L('voice29_'+owner(),true)!==false;
+function labelSound(){sound.textContent=voice()?'صدا روشن':'صدا خاموش';sound.setAttribute('aria-pressed',String(voice()))}
+bar.append(sound);
+menu.append(element('summary','مدیریت بناگر'));
+const links=element('div',null,'bar29');menu.append(links);
+panel.append(bar,menu,chat);chat.append(docs);$('home').prepend(panel);
+let epoch=0;
+function reset29(){
+ epoch++;docs.replaceChildren();messages.replaceChildren();chatInput.value='';menu.open=false;links.replaceChildren();
+ chat.hidden=true;toggle.setAttribute('aria-expanded','false');
+ panel.hidden=!U;if(!U)return;
+ labelSound();menu.hidden=!admin();weekBtn.hidden=!can('tasks');
+ if(admin())for(const [id,title] of [['team','کاربران و نقش‌ها'],['settings','تنظیمات و رمز'],['aic','مدل و گفتار'],['vault','کتابخانه'],['mods','همه بخش‌ها'],['upd','به‌روزرسانی']]){
+ if(can(id))links.append(action(title,()=>{if(admin()&&can(id))go(id)}))}
+}
+window.bnReset29=reset29;reset29();
+function analyze29(q){
+ if(!can('tasks')||!/تحلیل|اولویت|معوق|تداخل|فردا|برنامه امروز/.test(q))return '';
+ const date=new Date();if(/فردا/.test(q))date.setDate(date.getDate()+1);
+ const day=date.toLocaleDateString('en-CA'),a=tasks().filter(t=>scT(t)&&(!t.unit27||can(t.unit27)));
+ const late=a.filter(t=>t.d&&t.d<tdy()),due=a.filter(t=>t.d===day).sort((a,b)=>(a.r||'99').localeCompare(b.r||'99'));
+ const conflicts=due.filter((t,i)=>i&&t.r&&due.slice(0,i).some(b=>b.r===t.r&&b.o===t.o));
+ const next=[...late,...due].sort((a,b)=>Number(!!b.imp)-Number(!!a.imp)||String(a.d+a.r).localeCompare(String(b.d+b.r)))[0];
+ return [jt(day)+' • '+fa(due.length)+' کار، '+fa(late.length)+' معوق، '+fa(a.filter(t=>!t.d).length)+' بدون تاریخ',
+ ...due.slice(0,8).map(t=>fa(t.r||'بدون ساعت')+' ـ '+t.t),
+ conflicts.length?'تداخل ساعت برای یک مسئول در '+fa(conflicts[0].r)+'؛ زمان یکی از کارها را تغییر دهید.':'',
+ next?'پیشنهاد شروع با «'+next.t+'» به دلیل '+(next.imp?'اهمیت':next.d<tdy()?'تأخیر':'زمان شروع'):'برای این بازه کار فوری ثبت نشده است.'].filter(Boolean).join('\n')
+}
+function documents29(){
+ docs.replaceChildren();
+ if(!can('vault')||!confirm('هادی نام مدارک مجاز کتابخانه را روی همین دستگاه نمایش دهد؟'))return;
+ const token=epoch, list=bnCoreList17419().filter(x=>x.kind==='file'&&bnCoreAllowed17419(x));
+ const search=element('input'),hits=element('div');search.placeholder='جست‌وجوی نام مدرک';search.setAttribute('aria-label',search.placeholder);
+ docs.append(search,hits);
+ search.oninput=()=>{
+ hits.replaceChildren();
+ for(const x of list.filter(x=>x.name.includes(search.value.trim())).slice(0,20)){
+ hits.append(action(x.name,async()=>{
+ const valid=()=>token===epoch&&U&&can('vault')&&bnCoreAllowed17419(bnCoreFind17419(x.id));
+ if(!valid()||!confirm('باز کردن «'+x.name+'» روی دستگاه؟ فایل به مدل آنلاین فرستاده نمی‌شود.'))return;
+ const b=await fileGet(x.id);if(!valid())return;
+ if(!b)return toast('فایل روی دستگاه یافت نشد');
+ if(!['application/pdf','image/png','image/jpeg'].includes(b.type))return toast('برای این نوع فایل از کتابخانه استفاده کنید');
+ log10('hadi-open','درخواست باز کردن مدرک '+x.name);
+ const url=URL.createObjectURL(b);window.open(url,'_blank','noopener');
+ setTimeout(()=>URL.revokeObjectURL(url),120000)
+ }))}if(!hits.childElementCount)hits.textContent='مدرکی پیدا نشد'
+ };search.oninput()
+}
+quick.append(action('مدارک من',documents29));
 let chatBusy=false;
-async function sendChat(online=false){if(!U||chatBusy)return;const q=chatInput.value.trim();if(!q)return;const who=owner();if(online&&!confirm('فقط متن این سؤال به مدل هوش مصنوعی تنظیم‌شده فرستاده می‌شود. از وارد کردن اطلاعات محرمانه خودداری کنید. ادامه؟'))return;chatBusy=true;chatInput.value='';appendMsg('user',q);try{const a=online?await callAI('شما هادی، دستیار بناگر هستید؛ فقط فارسی روان و دقیق پاسخ بده و اطلاعات نامعلوم را حدس نزن.',q,false):localAnswer(q);if(owner()===who)appendMsg('hadi',String(a))}catch(e){if(owner()===who)appendMsg('hadi','مدل تنظیم‌شده در دسترس نبود. پاسخ محلی: '+localAnswer(q))}finally{chatBusy=false}}
-quick.append(action('پاسخ سریع',()=>sendChat(false)),action('پاسخ مدل تنظیم‌شده',()=>sendChat(true),'s'),action('🎙 گفتار',async()=>{const who=owner(),r=desk?await window.BanagarDesktopVoice.listen():await native?.listen();if(!r?.ok&&!r?.transcript)throw Error(r?.error||'میکروفون در دسترس نیست.');if(owner()===who)chatInput.value=r.transcript||''}),action('خواندن آخرین پاسخ',()=>{const a=history().filter(x=>x.who==='hadi').at(-1);if(a)return speakSharedAmir(a.text,{force:true,now:true})},'s'),action('پاک کردن گفتگوی همین حساب',()=>{if(confirm('فقط تاریخچه این گفتگو پاک شود؟')){storeHistory([]);chatPaint()}},'s'));
+async function sendChat(online=false){
+ if(!U||chatBusy)return;const q=chatInput.value.trim();if(!q)return;
+ if(!online&&/^(مدارک من|باز کردن مدارک|اسناد من)$/.test(q)){documents29();return}
+ const token=epoch,c=online?getAI():null;
+ if(online&&(!c.keys[c.p]||!confirm('فقط متن زیر به '+c.p+' ارسال شود؟\n'+q))){
+ if(!c.keys[c.p])toast('ابتدا مدل آنلاین را در تنظیمات هسته متصل کنید');return}
+ chatBusy=true;chatInput.value='';
+ try{
+ appendMsg('user',q);
+ let a;
+ try{a=online?await oneAI(c.p,c.keys[c.p],c.models[c.p]||DEF[c.p],'شما هادی، دستیار بناگر هستید. فقط فارسی پاسخ بده و ادعای اجرای عملیات نکن.',q,false):analyze29(q)||localAnswer(q)}
+ catch{a='پاسخ در دسترس نبود. دوباره تلاش کنید.'}
+ if(token!==epoch||!U)return;
+ appendMsg('hadi',String(a));if(voice()&&!document.hidden)void speakSharedAmir(String(a),{force:true,now:true})
+ }finally{chatBusy=false}
+}
+quick.append(action('پاسخ سریع',()=>sendChat(false)),action('پاسخ مدل تنظیم‌شده',()=>sendChat(true),'s'),action('🎙 گفتار',async()=>{const turn29=epoch,who=owner(),r=desk?await window.BanagarDesktopVoice.listen():await native?.listen();if(!r?.ok&&!r?.transcript)throw Error(r?.error||'میکروفون در دسترس نیست.');if(turn29===epoch&&owner()===who&&r.transcript){chatInput.value=r.transcript;await sendChat(false)}}),action('خواندن آخرین پاسخ',()=>{const a=history().filter(x=>x.who==='hadi').at(-1);if(a)return speakSharedAmir(a.text,{force:true,now:true})},'s'),action('پاک کردن گفتگوی همین حساب',()=>{if(confirm('فقط تاریخچه این گفتگو پاک شود؟')){storeHistory([]);chatPaint()}},'s'));
 chatInput.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat(false)}};
 function draftPaint(){drafts.replaceChildren();for(const x of (D.hadi182Drafts||[]).filter(x=>admin()||x.by===owner()).slice(0,20)){const card=element('div',null,'hadi-draft');card.append(element('b',(roles[x.role]||'پیشنهاد')+' · '+x.st),element('p',x.q+'\n'+x.text));if(admin()&&x.st!=='تأیید مدیر'){card.append(action('تأیید پیش‌نویس',()=>{if(!admin())return;x.st='تأیید مدیر';sv();draftPaint()},'s'))}drafts.append(card)}}
 /* Consent-gated source import. Phone data stays in the current account and workspace. */
@@ -5528,7 +5617,7 @@ setInterval(()=>{if(admin()&&!document.hidden&&L('bn182_folder_auto',false)&&!bu
 <script src="bn-sales-engine26.js"></script>
 <script src="bn-sales-sync26.js"></script>
 <script src="bn-sales-ui26.js"></script>
-<script type="application/json" id="bnReleaseHistory1822">[{"version":"18.2.8","title":"اعلان آغاز برنامه","changes":[{"title":"بررسی نسخه هنگام شروع","route":"upd","path":"صفحه ورود ← بررسی به‌روزرسانی","detail":"پس از یافتن بسته قابل دریافت، مدیر می‌تواند دانلود را آغاز کند یا بعداً اقدام کند."}]},{"version":"18.2.7","title":"برنامه روزانه و پیگیری","changes":[{"title":"جلسه، ایده و کمپین","route":"tasks","path":"خانه ← تقویم و پیگیری","detail":"انتخاب بخش و تاریخ شمسی، ثبت محل و زمان، یادآوری و ارزیابی کمپین دو روز بعد."}]},{"version":"18.2.6","title":"فروش هوشمند، کتابخانه همراه و تبلیغات ۳۶۰ درجه","changes":[{"title":"بانک فروش و اصل مدارک آفلاین","route":"hadiLan","path":"دفتر کار مجازی ← کتابخانه شبکه","detail":"در ویندوز انتشار بانک فروش؛ در گوشی تطبیق نسخه فروش و مدارک آفلاین؛ فعال‌سازی خودکار اختیاری پس از جفت‌سازی. اصل‌ها و تداخل محلی حفظ می‌شوند."},{"title":"محصولات تصویری و تأمین‌کنندگان","route":"sales","path":"فروش ← محصولات / تأمین‌کنندگان","detail":"عکس‌های واقعی ثبت‌شده، مشخصات فنی، پیش‌فاکتور و کاتالوگ محصول؛ ظرفیت و اعتبار با ارزیابی انسانی."},{"title":"نقشه‌های روتین و ارسال انتخابی","route":"sales","path":"فروش ← نقشه‌ها؛ فرم ارسال مشتری","detail":"اتصال نقشه‌ها از کتابخانه و انتخاب اصل فایل یا PDF مشترک. فایل DWG/DXF با اصل یا ZIP؛ انتخاب پیام‌رسان و مقصد با مدیر."},{"title":"یادآوری پیگیری پیش‌فاکتور","route":"sales","path":"فروش ← پیش‌فاکتورها / بایگانی","detail":"ثبت یادآوری دو روز بعد ساعت ۹ پس از تأیید ارسال و انتخاب مخاطب؛ پیام و ثبت نتیجه با کاربر."},{"title":"تبلیغات ۳۶۰ درجه","route":"promo36026","path":"خانه ← تبلیغات ۳۶۰ درجه","detail":"ذخیره انتخاب مدارک، کاتالوگ و رزومه؛ ارسال برای مخاطبان CRM یا اشتراک در گروه پیام‌رسان با تأیید."},{"title":"فرمان‌های محلی هادی و کنترل صدا","route":"ai","path":"هسته هوشمند؛ نوار بالای اپ","detail":"فرمان‌های محلی برای محصولات، بسته تبلیغاتی و پیگیری؛ کنترل صدا و اعلان مستقل. مدل زبانی عمومی آفلاین هنوز نصب نشده است."}]},{"version":"18.2.5","title":"مرکز دانش و مهندسی سازمان بناگر","changes":[{"title":"بررسی مدارک و استخراج مستند","route":"orgIntel25","path":"دفتر کار مجازی ← مرکز دانش و مهندسی سازمان ← بررسی مدارک","detail":"استخراج آفلاین متن PDF و نمایش منبع، صفحه و هش؛ اصل سند محفوظ است. تصاویر و اسکن‌ها نیازمند رونویسی و تأیید مدیرند."},{"title":"مسیر روشن فروش و نقش‌ها","route":"orgIntel25","path":"مرکز دانش و مهندسی سازمان ← مسیر فروش / نقش‌ها و نظام‌نامه","detail":"خواندن چارت و دستورالعمل جاری، وارد کردن مرجع تاریخی بدون بازنویسی و لینک مستقیم به CRM، فرم پیش‌فاکتور، نقشه‌ها، اقدامات و تحویل."},{"title":"هادی سازمانی و ثبت اقدام","route":"orgIntel25","path":"مرکز دانش و مهندسی سازمان ← هادی سازمانی ← اقدامات پیشنهادی","detail":"جستجوی مستند محلی، پیشنهاد اقدام با منبع و ثبت کار فقط پس از تعیین مسئول، موعد و تأیید مدیر."},{"title":"انتقال اصل مدارک به مشتری و کارفرما","route":"orgIntel25","path":"دفتر کار مجازی ← مرکز دانش و مهندسی سازمان ← بررسی مدارک ← ارسال اصل / فرم ارسال مشتری","detail":"انتخاب فایل‌های همین فضای کاری یا پوشه مجاز؛ انتقال یک اصل یا ZIP اصل مدارک، PDF و تصاویر به فرم ارسال CRM؛ گیرنده نهایی را در برنامه مقصد تأیید کنید."}]},{"version":"18.2.4","title":"دفتر شخصی زنده بناگر و منبع مخاطبین","changes":[{"title":"میزهای گرافیکی دفتر شخصی","route":"hadiOffice","path":"بیشتر ← کار روزانه ← دفتر کار مجازی","detail":"میزهای اقدامات، پروژه، فروش، دفترچه، CRM، هسته هادی و تنظیمات؛ نمودار از داده‌های واقعی همین حساب."},{"title":"فراخوانی و ثبت مخاطبین","route":"pc","path":"دفتر کار مجازی ← میز دفترچه تلفن","detail":"انتخاب از گوشی یا خواندن کلی با مجوز Android و تأیید ثبت؛ فایل vCard، حذف تکراری‌ها و انتقال جداگانه به CRM با تأیید مدیر."},{"title":"اثر انگشت در ابتدای ورود","route":"settings","path":"ورود ← اثر انگشت؛ تنظیمات ← فعال‌سازی ورود بیومتریک","detail":"اعلان بومی فقط برای حساب از قبل ثبت‌شده؛ رمز پشتیبان حفظ می‌شود."}]},{"version":"18.2.3","title":"اتصال کوتاه کتابخانه و رنگ‌های بناگر","changes":[{"title":"ثبت اتصال گوشی با کد کوتاه","route":"hadiLan","path":"بیشتر ← اسناد و اداری ← کتابخانه شبکه","detail":"در ویندوز نشانی و کد یک‌بارمصرف را بسازید؛ در گوشی نشانی و کد شش‌رقمی را وارد کرده و نشان هویت را مطابقت دهید."},{"title":"کتابخانه آفلاین و همگام‌سازی","route":"hadiLan","path":"کتابخانه شبکه ← ذخیره همه روی گوشی","detail":"اصل PDF و تصاویر مجاز با بررسی هش دریافت می‌شوند؛ فایل‌های دریافت‌شده بدون اتصال نیز در کتابخانه گوشی باز می‌شوند."},{"title":"رنگ‌بندی تازه و تیترهای خوانا","route":"settings","anchor":"hadiPreferences","path":"تنظیمات ← ظاهر و منو ← تم رنگی","detail":"مشکی، سرمه‌ای، نارنجی، آبی، بنفش و زرد؛ منوی گرد و آیکونی حفظ شده و تیترهای مهم پررنگ‌تر شده‌اند."}]},{"version":"18.2.2","title":"راهنمای نسخه و مسیر قابلیت‌ها","changes":[{"title":"تازه‌های نسخه و محل هر تغییر","route":"upd","path":"بیشتر ← به‌روزرسانی ← تاریخچه نسخه‌ها","anchor":"bnVersionHistory1822","detail":"پس از ورود به هر نسخه جدید، راهنمای تغییرات و دکمه ورود مستقیم به بخش مربوط نمایش داده می‌شود."},{"title":"نصب و دریافت به‌روزرسانی اندروید","route":"upd","path":"بیشتر ← به‌روزرسانی","anchor":"nativeUpdate1749","platform":"android","detail":"بررسی، دریافت نسخه امضاشده و تأیید نصب؛ نمایش اعلان نسخه موجود."},{"title":"نصب و دریافت به‌روزرسانی ویندوز","route":"desktop","path":"تنظیمات ویندوز ← به‌روزرسانی","platform":"windows","detail":"بررسی انتشار رسمی و دریافت و نصب فقط پس از اعتبارسنجی امضا و تأیید مدیر."},{"title":"انتخاب محل و تنظیم پشتیبان","route":"bkp","path":"بیشتر ← پشتیبان‌گیری","detail":"ساخت بکاپ پیش از نصب و مسیر بازیابی؛ اطلاعات قبلی حذف نمی‌شوند."}]},{"version":"18.2.1","title":"منوهای آیکونی بناگر","changes":[{"title":"منوی گرد آیکونی","route":"orbit","path":"بیشتر ← منوی گرد","detail":"منوی گرد فلزی پیش‌فرض با لوگوی بناگر در مرکز و حلقه‌های جمع‌تر؛ باز کردن مستقیم منوی گرد."},{"title":"شبکه آیکونی ماژول‌ها","route":"mods","path":"بیشتر ← همهٔ برنامه‌ها","detail":"شبکه سه‌ستونه، آیکون‌های جمع‌تر و متن خواناتر؛ در ویندوز و گوشی."},{"title":"سه تم با چیدمان یکسان","route":"settings","anchor":"hadiPreferences","path":"تنظیمات ← ظاهر و منو ← تم رنگی","detail":"زغالی و نارنجی پیش‌فرض، شرکتی روشن و مدرن با رنگ‌های متفاوت."}]},{"version":"18.2.0","title":"دفتر کار هادی و کتابخانه شبکه","changes":[{"title":"دفتر کار مجازی و چت هادی","route":"hadiOffice","path":"بیشتر ← کار روزانه ← دفتر کار مجازی","detail":"پاسخ سریع محلی، گفت‌وگو و پیشنهادها."},{"title":"کانتکت خصوصی و دفترچه تلفن","route":"pc","path":"بیشتر ← کار روزانه ← کانتکت خصوصی","detail":"انتخاب و ذخیره مخاطب در اندروید با تأیید کاربر."},{"title":"کتابخانه شبکه هادی","route":"hadiLan","path":"بیشتر ← اسناد و اداری ← کتابخانه شبکه","detail":"اتصال خصوصی و ذخیره اصل PDF و تصاویر مجاز؛ نیازمند تنظیم اتصال."},{"title":"نشانی هاست شرکت","route":"settings","anchor":"hadiHost","path":"تنظیمات ← اتصال به هاست شرکت","detail":"ذخیره آدرس HTTPS و باز کردن با تأیید مدیر؛ اتصال سرویس‌ها هنوز نیازمند تنظیم است."},{"title":"پشتیبان کامل پوشه‌ای","route":"bkp","anchor":"hadiFolderBackup","path":"بیشتر ← پشتیبان‌گیری ← پشتیبان کامل پوشه‌ای","platform":"windows","detail":"پشتیبان پوشه‌ای فایل‌ها و اطلاعات؛ آزمون روی K واقعی جداگانه لازم است."}]},{"version":"18.1.0","title":"بانک اصلی اطلاعات و انتقال","changes":[{"title":"بانک مرجع خصوصی","route":"bkp","anchor":"bnHub181","path":"بیشتر ← پشتیبان‌گیری ← بانک اصلی اطلاعات","detail":"ثبت نسخه‌های شماره‌دار و کنترل تداخل؛ دریافت نسخه مرجع یا ساخت بسته ثبت اطلاعات گوشی."}]},{"version":"18.0.0","title":"نسخه مشترک اندروید و ویندوز","changes":[{"title":"تمام‌صفحه و موتور صوتی ویندوز","route":"desktop","path":"تنظیمات ویندوز ← موتور فارسی هادی","platform":"windows","detail":"نصب و آزمایش مدل صوتی، تنظیم سرعت؛ آزمایش روی دستگاه لازم است.","anchor":"bn18VoiceState"},{"title":"به‌روزرسانی و انتقال اطلاعات","route":"upd","path":"بیشتر ← به‌روزرسانی","detail":"مسیر مشترک نسخه‌ها با حفظ اطلاعات و بررسی امضا."}]}]</script>
+<script type="application/json" id="bnReleaseHistory1822">[{"version":"18.2.9","title":"میز مدیریت و هادی","changes":[{"title":"تقویم هفتگی","route":"desk27","path":"خانه ← هفته کاری","detail":"گفت‌وگو با هادی، تحلیل محلی برنامه، دسترسی تأییدی به مدارک و برنامه هفتگی"}]},{"version":"18.2.8","title":"اعلان آغاز برنامه","changes":[{"title":"بررسی نسخه هنگام شروع","route":"upd","path":"صفحه ورود ← بررسی به‌روزرسانی","detail":"پس از یافتن بسته قابل دریافت، مدیر می‌تواند دانلود را آغاز کند یا بعداً اقدام کند."}]},{"version":"18.2.7","title":"برنامه روزانه و پیگیری","changes":[{"title":"جلسه، ایده و کمپین","route":"tasks","path":"خانه ← تقویم و پیگیری","detail":"انتخاب بخش و تاریخ شمسی، ثبت محل و زمان، یادآوری و ارزیابی کمپین دو روز بعد."}]},{"version":"18.2.6","title":"فروش هوشمند، کتابخانه همراه و تبلیغات ۳۶۰ درجه","changes":[{"title":"بانک فروش و اصل مدارک آفلاین","route":"hadiLan","path":"دفتر کار مجازی ← کتابخانه شبکه","detail":"در ویندوز انتشار بانک فروش؛ در گوشی تطبیق نسخه فروش و مدارک آفلاین؛ فعال‌سازی خودکار اختیاری پس از جفت‌سازی. اصل‌ها و تداخل محلی حفظ می‌شوند."},{"title":"محصولات تصویری و تأمین‌کنندگان","route":"sales","path":"فروش ← محصولات / تأمین‌کنندگان","detail":"عکس‌های واقعی ثبت‌شده، مشخصات فنی، پیش‌فاکتور و کاتالوگ محصول؛ ظرفیت و اعتبار با ارزیابی انسانی."},{"title":"نقشه‌های روتین و ارسال انتخابی","route":"sales","path":"فروش ← نقشه‌ها؛ فرم ارسال مشتری","detail":"اتصال نقشه‌ها از کتابخانه و انتخاب اصل فایل یا PDF مشترک. فایل DWG/DXF با اصل یا ZIP؛ انتخاب پیام‌رسان و مقصد با مدیر."},{"title":"یادآوری پیگیری پیش‌فاکتور","route":"sales","path":"فروش ← پیش‌فاکتورها / بایگانی","detail":"ثبت یادآوری دو روز بعد ساعت ۹ پس از تأیید ارسال و انتخاب مخاطب؛ پیام و ثبت نتیجه با کاربر."},{"title":"تبلیغات ۳۶۰ درجه","route":"promo36026","path":"خانه ← تبلیغات ۳۶۰ درجه","detail":"ذخیره انتخاب مدارک، کاتالوگ و رزومه؛ ارسال برای مخاطبان CRM یا اشتراک در گروه پیام‌رسان با تأیید."},{"title":"فرمان‌های محلی هادی و کنترل صدا","route":"ai","path":"هسته هوشمند؛ نوار بالای اپ","detail":"فرمان‌های محلی برای محصولات، بسته تبلیغاتی و پیگیری؛ کنترل صدا و اعلان مستقل. مدل زبانی عمومی آفلاین هنوز نصب نشده است."}]},{"version":"18.2.5","title":"مرکز دانش و مهندسی سازمان بناگر","changes":[{"title":"بررسی مدارک و استخراج مستند","route":"orgIntel25","path":"دفتر کار مجازی ← مرکز دانش و مهندسی سازمان ← بررسی مدارک","detail":"استخراج آفلاین متن PDF و نمایش منبع، صفحه و هش؛ اصل سند محفوظ است. تصاویر و اسکن‌ها نیازمند رونویسی و تأیید مدیرند."},{"title":"مسیر روشن فروش و نقش‌ها","route":"orgIntel25","path":"مرکز دانش و مهندسی سازمان ← مسیر فروش / نقش‌ها و نظام‌نامه","detail":"خواندن چارت و دستورالعمل جاری، وارد کردن مرجع تاریخی بدون بازنویسی و لینک مستقیم به CRM، فرم پیش‌فاکتور، نقشه‌ها، اقدامات و تحویل."},{"title":"هادی سازمانی و ثبت اقدام","route":"orgIntel25","path":"مرکز دانش و مهندسی سازمان ← هادی سازمانی ← اقدامات پیشنهادی","detail":"جستجوی مستند محلی، پیشنهاد اقدام با منبع و ثبت کار فقط پس از تعیین مسئول، موعد و تأیید مدیر."},{"title":"انتقال اصل مدارک به مشتری و کارفرما","route":"orgIntel25","path":"دفتر کار مجازی ← مرکز دانش و مهندسی سازمان ← بررسی مدارک ← ارسال اصل / فرم ارسال مشتری","detail":"انتخاب فایل‌های همین فضای کاری یا پوشه مجاز؛ انتقال یک اصل یا ZIP اصل مدارک، PDF و تصاویر به فرم ارسال CRM؛ گیرنده نهایی را در برنامه مقصد تأیید کنید."}]},{"version":"18.2.4","title":"دفتر شخصی زنده بناگر و منبع مخاطبین","changes":[{"title":"میزهای گرافیکی دفتر شخصی","route":"hadiOffice","path":"بیشتر ← کار روزانه ← دفتر کار مجازی","detail":"میزهای اقدامات، پروژه، فروش، دفترچه، CRM، هسته هادی و تنظیمات؛ نمودار از داده‌های واقعی همین حساب."},{"title":"فراخوانی و ثبت مخاطبین","route":"pc","path":"دفتر کار مجازی ← میز دفترچه تلفن","detail":"انتخاب از گوشی یا خواندن کلی با مجوز Android و تأیید ثبت؛ فایل vCard، حذف تکراری‌ها و انتقال جداگانه به CRM با تأیید مدیر."},{"title":"اثر انگشت در ابتدای ورود","route":"settings","path":"ورود ← اثر انگشت؛ تنظیمات ← فعال‌سازی ورود بیومتریک","detail":"اعلان بومی فقط برای حساب از قبل ثبت‌شده؛ رمز پشتیبان حفظ می‌شود."}]},{"version":"18.2.3","title":"اتصال کوتاه کتابخانه و رنگ‌های بناگر","changes":[{"title":"ثبت اتصال گوشی با کد کوتاه","route":"hadiLan","path":"بیشتر ← اسناد و اداری ← کتابخانه شبکه","detail":"در ویندوز نشانی و کد یک‌بارمصرف را بسازید؛ در گوشی نشانی و کد شش‌رقمی را وارد کرده و نشان هویت را مطابقت دهید."},{"title":"کتابخانه آفلاین و همگام‌سازی","route":"hadiLan","path":"کتابخانه شبکه ← ذخیره همه روی گوشی","detail":"اصل PDF و تصاویر مجاز با بررسی هش دریافت می‌شوند؛ فایل‌های دریافت‌شده بدون اتصال نیز در کتابخانه گوشی باز می‌شوند."},{"title":"رنگ‌بندی تازه و تیترهای خوانا","route":"settings","anchor":"hadiPreferences","path":"تنظیمات ← ظاهر و منو ← تم رنگی","detail":"مشکی، سرمه‌ای، نارنجی، آبی، بنفش و زرد؛ منوی گرد و آیکونی حفظ شده و تیترهای مهم پررنگ‌تر شده‌اند."}]},{"version":"18.2.2","title":"راهنمای نسخه و مسیر قابلیت‌ها","changes":[{"title":"تازه‌های نسخه و محل هر تغییر","route":"upd","path":"بیشتر ← به‌روزرسانی ← تاریخچه نسخه‌ها","anchor":"bnVersionHistory1822","detail":"پس از ورود به هر نسخه جدید، راهنمای تغییرات و دکمه ورود مستقیم به بخش مربوط نمایش داده می‌شود."},{"title":"نصب و دریافت به‌روزرسانی اندروید","route":"upd","path":"بیشتر ← به‌روزرسانی","anchor":"nativeUpdate1749","platform":"android","detail":"بررسی، دریافت نسخه امضاشده و تأیید نصب؛ نمایش اعلان نسخه موجود."},{"title":"نصب و دریافت به‌روزرسانی ویندوز","route":"desktop","path":"تنظیمات ویندوز ← به‌روزرسانی","platform":"windows","detail":"بررسی انتشار رسمی و دریافت و نصب فقط پس از اعتبارسنجی امضا و تأیید مدیر."},{"title":"انتخاب محل و تنظیم پشتیبان","route":"bkp","path":"بیشتر ← پشتیبان‌گیری","detail":"ساخت بکاپ پیش از نصب و مسیر بازیابی؛ اطلاعات قبلی حذف نمی‌شوند."}]},{"version":"18.2.1","title":"منوهای آیکونی بناگر","changes":[{"title":"منوی گرد آیکونی","route":"orbit","path":"بیشتر ← منوی گرد","detail":"منوی گرد فلزی پیش‌فرض با لوگوی بناگر در مرکز و حلقه‌های جمع‌تر؛ باز کردن مستقیم منوی گرد."},{"title":"شبکه آیکونی ماژول‌ها","route":"mods","path":"بیشتر ← همهٔ برنامه‌ها","detail":"شبکه سه‌ستونه، آیکون‌های جمع‌تر و متن خواناتر؛ در ویندوز و گوشی."},{"title":"سه تم با چیدمان یکسان","route":"settings","anchor":"hadiPreferences","path":"تنظیمات ← ظاهر و منو ← تم رنگی","detail":"زغالی و نارنجی پیش‌فرض، شرکتی روشن و مدرن با رنگ‌های متفاوت."}]},{"version":"18.2.0","title":"دفتر کار هادی و کتابخانه شبکه","changes":[{"title":"دفتر کار مجازی و چت هادی","route":"hadiOffice","path":"بیشتر ← کار روزانه ← دفتر کار مجازی","detail":"پاسخ سریع محلی، گفت‌وگو و پیشنهادها."},{"title":"کانتکت خصوصی و دفترچه تلفن","route":"pc","path":"بیشتر ← کار روزانه ← کانتکت خصوصی","detail":"انتخاب و ذخیره مخاطب در اندروید با تأیید کاربر."},{"title":"کتابخانه شبکه هادی","route":"hadiLan","path":"بیشتر ← اسناد و اداری ← کتابخانه شبکه","detail":"اتصال خصوصی و ذخیره اصل PDF و تصاویر مجاز؛ نیازمند تنظیم اتصال."},{"title":"نشانی هاست شرکت","route":"settings","anchor":"hadiHost","path":"تنظیمات ← اتصال به هاست شرکت","detail":"ذخیره آدرس HTTPS و باز کردن با تأیید مدیر؛ اتصال سرویس‌ها هنوز نیازمند تنظیم است."},{"title":"پشتیبان کامل پوشه‌ای","route":"bkp","anchor":"hadiFolderBackup","path":"بیشتر ← پشتیبان‌گیری ← پشتیبان کامل پوشه‌ای","platform":"windows","detail":"پشتیبان پوشه‌ای فایل‌ها و اطلاعات؛ آزمون روی K واقعی جداگانه لازم است."}]},{"version":"18.1.0","title":"بانک اصلی اطلاعات و انتقال","changes":[{"title":"بانک مرجع خصوصی","route":"bkp","anchor":"bnHub181","path":"بیشتر ← پشتیبان‌گیری ← بانک اصلی اطلاعات","detail":"ثبت نسخه‌های شماره‌دار و کنترل تداخل؛ دریافت نسخه مرجع یا ساخت بسته ثبت اطلاعات گوشی."}]},{"version":"18.0.0","title":"نسخه مشترک اندروید و ویندوز","changes":[{"title":"تمام‌صفحه و موتور صوتی ویندوز","route":"desktop","path":"تنظیمات ویندوز ← موتور فارسی هادی","platform":"windows","detail":"نصب و آزمایش مدل صوتی، تنظیم سرعت؛ آزمایش روی دستگاه لازم است.","anchor":"bn18VoiceState"},{"title":"به‌روزرسانی و انتقال اطلاعات","route":"upd","path":"بیشتر ← به‌روزرسانی","detail":"مسیر مشترک نسخه‌ها با حفظ اطلاعات و بررسی امضا."}]}]</script>
 <script>
 /* Version guide: local release manifest, permission-filtered deep links and explicit update navigation. */
 (function(){
@@ -5669,6 +5758,28 @@ function paint(){
  D.t.unshift(...list);sv();dept=unit.value;filter='بخش';kind='اقدام';render();paint();toast('ثبت شد');
  }),button('ورود به بخش',()=>{if(can(unit.value))go(unit.value)}));
  box.append(form);setD(day.id,today);
+ const week=node('div',null,'week29'),agenda=node('div');agenda.setAttribute('aria-live','polite');
+ const start=new Date();start.setHours(12,0,0,0);start.setDate(start.getDate()-(start.getDay()+1)%7);
+ const nav=node('div'),heading=node('strong');
+ function drawWeek(){
+ week.replaceChildren();agenda.replaceChildren();heading.textContent='هفته از '+jt(start.toLocaleDateString('en-CA'));
+ for(let i=0;i<7;i++){
+ const dt=new Date(start);dt.setDate(dt.getDate()+i);
+ const iso=dt.toLocaleDateString('en-CA'),items=open.filter(t=>t.d===iso);
+ const b=button(dt.toLocaleDateString('fa-IR',{weekday:'long',day:'numeric'})+' • '+fa(items.length),()=>{
+ setD(day.id,iso);agenda.replaceChildren();
+ for(const el of week.children)el.setAttribute('aria-pressed',String(el===b));
+ for(const t of items)agenda.append(node('p',fa(t.r||'بدون ساعت')+' ـ '+t.t+' • '+(t.o||'بدون مسئول')));
+ if(!items.length)agenda.textContent='برای '+jt(iso)+' کاری ثبت نشده است.';
+ });
+ week.append(b);if(iso===today)b.click()
+ }
+ if(!week.querySelector('[aria-pressed=true]'))week.firstChild.click()
+ }
+ function shiftWeek(n){start.setDate(start.getDate()+n);drawWeek()}
+ nav.append(button('هفته قبل',()=>shiftWeek(-7)),heading,button('هفته بعد',()=>shiftWeek(7)));
+ form.before(nav,week,agenda);drawWeek();
+
  const ideas=t=>['ایده','گزارش ایراد','درخواست ماژول'].includes(t.kind27);
  for(const f of ['باز','امروز','معوق','بخش','ایده‌ها','انجام‌شده']){
  const b=button(f,()=>{filter=f;show()});b.dataset.filter=f;box.append(b)}
