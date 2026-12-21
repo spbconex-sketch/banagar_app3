@@ -4,7 +4,7 @@ on:
     inputs:
       build_signed_candidate:
         type: boolean
-        description: "Owner-approved signed 18.2.6 Android candidate in Actions only (no release publication)"
+        description: "Owner-approved signed 18.2.8 Android candidate in Actions only (no release publication)"
         default: false
       publish_phone_candidate:
         type: boolean
@@ -72,7 +72,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
-          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '5f2edf373448f115a027055284104096a49ef308' && github.event.head_commit.message == 'Banagar 18.2.8 owner-requested signed Android pre-release') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'ed5159223203b168425441c1a0594565a26d6547' && github.event.head_commit.message == 'Align Windows version and request signed Android 18.2.8 test') ||
           (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
           (github.ref == 'refs/heads/feature/v18.2.6-sales-sync' && github.event_name == 'workflow_dispatch' && inputs.build_signed_candidate == true) ||
           (github.ref == 'refs/heads/feature/v18.2.6-sales-sync' && github.event_name == 'push' && github.event.head_commit.message == 'Allow owner-approved 18.2.6 signed phone candidate in Actions only [signed-candidate-test]') ||
@@ -177,7 +177,8 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
-      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '5f2edf373448f115a027055284104096a49ef308' && github.event.head_commit.message == 'Banagar 18.2.8 owner-requested signed Android pre-release') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'ed5159223203b168425441c1a0594565a26d6547' && github.event.head_commit.message == 'Align Windows version and request signed Android 18.2.8 test') ||
+      (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_phone_candidate == true) ||
       (github.event_name == 'workflow_dispatch' && inputs.publish_phone_candidate == true && github.ref == 'refs/heads/feature/v18-windows-android')
     needs: build
     runs-on: ubuntu-24.04
@@ -208,7 +209,7 @@ jobs:
           a=json.loads(pathlib.Path("publish/android-update.json").read_text())
           assert m["commit"]==os.environ["GITHUB_SHA"] and m["run_id"]==os.environ["GITHUB_RUN_ID"]
           assert m["version"]==v["version"]==a["version"] and a["versionCode"]==v["android"]["versionCode"]
-          if os.environ['GITHUB_EVENT_NAME']=='push': assert a['version']=='18.2.8' and a['versionCode']==18208
+          if os.environ['GITHUB_REF']=='refs/heads/main': assert a['version']=='18.2.8' and a['versionCode']==18208
           tool=pathlib.Path(os.environ["ANDROID_HOME"])/"build-tools/35.0.0/apksigner"
           check=subprocess.check_output([str(tool),"verify","--print-certs",str(pathlib.Path("publish")/a["apk"])],text=True)
           assert re.findall(r"certificate SHA-256 digest: ([0-9a-fA-F]{64})",check)==[a["certificate_sha256"]]
