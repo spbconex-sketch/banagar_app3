@@ -277,7 +277,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  // Local guide shows previous versions, opens the correct section, and does not offer restricted routes.
  await page.evaluate(()=>{window.bnShowVersionHistory()});
  assert.ok(await page.locator('#bnVersion1822').isVisible());
- assert.match(await page.locator('#bnVersion1822Title').innerText(),/18.2.8/);
+ assert.equal(await page.locator('#bnVersion1822Title').innerText(),'تازه‌های نسخه '+releaseManifest.version);
  await page.locator('#bnVersion1822 select').selectOption('18.2.1');
  await page.locator('#bnVersion1822').getByRole('button',{name:'باز کردن سه تم با چیدمان یکسان',exact:true}).click();
  assert.equal(await page.evaluate(()=>CUR),'settings');

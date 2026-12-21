@@ -5547,7 +5547,11 @@ if(desk){
  lanActions.append(action('تطبیق نسخه فروش و مدارک آفلاین با اپ',()=>lanWork(async()=>{if(!confirm('اصل مدارک دریافت‌شده در بانک داخلی ثبت شوند؟'))return;await phoneRefresh(false);await window.BanagarLanSales26.apply(localItems,native,setLan,true)})));
  setInterval(()=>{if(admin()&&paired&&!document.hidden&&!lanBusy&&L('bn182_phone_auto',false))lanWork(()=>syncPhone(false),true)},45000);
 }else{setLan('اتصال شبکه در برنامه نصب‌شده ویندوز و Android فعال است.')}
-const oldGo=go;go=function(id){const r=oldGo.apply(this,arguments);if(U&&can(id)){if(id==='hadiOffice')officePaint();if(id==='pc'){pcPaint();crmAll.hidden=!admin()||!can('contacts')}if(id==='settings'){hostPanel.hidden=!admin();hostInput.value=L('bn182_host','');hostStatus.textContent=hostInput.value?'نشانی ذخیره شده است.':'هنوز هاست تعیین نشده است.'}if(id==='hadiLan')lanWork(async()=>{if(desk)await desktopRefresh();else if(native?.hadiLan)await phoneRefresh()})}return r};
+const oldGo=go;go=function(id){const r=oldGo.apply(this,arguments);if(U&&can(id)){if(id==='hadiOffice'){
+ $('hadiOffice').append(chat);chat.hidden=false;officePaint()
+}else if(id==='home'){
+ panel.append(chat);chat.hidden=toggle.getAttribute('aria-expanded')!=='true';
+}if(id==='pc'){pcPaint();crmAll.hidden=!admin()||!can('contacts')}if(id==='settings'){hostPanel.hidden=!admin();hostInput.value=L('bn182_host','');hostStatus.textContent=hostInput.value?'نشانی ذخیره شده است.':'هنوز هاست تعیین نشده است.'}if(id==='hadiLan')lanWork(async()=>{if(desk)await desktopRefresh();else if(native?.hadiLan)await phoneRefresh()})}return r};
 const oldEnter=enter;enter=function(u){const r=oldEnter.apply(this,arguments);applyTheme();return r};
 const oldLock=lockUI;lockUI=function(){officeReset();contactStatus.textContent='';contactFile.value='';if(menuDialog.open)menuDialog.close();if(desk)desk.lanStop().catch(()=>{});if(native?.hadiLan)native.hadiLan('hadiLanDisconnect').catch(()=>{});paired=online=false;remoteItems=[];localItems=[];return oldLock.apply(this,arguments)};
 const quickLink=element('div',null,'pn');quickLink.append(action('دفتر کار مجازی هادی',()=>go('hadiOffice')),action('کتابخانه شبکه',()=>{if(admin())go('hadiLan');else toast('ورود مدیر لازم است.')},'s'));$('home')?.prepend(quickLink);
