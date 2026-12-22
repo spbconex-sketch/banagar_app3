@@ -1,13 +1,13 @@
 {
-  "version": "18.2.10",
+  "version": "18.2.11",
   "date": "1405/10/01",
   "notes": [
-    "اتصال هسته مرکزی هادی برای مدیر در ویندوز و گوشی جفت‌شده؛ گزینه ادمین، حفظ پاسخ محلی و مسیر به‌روزرسانی. نسخه آزمایشی، بدون تأیید نصب واقعی."
+    "پیش‌نمایش واقعی کتابخانه، گردش کار سازمانی با تأیید مدیر، چیدمان شیشه‌ای میانبرها و ورود جداگانه ادمین. نامزد آزمون؛ آزمون عملی گوشی و ویندوز انجام نشده است."
   ],
   "files": [
     {
       "p": "index.html",
-      "h": "c9bfc33bdd7608180f084edeb60a919c75720717d11b57bdcb761c61677d78d4"
+      "h": "c1f9d626753ea36bab548af2a08ca5c156c5b6a6bb34d59697e7210661557ce0"
     },
     {
       "p": "manifest.json",
@@ -35,7 +35,7 @@
     },
     {
       "p": "bn-org-ui25.js",
-      "h": "b5abaf1b0c751bea5294bac0ca1808eb02312fd5029652b55d023f92d9c94f7b"
+      "h": "c51a9c3ae8df7f93da36ef5675e0b6befd73c283c18ee4babf610803a89ff4e5"
     },
     {
       "p": "bn-pdf25.js",
@@ -56,11 +56,19 @@
     {
       "p": "bn-sales-ui26.js",
       "h": "c25c2440187510a2d701056594cc76b5da4870c97cc7db9e61ae0b090d0d3807"
+    },
+    {
+      "p": "bn-workflow30.js",
+      "h": "c99ad751a0c6f7898dd5acdccfd15cfe078ec95839646c749d326eb6522e84cd"
+    },
+    {
+      "p": "bn-shell30.js",
+      "h": "4efc37ac0252b93783eb69d5b538e1414f5d3eb8c200d5e14f3780a72138bdae"
     }
   ],
   "android": {
-    "version": "18.2.10",
-    "versionCode": 18210,
+    "version": "18.2.11",
+    "versionCode": 18211,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -69,7 +77,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.2.10",
+    "version": "18.2.11",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -78,6 +86,36 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.2.11",
+      "title": "کتابخانه تصویری و گردش کار سازمانی بناگر",
+      "changes": [
+        {
+          "title": "اسناد و مدارک",
+          "route": "orgIntel25",
+          "path": "مرکز دانش و مهندسی ← کتابخانه",
+          "detail": "پیش‌نمایش فایل‌های واقعی PDF و تصویر، مشخصات موجود و اصل فایل؛ پردازش محلی."
+        },
+        {
+          "title": "گردش کار سازمانی، CRM، ERP و XRM",
+          "route": "workflow30",
+          "path": "ماژول‌ها ← گردش کار سازمانی",
+          "detail": "پیشنهاد، بررسی مدیر، اقدام، ثبت بازخورد و گزارش؛ بدون ارسال خودکار یا تأیید صوری."
+        },
+        {
+          "title": "منوهای شیشه‌ای قابل چیدمان",
+          "route": "settings",
+          "path": "تنظیمات ← چیدمان منوهای شیشه‌ای",
+          "detail": "میانبرهای مستقل بالا و پایین هر بخش، تغییر ترتیب و بازنشانی بدون حذف اطلاعات."
+        },
+        {
+          "title": "آزمایش و رفع ایراد",
+          "route": "bn30Test",
+          "path": "ماژول‌ها ← آزمایش و رفع ایراد",
+          "detail": "بررسی دسترسی رابط‌ها و هدایت به راه حل یا ثبت پیشنهاد؛ آزمون واقعی دستگاه همچنان لازم است."
+        }
+      ]
+    },
     {
       "version": "18.2.10",
       "title": "هسته مشترک هادی و ادمین",
