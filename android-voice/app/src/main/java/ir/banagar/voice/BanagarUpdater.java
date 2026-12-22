@@ -76,7 +76,7 @@ final class BanagarUpdater {
     private boolean busy(){return "checking".equals(state)||"downloading".equals(state)||"verifying".equals(state);}
     synchronized void check(boolean manual,Reply r) {
         if(!eligible()){state="blocked";message="فقط بناگر یکپارچه با کلید دائمی امکان به‌روزرسانی دارد.";answer(r);return;}
-        if(busy()||(!manual&&System.currentTimeMillis()-lastCheck<30*60*1000L)){answer(r);return;}
+        if(busy()||(!manual&&System.currentTimeMillis()-lastCheck<("error".equals(state)?30*1000L:30*60*1000L))){answer(r);return;}
         if("ready".equals(state)&&ready!=null&&ready.isFile()){answer(r);return;}
         state="checking";message="در حال بررسی نسخه‌های امضاشده…";progress=0;lastCheck=System.currentTimeMillis();
         work.execute(()->{
@@ -210,3 +210,4 @@ final class BanagarUpdater {
     }
     void close(){closed=true;cancelled=true;work.shutdownNow();}
 }
+
