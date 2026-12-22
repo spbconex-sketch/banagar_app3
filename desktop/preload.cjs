@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('BanagarDesktop',Object.freeze({
   hubLatest:()=>invoke('hubLatest'),
   hubPublish:(expected,text)=>invoke('hubPublish',expected,text),
   hubSafety:text=>invoke('hubSafety',text),
+  hadiCoreStatus:()=>invoke('hadiCoreStatus'),
+  hadiCoreChat:text=>invoke('hadiCoreChat',text),
   lanInterfaces:()=>invoke('lanInterfaces'),
   lanStart:host=>invoke('lanStart',host),
   lanPairCode:()=>invoke('lanPairCode'),
@@ -42,3 +44,4 @@ contextBridge.exposeInMainWorld('BanagarDesktop',Object.freeze({
   installUpdate:()=>invoke('installUpdate'),
   openRelease:()=>invoke('openRelease')
 }));
+

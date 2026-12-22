@@ -1,13 +1,13 @@
 {
-  "version": "18.2.9",
+  "version": "18.2.10",
   "date": "1405/10/01",
   "notes": [
-    "گفت‌وگو با هادی، تحلیل محلی برنامه، دسترسی تأییدی به مدارک و برنامه هفتگی"
+    "اتصال هسته مرکزی هادی برای مدیر در ویندوز و گوشی جفت‌شده؛ گزینه ادمین، حفظ پاسخ محلی و مسیر به‌روزرسانی. نسخه آزمایشی، بدون تأیید نصب واقعی."
   ],
   "files": [
     {
       "p": "index.html",
-      "h": "166e133412836c9b784facc50112d20b105e5c1ad293e71561e80757d95cd185"
+      "h": "c9bfc33bdd7608180f084edeb60a919c75720717d11b57bdcb761c61677d78d4"
     },
     {
       "p": "manifest.json",
@@ -59,8 +59,8 @@
     }
   ],
   "android": {
-    "version": "18.2.9",
-    "versionCode": 18209,
+    "version": "18.2.10",
+    "versionCode": 18210,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -69,7 +69,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.2.9",
+    "version": "18.2.10",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -78,6 +78,24 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.2.10",
+      "title": "هسته مشترک هادی و ادمین",
+      "changes": [
+        {
+          "title": "گفت‌وگو با هادی",
+          "route": "home",
+          "path": "خانه ← گفت‌وگو با هادی",
+          "detail": "مدل مرکزی ویندوز با پاسخ سریع پشتیبان و دسترسی خصوصی گوشی جفت‌شده."
+        },
+        {
+          "title": "ادمین",
+          "route": "home",
+          "path": "خانه ← ادمین | مدیریت بناگر",
+          "detail": "دسترسی مدیر به آزمون و اتصال هسته، کاربران و به‌روزرسانی."
+        }
+      ]
+    },
     {
       "version": "18.2.9",
       "title": "میز مدیریت و هادی",

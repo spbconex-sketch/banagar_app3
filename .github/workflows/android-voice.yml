@@ -47,6 +47,7 @@ jobs:
           bash tools/prepare_native_shell.sh
           node tools/test_migration.mjs
           node tools/test_amir_bridge.mjs
+          node tools/test_hadi29.cjs
       - name: Verify responsive mobile menu and command review (synthetic browser)
         shell: bash
         run: |
