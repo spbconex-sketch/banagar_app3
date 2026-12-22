@@ -76,6 +76,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.11-office' && github.event.before == 'f1ebcf0e9c4c6ee6345cfa24f04239853271b487' && github.event.head_commit.message == 'Publish owner-requested Banagar 18.2.11 signed Android test with third-party notices') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.11-office' && github.event.before == '02e0b22f15b32cb60503a3a5b061725bf07c9f98' && github.event.head_commit.message == 'Banagar 18.2.11 office workflow and glass menus [signed-candidate-test]') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '58fb61831447b9c3482fa375a6cd282a27b0b381' && github.event.head_commit.message == 'Test future updates dynamically and publish Banagar 18.2.9 signed phone candidate') ||
@@ -183,6 +184,7 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.11-office' && github.event.before == 'f1ebcf0e9c4c6ee6345cfa24f04239853271b487' && github.event.head_commit.message == 'Publish owner-requested Banagar 18.2.11 signed Android test with third-party notices') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '58fb61831447b9c3482fa375a6cd282a27b0b381' && github.event.head_commit.message == 'Test future updates dynamically and publish Banagar 18.2.9 signed phone candidate') ||
       (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_phone_candidate == true) ||
@@ -220,6 +222,18 @@ jobs:
           tool=pathlib.Path(os.environ["ANDROID_HOME"])/"build-tools/35.0.0/apksigner"
           check=subprocess.check_output([str(tool),"verify","--print-certs",str(pathlib.Path("publish")/a["apk"])],text=True)
           assert re.findall(r"certificate SHA-256 digest: ([0-9a-fA-F]{64})",check)==[a["certificate_sha256"]]
+          if a['version']=='18.2.11':
+              import zipfile
+              assert a['package']=='ir.banagar.automation' and a['versionCode']==18211
+              assert a['certificate_sha256']=='2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2'
+              with zipfile.ZipFile(pathlib.Path('publish')/a['apk']) as z:
+                  for n in ('hadi-model-provenance.md','onnxruntime-LICENSE.txt','onnxruntime-ThirdPartyNotices.txt','voice-MIT-LICENSE.txt','voice-APACHE-2.0.txt','voice-ATTRIBUTION.txt'):
+                      assert z.getinfo('assets/licenses/'+n).file_size>100, n
+                  for n in ('model.onnx','g2p_encoder.onnx','g2p_decoder.onnx'):
+                      assert z.getinfo('assets/amir/'+n).file_size>100000, n
+                  assert not any('espeak' in n.lower() or 'sherpa' in n.lower() for n in z.namelist())
+              a['notes']='؛ '.join(v['notes'])+' پیش از نصب از اطلاعات نسخه فعلی پشتیبان بگیرید. این انتشار فقط برای آزمون اندروید است و نصب با تأیید شما انجام می‌شود.'
+              pathlib.Path('publish/android-update.json').write_text(json.dumps(a,ensure_ascii=False,indent=2)+'\n')
           PYCODE
       - name: Publish explicit TEST release for the phone updater
         env:

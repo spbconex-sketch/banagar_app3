@@ -1,0 +1,27 @@
+BANAGAR / Hadi third-party notices (Android test 18.2.11)
+
+- Piper Persian amir-medium voice, Michael Hansen / Rhasspy contributors. The
+  historical Piper voices repository declares MIT; its exact model card
+  identifies the Persian dataset from datacula.com as CC0 and the Lessac
+  pretrained base. Model weights/tokens are copied unmodified from the pinned
+  Sherpa archive. See hadi-model-provenance.md for exact hashes.
+  https://huggingface.co/rhasspy/piper-voices/blob/7a6c333ec560f0e688371adc2fbb7bbe105028c6/README.md
+  https://huggingface.co/rhasspy/piper-voices/blob/7a6c333ec560f0e688371adc2fbb7bbe105028c6/fa/fa_IR/amir/medium/MODEL_CARD
+- Persian G2P Tiny: mehdi-hf contributors; model card declares MIT, inherited
+  from MahtaFetrat/Homo-GE2PE-Persian; original model/data credit Elnaz Rahmati,
+  Mahta Fetrat Qharabagh et al., arXiv:2505.12973. The original component's
+  MIT notice is retained in voice-MIT-LICENSE.txt. In accordance with the
+  original upstream notice, the base google/byt5-small is copyright Google LLC,
+  Apache 2.0; dataset HomoRich-G2P-Persian is identified as CC0-1.0.
+  https://huggingface.co/mehdi-hf/persian-g2p-tiny
+  https://huggingface.co/MahtaFetrat/Homo-GE2PE-Persian/blob/main/NOTICE.md
+  https://huggingface.co/MahtaFetrat/Homo-GE2PE-Persian/blob/main/LICENSES/LICENSE.txt
+- G2P encoder/decoder are unmodified ONNX exports from tiny-ava,
+  commit 188fd27c7df8a3672f06ccc172885916256b87e6, Apache-2.0.
+  The exact upstream license accompanies this distribution as voice-APACHE-2.0.txt.
+  https://github.com/mallahyari/tiny-ava/tree/188fd27c7df8a3672f06ccc172885916256b87e6
+- ONNX Runtime v1.20.0: original license and third-party notices retained in
+  onnxruntime-LICENSE.txt and onnxruntime-ThirdPartyNotices.txt.
+- PDF.js: Copyright 2024 Mozilla Foundation, Apache 2.0, notices retained in
+  bn-pdf25.js and bn-pdf-worker25.js; Apache-2.0 terms included here.
+No affiliation with or endorsement by these upstream authors is implied.
