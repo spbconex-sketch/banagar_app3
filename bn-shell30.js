@@ -8,7 +8,7 @@ const btn=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.addEve
 const style=el('style');style.textContent=`
 :root{--bn30-glass:rgba(25,41,62,.94);--bn30-edge:rgba(176,207,242,.23);--bn30-ink:#e4edf9;--bn30-accent:#ffad59;--bn30-active:#ffa74d}
 #app .bn30-top{display:flex;align-items:center;gap:6px;padding:5px 8px;overflow-x:auto;scrollbar-width:thin;direction:rtl;border-top:1px solid var(--bn30-edge);background:var(--bn30-glass);border-radius:0 0 15px 15px;max-width:100%;isolation:isolate}
-#app nav.bn30-nav{background:linear-gradient(140deg,rgba(32,48,70,.97),rgba(12,21,34,.97));border:1px solid var(--bn30-edge);box-shadow:0 8px 26px #060e1a60;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:stretch;gap:3px;overflow-x:auto;scrollbar-width:thin;padding:5px 7px;isolation:isolate;direction:rtl}
+#app nav.bn30-nav{background:linear-gradient(140deg,rgba(32,48,70,.97),rgba(12,21,34,.97));border:1px solid var(--bn30-edge);box-shadow:0 8px 26px #060e1a60;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex!important;align-items:stretch;gap:3px;overflow-x:auto;scrollbar-width:thin;padding:5px 7px;isolation:isolate;direction:rtl}
 #app .bn30-top[hidden]{display:none!important}
 #app .bn30-top button,#app nav.bn30-nav button{flex:0 0 auto;min-width:44px;min-height:44px;margin:0;padding:7px 9px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--bn30-ink);box-shadow:none;display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.35;white-space:nowrap;transition:background .16s ease,color .16s ease,border-color .16s ease;touch-action:manipulation}
 #app nav.bn30-nav button{flex:1 0 51px;flex-direction:column;font-size:12px;min-height:52px;padding:4px 3px}
@@ -27,6 +27,7 @@ const style=el('style');style.textContent=`
 #bn30Menu button,#bn30Test button{font-size:13px;padding:8px 10px}
 #bn30Role{display:flex;gap:7px;direction:rtl;margin:8px 0}#bn30Role button{flex:1;padding:8px 4px;color:#e5eaf2;background:#18273a;border:1px solid #62738c;font-weight:700}#bn30Role button[aria-pressed=true]{color:#ffbe80;border-color:#ffab59;background:#2c2930}
 @media (prefers-reduced-motion:reduce){#app .bn30-top button,#app nav.bn30-nav button{transition:none}}
+@media (max-width:900px),(max-height:700px){#app header{position:relative!important;top:auto!important}html{scroll-padding-bottom:110px}#app main :is(button,input,select,textarea,a){scroll-margin-bottom:105px}}
 @media (max-width:359px){#app .bn30-top button span,#app nav.bn30-nav button span{font-size:11px}}
 `;document.head.append(style);
 const top=el('div',null,'bn30-top');top.setAttribute('role','navigation');top.setAttribute('aria-label','میانبرهای این بخش');header.append(top);
