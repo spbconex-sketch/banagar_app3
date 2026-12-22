@@ -1,13 +1,13 @@
 {
-  "version": "18.2.13",
+  "version": "18.2.14",
   "date": "1405/10/02",
   "notes": [
-    "خانه مدیریت و پرونده بررسی کارفرما؛ نامزد آزمایشی. آزمون واقعی گوشی و ویندوز انجام نشده است."
+    "بازطراحی فقط صفحه ماژول‌ها مطابق طرح تأییدشده؛ نامزد آزمایشی. آزمون واقعی گوشی و ویندوز انجام نشده است."
   ],
   "files": [
     {
       "p": "index.html",
-      "h": "85c2bff4327a7caac71b802f98c8242823ce039730183d075560c4181426cd90"
+      "h": "839ed23adbf725b86cf499e92e7544d50c7e98765bfd260f536e952e608ef09b"
     },
     {
       "p": "manifest.json",
@@ -124,11 +124,15 @@
     {
       "p": "bn-proposal32.js",
       "h": "059bb84bcd18e150f2f20fc1bb60449c3c6449bc9b663cf7dee48a958ddad07a"
+    },
+    {
+      "p": "bn-menu33.js",
+      "h": "5783c5947b1564f97a66c8341c85ff243218545e95a4a6a574abecdf17a82c95"
     }
   ],
   "android": {
-    "version": "18.2.13",
-    "versionCode": 18213,
+    "version": "18.2.14",
+    "versionCode": 18214,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -137,7 +141,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.2.13",
+    "version": "18.2.14",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -146,6 +150,18 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.2.14",
+      "title": "منوی چهارستونه فشرده بناگر",
+      "changes": [
+        {
+          "title": "منوی ماژول‌ها",
+          "route": "mods",
+          "path": "بیشتر ← ماژول‌ها (نمای شبکه آیکونی)",
+          "detail": "چهار ستون، توضیح کوتاه، سربرگ یکپارچه و فلش راست، کلیدهای کوچک واقعی صدا و اعلان، جست‌وجو و دسته‌ها؛ بدون تغییر ظاهر سایر صفحات."
+        }
+      ]
+    },
     {
       "version": "18.2.13",
       "title": "خانه مدیریت و بررسی درخواست کارفرما",

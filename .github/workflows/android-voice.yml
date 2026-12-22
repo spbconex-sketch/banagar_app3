@@ -28,6 +28,8 @@ on:
       - 'bn-home32.js'
       - 'bn-proposal32.js'
       - 'tools/test_home_proposal32.cjs'
+      - 'bn-menu33.js'
+      - 'tools/test_menu33.cjs'
 permissions:
   contents: read
 jobs:
@@ -68,6 +70,7 @@ jobs:
           node tools/test_shell30.cjs
           node tools/test_vip31.cjs
           node tools/test_home_proposal32.cjs
+          node tools/test_menu33.cjs
       - name: Upload synthetic UI screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -83,6 +86,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.14-compact-modules' && github.event.before == 'db6c54197ab118f64c5dc046dc1d754bc78f5d6c' && github.event.head_commit.message == 'Banagar 18.2.14 compact modules only [signed-candidate-test]') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.13-home-proposal' && github.event.before == 'dd2cb4f18aee492f6e9ddd14319e95c1d5f60706' && github.event.head_commit.message == 'Banagar 18.2.13 home and client proposal [signed-candidate-test]') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.12-vip' && github.event.before == 'a768cf518420252ec4ecb532e402f72090b87d50' && github.event.head_commit.message == 'Banagar 18.2.12 VIP systems studio [signed-candidate-test]') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.11-office' && github.event.before == 'f1ebcf0e9c4c6ee6345cfa24f04239853271b487' && github.event.head_commit.message == 'Publish owner-requested Banagar 18.2.11 signed Android test with third-party notices') ||
