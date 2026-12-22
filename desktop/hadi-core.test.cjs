@@ -5,12 +5,14 @@ test('fixed loopback Hub relay, exact text, supported model and private authenti
  const fake=http.createServer(async(req,res)=>{
   assert.equal(req.headers.host,'127.0.0.1:17827');assert.equal(req.headers.origin,'http://127.0.0.1:17827');assert.equal(req.headers['x-banagar'],'1');
   if(req.url==='/health')return res.end(JSON.stringify({chat:true,model}));
+  if(req.url==='/voice'){let raw='';for await(const chunk of req)raw+=chunk;assert.equal(raw,'سلام من هادی هستم');assert.match(req.headers['content-type'],/^text\/plain/);const wav=Buffer.alloc(44);wav.write('RIFF',0);wav.write('WAVE',8);return res.end(wav)}
   assert.equal(req.url,'/chat');let raw='';for await(const b of req)raw+=b;seen.push(JSON.parse(raw));res.end('سلام، من هادی هستم.');
  });
  await new Promise((ok,no)=>{fake.once('error',no);fake.listen(17827,'127.0.0.1',ok)});
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'hadi-core-')),gateway=new Gateway(()=>['127.0.0.1']);
  try{
   assert.deepEqual(await hadi.status(),{ok:true,model:'qwen2.5:7b'});assert.equal((await hadi.chat('سلام')).answer,'سلام، من هادی هستم.');assert.deepEqual(seen,[ [{role:'user',content:'سلام'}] ]);
+  assert.equal(Buffer.from((await hadi.speak('سلام من هادی هستم')).wav,'base64').toString('ascii',0,4),'RIFF');await assert.rejects(hadi.speak('x'.repeat(1801)));
   await assert.rejects(hadi.chat('x'.repeat(4001)));model='qwen2.5:3b';assert.equal((await hadi.chat('آزمون پشتیبان')).model,model);
   model='untrusted';await assert.rejects(hadi.chat('نامعتبر'));model='qwen2.5:7b';
   let s=await gateway.start(root,'127.0.0.1',0,null);
