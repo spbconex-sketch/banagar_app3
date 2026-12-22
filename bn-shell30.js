@@ -11,8 +11,8 @@ const style=el('style');style.textContent=`
 #app nav.bn30-nav{background:linear-gradient(140deg,rgba(32,48,70,.97),rgba(12,21,34,.97));border:1px solid var(--bn30-edge);box-shadow:0 8px 26px #060e1a60;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex!important;align-items:stretch;gap:3px;overflow-x:auto;scrollbar-width:thin;padding:5px 7px;isolation:isolate;direction:rtl}
 #app .bn30-top[hidden]{display:none!important}
 #app .bn30-top button,#app nav.bn30-nav button{flex:0 0 auto;min-width:44px;min-height:44px;margin:0;padding:7px 9px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--bn30-ink);box-shadow:none;display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.35;white-space:nowrap;transition:background .16s ease,color .16s ease,border-color .16s ease;touch-action:manipulation}
-#app nav.bn30-nav button{flex:1 0 51px;flex-direction:column;font-size:12px;min-height:52px;padding:4px 3px}
-#app .bn30-top button span,#app nav.bn30-nav button span{font-size:12px;max-width:100%;white-space:nowrap}
+#app nav.bn30-nav button{flex:1 1 0;min-width:44px;flex-direction:column;font-size:12px;min-height:52px;padding:4px 3px}
+#app .bn30-top button span,#app nav.bn30-nav button span{font-size:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app .bn30-top button i,#app nav.bn30-nav button i{display:flex;align-items:center;justify-content:center;width:22px;height:22px;color:inherit}
 #app .bn30-top button i svg,#app nav.bn30-nav button i svg{width:21px;height:21px}
 #app .bn30-top button.on,#app nav.bn30-nav button.on{color:var(--bn30-accent);border-color:#ffad596b;background:rgba(255,157,63,.10)}
@@ -35,13 +35,14 @@ const baseBottom=['home','cal','tasks','projects','aic'];
 const groups=[['sales','workflow30','contacts','catalog','gal','promo36026','mkt'],['projects','pmx','pmd','fin','tools'],['vault','shr','catalog','hadiLan','org10'],['hadiOffice','aic','ai','voice','upd'],['tasks','cal','desk27','hadiOffice'],['settings','bkp','upd','plab','fx10']];
 const has=id=>typeof id==='string'&&id!=='mods'&&!!$(id)&&(id==='home'||!!MM[id]||PG.some(p=>p[0]===id))&&can(id);
 const name=id=>id==='home'?'خانه':SHN[id]||PGN2[id]||MM[id]?.t||PG.find(p=>p[0]===id)?.[1]||id;
-const defaults=(side,route)=>side==='bottom'?baseBottom:(groups.find(g=>g.includes(route))||['hadiOffice','workflow30','tasks','vault']).filter(x=>x!==route).slice(0,4);
+const shortName=id=>({home:'خانه',cal:'تقویم',tasks:'اقدامات',projects:'پروژه‌ها',aic:'هادی',ai:'هسته',workflow30:'همکاری',orgIntel25:'مرکز دانش',hadiOffice:'دفتر کار',hadiLan:'کتابخانه',catalog:'کاتالوگ',contacts:'مخاطبان',promo36026:'کمپین',upd:'به‌روزرسانی',bn30Test:'آزمایش',settings:'تنظیمات'})[id]||name(id);
+const defaults=(side,route)=>side==='bottom'?baseBottom:(groups.find(g=>g.includes(route))||['hadiOffice','workflow30','tasks','vault']).filter(x=>x!==route).slice(0,3);
 const key=()=>`bn30_nav_${U?.u||'locked'}`;
 function prefs(){try{const p=L(key(),{});return p&&typeof p==='object'&&!Array.isArray(p)?p:{}}catch{return {}}}
 function clean(arr){return Array.isArray(arr)?[...new Set(arr.filter(has))].slice(0,5):[]}
 function list(side,route){const p=prefs(),r=p[route];return clean(r&&Array.isArray(r[side])?r[side]:defaults(side,route))}
 function save(side,route,ids){if(!U||!has(route))return;const p=prefs();p[route]={...(p[route]||{}),[side]:clean(ids)};S(key(),p);draw()}
-function navButton(id,act){const b=btn('',act);const icon=el('i');icon.dataset.i=({home:'home',cal:'cal',tasks:'check',projects:'building',aic:'brain'})[id]||MM[id]?.ic||'menu';icon.setAttribute('aria-hidden','true');b.append(icon,el('span',id==='mods'?'بیشتر':name(id)));b.setAttribute('aria-label',id==='mods'?'بیشتر':name(id));b.dataset.p=id;b.classList.toggle('on',CUR===id);if(CUR===id)b.setAttribute('aria-current','page');
+function navButton(id,act){const b=btn('',act);const icon=el('i');icon.dataset.i=({home:'home',cal:'cal',tasks:'check',projects:'building',aic:'brain'})[id]||MM[id]?.ic||'menu';icon.setAttribute('aria-hidden','true');b.append(icon,el('span',id==='mods'?'بیشتر':shortName(id)));b.setAttribute('aria-label',id==='mods'?'بیشتر':name(id));b.dataset.p=id;b.classList.toggle('on',CUR===id);if(CUR===id)b.setAttribute('aria-current','page');
  const hold=()=>b.classList.add('bn30-held'),release=()=>b.classList.remove('bn30-held');b.addEventListener('pointerdown',hold);for(const t of ['pointerup','pointercancel','pointerleave','lostpointercapture','blur'])b.addEventListener(t,release);return b;}
 let lastDraw='';function draw(force=false){if(!U){top.replaceChildren();top.hidden=true;lastDraw='';return}const route=has(CUR)?CUR:'home',up=list('top',route),down=list('bottom',route),sig=[U.u,CUR,up.join(','),down.join(',')].join('|');if(!force&&sig===lastDraw&&nav.classList.contains('bn30-nav'))return;lastDraw=sig;top.hidden=false;top.replaceChildren(...up.map(id=>navButton(id,()=>{if(can(id))go(id)})));const edit=btn('چیدمان',()=>openMenu(route),'bn30-config');edit.setAttribute('aria-label','تنظیم میانبرهای بالا و پایین این بخش');top.append(edit);nav.className='n10 bn30-nav';nav.setAttribute('aria-label','منوی پایین');nav.replaceChildren(...down.map(id=>navButton(id,()=>{if(can(id))go(id)})),navButton('mods',()=>mr10()));hyd()}
 const menu=el('div',null,'pn');menu.id='bn30Menu';const settings=$('settings');settings?.prepend(menu);
