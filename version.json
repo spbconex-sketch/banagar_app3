@@ -1,13 +1,13 @@
 {
-  "version": "18.2.11",
-  "date": "1405/10/01",
+  "version": "18.2.12",
+  "date": "1405/10/02",
   "notes": [
-    "پیش‌نمایش واقعی کتابخانه، گردش کار سازمانی با تأیید مدیر، چیدمان شیشه‌ای میانبرها و ورود جداگانه ادمین. نامزد آزمون؛ آزمون عملی گوشی و ویندوز انجام نشده است."
+    "هسته گرافیکی VIP با دو تم اختصاصی بناگر، شش فصل سیستم‌سازی، گالری ۱۲ تصویر و پرامپت انگلیسی؛ بازبینی محلی داده‌های سازمان. نامزد آزمون؛ آزمون عملی گوشی و ویندوز انجام نشده است."
   ],
   "files": [
     {
       "p": "index.html",
-      "h": "c1f9d626753ea36bab548af2a08ca5c156c5b6a6bb34d59697e7210661557ce0"
+      "h": "adc1530d4d65ef7c1b945d80e96e73df211ba75da37a5ebaefeed90f57447c87"
     },
     {
       "p": "manifest.json",
@@ -63,12 +63,64 @@
     },
     {
       "p": "bn-shell30.js",
-      "h": "4efc37ac0252b93783eb69d5b538e1414f5d3eb8c200d5e14f3780a72138bdae"
+      "h": "57563239e4ccc5f43fa08609eab88561fae8b3831ffe0e22eec3b172c6540d3b"
+    },
+    {
+      "p": "bn-vip31.js",
+      "h": "afd9e4695c06a0820317986d408f0b7fb7913fdc4c53464e7def32e430c8c922"
+    },
+    {
+      "p": "bn-vip31-noir-0.webp",
+      "h": "9b1655afe3ddd8c990dcef8d317fcb96b7da42d421ce58bdc6617eab58440664"
+    },
+    {
+      "p": "bn-vip31-noir-1.webp",
+      "h": "1e2f278bf51f892dac75b1e3d3acdb238dfcd716b4efea04a9d201ccc5559f99"
+    },
+    {
+      "p": "bn-vip31-noir-2.webp",
+      "h": "f54999f2866c43c37e0f6b6a405fd04db625c11cc710f8daa5de4dd3d7587b74"
+    },
+    {
+      "p": "bn-vip31-noir-3.webp",
+      "h": "fe44216960afbc9969350d20e64d836d8aac0630aabdc593b9521a75ed9f3a73"
+    },
+    {
+      "p": "bn-vip31-noir-4.webp",
+      "h": "a28a129846afcc44acc7afb22adf751cecf4431981e12427242fd5b3b9e14218"
+    },
+    {
+      "p": "bn-vip31-noir-5.webp",
+      "h": "6b8debb08dbeb2bba40170afd7e35e11ae0b4e57191d76cb84bddc9ba24e4678"
+    },
+    {
+      "p": "bn-vip31-studio-0.webp",
+      "h": "9146cfe5a086c46df880cb496194d460cb475c13495ee5b7b88cf8c0afe79c28"
+    },
+    {
+      "p": "bn-vip31-studio-1.webp",
+      "h": "e446347fcc3a97671b324c6cea360de62e91d19da0109621c9d1c80cf67f499a"
+    },
+    {
+      "p": "bn-vip31-studio-2.webp",
+      "h": "071a800416c164dcf231f16743ab124442f9f6b301f93d05883c7a88e6e227c1"
+    },
+    {
+      "p": "bn-vip31-studio-3.webp",
+      "h": "ca69e649b11316ee487e640855fcbcef21f3a15bffea8af93e73b7e73328fbcc"
+    },
+    {
+      "p": "bn-vip31-studio-4.webp",
+      "h": "542fbc4d411eb302434b57130848bb500492dd9b4a5ab889ea91fa2b44948e68"
+    },
+    {
+      "p": "bn-vip31-studio-5.webp",
+      "h": "964c6ee4654b9c3f5fc3d1facf9f330b86780c258e951c5d1a0fe0d712ea8349"
     }
   ],
   "android": {
-    "version": "18.2.11",
-    "versionCode": 18211,
+    "version": "18.2.12",
+    "versionCode": 18212,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -77,7 +129,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.2.11",
+    "version": "18.2.12",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -86,6 +138,30 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.2.12",
+      "title": "هسته گرافیکی VIP و سیستم‌سازی بناگر",
+      "changes": [
+        {
+          "title": "دو هویت تصویری بناگر",
+          "route": "settings",
+          "path": "تنظیمات ← ظاهر و منو ← VIP",
+          "detail": "استودیو روشن و نوآر مهندسی؛ حفظ تم‌های قبلی و انتخاب منوی سیستم‌سازی."
+        },
+        {
+          "title": "هسته سیستم‌سازی و پایش",
+          "route": "bnVip31",
+          "path": "هسته گرافیکی VIP",
+          "detail": "شش فصل تصویری، گالری، اعضای ثبت‌شده، کاتالوگ اصلی و گزارش بازبینی واقعی؛ حفظ مسیر تأیید مدیر."
+        },
+        {
+          "title": "پل پرامپت انگلیسی و گالری",
+          "route": "bnVip31",
+          "path": "VIP ← گالری / پرامپت و ابزار",
+          "detail": "۱۲ عکس مفهومی اختصاصی با مشخصات تصویری، ساخت متن انگلیسی و کپی محلی. هیچ ارسال خارجی خودکار وجود ندارد."
+        }
+      ]
+    },
     {
       "version": "18.2.11",
       "title": "کتابخانه تصویری و گردش کار سازمانی بناگر",

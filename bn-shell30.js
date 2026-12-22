@@ -32,10 +32,10 @@ const style=el('style');style.textContent=`
 `;document.head.append(style);
 const top=el('div',null,'bn30-top');top.setAttribute('role','navigation');top.setAttribute('aria-label','میانبرهای این بخش');header.append(top);
 const baseBottom=['home','cal','tasks','projects','aic'];
-const groups=[['sales','workflow30','contacts','catalog','gal','promo36026','mkt'],['projects','pmx','pmd','fin','tools'],['vault','shr','catalog','hadiLan','org10'],['hadiOffice','aic','ai','voice','upd'],['tasks','cal','desk27','hadiOffice'],['settings','bkp','upd','plab','fx10']];
+const groups=[['sales','workflow30','contacts','catalog','gal','promo36026','mkt'],['projects','pmx','pmd','fin','tools'],['vault','shr','catalog','hadiLan','org10'],['hadiOffice','aic','bnVip31','ai','voice','upd'],['tasks','cal','desk27','hadiOffice'],['settings','bnVip31','bkp','upd','plab','fx10']];
 const has=id=>typeof id==='string'&&id!=='mods'&&!!$(id)&&(id==='home'||!!MM[id]||PG.some(p=>p[0]===id))&&can(id);
 const name=id=>id==='home'?'خانه':SHN[id]||PGN2[id]||MM[id]?.t||PG.find(p=>p[0]===id)?.[1]||id;
-const shortName=id=>({home:'خانه',cal:'تقویم',tasks:'اقدامات',projects:'پروژه‌ها',aic:'هادی',ai:'هسته',workflow30:'همکاری',orgIntel25:'مرکز دانش',hadiOffice:'دفتر کار',hadiLan:'کتابخانه',catalog:'کاتالوگ',contacts:'مخاطبان',promo36026:'کمپین',upd:'به‌روزرسانی',bn30Test:'آزمایش',settings:'تنظیمات'})[id]||name(id);
+const shortName=id=>({home:'خانه',cal:'تقویم',tasks:'اقدامات',projects:'پروژه‌ها',aic:'هادی',ai:'هسته',workflow30:'همکاری',orgIntel25:'مرکز دانش',hadiOffice:'دفتر کار',hadiLan:'کتابخانه',catalog:'کاتالوگ',contacts:'مخاطبان',promo36026:'کمپین',upd:'به‌روزرسانی',bn30Test:'آزمایش',bnVip31:'VIP',settings:'تنظیمات'})[id]||name(id);
 const defaults=(side,route)=>side==='bottom'?baseBottom:(groups.find(g=>g.includes(route))||['hadiOffice','workflow30','tasks','vault']).filter(x=>x!==route).slice(0,3);
 const key=()=>`bn30_nav_${U?.u||'locked'}`;
 function prefs(){try{const p=L(key(),{});return p&&typeof p==='object'&&!Array.isArray(p)?p:{}}catch{return {}}}

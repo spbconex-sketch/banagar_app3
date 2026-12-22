@@ -23,6 +23,8 @@ on:
       - 'banagar-migration.js'
       - 'index.html'
       - 'version.json'
+      - 'bn-vip31*'
+      - 'tools/test_vip31.cjs'
 permissions:
   contents: read
 jobs:
@@ -61,6 +63,7 @@ jobs:
           node tools/test_mobile_ui.cjs
           node tools/test_doc_preview30.cjs
           node tools/test_shell30.cjs
+          node tools/test_vip31.cjs
       - name: Upload synthetic UI screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,6 +79,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.12-vip' && github.event.before == 'a768cf518420252ec4ecb532e402f72090b87d50' && github.event.head_commit.message == 'Banagar 18.2.12 VIP systems studio [signed-candidate-test]') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.11-office' && github.event.before == 'f1ebcf0e9c4c6ee6345cfa24f04239853271b487' && github.event.head_commit.message == 'Publish owner-requested Banagar 18.2.11 signed Android test with third-party notices') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.11-office' && github.event.before == '02e0b22f15b32cb60503a3a5b061725bf07c9f98' && github.event.head_commit.message == 'Banagar 18.2.11 office workflow and glass menus [signed-candidate-test]') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||
@@ -307,3 +311,78 @@ jobs:
           tag="banagar-android-v18.2.6"
           if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists; refusing to overwrite"; exit 1; fi
           gh release create "$tag" publish/Banagar-Automation-18.2.6.apk publish/android-update.json --target "9d7af586fa00685387124323fa4f3585d4fffd4f" --prerelease --title "Banagar 18.2.6 — signed Android test" --notes "Owner-requested Android migration test using the verified signed run 95 artifact. The in-app update requires matching existing signing identity and Android installation confirmation. Back up the current phone first; do not uninstall if incompatible. Physical-device testing remains pending. Not a stable release."
+
+  publish_18212_owner_requested_test:
+    # Single, explicit owner-authorized publication of the exact reviewed Actions artifact.
+    # No ordinary push, production branch, QA package, or future version can activate this job.
+    if: >-
+      github.repository == 'spbconex-sketch/banagar_app3' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/qa/banagar-18.2.12-vip' &&
+      github.event.before == 'dd2cb4f18aee492f6e9ddd14319e95c1d5f60706' &&
+      github.event.head_commit.message == 'Publish owner-requested Banagar 18.2.12 signed phone test from verified run 114'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'dd2cb4f18aee492f6e9ddd14319e95c1d5f60706'
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Banagar-Automation-Signed-Candidate-114
+          path: candidate
+          github-token: ${{ github.token }}
+          run-id: '51166887509'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0'
+      - name: Validate exact signed candidate and generate native updater descriptor
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/make_android_update_manifest.py candidate publish
+          python3 - <<'PYCODE'
+          import hashlib,json,os,pathlib,re,subprocess,zipfile
+          m=json.loads(pathlib.Path("candidate/metadata/build-manifest.json").read_text())
+          v=json.loads(pathlib.Path("version.json").read_text())
+          a=json.loads(pathlib.Path("publish/android-update.json").read_text())
+          assert m["commit"]=="dd2cb4f18aee492f6e9ddd14319e95c1d5f60706" and str(m["run_id"])=="51166887509"
+          assert m["version"]==v["version"]==a["version"]=="18.2.12" and a["versionCode"]==v["android"]["versionCode"]==18212
+          assert a["package"]=="ir.banagar.automation" and a["sha256"]=="5a2d86f58b018db2f0226988e692d925eac22b437c89362feba568f7ed469a0d" and a["size"]==141547033
+          apk=pathlib.Path("publish")/a["apk"]
+          with apk.open("rb") as f: assert hashlib.file_digest(f,"sha256").hexdigest()==a["sha256"]
+          tools=pathlib.Path(os.environ["ANDROID_HOME"])/"build-tools/35.0.0"
+          check=subprocess.check_output([str(tools/"apksigner"),"verify","--print-certs",str(apk)],text=True)
+          assert re.findall(r"certificate SHA-256 digest: ([0-9a-fA-F]{64})",check)==[a["certificate_sha256"]]
+          info=subprocess.check_output([str(tools/"aapt"),"dump","badging",str(apk)],text=True)
+          line=next(x for x in info.splitlines() if x.startswith("package:"))
+          assert "name='ir.banagar.automation'" in line and "versionCode='18212'" in line and "versionName='18.2.12'" in line
+          assert a['certificate_sha256']=='2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2'
+          with zipfile.ZipFile(apk) as z:
+              web=json.loads(z.read('assets/web/version.json'))
+              assert web['version']=='18.2.12'
+              for item in web['files']:
+                  assert hashlib.sha256(z.read('assets/web/'+item['p'])).hexdigest()==item['h'],item['p']
+              assert len([n for n in z.namelist() if n.startswith('assets/web/bn-vip31-') and n.endswith('.webp')])==12
+              for n in ('hadi-model-provenance.md','onnxruntime-LICENSE.txt','onnxruntime-ThirdPartyNotices.txt','voice-MIT-LICENSE.txt','voice-APACHE-2.0.txt','voice-ATTRIBUTION.txt'):
+                  assert z.getinfo('assets/licenses/'+n).file_size>100,n
+              assert not any('espeak' in n.lower() or 'sherpa' in n.lower() for n in z.namelist())
+          a['notes']='؛ '.join(v['notes'])+' پیش از نصب از اطلاعات نسخه فعلی پشتیبان بگیرید. این انتشار فقط برای آزمون اندروید است و نصب با تأیید شما انجام می‌شود.'
+          pathlib.Path('publish/android-update.json').write_text(json.dumps(a,ensure_ascii=False,indent=2)+'\n')
+          PYCODE
+      - name: Publish only the signed Android TEST release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="banagar-android-v18.2.12"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists; refusing to overwrite"; exit 1; fi
+          gh release create "$tag" publish/Banagar-Automation-18.2.12.apk publish/android-update.json --target "dd2cb4f18aee492f6e9ddd14319e95c1d5f60706" --prerelease --title "Banagar 18.2.12 — signed Android test" --notes "Owner-requested Android migration test using the verified signed run 114 artifact. The in-app update requires matching existing signing identity and Android installation confirmation. Back up the current phone first; do not uninstall if incompatible. Physical-device testing remains pending. Not a stable release."

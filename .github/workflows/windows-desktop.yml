@@ -23,7 +23,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force desktop/web | Out-Null
-          Get-ChildItem -File | Where-Object { $_.Extension -in '.html','.js','.json','.png','.svg' } | Copy-Item -Destination desktop/web
+          Get-ChildItem -File | Where-Object { $_.Extension -in '.html','.js','.json','.png','.webp','.svg' } | Copy-Item -Destination desktop/web
           $version=(Get-Content version.json -Raw | ConvertFrom-Json).version
           if ($version -ne (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version) { throw 'Windows version mismatch' }
           if ((Get-FileHash index.html).Hash -ne (Get-FileHash desktop/web/index.html).Hash) { throw 'Desktop shell mismatch' }
