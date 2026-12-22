@@ -1,13 +1,13 @@
 {
-  "version": "18.2.14",
+  "version": "18.2.15",
   "date": "1405/10/02",
   "notes": [
-    "بازطراحی فقط صفحه ماژول‌ها مطابق طرح تأییدشده؛ نامزد آزمایشی. آزمون واقعی گوشی و ویندوز انجام نشده است."
+    "یکپارچه‌سازی سربرگ و سرفصل، داشبورد مدیریتی قابل تنظیم، حرکت لمسی آلبوم و پرونده مرحله‌ای کارفرما با کنترل PDF نهایی. نامزد آزمایشی؛ نصب واقعی بررسی نشده."
   ],
   "files": [
     {
       "p": "index.html",
-      "h": "839ed23adbf725b86cf499e92e7544d50c7e98765bfd260f536e952e608ef09b"
+      "h": "46aafc13e257c459671e2f73bb4b3b8ede6999a023f0669162af05c864524290"
     },
     {
       "p": "manifest.json",
@@ -119,20 +119,20 @@
     },
     {
       "p": "bn-home32.js",
-      "h": "9fb0e30396bd1c48709b8689fa2a5641777086a2bdd033229dd89393f9de2b34"
+      "h": "a35b1e38ee1f7b58450885ab4afab3e1ca851572145cdcf1fee415f0d32f867a"
     },
     {
       "p": "bn-proposal32.js",
-      "h": "059bb84bcd18e150f2f20fc1bb60449c3c6449bc9b663cf7dee48a958ddad07a"
+      "h": "99e449f28eb8c2372099005c6b9275ca55e752bbd31609cfe11d30708761bebd"
     },
     {
       "p": "bn-menu33.js",
-      "h": "5783c5947b1564f97a66c8341c85ff243218545e95a4a6a574abecdf17a82c95"
+      "h": "b8b1fc8fade41026a307d092178facae54bc00a0a5eb777e833e33c47a852bc4"
     }
   ],
   "android": {
-    "version": "18.2.14",
-    "versionCode": 18214,
+    "version": "18.2.15",
+    "versionCode": 18215,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -141,7 +141,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.2.14",
+    "version": "18.2.15",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -150,6 +150,30 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.2.15",
+      "title": "سربرگ مشترک، داشبورد و مسیر پیشنهاد کارفرما",
+      "changes": [
+        {
+          "title": "منو و سرفصل مشترک",
+          "route": "mods",
+          "path": "همه صفحات ← سرفصل / منوی مرکزی +",
+          "detail": "سربرگ فشرده، نشانگر بخش، انتخاب سرفصل، کلیدهای صدا و اعلان و منوی مرکزی بالای نوار پایین."
+        },
+        {
+          "title": "داشبورد مدیریت و آلبوم",
+          "route": "home",
+          "path": "خانه ← داشبورد مدیریت",
+          "detail": "کارت‌های قابل تنظیم، شاخص‌های واقعی پروژه، اقدام، مالی و پرونده و ورق‌زدن لمسی گالری."
+        },
+        {
+          "title": "مستندات و پیشنهاد کارفرما",
+          "route": "bnProposal32",
+          "path": "ماژول‌ها ← پرونده کارفرما",
+          "detail": "پنج مرحله قابل ویرایش، اصل فایل و خروجی PDF هر مرحله، گزینه‌های فنی، برآورد، بازبینی PDF نهایی و اشتراک‌گذاری پس از کنترل مدیر."
+        }
+      ]
+    },
     {
       "version": "18.2.14",
       "title": "منوی چهارستونه فشرده بناگر",

@@ -86,6 +86,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.15-unified-proposal' && github.event.before == 'b3091c04f40606541397b4b0a686c24b54066d46' && github.event.head_commit.message == 'Publish owner-approved Banagar 18.2.15 signed Android test after CI') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.14-compact-modules' && github.event.before == 'db6c54197ab118f64c5dc046dc1d754bc78f5d6c' && github.event.head_commit.message == 'Banagar 18.2.14 compact modules only [signed-candidate-test]') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.13-home-proposal' && github.event.before == 'dd2cb4f18aee492f6e9ddd14319e95c1d5f60706' && github.event.head_commit.message == 'Banagar 18.2.13 home and client proposal [signed-candidate-test]') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.12-vip' && github.event.before == 'a768cf518420252ec4ecb532e402f72090b87d50' && github.event.head_commit.message == 'Banagar 18.2.12 VIP systems studio [signed-candidate-test]') ||
@@ -197,6 +198,7 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.15-unified-proposal' && github.event.before == 'b3091c04f40606541397b4b0a686c24b54066d46' && github.event.head_commit.message == 'Publish owner-approved Banagar 18.2.15 signed Android test after CI') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.11-office' && github.event.before == 'f1ebcf0e9c4c6ee6345cfa24f04239853271b487' && github.event.head_commit.message == 'Publish owner-requested Banagar 18.2.11 signed Android test with third-party notices') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '58fb61831447b9c3482fa375a6cd282a27b0b381' && github.event.head_commit.message == 'Test future updates dynamically and publish Banagar 18.2.9 signed phone candidate') ||
@@ -235,6 +237,11 @@ jobs:
           tool=pathlib.Path(os.environ["ANDROID_HOME"])/"build-tools/35.0.0/apksigner"
           check=subprocess.check_output([str(tool),"verify","--print-certs",str(pathlib.Path("publish")/a["apk"])],text=True)
           assert re.findall(r"certificate SHA-256 digest: ([0-9a-fA-F]{64})",check)==[a["certificate_sha256"]]
+          if a['version']=='18.2.15':
+              assert a['package']=='ir.banagar.automation' and a['versionCode']==18215
+              assert a['certificate_sha256']=='2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2'
+              a['notes']='؛ '.join(v['notes'])+' پیش از نصب از نسخه فعلی پشتیبان تهیه کنید؛ نامزد آزمایشی با نصب تأییدی.'
+              pathlib.Path('publish/android-update.json').write_text(json.dumps(a,ensure_ascii=False,indent=2)+'\n')
           if a['version']=='18.2.11':
               import zipfile
               assert a['package']=='ir.banagar.automation' and a['versionCode']==18211
@@ -257,7 +264,11 @@ jobs:
           version="$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')"
           tag="banagar-android-v$version"
           if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists; refusing to overwrite"; exit 1; fi
-          gh release create "$tag" "publish/Banagar-Automation-$version.apk" publish/android-update.json --target "$GITHUB_SHA" --prerelease --title "Banagar $version — signed Android test" --notes "Owner-requested Android migration test. Update requires the existing Banagar signing identity and user confirmation. Windows physical testing and Authenticode signing remain pending; this is not a stable release. Back up the current phone before installing."
+          notes="Owner-requested Android migration test. Update requires the existing Banagar signing identity and user confirmation. Windows physical testing and Authenticode signing remain pending; this is not a stable release. Back up the current phone before installing."
+          if [[ "$version" == 18.2.15 ]]; then
+            notes="نسخه آزمایشی اندروید ۱۸.۲.۱۵: سربرگ و سرفصل مشترک، داشبورد قابل تنظیم، ورق‌زدن لمسی گالری، پرونده مرحله‌ای کارفرما، PDF هر مرحله و کنترل PDF نهایی. انتشار پس از آزمون خودکار و تأیید امضای قبلی؛ نصب واقعی و حفظ داده روی دستگاه هنوز نیازمند آزمون است. ویندوز انتشار امضاشده ندارد. پیش از نصب پشتیبان بگیرید."
+          fi
+          gh release create "$tag" "publish/Banagar-Automation-$version.apk" publish/android-update.json --target "$GITHUB_SHA" --prerelease --title "Banagar $version — signed Android test" --notes "$notes"
 
   publish_1826_owner_requested_test:
     # Single, explicit owner-authorized publication of the exact reviewed Actions artifact.
