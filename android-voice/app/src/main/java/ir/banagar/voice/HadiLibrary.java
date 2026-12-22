@@ -145,6 +145,20 @@ final class HadiLibrary {
                 Pair p=new Pair(new JSONObject(new String(android.util.Base64.decode(code.substring(6),android.util.Base64.URL_SAFE|android.util.Base64.NO_WRAP|android.util.Base64.NO_PADDING),"UTF-8")));
                 JSONArray items=remote(p);if(epoch.get()!=requestEpoch)throw new IOException("اتصال لغو شد");pair=p;out.put("items",items);
             }else if(action.equals("hadiLanLocal")){out.put("items",local());out.put("paired",pair!=null);out.put("availableBytes",dir.getUsableSpace());}
+            else if(action.equals("hadiLanChat")){
+                if(qa)throw new IOException("نسخه QA به هسته واقعی متصل نمی‌شود");
+                Pair p=pair;if(p==null)throw new IOException("ابتدا با بانک ویندوز جفت شوید");
+                String text=request.optString("text","").trim();if(text.isEmpty()||text.length()>4000)throw new IOException("متن نامعتبر است");
+                byte[] body=new JSONObject().put("text",text).toString().getBytes("UTF-8");
+                HttpsURLConnection conn=connection(p,"/v1/hadi/chat");active=conn;
+                try{conn.setReadTimeout(260000);conn.setRequestMethod("POST");conn.setRequestProperty("Content-Type","application/json");conn.setFixedLengthStreamingMode(body.length);conn.setDoOutput(true);try(OutputStream stream=conn.getOutputStream()){stream.write(body);}
+                    if(conn.getResponseCode()!=200)throw new IOException("هسته مرکزی در دسترس نیست یا مدیر گفت‌وگو را فعال نکرده است");
+                    JSONObject result=new JSONObject(read(conn.getInputStream(),65536));
+                    if(epoch.get()!=requestEpoch||pair!=p||!result.optBoolean("ok"))throw new IOException("اتصال لغو شد");
+                    String answer=result.getString("answer"),model=result.getString("model");if(answer.trim().isEmpty()||answer.length()>16000||!(model.equals("qwen2.5:7b")||model.equals("qwen2.5:3b")))throw new IOException("پاسخ هسته نامعتبر است");
+                    out.put("answer",answer);out.put("model",model);
+                }finally{conn.disconnect();active=null;}
+            }
             else if(action.equals("hadiLanList")){Pair p=pair;if(p==null)throw new IOException("ابتدا با بانک ویندوز جفت شوید");out.put("items",remote(p));}
             else if(action.equals("hadiLanDownload")){Pair p=pair;if(p==null)throw new IOException("ابتدا با بانک ویندوز جفت شوید");out.put("item",download(p,request.optString("id")));}
             else if(action.equals("hadiLanRead")){
@@ -164,3 +178,4 @@ final class HadiLibrary {
     }
     void close(){epoch.incrementAndGet();pair=null;pendingProbe=null;HttpsURLConnection c=active;if(c!=null)c.disconnect();worker.shutdownNow();}
 }
+

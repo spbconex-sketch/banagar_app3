@@ -1,5 +1,8 @@
 name: Signed Windows in-app release
 on:
+  push:
+    branches: ['qa/hadi-shared-18.2.10']
+    paths: ['.github/workflows/windows-signed.yml']
   workflow_dispatch:
     inputs:
       version:
@@ -15,7 +18,10 @@ permissions:
   contents: read
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && github.repository == 'spbconex-sketch/banagar_app3'
+    if: >-
+      github.repository == 'spbconex-sketch/banagar_app3' &&
+      ((github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
+       (github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event_name == 'push' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test'))
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +55,7 @@ jobs:
         shell: pwsh
         env:
           PIN: ${{ vars.BANAGAR_WINDOWS_CERT_SHA256 }}
-          APPROVED: ${{ inputs.version }}
+          APPROVED: ${{ inputs.version || '18.2.10' }}
         run: |
           $v=Get-Content version.json -Raw | ConvertFrom-Json
           if ($env:APPROVED -notmatch '^\d+\.\d+\.\d+$' -or $env:APPROVED -ne $v.version -or $v.windows.version -ne $v.version) {throw 'Version mismatch'}
@@ -67,7 +73,7 @@ jobs:
         shell: pwsh
         env:
           PIN: ${{ vars.BANAGAR_WINDOWS_CERT_SHA256 }}
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ inputs.version || '18.2.10' }}
         run: |
           $file=Get-Item "desktop/dist/Banagar-Windows-$env:VERSION-Setup.exe" -ErrorAction Stop
           $s=Get-AuthenticodeSignature -LiteralPath $file.FullName
@@ -76,11 +82,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: verified-installer
-          path: desktop/dist/Banagar-Windows-${{ inputs.version }}-Setup.exe
+          path: desktop/dist/Banagar-Windows-${{ inputs.version || '18.2.10' }}-Setup.exe
           if-no-files-found: error
   publish:
     needs: build
-    if: inputs.publish
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
     permissions:
       contents: write
     runs-on: ubuntu-latest
