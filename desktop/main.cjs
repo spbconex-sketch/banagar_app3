@@ -77,7 +77,7 @@ function registerHandlers(){
  handle('folderOpen',async()=>{const r=await dialog.showOpenDialog(win,{title:'انتخاب پوشه پشتیبان کامل بناگر',defaultPath:root(),properties:['openDirectory']});if(r.canceled)return {ok:false,error:'لغو شد.'};return workspace.open(r.filePaths[0])});
  handle('folderRead',(index,offset)=>workspace.read(index,offset));
  handle('folderRecheck',index=>workspace.recheck(index));
- handle('voiceStatus',async()=>({ok:true,ready:await voiceReady(),installing}));
+ handle('voiceStatus',async()=>{try{await hadiCore.status();return {ok:true,ready:true,installing,source:'HADI-HUB'}}catch{return {ok:true,ready:false,installing,source:'HADI-HUB'}}});
  handle('voiceInstall',async()=>{
    if(installing||voiceBusy)throw Error('عملیات قبلی هنوز در حال اجرا است.');
    if(!await confirm('دریافت و نصب موتور فارسی هادی؟','نیازمند Python 3.12 x64 و اینترنت برای دریافت اولیه مدل‌ها و کتابخانه‌ها است. اطلاعات کاری ارسال نمی‌شود. پس از نصب، صدا آفلاین اجرا می‌شود.'))return {ok:false,error:'نصب لغو شد.'};
@@ -85,7 +85,7 @@ function registerHandlers(){
    try{await fs.mkdir(voiceRoot(),{recursive:true});await fs.unlink(p.join(voiceRoot(),'installed-v1')).catch(()=>{});await run('py.exe',['-3.12','-m','venv',p.join(voiceRoot(),'.venv')],{timeout:180000});await run(python(),['-m','pip','install','piper-tts==1.9.2','vosk==0.3.45'],{timeout:600000});await run(python(),[unpacked('setup_voice.py'),voiceRoot()],{timeout:900000});const st=JSON.parse(await run(python(),[unpacked('voice_runtime.py'),voiceRoot()],{input:JSON.stringify({action:'status'})}));if(!st.ok||!await voiceReady())throw Error('نصب یا بررسی کتابخانه‌ها کامل نشد.');return {ok:true,ready:true}}
    finally{installing=false}
  });
- handle('voiceSpeak',(text,rate)=>{if(typeof text!=='string'||!text.trim()||text.length>3500)throw Error('متن نامعتبر است.');return voiceRun({action:'speak',text,rate:Number.isFinite(rate)?Math.max(.55,Math.min(1.65,rate)):1})});
+ handle('voiceSpeak',(text,rate)=>hadiCore.speak(text));
  handle('voiceRecognize',pcm=>{if(typeof pcm!=='string'||pcm.length>520000||!/^[A-Za-z0-9+/=]+$/.test(pcm))throw Error('ضبط نامعتبر است.');return voiceRun({action:'listen',pcm})});
  handle('voiceStop',()=>{if(voiceChild)voiceChild.kill();return {ok:true}});
  handle('checkUpdate',async()=>{
