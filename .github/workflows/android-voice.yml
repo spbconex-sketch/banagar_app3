@@ -23,6 +23,8 @@ on:
       - 'banagar-migration.js'
       - 'index.html'
       - 'version.json'
+      - 'bn-vip31*'
+      - 'tools/test_vip31.cjs'
 permissions:
   contents: read
 jobs:
@@ -61,6 +63,7 @@ jobs:
           node tools/test_mobile_ui.cjs
           node tools/test_doc_preview30.cjs
           node tools/test_shell30.cjs
+          node tools/test_vip31.cjs
       - name: Upload synthetic UI screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,6 +79,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.12-vip' && github.event.before == 'a768cf518420252ec4ecb532e402f72090b87d50' && github.event.head_commit.message == 'Banagar 18.2.12 VIP systems studio [signed-candidate-test]') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.11-office' && github.event.before == 'f1ebcf0e9c4c6ee6345cfa24f04239853271b487' && github.event.head_commit.message == 'Publish owner-requested Banagar 18.2.11 signed Android test with third-party notices') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/banagar-18.2.11-office' && github.event.before == '02e0b22f15b32cb60503a3a5b061725bf07c9f98' && github.event.head_commit.message == 'Banagar 18.2.11 office workflow and glass menus [signed-candidate-test]') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||

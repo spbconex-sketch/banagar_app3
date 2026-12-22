@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='18.2.11',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='18.2.12',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
   "v16.html": "17f7cd1f5b3d75cc569dd8036e518961a0d7a92a109fc355bf5e9770e9413aa5",
   "portal16.js": "7fdf03c08d594cdafea4429ba8ed4f373e62652388e5210e140bcb973da1cac4",
@@ -15,7 +15,23 @@ const FILES={
   "bn-sales-sync26.js": "0cf634c588e7d93a2c59080cf60811f0561a00cb5990eec05a885338eb324466",
   "bn-sales-ui26.js": "c25c2440187510a2d701056594cc76b5da4870c97cc7db9e61ae0b090d0d3807",
   "bn-workflow30.js": "c99ad751a0c6f7898dd5acdccfd15cfe078ec95839646c749d326eb6522e84cd",
-  "bn-shell30.js": "4efc37ac0252b93783eb69d5b538e1414f5d3eb8c200d5e14f3780a72138bdae"
+  "bn-shell30.js": "57563239e4ccc5f43fa08609eab88561fae8b3831ffe0e22eec3b172c6540d3b",
+  "icon-192.png": "8c79458a582483fc9ce5b1f7e3a15a06983b9e3708d3545e143c07cbcba0a3d6",
+  "icon-512.png": "1b93db6eceaf2d73bbf9075f9ab6f584fc762e1f3819cc8283968ddbf606fbd4",
+  "sale-config.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+  "bn-vip31.js": "afd9e4695c06a0820317986d408f0b7fb7913fdc4c53464e7def32e430c8c922",
+  "bn-vip31-noir-0.webp": "9b1655afe3ddd8c990dcef8d317fcb96b7da42d421ce58bdc6617eab58440664",
+  "bn-vip31-noir-1.webp": "1e2f278bf51f892dac75b1e3d3acdb238dfcd716b4efea04a9d201ccc5559f99",
+  "bn-vip31-noir-2.webp": "f54999f2866c43c37e0f6b6a405fd04db625c11cc710f8daa5de4dd3d7587b74",
+  "bn-vip31-noir-3.webp": "fe44216960afbc9969350d20e64d836d8aac0630aabdc593b9521a75ed9f3a73",
+  "bn-vip31-noir-4.webp": "a28a129846afcc44acc7afb22adf751cecf4431981e12427242fd5b3b9e14218",
+  "bn-vip31-noir-5.webp": "6b8debb08dbeb2bba40170afd7e35e11ae0b4e57191d76cb84bddc9ba24e4678",
+  "bn-vip31-studio-0.webp": "9146cfe5a086c46df880cb496194d460cb475c13495ee5b7b88cf8c0afe79c28",
+  "bn-vip31-studio-1.webp": "e446347fcc3a97671b324c6cea360de62e91d19da0109621c9d1c80cf67f499a",
+  "bn-vip31-studio-2.webp": "071a800416c164dcf231f16743ab124442f9f6b301f93d05883c7a88e6e227c1",
+  "bn-vip31-studio-3.webp": "ca69e649b11316ee487e640855fcbcef21f3a15bffea8af93e73b7e73328fbcc",
+  "bn-vip31-studio-4.webp": "542fbc4d411eb302434b57130848bb500492dd9b4a5ab889ea91fa2b44948e68",
+  "bn-vip31-studio-5.webp": "964c6ee4654b9c3f5fc3d1facf9f330b86780c258e951c5d1a0fe0d712ea8349"
 };
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
