@@ -14,6 +14,7 @@ on:
     paths:
       - 'android-voice/**'
       - '.github/workflows/android-voice.yml'
+      - '.github/workflows/windows-signed.yml'
       - 'tools/prepare_amir_runtime.sh'
       - 'tools/prepare_native_shell.sh'
       - 'tools/test_migration.mjs'

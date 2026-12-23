@@ -21,7 +21,7 @@ jobs:
     if: >-
       github.repository == 'spbconex-sketch/banagar_app3' &&
       ((github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
-       (github.ref == 'refs/heads/qa/banagar-windows-18.2.16' && github.event_name == 'push' && github.event.before == 'cd70b93bf927914ff43c216b0382f701a808a3be' && github.event.head_commit.message == 'Owner-approved signed Windows 18.2.16 responsive candidate'))
+       (github.ref == 'refs/heads/qa/banagar-windows-18.2.16' && github.event_name == 'push' && github.event.before == '3a78dfd2815cffb9208bbabd21bf34dbd9e906ae' && github.event.head_commit.message == 'Owner-approved signed Windows 18.2.16 responsive candidate'))
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,11 +54,15 @@ jobs:
       - name: Pin publisher in packaged app
         shell: pwsh
         env:
-          PIN: ${{ vars.BANAGAR_WINDOWS_CERT_SHA256 }}
+          PIN: ${{ vars.BANAGAR_WINDOWS_CERT_SHA256 || secrets.BANAGAR_WINDOWS_CERT_SHA256 }}
+          HAS_SIGNING_PFX: ${{ secrets.BANAGAR_WINDOWS_PFX_BASE64 != '' }}
+          HAS_SIGNING_PASSWORD: ${{ secrets.BANAGAR_WINDOWS_PFX_PASSWORD != '' }}
           APPROVED: ${{ inputs.version || '18.2.16' }}
         run: |
           $v=Get-Content version.json -Raw | ConvertFrom-Json
           if ($env:APPROVED -notmatch '^\d+\.\d+\.\d+$' -or $env:APPROVED -ne $v.version -or $v.windows.version -ne $v.version) {throw 'Version mismatch'}
+          Write-Host ('PFX present: '+$env:HAS_SIGNING_PFX+'; password configured: '+$env:HAS_SIGNING_PASSWORD)
+          $env:PIN=([string]$env:PIN -replace '[:\s]','').ToLowerInvariant()
           if ($env:PIN -notmatch '^[a-fA-F0-9]{64}$') {throw 'Configure trusted Windows signing certificate SHA256 first'}
           @{signerCertificateSha256=$env:PIN.ToLowerInvariant()} | ConvertTo-Json | Set-Content desktop/update-trust.json -Encoding utf8NoBOM
       - name: Sign Windows application and NSIS installer
@@ -72,10 +76,11 @@ jobs:
       - name: Verify publisher
         shell: pwsh
         env:
-          PIN: ${{ vars.BANAGAR_WINDOWS_CERT_SHA256 }}
+          PIN: ${{ vars.BANAGAR_WINDOWS_CERT_SHA256 || secrets.BANAGAR_WINDOWS_CERT_SHA256 }}
           VERSION: ${{ inputs.version || '18.2.16' }}
         run: |
           $file=Get-Item "desktop/dist/Banagar-Windows-$env:VERSION-Setup.exe" -ErrorAction Stop
+          $env:PIN=([string]$env:PIN -replace '[:\s]','').ToLowerInvariant()
           $s=Get-AuthenticodeSignature -LiteralPath $file.FullName
           if ($s.Status -ne 'Valid' -or $s.SignerCertificate.GetCertHashString('SHA256') -ne $env:PIN) {throw 'Unexpected Windows signature'}
           Get-FileHash $file.FullName
@@ -114,7 +119,7 @@ jobs:
       github.repository == 'spbconex-sketch/banagar_app3' &&
       github.ref == 'refs/heads/qa/banagar-windows-18.2.16' &&
       github.event_name == 'push' &&
-      github.event.before == 'cd70b93bf927914ff43c216b0382f701a808a3be' &&
+      github.event.before == '3a78dfd2815cffb9208bbabd21bf34dbd9e906ae' &&
       github.event.head_commit.message == 'Owner-approved signed Windows 18.2.16 responsive candidate'
     permissions:
       contents: write
