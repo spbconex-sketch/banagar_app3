@@ -50,15 +50,22 @@ async function readBackup(file){
     const s=new TextDecoder('utf-8',{fatal:true}).decode(b);backupBytes(s);return s;
   }finally{await h.close()}
 }
-function releaseCandidate(r,current){
-  if(!r||r.draft||r.prerelease)return null;
-  const v=String(r.tag_name||'').replace(/^(?:banagar-android-v|v)/,'');
+function releaseCandidate(r,current,allowTest=false){
+  if(!r||r.draft)return null;
+  const tagName=String(r.tag_name||'');
+  const isTest=!!r.prerelease&&/^banagar-windows-test-v\d+\.\d+\.\d+$/.test(tagName);
+  if(r.prerelease&&!(allowTest===true&&isTest))return null;
+  const v=tagName.replace(/^(?:banagar-windows-test-v|banagar-android-v|v)/,'');
   if(!newer(v,current))return null;
   const a=(r.assets||[]).find(x=>x.name==='Banagar-Windows-'+v+'-Setup.exe'&&/^sha256:[a-f0-9]{64}$/i.test(x.digest||''));
   if(!a)return null;
   const tag=encodeURIComponent(r.tag_name);
   const expected='https://github.com/spbconex-sketch/banagar_app3/releases/download/'+tag+'/'+encodeURIComponent(a.name);
   if(a.browser_download_url!==expected||!Number.isSafeInteger(a.size)||a.size<=0||a.size>1024*1024*1024)return null;
-  return {version:v,name:a.name,url:expected,sha256:a.digest.slice(7).toLowerCase(),size:a.size};
+  return {version:v,name:a.name,url:expected,sha256:a.digest.slice(7).toLowerCase(),size:a.size,test:isTest};
 }
-module.exports={MAX,DEFAULT_BACKUP_ROOT,hash,version,newer,backupBytes,inspectRoot,writeBackup,readBackup,releaseCandidate};
+function pickRelease(releases,current,allowTest=false){
+ if(!Array.isArray(releases))return null;
+ return releases.reduce((best,r)=>{const a=releaseCandidate(r,current,allowTest);return a&&(!best||newer(a.version,best.version)||(a.version===best.version&&best.test&&!a.test))?a:best},null);
+}
+module.exports={MAX,DEFAULT_BACKUP_ROOT,hash,version,newer,backupBytes,inspectRoot,writeBackup,readBackup,releaseCandidate,pickRelease};

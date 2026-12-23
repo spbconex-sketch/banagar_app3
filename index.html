@@ -856,7 +856,7 @@ body.pdx{display:block!important;height:auto!important;overflow:visible!importan
 <script>
 /* Banagar Management App - Core: helpers, storage, seed data, toast
    Classic script; shares global scope with the other files. Load order matters (see index.html). */
-const APP_VERSION='18.2.15';
+const APP_VERSION='18.2.16';
 
 async function bnPrompt18(label,value=''){
  if(!window.BanagarDesktop)return window.prompt(label,value);
@@ -4858,7 +4858,7 @@ const backupState=t=>{document.getElementById('bn18BackupState').textContent=t};
 const updateState=t=>{document.getElementById('bn18UpdateState').textContent=t};
 async function refreshVoice(){const s=await api.voiceStatus();voiceState(s.installing?'در حال نصب…':s.ready?'مدل محلی آماده بررسی صدا و میکروفون است.':'مدل هنوز نصب نشده است.')}
 async function probe(){const r=await api.backupStatus();backupState(r.root+' — '+(r.ok?'خواندن و نوشتن آزمایشی موفق بود.':r.message||r.error||'در دسترس نیست.'))}
-let checkedAt=0,checking=false;async function check(manual=true){if(checking||(!manual&&Date.now()-checkedAt<30*60*1000))return;checking=true;checkedAt=Date.now();try{const r=await api.checkUpdate();updateState(r.message||r.error||'بررسی ناموفق بود.');d.querySelector('[data-act=download]').hidden=!r.downloadEnabled;d.querySelector('[data-act=installUpdate]').hidden=true;if(r.available&&!r.downloadEnabled)updateState('نسخه رسمی پیدا شد، اما گواهی دائمی ناشر ویندوز هنوز ثبت نشده است.');if(r.available&&r.downloadEnabled)window.bnShowAvailableRelease?.(r)}catch(e){updateState(e.message)}finally{checking=false}}
+let checkedAt=0,checking=false;async function check(manual=true,allowTest=false){if(checking||(!manual&&Date.now()-checkedAt<30*60*1000))return;checking=true;checkedAt=Date.now();try{const r=await api.checkUpdate(allowTest===true);updateState(r.message||r.error||'بررسی ناموفق بود.');if(!r.ok)return;d.querySelector('[data-act=download]').hidden=!r.downloadEnabled;d.querySelector('[data-act=installUpdate]').hidden=!r.staged;if(r.available&&!r.downloadEnabled)updateState('نسخه رسمی پیدا شد، اما گواهی دائمی ناشر ویندوز هنوز ثبت نشده است.');if(r.available&&r.downloadEnabled&&!r.test)window.bnShowAvailableRelease?.(r)}catch(e){updateState(e.message)}finally{checking=false}}
 function panel(){document.getElementById('bn18AdminBackup').hidden=U?.role!=='admin';document.getElementById('bn18Rate').value=String(D.s.amirRate17412||1);document.getElementById('bn18Auto').checked=L('bn18_win_auto',true);if(!d.open)d.showModal();refreshVoice().catch(e=>voiceState(e.message));if(U?.role==='admin')probe().catch(e=>backupState(e.message))}
 window.bn18DesktopPanel=panel;window.bn18DesktopCheck=check;
 bar.onclick=e=>{const a=e.target.closest('button')?.dataset.act;if(a==='panel')panel();else if(a==='fullscreen'||a==='minimize'||a==='close')api.windowAction(a)};

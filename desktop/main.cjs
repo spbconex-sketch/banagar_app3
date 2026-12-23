@@ -88,19 +88,20 @@ function registerHandlers(){
  handle('voiceSpeak',(text,rate)=>hadiCore.speak(text));
  handle('voiceRecognize',pcm=>{if(typeof pcm!=='string'||pcm.length>520000||!/^[A-Za-z0-9+/=]+$/.test(pcm))throw Error('ضبط نامعتبر است.');return voiceRun({action:'listen',pcm})});
  handle('voiceStop',()=>{if(voiceChild)voiceChild.kill();return {ok:true}});
- handle('checkUpdate',async()=>{
+ handle('checkUpdate',async(allowTest=false)=>{
    // Only the public release metadata is queried. No credentials or business data.
-   selectedUpdate=null;
-   const res=await fetch('https://api.github.com/repos/spbconex-sketch/banagar_app3/releases/latest',{headers:{Accept:'application/vnd.github+json','User-Agent':'Banagar-Windows'},redirect:'error',signal:AbortSignal.timeout(15000)});
+   if(updateBusy)return {ok:false,error:'دریافت نسخه قبلی در حال انجام است.'};
+   const res=await fetch('https://api.github.com/repos/spbconex-sketch/banagar_app3/releases?per_page=50',{headers:{Accept:'application/vnd.github+json','User-Agent':'Banagar-Windows'},redirect:'error',signal:AbortSignal.timeout(15000)});
    if(!res.ok)throw Error('دریافت وضعیت انتشار رسمی ممکن نشد.');
-   selectedUpdate=core.releaseCandidate(await res.json(),app.getVersion());
-   return {ok:true,current:app.getVersion(),available:!!selectedUpdate,downloadEnabled:!!selectedUpdate&&/^[a-f0-9]{64}$/i.test(trust.signerCertificateSha256||''),version:selectedUpdate?.version||null,message:selectedUpdate?'نسخه جدید در انتشار رسمی موجود است؛ قبل از نصب، امضای ویندوز و بکاپ را بررسی کنید.':'نسخه جدید رسمی و دارای فایل ویندوزِ هش‌دار پیدا نشد.'};
+   selectedUpdate=core.pickRelease(await res.json(),app.getVersion(),allowTest===true);
+   const trustReady=/^[a-f0-9]{64}$/i.test(trust.signerCertificateSha256||'');
+   return {ok:true,current:app.getVersion(),available:!!selectedUpdate,downloadEnabled:!!selectedUpdate&&trustReady,staged:!!stagedUpdate,version:selectedUpdate?.version||null,test:!!selectedUpdate?.test,trustReady,message:!trustReady?'گواهی مورد اعتماد در این نصب ثبت نشده؛ نصب داخلی متوقف است.':selectedUpdate?(selectedUpdate.test?'نسخه آزمایشی امضاشده ':'نسخه رسمی ')+selectedUpdate.version+' پیدا شد؛ پیش از نصب، امضا و بکاپ بررسی می‌شود.':'نسخه جدید ویندوز در کانال منتخب پیدا نشد.'};
  });
  handle('downloadUpdate',async()=>{
    if(updateBusy||!selectedUpdate)throw Error('ابتدا نسخه رسمی جدید را بررسی کنید.');
    const cert=String(trust.signerCertificateSha256||'').toLowerCase();
    if(!/^[a-f0-9]{64}$/.test(cert))throw Error('گواهی دائمی ناشر ویندوز هنوز ثبت نشده؛ نصب خودکار متوقف است.');
-   const u=selectedUpdate; if(!await confirm('دریافت نصب‌کننده رسمی ویندوز '+u.version+'؟','هش و امضای ناشر پیش از ارائه گزینه نصب بررسی می‌شود.'))return {ok:false,error:'دریافت لغو شد.'};
+   const u=selectedUpdate; if(!await confirm('دریافت نصب‌کننده '+(u.test?'آزمایشی':'رسمی')+' ویندوز '+u.version+'؟','هش و امضای ناشر پیش از ارائه گزینه نصب بررسی می‌شود.'))return {ok:false,error:'دریافت لغو شد.'};
    updateBusy=true;stagedUpdate=null;
    const dir=p.join(app.getPath('userData'),'updates');await fs.mkdir(dir,{recursive:true});
    const file=p.join(dir,u.name),temp=file+'.partial.exe';
@@ -136,7 +137,7 @@ function registerHandlers(){
  handle('openRelease',async()=>{if(!await confirm('باز کردن صفحه رسمی انتشار بناگر؟','دانلود و نصب فایل ویندوز فقط با تأیید شما انجام می‌شود. فایل نامزد آزمایشی یا بدون امضای معتبر را روی اطلاعات واقعی نصب نکنید.'))return {ok:false,error:'لغو شد.'};await shell.openExternal(RELEASE);return {ok:true}});
 }
 function create(){
- win=new BrowserWindow({title:'Banagar | بناگر',show:false,width:1440,height:950,minWidth:900,minHeight:620,fullscreen:true,backgroundColor:'#10161a',autoHideMenuBar:true,webPreferences:{preload:p.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
+ win=new BrowserWindow({title:'Banagar | بناگر',show:false,width:1440,height:950,minWidth:760,minHeight:560,fullscreen:true,backgroundColor:'#10161a',autoHideMenuBar:true,webPreferences:{preload:p.join(__dirname,'preload.cjs'),contextIsolation:true,sandbox:true,nodeIntegration:false,webSecurity:true,webviewTag:false,allowRunningInsecureContent:false}});
  win.webContents.setWindowOpenHandler(({url})=>{if(!validURL(url)&&/^https:\/\//.test(url))confirm('باز کردن پیوند خارجی؟',url).then(ok=>{if(ok)shell.openExternal(url)});return {action:'deny'}});
  win.webContents.on('will-navigate',(e,url)=>{if(!validURL(url)){e.preventDefault();if(/^https:\/\//.test(url))confirm('باز کردن پیوند خارجی؟',url).then(ok=>{if(ok)shell.openExternal(url)})}});
  win.webContents.on('will-attach-webview',e=>e.preventDefault());

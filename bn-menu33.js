@@ -1,4 +1,4 @@
-/* BANAGAR 18.2.15 — shared navigation, chapter selector and compact four-column launcher. */
+/* BANAGAR 18.2.16 — shared navigation, chapter selector and compact four-column launcher. */
 ;(()=>{
 'use strict';
 const app=$('app'),page=$('mods'),header=app?.querySelector('header'),nav=app?.querySelector('nav');
@@ -124,4 +124,60 @@ lcMark=function(){if(CUR!=='mods')return};
 const oldGo=go;go=function(id){const prior=CUR,r=oldGo.apply(this,arguments);if(CUR==='mods'&&prior!=='mods'){category='all';LCQ='';if($('lcq'))$('lcq').value='';if($('lcd'))$('lcd').dataset.s='';lcDraw()}sync();return r};
 const oldLock=lockUI;lockUI=function(){if(options.open)options.close();if(active){revert();active=false;app.classList.remove('bn33-shared','bn33-mods');app.style.removeProperty('--bn33-dock')}category='all';filterOwner='';owner='';return oldLock.apply(this,arguments)};
 if(U){if(CUR==='mods')lcDraw();sync()}
+})();
+
+/* Windows-only, fluid desktop workspace. Mobile layout remains unchanged. */
+;(()=>{
+'use strict';
+if(!window.BanagarDesktop)return;
+const css=document.createElement('style');css.id='bn34DesktopLayout';css.textContent=`
+body.bn18desktop #app{width:100%;max-width:none!important;margin:0!important}
+body.bn18desktop #app header{padding:53px clamp(12px,1.5vw,28px) 9px!important;max-width:none!important;width:100%;box-sizing:border-box}
+body.bn18desktop #app.bn33-shared :is(#bn33Top,#bn33Chapter,.bn30-top){width:100%;max-width:none!important;margin-inline:0!important}
+body.bn18desktop #app #bn33Chapter label{flex:0 1 36%;max-width:390px}
+body.bn18desktop #app main{box-sizing:border-box;width:100%;max-width:none!important;margin:0!important;padding-inline:clamp(14px,1.7vw,34px)!important}
+body.bn18desktop #app main .pgx{width:100%;max-width:none!important;min-width:0}
+body.bn18desktop #app main .pgx>.pn,body.bn18desktop #app main .pgx>.g{max-width:none;min-width:0}
+body.bn18desktop #app nav.bn30-nav{left:16px!important;right:16px!important;width:auto!important;max-width:none!important;margin-inline:0!important}
+body.bn18desktop #bn18Winbar{box-sizing:border-box;top:0;left:0;right:0;width:100%;border-radius:0;min-height:44px;padding:5px clamp(12px,1.5vw,28px);justify-content:flex-end;direction:ltr}
+body.bn18desktop #bn18Winbar button{direction:rtl}
+body.bn18desktop #bn18Winbar #bn34Version{margin-right:auto;direction:rtl;color:#ffb36b;font-size:13px;font-weight:800;white-space:nowrap}
+body.bn18desktop #bn18Winbar [data-act=update34]{background:#e58b27;color:#131b24;font-weight:800}
+body.bn18desktop #bn18Winbar button:focus-visible{outline:2px solid #ffbd7c;outline-offset:2px}
+body.bn18desktop #app #mods #lcw .lc-g{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))!important;gap:12px!important}
+body.bn18desktop #app #mods #lcw .lc-a{min-height:112px;padding:10px 6px!important;border-radius:14px!important;border:1px solid #8da3c12b!important;background:#263b522b!important}
+body.bn18desktop #mods #lcw .lc-a:hover{border-color:#ffad596b!important;background:#ffad5912!important}
+body.bn18desktop #mods #lcw .lc-a .lc-i{width:59px!important;height:59px!important}
+body.bn18desktop #bnHome32{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+body.bn18desktop #bnHome32>*{grid-column:1/-1;min-width:0}
+body.bn18desktop #bnHome32>.bn32-chart{grid-column:auto}
+body.bn18desktop #bnHome32 .bn32-hero{min-height:200px;padding:26px 30px;background-position:center}
+body.bn18desktop #bnHome32 .bn32-scroll{grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+body.bn18desktop #bnHome32 .bn32-card strong{font-size:clamp(20px,2vw,32px)}
+body.bn18desktop .bn32-album img{height:clamp(210px,29vh,460px)}
+body.bn18desktop #gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
+body.bn18desktop #app :is(#projects,#fin,#cal,#gal).pgx.on{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:16px}
+body.bn18desktop #app :is(#projects,#fin,#cal,#gal).pgx.on>*{min-width:0;margin-top:0!important}
+body.bn18desktop #app :is(#projects,#fin,#cal,#gal).pgx.on>.sh{grid-column:1/-1}
+body.bn18desktop #app #fin #fs{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
+body.bn18desktop #app #gal #bnAlbum32Gallery{grid-column:1/-1}
+@media(min-width:1050px){
+ body.bn18desktop #app :is(#projects,#fin,#cal,#gal).pgx.on{grid-template-columns:minmax(330px,0.85fr) minmax(0,1.35fr)}
+ body.bn18desktop #app #cal.pgx.on{grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr)}
+ body.bn18desktop #bnHome32{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1600px){body.bn18desktop #bnHome32 .bn32-scroll{grid-template-columns:repeat(auto-fit,minmax(195px,1fr))}}
+@media(max-width:850px){body.bn18desktop #bnHome32{grid-template-columns:minmax(0,1fr)}body.bn18desktop #bnHome32>.bn32-chart{grid-column:1/-1}body.bn18desktop #app #fin #fs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;document.head.append(css);
+const bar=document.getElementById('bn18Winbar'),dialog=document.getElementById('bn18Console');
+if(!bar||!dialog)return;
+const version=document.createElement('span');version.id='bn34Version';version.textContent='بناگر ویندوز · '+APP_VERSION;bar.prepend(version);
+const update=document.createElement('button');update.type='button';update.dataset.act='update34';update.textContent='به‌روزرسانی';update.title='بررسی و دریافت نسخه از داخل برنامه';
+update.onclick=()=>{window.bn18DesktopPanel?.();document.getElementById('bn18UpdateState')?.scrollIntoView({block:'center'});window.bn18DesktopCheck?.(true)};
+bar.insertBefore(update,bar.querySelector('[data-act=fullscreen]'));
+const check=dialog.querySelector('[data-act=check]');if(check){
+ const test=document.createElement('button');test.type='button';test.textContent='بررسی نسخه آزمایشی امضاشده';test.id='bn34TestUpdate';
+ test.onclick=async()=>{if(U?.role!=='admin'){document.getElementById('bn18UpdateState').textContent='بررسی کانال آزمایشی فقط برای مدیر مجاز است.';return}test.disabled=true;try{await window.bn18DesktopCheck?.(true,true)}finally{test.disabled=false}};
+ check.after(test)
+}
 })();

@@ -1,13 +1,13 @@
 {
-  "version": "18.2.15",
+  "version": "18.2.16",
   "date": "1405/10/02",
   "notes": [
-    "یکپارچه‌سازی سربرگ و سرفصل، داشبورد مدیریتی قابل تنظیم، حرکت لمسی آلبوم و پرونده مرحله‌ای کارفرما با کنترل PDF نهایی. نامزد آزمایشی؛ نصب واقعی بررسی نشده."
+    "نمای تمام‌عرض واکنش‌گرا ویژه ویندوز، داشبورد و فرم‌های چندستونه، نوار کنترل به‌روزرسانی داخلی و بررسی مستقل کانال امضاشده آزمایشی. نصب واقعی هنوز تأیید نشده."
   ],
   "files": [
     {
       "p": "index.html",
-      "h": "46aafc13e257c459671e2f73bb4b3b8ede6999a023f0669162af05c864524290"
+      "h": "48ace7dfcd78f9c13b552a7bb67876eaa1d39c44afd3447eb964215ed0b1cd9e"
     },
     {
       "p": "manifest.json",
@@ -127,12 +127,12 @@
     },
     {
       "p": "bn-menu33.js",
-      "h": "b8b1fc8fade41026a307d092178facae54bc00a0a5eb777e833e33c47a852bc4"
+      "h": "bbe6bec62c07740c56ee31b28b81b4fb2fea11a55a41ca927b7ef0f4a35c0d63"
     }
   ],
   "android": {
-    "version": "18.2.15",
-    "versionCode": 18215,
+    "version": "18.2.16",
+    "versionCode": 18216,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -141,7 +141,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.2.15",
+    "version": "18.2.16",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -150,6 +150,27 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.2.16",
+      "title": "فضای کاری تمام‌عرض ویندوز و به‌روزرسانی داخلی",
+      "changes": [
+        {
+          "title": "چیدمان تمام‌عرض ویندوز",
+          "route": "home",
+          "platform": "windows",
+          "path": "خانه ← داشبورد مدیریت",
+          "detail": "نمای تمام‌صفحه، شبکه خودکار کارت‌ها، سربرگ تمام‌عرض و چیدمان متناسب با تغییر اندازه پنجره."
+        },
+        {
+          "title": "به‌روزرسانی داخلی ویندوز",
+          "route": "desktop",
+          "platform": "windows",
+          "path": "نوار بالای ویندوز ← به‌روزرسانی",
+          "anchor": "bn18UpdateState",
+          "detail": "بررسی انتشار مستقل ویندوز و انتخاب آزمایشی توسط مدیر؛ فقط امضای معتبر، هش مطابقت‌یافته، پشتیبان و تأیید نصب."
+        }
+      ]
+    },
     {
       "version": "18.2.15",
       "title": "سربرگ مشترک، داشبورد و مسیر پیشنهاد کارفرما",
