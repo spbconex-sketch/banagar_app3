@@ -9,3 +9,13 @@ test('same unified signed release tag can offer both Android and Windows',()=>{
  assert.equal(c.releaseCandidate({tag_name:tag,assets:[asset]},'18.1.0').version,'18.1.1');
  assert.equal(c.releaseCandidate({tag_name:tag,prerelease:true,assets:[asset]},'18.1.0'),null);
 });
+
+test('Windows release scan ignores unrelated Android releases; test channel is explicit',()=>{
+ const make=(v,trial=false)=>{const tag=(trial?'banagar-windows-test-v':'v')+v,name='Banagar-Windows-'+v+'-Setup.exe';return {tag_name:tag,prerelease:trial,assets:[{name,digest:'sha256:'+'1'.repeat(64),size:30,browser_download_url:'https://github.com/spbconex-sketch/banagar_app3/releases/download/'+tag+'/'+name}]}};
+ const stable=make('18.2.16'),trial=make('18.2.17',true),android={tag_name:'banagar-android-v18.2.18',assets:[]};
+ assert.equal(c.pickRelease([android,trial,stable],'18.2.15').version,'18.2.16');
+ assert.equal(c.pickRelease([android,trial,stable],'18.2.15',true).version,'18.2.17');
+ assert.equal(c.pickRelease([{...trial,draft:true}],'18.2.15',true),null);
+ assert.equal(c.pickRelease([{...trial,tag_name:'v18.2.17'}],'18.2.15',true),null);
+ assert.equal(c.pickRelease([stable,trial],'18.2.17',true),null);
+});

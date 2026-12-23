@@ -39,7 +39,7 @@ contextBridge.exposeInMainWorld('BanagarDesktop',Object.freeze({
   voiceSpeak:(text,rate)=>invoke('voiceSpeak',text,rate),
   voiceRecognize:pcm=>invoke('voiceRecognize',pcm),
   voiceStop:()=>invoke('voiceStop'),
-  checkUpdate:()=>invoke('checkUpdate'),
+  checkUpdate:(allowTest=false)=>invoke('checkUpdate',allowTest===true),
   downloadUpdate:()=>invoke('downloadUpdate'),
   installUpdate:()=>invoke('installUpdate'),
   openRelease:()=>invoke('openRelease')

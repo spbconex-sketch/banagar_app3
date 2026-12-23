@@ -59,4 +59,5 @@ jobs:
             desktop/dist/*Setup.exe
             desktop/dist/build-manifest.json
             desktop/desktop-smoke.png
+            desktop/desktop-responsive.png
           if-no-files-found: warn

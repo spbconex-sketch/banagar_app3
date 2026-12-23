@@ -30,6 +30,28 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
   assert.ok((await page.locator('#bnVersion1822Title').innerText()).includes(expectedVersion));
   await page.locator('#bnVersion1822 .bn-v-head button').click();
   await page.waitForFunction(v=>L('bn1822_release_seen',{}).qa_admin===v,expectedVersion);
+  // Explicit viewport sizes exercise the actual Electron renderer, not mobile browser mode.
+  for(const width of [800,1280,1920]){
+   await page.setViewportSize({width,height:900});
+   for(const route of ['home','mods','projects','fin','cal','gal']){
+    await page.evaluate(id=>go(id),route);
+    await page.waitForFunction(id=>document.getElementById(id)?.classList.contains('on'),route);
+    const dimensions=await page.evaluate(()=>{const a=document.querySelector('#app main').getBoundingClientRect(),h=document.querySelector('#bn33Top').getBoundingClientRect();return {width:document.documentElement.clientWidth,main:a.width,header:h.width,scroll:document.documentElement.scrollWidth}});
+    assert.ok(dimensions.main>=dimensions.width-4,route+' main not full width '+JSON.stringify(dimensions));
+    assert.ok(dimensions.header>=dimensions.width-70,route+' header not full width');
+    assert.ok(dimensions.scroll<=dimensions.width+5,route+' horizontal overflow '+JSON.stringify(dimensions));
+   }
+   await page.evaluate(()=>go('mods'));
+   const cols=await page.locator('#mods .lc-g').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
+   assert.ok(cols>=(width>=1280?6:4),'Desktop module grid too narrow: '+cols);
+  }
+  await page.setViewportSize({width:1440,height:950});
+  await page.evaluate(()=>go('home'));
+  await page.locator('#bn18Winbar [data-act=update34]').click();
+  assert.ok(await page.locator('#bn18Console').isVisible());
+  assert.ok(await page.locator('#bn34TestUpdate').isVisible());
+  await page.locator('#bn18Console [data-act=dismiss]').click();
+  await page.screenshot({path:path.join(__dirname,'desktop-responsive.png')});
   await win.evaluate(({dialog},f)=>{dialog.showOpenDialog=async()=>({canceled:false,filePaths:[f]});dialog.showMessageBox=async()=>({response:0})},root);
   const target=await page.evaluate(()=>BanagarDesktop.chooseBackupRoot());assert.equal(target.ok,true);
   await page.evaluate(async()=>{window.confirm=()=>true;go('bkp');await bnFullBackup17419(false)});
