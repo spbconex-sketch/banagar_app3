@@ -1,12 +1,12 @@
 'use strict';
-const VERSION='18.2.16',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='18.2.17',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
-  "v16.html": "17f7cd1f5b3d75cc569dd8036e518961a0d7a92a109fc355bf5e9770e9413aa5",
-  "portal16.js": "7fdf03c08d594cdafea4429ba8ed4f373e62652388e5210e140bcb973da1cac4",
+  "index.html": "338290a2a08707516190a26624c59abb48ea9b9b8554ca63c1ed4b536bbd6a6d",
   "manifest.json": "dc455afca2b898117f875cc5817f520027239927fb994f1be0862168ad3b2465",
   "icon.svg": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9",
-  "ideas.html": "393df01855c568220c30cb2410ce398d1e3477d27bafe589b464d1f10732ffba",
-  "central.js": "a5daf912155196eceef9151d906e1205cd0509d0ea19169c7b808bb0dd9e46d2",
+  "icon-192.png": "8c79458a582483fc9ce5b1f7e3a15a06983b9e3708d3545e143c07cbcba0a3d6",
+  "icon-512.png": "1b93db6eceaf2d73bbf9075f9ab6f584fc762e1f3819cc8283968ddbf606fbd4",
+  "sale-config.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
   "bn-org-engine25.js": "307da7c2f5de47363164b7f0f8ef88536df7bfac825aebaa81662747c82e7a4b",
   "bn-org-ui25.js": "c51a9c3ae8df7f93da36ef5675e0b6befd73c283c18ee4babf610803a89ff4e5",
   "bn-pdf25.js": "0d29c4871eff0b72f3896825f2673ddf7dfbccf815a7095a5d14f5aa68fab0e5",
@@ -16,12 +16,6 @@ const FILES={
   "bn-sales-ui26.js": "c25c2440187510a2d701056594cc76b5da4870c97cc7db9e61ae0b090d0d3807",
   "bn-workflow30.js": "c99ad751a0c6f7898dd5acdccfd15cfe078ec95839646c749d326eb6522e84cd",
   "bn-shell30.js": "9159280536268b0d98c5e632bc590cd8397c0251f316d5a0452d18e5f91aaf8c",
-  "icon-192.png": "8c79458a582483fc9ce5b1f7e3a15a06983b9e3708d3545e143c07cbcba0a3d6",
-  "icon-512.png": "1b93db6eceaf2d73bbf9075f9ab6f584fc762e1f3819cc8283968ddbf606fbd4",
-  "sale-config.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
-  "bn-menu33.js": "df6f26b4b4dd3ad730d631764024a763988a21ba8a8cbf29f9e59d019e2b437f",
-  "bn-home32.js": "a35b1e38ee1f7b58450885ab4afab3e1ca851572145cdcf1fee415f0d32f867a",
-  "bn-proposal32.js": "99e449f28eb8c2372099005c6b9275ca55e752bbd31609cfe11d30708761bebd",
   "bn-vip31.js": "afd9e4695c06a0820317986d408f0b7fb7913fdc4c53464e7def32e430c8c922",
   "bn-vip31-noir-0.webp": "9b1655afe3ddd8c990dcef8d317fcb96b7da42d421ce58bdc6617eab58440664",
   "bn-vip31-noir-1.webp": "1e2f278bf51f892dac75b1e3d3acdb238dfcd716b4efea04a9d201ccc5559f99",
@@ -35,7 +29,10 @@ const FILES={
   "bn-vip31-studio-3.webp": "ca69e649b11316ee487e640855fcbcef21f3a15bffea8af93e73b7e73328fbcc",
   "bn-vip31-studio-4.webp": "542fbc4d411eb302434b57130848bb500492dd9b4a5ab889ea91fa2b44948e68",
   "bn-vip31-studio-5.webp": "964c6ee4654b9c3f5fc3d1facf9f330b86780c258e951c5d1a0fe0d712ea8349",
-  "index.html": "e820249cb2319c7637587b2866230ea2403d5c21d2305103ffa69623b3ababf2"
+  "bn-home32.js": "a35b1e38ee1f7b58450885ab4afab3e1ca851572145cdcf1fee415f0d32f867a",
+  "bn-proposal32.js": "99e449f28eb8c2372099005c6b9275ca55e752bbd31609cfe11d30708761bebd",
+  "bn-menu33.js": "df6f26b4b4dd3ad730d631764024a763988a21ba8a8cbf29f9e59d019e2b437f",
+  "bn-backup17.js": "c157d310f34b85183915d2104ac218b4b107d823cc2ce558ea434327630b1944"
 };
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{

@@ -1,14 +1,14 @@
-name: Banagar web PWA update verification
+name: Banagar web PWA backup and update verification
 on:
   push:
-    branches: ['web/pwa-18.2.16']
+    branches: ['web/pwa-18.2.17']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,14 +22,18 @@ jobs:
           python - <<'PY'
           import json,hashlib,pathlib
           j=json.load(open('version.json')); m=json.load(open('manifest.json'))
-          assert j['version']=='18.2.16' and j['web']['channel']=='pwa'
+          assert j['version']=='18.2.17' and j['web']['channel']=='pwa'
           assert not j['android']['releaseApproved'] and not j['windows']['releaseApproved']
           assert m['id']=='./index.html' and m['start_url']=='./index.html' and m['scope']=='./'
           for x in j['files']:
               assert hashlib.sha256(pathlib.Path(x['p']).read_bytes()).hexdigest()==x['h'],x['p']
-          assert not list(pathlib.Path('.').glob('**/*18.2.16*.exe'))
-          assert not list(pathlib.Path('.').glob('**/*18.2.16*.apk'))
+          assert not list(pathlib.Path('.').glob('**/*18.2.17*.exe'))
+          assert not list(pathlib.Path('.').glob('**/*18.2.17*.apk'))
           print('PWA hashes and identity verified; no new native binary')
           PY
+      - name: Verified rolling backup archives and safety
+        run: node tools/test_backup17.cjs
+      - name: Full backup panel and 140 MiB original on real browser
+        run: node tools/test_backup17_browser.cjs
       - name: Browser popup, cancellation, hash rejection, confirmed update and data preservation
         run: node tools/test_pwa_update.cjs
