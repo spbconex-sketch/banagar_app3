@@ -21,7 +21,7 @@ jobs:
     if: >-
       github.repository == 'spbconex-sketch/banagar_app3' &&
       ((github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
-       (github.ref == 'refs/heads/qa/banagar-windows-18.2.16' && github.event_name == 'push' && github.event.before == 'd49575028a7193bdbeee0d5221eb79187c1cdb5e' && github.event.head_commit.message == 'Owner-approved signed Windows 18.2.16 responsive candidate'))
+       (github.ref == 'refs/heads/qa/banagar-windows-18.2.16' && github.event_name == 'push' && github.event.before == 'cd70b93bf927914ff43c216b0382f701a808a3be' && github.event.head_commit.message == 'Owner-approved signed Windows 18.2.16 responsive candidate'))
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -114,7 +114,7 @@ jobs:
       github.repository == 'spbconex-sketch/banagar_app3' &&
       github.ref == 'refs/heads/qa/banagar-windows-18.2.16' &&
       github.event_name == 'push' &&
-      github.event.before == 'd49575028a7193bdbeee0d5221eb79187c1cdb5e' &&
+      github.event.before == 'cd70b93bf927914ff43c216b0382f701a808a3be' &&
       github.event.head_commit.message == 'Owner-approved signed Windows 18.2.16 responsive candidate'
     permissions:
       contents: write

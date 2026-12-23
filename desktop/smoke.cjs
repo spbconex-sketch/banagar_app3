@@ -36,7 +36,7 @@ const {_electron}=require('playwright'),assert=require('node:assert/strict'),fs=
    for(const route of ['home','mods','projects','fin','cal','gal']){
     await page.evaluate(id=>go(id),route);
     await page.waitForFunction(id=>document.getElementById(id)?.classList.contains('on'),route);
-    const dimensions=await page.evaluate(()=>{const a=document.querySelector('#app main').getBoundingClientRect(),h=document.querySelector('#bn33Top').getBoundingClientRect();return {width:innerWidth,main:a.width,header:h.width,scroll:document.documentElement.scrollWidth}});
+    const dimensions=await page.evaluate(()=>{const a=document.querySelector('#app main').getBoundingClientRect(),h=document.querySelector('#bn33Top').getBoundingClientRect();return {width:document.documentElement.clientWidth,main:a.width,header:h.width,scroll:document.documentElement.scrollWidth}});
     assert.ok(dimensions.main>=dimensions.width-4,route+' main not full width '+JSON.stringify(dimensions));
     assert.ok(dimensions.header>=dimensions.width-70,route+' header not full width');
     assert.ok(dimensions.scroll<=dimensions.width+5,route+' horizontal overflow '+JSON.stringify(dimensions));

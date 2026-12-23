@@ -91,6 +91,7 @@ function registerHandlers(){
  handle('checkUpdate',async(allowTest=false)=>{
    // Only the public release metadata is queried. No credentials or business data.
    if(updateBusy)return {ok:false,error:'دریافت نسخه قبلی در حال انجام است.'};
+   selectedUpdate=null;
    const res=await fetch('https://api.github.com/repos/spbconex-sketch/banagar_app3/releases?per_page=50',{headers:{Accept:'application/vnd.github+json','User-Agent':'Banagar-Windows'},redirect:'error',signal:AbortSignal.timeout(15000)});
    if(!res.ok)throw Error('دریافت وضعیت انتشار رسمی ممکن نشد.');
    selectedUpdate=core.pickRelease(await res.json(),app.getVersion(),allowTest===true);
