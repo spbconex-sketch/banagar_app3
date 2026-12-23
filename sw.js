@@ -19,7 +19,7 @@ const FILES={
   "icon-192.png": "8c79458a582483fc9ce5b1f7e3a15a06983b9e3708d3545e143c07cbcba0a3d6",
   "icon-512.png": "1b93db6eceaf2d73bbf9075f9ab6f584fc762e1f3819cc8283968ddbf606fbd4",
   "sale-config.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
-  "bn-menu33.js": "bbe6bec62c07740c56ee31b28b81b4fb2fea11a55a41ca927b7ef0f4a35c0d63",
+  "bn-menu33.js": "df6f26b4b4dd3ad730d631764024a763988a21ba8a8cbf29f9e59d019e2b437f",
   "bn-home32.js": "a35b1e38ee1f7b58450885ab4afab3e1ca851572145cdcf1fee415f0d32f867a",
   "bn-proposal32.js": "99e449f28eb8c2372099005c6b9275ca55e752bbd31609cfe11d30708761bebd",
   "bn-vip31.js": "afd9e4695c06a0820317986d408f0b7fb7913fdc4c53464e7def32e430c8c922",
@@ -34,7 +34,8 @@ const FILES={
   "bn-vip31-studio-2.webp": "071a800416c164dcf231f16743ab124442f9f6b301f93d05883c7a88e6e227c1",
   "bn-vip31-studio-3.webp": "ca69e649b11316ee487e640855fcbcef21f3a15bffea8af93e73b7e73328fbcc",
   "bn-vip31-studio-4.webp": "542fbc4d411eb302434b57130848bb500492dd9b4a5ab889ea91fa2b44948e68",
-  "bn-vip31-studio-5.webp": "964c6ee4654b9c3f5fc3d1facf9f330b86780c258e951c5d1a0fe0d712ea8349"
+  "bn-vip31-studio-5.webp": "964c6ee4654b9c3f5fc3d1facf9f330b86780c258e951c5d1a0fe0d712ea8349",
+  "index.html": "e820249cb2319c7637587b2866230ea2403d5c21d2305103ffa69623b3ababf2"
 };
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -47,25 +48,23 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   if(hex!==hash)throw Error('Incomplete release '+name);
   return [url(name),response]
  }));
- const shell=await fetch(url('index.html'),{cache:'no-store'});
- if(!shell.ok)throw Error('Missing shell');
- entries.push([url('index.html'),shell]);
  const cache=await caches.open(CACHE);
  for(const [key,response] of entries)await cache.put(key,response);
- await self.skipWaiting()
+ if(!self.registration.active)await self.skipWaiting()
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
  await self.clients.claim()
 })()));
 self.addEventListener('message',e=>{
- if(e.data==='portal-version'&&e.ports[0])e.ports[0].postMessage(VERSION)
+ if(e.data==='portal-version'&&e.ports[0])e.ports[0].postMessage(VERSION);
+ if(e.data?.type==='banagar-activate'&&e.data.version===VERSION)e.waitUntil(self.skipWaiting())
 });
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url);
  if(req.method!=='GET'||!req.url.startsWith(self.registration.scope)||u.searchParams.has('safe'))return;
  const path=u.pathname.slice(new URL(self.registration.scope).pathname.length);
- const entry=path===''&&req.mode==='navigate'&&!u.search?'index.html':path;
+ const entry=path===''&&req.mode==='navigate'?'index.html':path;
  if(Object.hasOwn(FILES,entry)){
   event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(url(entry)))||fetch(req)));
   return

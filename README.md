@@ -1,0 +1,1 @@
+BANAGAR PWA 18.2.16. This branch is the existing web origin only. It carries no new EXE or APK and has no native build workflows. Historical public compatibility resources, where present, are unchanged. Desktop native private release is not published here. The app ID, manifest start URL and browser storage origin remain unchanged.

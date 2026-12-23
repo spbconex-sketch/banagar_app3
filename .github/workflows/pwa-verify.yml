@@ -1,0 +1,35 @@
+name: Banagar web PWA update verification
+on:
+  push:
+    branches: ['web/pwa-18.2.16']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          npm install --no-package-lock --no-save playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Verify release hashes, same manifest identity and no new native binaries
+        run: |
+          python - <<'PY'
+          import json,hashlib,pathlib
+          j=json.load(open('version.json')); m=json.load(open('manifest.json'))
+          assert j['version']=='18.2.16' and j['web']['channel']=='pwa'
+          assert not j['android']['releaseApproved'] and not j['windows']['releaseApproved']
+          assert m['id']=='./index.html' and m['start_url']=='./index.html' and m['scope']=='./'
+          for x in j['files']:
+              assert hashlib.sha256(pathlib.Path(x['p']).read_bytes()).hexdigest()==x['h'],x['p']
+          assert not list(pathlib.Path('.').glob('**/*18.2.16*.exe'))
+          assert not list(pathlib.Path('.').glob('**/*18.2.16*.apk'))
+          print('PWA hashes and identity verified; no new native binary')
+          PY
+      - name: Browser popup, cancellation, hash rejection, confirmed update and data preservation
+        run: node tools/test_pwa_update.cjs

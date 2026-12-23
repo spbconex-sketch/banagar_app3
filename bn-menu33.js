@@ -129,7 +129,9 @@ if(U){if(CUR==='mods')lcDraw();sync()}
 /* Windows-only, fluid desktop workspace. Mobile layout remains unchanged. */
 ;(()=>{
 'use strict';
-if(!window.BanagarDesktop)return;
+const pwa=!window.BanagarDesktop&&!window.BanagarAmir?.isNative&&(/Windows/i.test(navigator.userAgentData?.platform||'')||/Windows/i.test(navigator.userAgent));
+if(!window.BanagarDesktop&&!pwa)return;
+if(pwa){document.body.classList.add('bn18desktop');const bar=document.createElement('div');bar.id='bn18Winbar';bar.dir='rtl';bar.style.cssText='position:fixed;z-index:10001;display:flex;align-items:center;gap:8px;background:#141b21ee;border-bottom:1px solid #6f563c';const version=document.createElement('span');version.id='bn34Version';version.textContent='بناگر وب ویندوز · '+APP_VERSION;const b=document.createElement('button');b.type='button';b.dataset.act='update34';b.textContent='بررسی به‌روزرسانی';b.onclick=()=>window.V14?.updtChk(true);bar.append(version,b);document.body.append(bar)}
 const css=document.createElement('style');css.id='bn34DesktopLayout';css.textContent=`
 body.bn18desktop #app{width:100%;max-width:none!important;margin:0!important}
 body.bn18desktop #app header{padding:53px clamp(12px,1.5vw,28px) 9px!important;max-width:none!important;width:100%;box-sizing:border-box}
