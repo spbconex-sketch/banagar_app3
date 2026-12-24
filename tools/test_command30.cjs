@@ -26,10 +26,10 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>document.querySelectorAll('#bnCommand30 .cc-kpi strong')[1]?.textContent==='۶۰٪');
   assert.equal(await room.locator('.cc-kpi strong').nth(1).textContent(),'۶۰٪');
   assert.match(await room.locator('.cc-rail').textContent(),/پیش‌نویس آزمایشی مدیر/);
-  const layout=await room.evaluate(n=>({width:n.getBoundingClientRect().width,scroll:n.scrollWidth,client:n.clientWidth,body:document.documentElement.scrollWidth,view:innerWidth,core:n.querySelector('.cc-core').getBoundingClientRect().toJSON()}));
+  const layout=await room.evaluate(n=>({outliers:[...n.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>n.getBoundingClientRect().right+2||e.getBoundingClientRect().left<n.getBoundingClientRect().left-2).map(e=>[e.className,e.textContent?.slice(0,40)]).slice(0,15),width:n.getBoundingClientRect().width,scroll:n.scrollWidth,client:n.clientWidth,body:document.documentElement.scrollWidth,view:innerWidth,core:n.querySelector('.cc-core').getBoundingClientRect().toJSON()}));
+  if(width===1440||width===393||layout.scroll>layout.client+2){await page.screenshot({path:path.join(shots,'command-room-'+width+'.png')})}
   assert.ok(layout.scroll<=layout.client+2,JSON.stringify(layout));assert.ok(layout.core.width>100);
-  if(width===1440||width===393){await page.screenshot({path:path.join(shots,'command-room-'+width+'.png')})}
-  const station=room.locator(width<=650?'.cc-mobile-stations [data-route=projects]':'.cc-scene [data-route=projects]');await station.click();
+  const station=room.locator(width<=850?'.cc-mobile-stations [data-route=projects]':'.cc-scene [data-route=projects]');await station.click();
   const dialog=page.locator('#bnAgent30');await dialog.waitFor({state:'visible'});assert.match(await dialog.textContent(),/بررسی نقشه آزمایشی/);await dialog.getByRole('button',{name:'بستن'}).click();
   await room.locator('.cc-core').click();assert.equal(await page.locator('#manager29 [aria-controls]').getAttribute('aria-expanded'),'true');
   await page.evaluate(()=>go('home'));
