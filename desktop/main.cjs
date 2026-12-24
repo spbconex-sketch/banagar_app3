@@ -36,8 +36,13 @@ function run(file,args,{input='',timeout=120000,max=32*1024*1024,voice=false,ext
   child.stdin.end(input);
  })
 }
-async function voiceReady(){try{for(const n of [python(),p.join(voiceRoot(),'installed-v1'),p.join(voiceRoot(),'fa.onnx'),p.join(voiceRoot(),'fa.onnx.json'),p.join(voiceRoot(),'vosk-model-small-fa-0.42','am','final.mdl')])await fs.access(n);return true}catch{return false}}
-async function voiceRun(request){if(voiceBusy||installing)throw Error('موتور در حال انجام درخواست دیگری است.');if(!await voiceReady())throw Error('ابتدا بسته فارسی هادی را نصب کنید.');voiceBusy=true;try{return JSON.parse(await run(python(),[unpacked('voice_runtime.py'),voiceRoot()],{input:JSON.stringify(request),voice:true,timeout:90000}))}finally{voiceBusy=false}}
+async function voiceReady(kind='all'){try{
+ const required=[python(),p.join(voiceRoot(),'installed-v1')];
+ if(kind!=='listen')required.push(p.join(voiceRoot(),'fa.onnx'),p.join(voiceRoot(),'fa.onnx.json'));
+ if(kind!=='speak')required.push(p.join(voiceRoot(),'vosk-model-small-fa-0.42','am','final.mdl'));
+ for(const n of required)await fs.access(n);return true
+}catch{return false}}
+async function voiceRun(request){if(voiceBusy||installing)throw Error('موتور در حال انجام درخواست دیگری است.');if(!await voiceReady(request.action))throw Error('ابتدا بسته فارسی هادی را نصب کنید.');voiceBusy=true;try{return JSON.parse(await run(python(),[unpacked('voice_runtime.py'),voiceRoot()],{input:JSON.stringify(request),voice:true,timeout:90000}))}finally{voiceBusy=false}}
 async function saveSettings(){const name=cfgPath(),tmp=name+'.tmp';await fs.writeFile(tmp,JSON.stringify(config),'utf8');await fs.rename(tmp,name)}
 async function verifySigner(file,expected){
  const script="$s=Get-AuthenticodeSignature -LiteralPath $env:BANAGAR_VERIFY_PATH; if($s.Status -ne 'Valid' -or -not $s.SignerCertificate){exit 2}; $h=[Security.Cryptography.SHA256]::Create().ComputeHash($s.SignerCertificate.RawData); [BitConverter]::ToString($h).Replace('-','').ToLowerInvariant()";
@@ -77,7 +82,11 @@ function registerHandlers(){
  handle('folderOpen',async()=>{const r=await dialog.showOpenDialog(win,{title:'انتخاب پوشه پشتیبان کامل بناگر',defaultPath:root(),properties:['openDirectory']});if(r.canceled)return {ok:false,error:'لغو شد.'};return workspace.open(r.filePaths[0])});
  handle('folderRead',(index,offset)=>workspace.read(index,offset));
  handle('folderRecheck',index=>workspace.recheck(index));
- handle('voiceStatus',async()=>{try{await hadiCore.status();return {ok:true,ready:true,installing,source:'HADI-HUB'}}catch{return {ok:true,ready:false,installing,source:'HADI-HUB'}}});
+ handle('voiceRecognitionStatus',async()=>({ok:true,recognitionReady:!installing&&await voiceReady('listen')}));
+ handle('voiceStatus',async()=>{
+   const [localSpeechReady,recognitionReady,hubReady]=await Promise.all([voiceReady('speak'),voiceReady('listen'),hadiCore.status().then(()=>true,()=>false)]);
+   return {ok:true,ready:hubReady||localSpeechReady,installing,hubReady,localSpeechReady,recognitionReady,source:hubReady?'HADI-HUB':localSpeechReady?'HADI-LOCAL':'NONE'}
+ });
  handle('voiceInstall',async()=>{
    if(installing||voiceBusy)throw Error('عملیات قبلی هنوز در حال اجرا است.');
    if(!await confirm('دریافت و نصب موتور فارسی هادی؟','نیازمند Python 3.12 x64 و اینترنت برای دریافت اولیه مدل‌ها و کتابخانه‌ها است. اطلاعات کاری ارسال نمی‌شود. پس از نصب، صدا آفلاین اجرا می‌شود.'))return {ok:false,error:'نصب لغو شد.'};
@@ -85,7 +94,13 @@ function registerHandlers(){
    try{await fs.mkdir(voiceRoot(),{recursive:true});await fs.unlink(p.join(voiceRoot(),'installed-v1')).catch(()=>{});await run('py.exe',['-3.12','-m','venv',p.join(voiceRoot(),'.venv')],{timeout:180000});await run(python(),['-m','pip','install','piper-tts==1.9.2','vosk==0.3.45'],{timeout:600000});await run(python(),[unpacked('setup_voice.py'),voiceRoot()],{timeout:900000});const st=JSON.parse(await run(python(),[unpacked('voice_runtime.py'),voiceRoot()],{input:JSON.stringify({action:'status'})}));if(!st.ok||!await voiceReady())throw Error('نصب یا بررسی کتابخانه‌ها کامل نشد.');return {ok:true,ready:true}}
    finally{installing=false}
  });
- handle('voiceSpeak',(text,rate)=>hadiCore.speak(text));
+ handle('voiceSpeak',async text=>{
+   if(typeof text!=='string'||!text.trim()||text.length>1800)throw Error('متن صوتی نامعتبر است.');
+   try{return await hadiCore.speak(text)}catch(e){
+     if(!await voiceReady('speak'))throw e;
+     const r=await voiceRun({action:'speak',text,rate:1});return {...r,source:'HADI-LOCAL'}
+   }
+ });
  handle('voiceRecognize',pcm=>{if(typeof pcm!=='string'||pcm.length>520000||!/^[A-Za-z0-9+/=]+$/.test(pcm))throw Error('ضبط نامعتبر است.');return voiceRun({action:'listen',pcm})});
  handle('voiceStop',()=>{if(voiceChild)voiceChild.kill();return {ok:true}});
  handle('checkUpdate',async()=>{

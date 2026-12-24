@@ -1,6 +1,7 @@
 'use strict';
-const VERSION='18.2.10',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='18.3.0',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
+  "bn-command-center30.js": "2b7a576f6d983f8c597dc36d9132eaeb322be7d53fcb7a606d49906f3656b9db",
   "v16.html": "17f7cd1f5b3d75cc569dd8036e518961a0d7a92a109fc355bf5e9770e9413aa5",
   "portal16.js": "7fdf03c08d594cdafea4429ba8ed4f373e62652388e5210e140bcb973da1cac4",
   "manifest.json": "dc455afca2b898117f875cc5817f520027239927fb994f1be0862168ad3b2465",

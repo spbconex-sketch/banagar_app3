@@ -1,0 +1,47 @@
+/* Synthetic browser test of the integrated dashboard. Never uses customer data. */
+'use strict';
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
+const root=path.resolve(__dirname,'..'),types={'.html':'text/html;charset=utf-8','.js':'text/javascript;charset=utf-8','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'};
+const server=http.createServer((req,res)=>{
+ const file=path.join(root,new URL(req.url,'http://127.0.0.1').pathname);
+ if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return}
+ res.setHeader('content-type',types[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res)
+});
+(async()=>{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ let browser;try{
+ const config={args:['--no-sandbox']};if(process.env.BANAGAR_CHROME)config.executablePath=process.env.BANAGAR_CHROME;browser=await chromium.launch(config);
+ const origin='http://127.0.0.1:'+server.address().port,shots=path.join(root,'ui-test-output');fs.mkdirSync(shots,{recursive:true});
+ for(const [width,height] of [[320,640],[393,873],[740,360],[1024,768],[1440,900]]){
+  const c=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'}),page=await c.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
+  await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.evaluate(()=>{
+   U={u:'qa-command',n:'آزمون بناگر',role:'admin',pg:[]};$('lock').hidden=true;$('app').hidden=false;
+   D.t=[{id:'one',t:'بررسی نقشه آزمایشی',d:tdy(),o:'آزمون',by:U.u,x:0,unit27:'projects'},{id:'two',t:'پیگیری آزمایشی',d:'2001-01-01',o:'آزمون',by:U.u,x:0}];
+   D.p=[{n:'پروژه آزمایشی',p:60,s:P[0],by:U.u}];D.su=[{n:'تأمین‌کننده آزمایشی'}];D.pf=[{iso:tdy(),no:'QA-1',cust:'آزمون',items:[],tot:0,st:0,by:U.u}];D.hadi182Drafts=[{q:'پیش‌نویس آزمایشی مدیر',st:'نیازمند تأیید',by:U.u}];
+   D.k10.log=[{a:'test',x:'گزارش آزمایشی',ts:Date.now()}];window.bnReset29?.();go('home');
+  });
+  const room=page.locator('#bnCommand30');await room.waitFor({state:'visible'});
+  await page.waitForFunction(()=>document.querySelectorAll('#bnCommand30 .cc-kpi strong')[1]?.textContent==='۶۰٪');
+  assert.equal(await room.locator('.cc-kpi strong').nth(1).textContent(),'۶۰٪');
+  assert.match(await room.locator('.cc-rail').textContent(),/پیش‌نویس آزمایشی مدیر/);
+  const layout=await room.evaluate(n=>({width:n.getBoundingClientRect().width,scroll:n.scrollWidth,client:n.clientWidth,body:document.documentElement.scrollWidth,view:innerWidth,core:n.querySelector('.cc-core').getBoundingClientRect().toJSON()}));
+  assert.ok(layout.scroll<=layout.client+2,JSON.stringify(layout));assert.ok(layout.core.width>100);
+  if(width===1440||width===393){await page.screenshot({path:path.join(shots,'command-room-'+width+'.png')})}
+  const station=room.locator(width<=650?'.cc-mobile-stations [data-route=projects]':'.cc-scene [data-route=projects]');await station.click();
+  const dialog=page.locator('#bnAgent30');await dialog.waitFor({state:'visible'});assert.match(await dialog.textContent(),/بررسی نقشه آزمایشی/);await dialog.getByRole('button',{name:'بستن'}).click();
+  await room.locator('.cc-core').click();assert.equal(await page.locator('#manager29 [aria-controls]').getAttribute('aria-expanded'),'true');
+  await page.evaluate(()=>go('home'));
+  await room.locator('input[type=search]').fill('پروژه');
+  assert.ok(await room.locator('.cc-search-list button').count()>0);const projectName=await page.evaluate(()=>PGN2.projects);await room.locator('.cc-search-list').getByRole('button',{name:projectName,exact:true}).click();
+  assert.ok(await page.locator('#projects').evaluate(x=>x.classList.contains('on')));
+  await page.evaluate(()=>{go('home');U={u:'qa-staff',n:'کاربر آزمایشی',role:'user',scope:'own',pg:['tasks']};window.bnReset29?.();go('home')});
+  await page.waitForFunction(()=>document.querySelector('#bnCommand30 .cc-rail .cc-card').hidden);
+  assert.equal(await room.locator('.cc-kpi strong').nth(1).textContent(),'—');assert.doesNotMatch(await room.locator('.cc-rail').textContent(),/پیش‌نویس آزمایشی مدیر/);
+  assert.equal(await room.locator('.cc-nav [data-route=projects]').isVisible(),false);
+  assert.equal(errors.length,0,errors.join('\n'));console.log('command room OK',width,height);
+  await c.close();
+ }
+ }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -35,6 +35,7 @@ contextBridge.exposeInMainWorld('BanagarDesktop',Object.freeze({
   folderRead:(index,offset)=>invoke('folderRead',index,offset),
   folderRecheck:index=>invoke('folderRecheck',index),
   voiceStatus:()=>invoke('voiceStatus'),
+  voiceRecognitionStatus:()=>invoke('voiceRecognitionStatus'),
   voiceInstall:()=>invoke('voiceInstall'),
   voiceSpeak:(text,rate)=>invoke('voiceSpeak',text,rate),
   voiceRecognize:pcm=>invoke('voiceRecognize',pcm),

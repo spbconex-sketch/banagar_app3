@@ -1,6 +1,7 @@
 /* Browser regression for synthetic data. No actual user account, business records or device playback. */
 const {chromium}=require('playwright');
 const http=require('node:http'), fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'test_command30.cjs')],{stdio:'inherit'});
 const root=path.resolve(__dirname,'..'), sizes=[[320,640],[360,800],[393,873],[430,932],[740,360]];
 const releaseManifest=JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8'));
 const historyTag=fs.readFileSync(path.join(root,'index.html'),'utf8').match(/<script type="application\/json" id="bnReleaseHistory1822">([^]*?)<\/script>/);
