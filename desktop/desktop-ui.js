@@ -9,14 +9,32 @@ function stop(){
  if(recordDone){const f=recordDone;recordDone=null;f()}if(finishPlayback){const f=finishPlayback;finishPlayback=null;f(false)}
  if(audio){audio.pause();audio=null}api.voiceStop().catch(()=>{});
 }
+// Split long Persian text at sentence/word boundaries: first audio can start sooner,
+// and no request exceeds the older HUB /voice endpoint limit. Preserve real characters.
+function voiceChunks(text,limit=420){
+ const out=[];let rest=String(text||'').trim();
+ while(rest.length>limit){let cut=limit;const prefix=rest.slice(0,limit+1);
+  for(const re of [/[.!?؟؛\n](?:\s|$)/g,/\s/g]){const matches=[...prefix.matchAll(re)],last=matches.at(-1);if(last&&last.index>=Math.floor(limit*.45)){cut=last.index+1;break}}
+  if(cut>limit)cut=limit;
+  if(/[\uD800-\uDBFF]/.test(rest[cut-1]))cut--;
+  const part=rest.slice(0,cut).trim();if(part)out.push(part);rest=rest.slice(cut).trim();
+ }if(rest)out.push(rest);return out;
+}
 async function speak(text,rate=1){
- const id=++token;
+ const id=++token;if(finishPlayback)finishPlayback(false);
+ const chunks=voiceChunks(text);if(!chunks.length)return {ok:false,error:'متن گفتار خالی است.'};
+ const speed=Math.max(.8,Math.min(1.25,Number(rate)||1));
  try{
-  const r=await api.voiceSpeak(String(text).slice(0,3500),Number(rate));
-  if(id!==token)return {ok:false,error:'متوقف شد.'};
-  if(!r.ok||!r.wav)return r;
-  const bytes=Uint8Array.from(atob(r.wav),x=>x.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
-  return await new Promise(resolve=>{let settled=false;const a=new Audio(url);audio=a;const done=ok=>{if(settled)return;settled=true;a.pause();URL.revokeObjectURL(url);if(audio===a)audio=null;if(finishPlayback===done)finishPlayback=null;resolve(ok?{ok:true}:{ok:false,error:'پخش صدا پایان موفق نداشت.'})};finishPlayback=done;a.onended=()=>done(true);a.onerror=()=>done(false);a.play().catch(()=>done(false))});
+  for(const part of chunks){
+   if(id!==token)return {ok:false,error:'متوقف شد.'};
+   const r=await api.voiceSpeak(part,1);
+   if(id!==token)return {ok:false,error:'متوقف شد.'};
+   if(!r?.ok||!r.wav)return r||{ok:false,error:'صدای فارسی در دسترس نیست.'};
+   const bytes=Uint8Array.from(atob(r.wav),x=>x.charCodeAt(0)),url=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+   const played=await new Promise(resolve=>{let settled=false;const a=new Audio(url);a.playbackRate=speed;a.preservesPitch=true;audio=a;const done=ok=>{if(settled)return;settled=true;a.pause();URL.revokeObjectURL(url);if(audio===a)audio=null;if(finishPlayback===done)finishPlayback=null;resolve(ok)};finishPlayback=done;a.onended=()=>done(true);a.onerror=()=>done(false);a.play().catch(()=>done(false))});
+   if(!played||id!==token)return {ok:false,error:'پخش صدا متوقف شد یا پایان موفق نداشت.'};
+  }
+  return {ok:true};
  }catch(e){return err(e)}
 }
 function toPCM(parts,rate){
@@ -29,7 +47,7 @@ async function listen(){
  if(busy)return {ok:false,error:'میکروفون در حال استفاده است.'};
  const id=++token;busy=true;let c=null,m=null,node=null,timer;
  try{
-  const status=await api.voiceStatus();if(!status.ready)throw Error('ابتدا موتور فارسی را از تنظیمات ویندوز نصب کنید.');
+  const status=await (api.voiceRecognitionStatus?.()||api.voiceStatus());if(!(status.recognitionReady??status.ready))throw Error('مدل تشخیص گفتار فارسی نصب نیست؛ از تنظیمات ویندوز آن را نصب کنید.');
   m=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},video:false});
   if(id!==token)return {ok:false,error:'لغو شد.'};stream=m;
   c=new AudioContext();context=c;await c.resume();
@@ -72,7 +90,7 @@ document.body.append(d);
 const voiceState=t=>{document.getElementById('bn18VoiceState').textContent=t};
 const backupState=t=>{document.getElementById('bn18BackupState').textContent=t};
 const updateState=t=>{document.getElementById('bn18UpdateState').textContent=t};
-async function refreshVoice(){const s=await api.voiceStatus();voiceState(s.installing?'در حال نصب…':s.ready?'مدل محلی آماده بررسی صدا و میکروفون است.':'مدل هنوز نصب نشده است.')}
+async function refreshVoice(){const s=await api.voiceStatus();voiceState(s.installing?'در حال نصب…':(s.hubReady?'هسته هادی پاسخ‌گوست؛ پخش را آزمایش کنید.':s.localSpeechReady?'صدای فارسی محلی پشتیبان در دسترس است؛ هسته مرکزی پاسخ نداد.':'صدای فارسی آماده نیست؛ اتصال هسته یا نصب مدل را بررسی کنید.')+' '+(s.recognitionReady?'مدل میکروفون نصب است.':'مدل میکروفون هنوز نصب نیست.'))}
 async function probe(){const r=await api.backupStatus();backupState(r.root+' — '+(r.ok?'خواندن و نوشتن آزمایشی موفق بود.':r.message||r.error||'در دسترس نیست.'))}
 let checkedAt=0,checking=false;async function check(manual=true){if(checking||(!manual&&Date.now()-checkedAt<30*60*1000))return;checking=true;checkedAt=Date.now();try{const r=await api.checkUpdate();updateState(r.message||r.error||'بررسی ناموفق بود.');d.querySelector('[data-act=download]').hidden=!r.downloadEnabled;d.querySelector('[data-act=installUpdate]').hidden=true;if(r.available&&!r.downloadEnabled)updateState('نسخه رسمی پیدا شد، اما گواهی دائمی ناشر ویندوز هنوز ثبت نشده است.');if(r.available){toast('نسخه ویندوز '+r.version+' در صفحه انتشار رسمی موجود است.');window.bnShowAvailableRelease?.(r)}}catch(e){updateState(e.message)}finally{checking=false}}
 function panel(){document.getElementById('bn18AdminBackup').hidden=U?.role!=='admin';document.getElementById('bn18Rate').value=String(D.s.amirRate17412||1);document.getElementById('bn18Auto').checked=L('bn18_win_auto',true);if(!d.open)d.showModal();refreshVoice().catch(e=>voiceState(e.message));if(U?.role==='admin')probe().catch(e=>backupState(e.message))}

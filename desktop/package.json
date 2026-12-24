@@ -1,17 +1,17 @@
 {
   "name":"banagar-desktop",
-  "version":"18.2.9",
+  "version":"18.3.0",
   "description":"BANAGAR automation, local desktop candidate",
   "private":true,
   "author":"BANAGAR",
   "main":"main.cjs",
-  "scripts":{"test":"node --test core.test.cjs hub.test.cjs lan.test.cjs workspace.test.cjs","start":"electron .","build:win":"electron-builder --win nsis --x64 --publish never"},
+  "scripts":{"test":"node --test core.test.cjs hub.test.cjs lan.test.cjs workspace.test.cjs hadi-core.test.cjs voice-renderer.test.cjs","start":"electron .","build:win":"electron-builder --win nsis --x64 --publish never"},
   "devDependencies":{"electron":"45.8.2","electron-builder":"26.18.0"},
   "build":{
     "appId":"ir.banagar.automation.windows",
     "productName":"Banagar",
     "artifactName":"Banagar-Windows-${version}-Setup.${ext}",
-    "files":["main.cjs","preload.cjs","core.cjs","hub.cjs","lan.cjs","workspace.cjs","*.py","update-trust.json","web/**/*","package.json"],
+    "files":["main.cjs","preload.cjs","core.cjs","hub.cjs","lan.cjs","hadi-core.cjs","workspace.cjs","*.py","update-trust.json","web/**/*","package.json"],
     "asarUnpack":["*.py"],
     "win":{"target":"nsis","icon":"web/icon-512.png","verifyUpdateCodeSignature":true},
     "nsis":{"oneClick":false,"perMachine":false,"allowToChangeInstallationDirectory":true,"deleteAppDataOnUninstall":false,"createDesktopShortcut":true,"createStartMenuShortcut":true}

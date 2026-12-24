@@ -60,7 +60,7 @@ class Gateway{
  constructor(allowedHosts=interfaces){this.server=null;this.allowedHosts=allowedHosts;this.short=null;this.identity=null}
  // The displayed PIN is single-use, expires after five minutes, and is only accepted after TLS pin verification on the phone.
  makePairCode(){if(!this.server||!this.identity)throw Error('ابتدا اتصال شبکه را فعال کنید');this.short={code:String(c.randomInt(1000000)).padStart(6,'0'),expiresAt:Date.now()+5*60000,attempts:5};return {ok:true,...this.identity,shortCode:this.short.code,expiresAt:this.short.expiresAt}}
- async start(root,host,port=0){if(this.server)throw Error('ابتدا اتصال قبلی را متوقف کنید');if(!this.allowedHosts().includes(host))throw Error('فقط نشانی IPv4 خصوصی همین رایانه مجاز است');const dir=await ensure(root),tls=cert(),token=c.randomBytes(32).toString('hex');
+ async start(root,host,port=0,chat=null){if(this.server)throw Error('ابتدا اتصال قبلی را متوقف کنید');if(!this.allowedHosts().includes(host))throw Error('فقط نشانی IPv4 خصوصی همین رایانه مجاز است');const dir=await ensure(root),tls=cert(),token=c.randomBytes(32).toString('hex');
  const server=https.createServer({key:tls.key,cert:tls.cert,minVersion:'TLSv1.2'},async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
   if(req.url==='/v2/pair'){
@@ -72,6 +72,15 @@ class Gateway{
    this.short=null;const body=JSON.stringify({schema:2,token});res.writeHead(200,{'Content-Type':'application/json','Content-Length':Buffer.byteLength(body)}).end(body);return
   }
   const a=String(req.headers.authorization||'');if(!/^Bearer [a-f0-9]{64}$/.test(a)||!c.timingSafeEqual(Buffer.from(a),Buffer.from('Bearer '+token))){res.writeHead(401).end();return}
+  if(req.url==='/v1/hadi/chat'){
+   if(!chat){res.writeHead(403).end();return}
+   const size=Number(req.headers['content-length']||0);
+   if(req.method!=='POST'||req.headers['transfer-encoding']||req.headers['content-type']!=='application/json'||!Number.isSafeInteger(size)||size<1||size>20000){res.writeHead(400,{'Connection':'close'}).end();return}
+   try{let n=0,parts=[];for await(const b of req){n+=b.length;if(n>size||n>20000){req.destroy();return}parts.push(b)}if(n!==size)throw Error('size');
+    const q=JSON.parse(Buffer.concat(parts).toString('utf8'));if(typeof q.text!=='string'||!q.text.trim()||q.text.length>4000||Object.keys(q).length!==1){res.writeHead(400).end();return}
+    const result=await chat(q.text);const body=JSON.stringify(result);if(Buffer.byteLength(body)>65536)throw Error('response limit');res.writeHead(200,{'Content-Type':'application/json','Content-Length':Buffer.byteLength(body)}).end(body);
+   }catch{if(!res.headersSent)res.writeHead(503).end();else res.destroy()}return
+  }
   if(req.method!=='GET'){res.writeHead(405).end();return}
   try{if(req.url==='/v1/list'){const json=JSON.stringify({schema:1,items:await list(dir)});if(Buffer.byteLength(json)>4*1024*1024){res.writeHead(413).end();return}res.writeHead(200,{'Content-Type':'application/json','Content-Length':Buffer.byteLength(json)}).end(json);return}
    const m=/^\/v1\/file\/([a-f0-9]{64})$/.exec(req.url);if(!m){res.writeHead(404).end();return}
@@ -86,3 +95,4 @@ class Gateway{
  stop(){this.short=null;this.identity=null;if(this.server){this.server.closeAllConnections();this.server.close();this.server=null}return {ok:true}}
 }
 module.exports={privateIP,interfaces,cert,Library,Gateway,archive,restoreLibrary,fileFor,list,ensure,hashFile};
+
