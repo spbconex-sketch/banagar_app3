@@ -48,6 +48,7 @@ jobs:
           node tools/test_migration.mjs
           node tools/test_amir_bridge.mjs
           node tools/test_hadi29.cjs
+          node tools/test_soft184.cjs
       - name: Verify responsive mobile menu and command review (synthetic browser)
         shell: bash
         run: |
@@ -58,6 +59,7 @@ jobs:
           node tools/test_bn19_docs.cjs
           node tools/test_bn19_pair.cjs
           node tools/test_mobile_ui.cjs
+          node tools/test_command30.cjs
       - name: Upload synthetic UI screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -75,6 +77,7 @@ jobs:
         if: >-
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '58fb61831447b9c3482fa375a6cd282a27b0b381' && github.event.head_commit.message == 'Test future updates dynamically and publish Banagar 18.2.9 signed phone candidate') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.ref == 'refs/heads/qa/soft-ui-18.4.0' && github.event_name == 'push' && github.event.head_commit.message == 'Banagar 18.4.0 Soft UI signed QA candidate') ||
           (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
           (github.ref == 'refs/heads/feature/v18.2.6-sales-sync' && github.event_name == 'workflow_dispatch' && inputs.build_signed_candidate == true) ||
           (github.ref == 'refs/heads/feature/v18.2.6-sales-sync' && github.event_name == 'push' && github.event.head_commit.message == 'Allow owner-approved 18.2.6 signed phone candidate in Actions only [signed-candidate-test]') ||
