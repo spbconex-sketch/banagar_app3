@@ -1,0 +1,53 @@
+name: BANAGAR 18.6 office candidate verification
+on:
+  push:
+    branches: ['qa/office-jarvis-18.6.0', 'web/pwa-18.6.0-office']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Hash and synchronized version checks
+        run: |
+          python - <<'PY'
+          import json,hashlib,pathlib
+          j=json.load(open('version.json'))
+          assert j['version']==j['android']['version']==j['windows']['version']=='18.6.0'
+          assert not j['android']['releaseApproved'] and not j['windows']['releaseApproved']
+          for x in j['files']:
+              assert hashlib.sha256(pathlib.Path(x['p']).read_bytes()).hexdigest()==x['h'],x['p']
+          assert 'bn-office186.js' in pathlib.Path('index.html').read_text()
+          PY
+      - name: Authenticated loopback and LAN pairing
+        if: startsWith(github.ref_name, 'qa/')
+        run: |
+          node --test integrations/gateway-pairing.test.cjs
+          python3 tools/amir_release_gate.py
+      - name: Install Chromium
+        run: |
+          npm install --no-package-lock --no-save playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Shared office browser checks
+        run: BANAGAR_TEST_SCREENSHOTS=ui-test-output node tools/test_office186.cjs
+      - name: Preserve existing native UI regression
+        if: startsWith(github.ref_name, 'qa/')
+        run: node tools/test_mobile_ui.cjs
+      - name: Preserve existing web backup and update tests
+        if: startsWith(github.ref_name, 'web/')
+        run: |
+          node tools/test_backup17.cjs
+          node tools/test_backup17_browser.cjs
+          node tools/test_pwa_update.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: office-186-qa-screenshots
+          path: ui-test-output/
+          if-no-files-found: ignore

@@ -78,6 +78,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/office-jarvis-18.6.0' && github.event.before == 'e5aba8826a8640447748413f506f0148dd51327b' && github.event.head_commit.message == 'Banagar 18.6.0 owner-requested signed in-app TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/compact-command-18.5.2' && github.event.head_commit.message == 'Banagar 18.5.2 owner-requested signed in-app TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '58fb61831447b9c3482fa375a6cd282a27b0b381' && github.event.head_commit.message == 'Test future updates dynamically and publish Banagar 18.2.9 signed phone candidate') ||
@@ -186,6 +187,7 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/office-jarvis-18.6.0' && github.event.before == 'e5aba8826a8640447748413f506f0148dd51327b' && github.event.head_commit.message == 'Banagar 18.6.0 owner-requested signed in-app TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/compact-command-18.5.2' && github.event.head_commit.message == 'Banagar 18.5.2 owner-requested signed in-app TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '58fb61831447b9c3482fa375a6cd282a27b0b381' && github.event.head_commit.message == 'Test future updates dynamically and publish Banagar 18.2.9 signed phone candidate') ||
