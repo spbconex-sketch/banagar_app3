@@ -33,7 +33,9 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Check backup and release gates
         working-directory: desktop
-        run: npm test
+        run: |
+          npm test
+          node --test business-services.test.cjs
       - name: Install browser test driver
         shell: pwsh
         run: |

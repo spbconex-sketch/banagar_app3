@@ -51,6 +51,7 @@ jobs:
           node tools/test_amir_bridge.mjs
           node tools/test_hadi29.cjs
           node tools/test_soft184.cjs
+          node --test desktop/business-services.test.cjs
       - name: Verify responsive mobile menu and command review (synthetic browser)
         shell: bash
         run: |
@@ -77,6 +78,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/business-command-18.5.0' && github.event.head_commit.message == 'Banagar 18.5.0 owner-requested signed in-app TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '58fb61831447b9c3482fa375a6cd282a27b0b381' && github.event.head_commit.message == 'Test future updates dynamically and publish Banagar 18.2.9 signed phone candidate') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.ref == 'refs/heads/qa/soft-ui-18.4.0' && github.event_name == 'push' && github.event.head_commit.message == 'Banagar 18.4.0 Soft UI signed QA candidate') ||
@@ -184,6 +186,7 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/business-command-18.5.0' && github.event.head_commit.message == 'Banagar 18.5.0 owner-requested signed in-app TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '58fb61831447b9c3482fa375a6cd282a27b0b381' && github.event.head_commit.message == 'Test future updates dynamically and publish Banagar 18.2.9 signed phone candidate') ||
       (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_phone_candidate == true) ||

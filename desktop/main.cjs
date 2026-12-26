@@ -2,7 +2,7 @@
 const {app,BrowserWindow,protocol,session,ipcMain,dialog,shell,Menu}=require('electron');
 const fs=require('node:fs/promises'),p=require('node:path'),{spawn}=require('node:child_process');
 const core=require('./core.cjs'),hub=require('./hub.cjs'),lan=require('./lan.cjs');
-const hadiCore=require('./hadi-core.cjs');
+const hadiCore=require('./hadi-core.cjs'),businessServices=require('./business-services.cjs');
 const gateway=new lan.Gateway(),library=new lan.Library(),workspace=new (require("./workspace.cjs").Workspace)();
 const {createHash}=require('node:crypto');
 const trust=require('./update-trust.json');
@@ -60,7 +60,7 @@ function registerHandlers(){
  handle('hubPublish',async(expected,text)=>{if(!await confirm('ثبت نسخه جدید در بانک اصلی بناگر؟','هر نسخه مستقل ذخیره می‌شود؛ در صورت تغییر مبنا عملیات متوقف می‌شود. پوشه باید فقط برای مدیران مجاز در دسترس باشد.'))return {ok:false,error:'لغو شد.'};return hub.publish(root(),expected,text)});
  handle('hubSafety',async text=>{const r=await core.inspectRoot(root());if(!r.ok)throw Error(r.message);return core.writeBackup(root(),text)});
  handle('lanInterfaces',()=>({ok:true,items:lan.interfaces()}));
- handle('lanStart',async host=>{if(!await confirm('فعال کردن کتابخانه خصوصی شبکه؟','تنها فایل‌های PDF و تصاویر که مدیر صریحاً در کتابخانه شبکه ثبت کرده است از طریق TLS و کد جفت‌سازی قابل دریافت هستند. کد را در پیام‌رسان عمومی نفرستید.'))return {ok:false,error:'لغو شد.'};const shareChat=await confirm('گفت‌وگوی هادی برای گوشی جفت‌شده فعال شود؟','گوشی مجاز می‌تواند پرسش خود را به هسته خصوصی ویندوز بفرستد و پاسخ مبتنی بر حافظه مشترک و کتابخانه هسته دریافت کند. فقط با دستگاه خودتان جفت شوید. لغو فقط دسترسی گفت‌وگو را غیرفعال می‌کند.');return gateway.start(root(),host,0,shareChat?hadiCore.chat:null)});
+ handle('lanStart',async host=>{if(!await confirm('فعال کردن کتابخانه خصوصی شبکه؟','تنها فایل‌های PDF و تصاویر که مدیر صریحاً در کتابخانه شبکه ثبت کرده است از طریق TLS و کد جفت‌سازی قابل دریافت هستند. کد را در پیام‌رسان عمومی نفرستید.'))return {ok:false,error:'لغو شد.'};const shareChat=await confirm('گفت‌وگوی هادی برای گوشی جفت‌شده فعال شود؟','گوشی مجاز می‌تواند پرسش خود را به هسته خصوصی ویندوز بفرستد و پاسخ مبتنی بر حافظه مشترک و کتابخانه هسته دریافت کند. فقط با دستگاه خودتان جفت شوید. لغو فقط دسترسی گفت‌وگو را غیرفعال می‌کند.');const shareBusiness=await confirm('دسترسی خواندن CRM و OpenJarvis برای گوشی جفت‌شده فعال شود؟','مدیر گوشی جفت‌شده می‌تواند فهرست مخاطبین و گفتگوهای همین حساب و پاسخ هادی را دریافت کند. هیچ ارسال پیام یا اجرای فرمان فعال نمی‌شود.');return gateway.start(root(),host,0,shareChat?hadiCore.chat:null,shareBusiness?async(w,op,b)=>businessServices.business(await businessServices.settings(),w,op,b):null)});
  handle('hadiCoreStatus',()=>hadiCore.status());
  handle('hadiCoreChat',text=>hadiCore.chat(text));
  handle('lanPairCode',()=>gateway.makePairCode());
