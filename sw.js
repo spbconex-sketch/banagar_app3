@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='18.5.0',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='18.5.1',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
   "bn-command-center30.js": "bd364a3b83bc1f6a8800388c021694c2885cef831f8d153dc60733de504072d4",
   "v16.html": "17f7cd1f5b3d75cc569dd8036e518961a0d7a92a109fc355bf5e9770e9413aa5",
@@ -15,7 +15,7 @@ const FILES={
   "bn-sales-engine26.js": "c82209acd9ec512da93b8dca02f02bd53fc60bf99d8c8d83d2bd75af3f709166",
   "bn-sales-sync26.js": "0cf634c588e7d93a2c59080cf60811f0561a00cb5990eec05a885338eb324466",
   "bn-sales-ui26.js": "c25c2440187510a2d701056594cc76b5da4870c97cc7db9e61ae0b090d0d3807",
-  "bn-business185.js": "1964937ddb5c2d1f088ed8023de2de94736d3738600dd661907e510bd99efae0"
+  "bn-business185.js": "028614d2ad22ffa668d861be704cf493be479d64223259a6c96b2237bc99d149"
 };
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{

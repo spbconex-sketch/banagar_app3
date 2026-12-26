@@ -155,7 +155,7 @@ final class HadiLibrary {
                     if(conn.getResponseCode()!=200)throw new IOException("هسته مرکزی در دسترس نیست یا مدیر گفت‌وگو را فعال نکرده است");
                     JSONObject result=new JSONObject(read(conn.getInputStream(),65536));
                     if(epoch.get()!=requestEpoch||pair!=p||!result.optBoolean("ok"))throw new IOException("اتصال لغو شد");
-                    String answer=result.getString("answer"),model=result.getString("model");if(answer.trim().isEmpty()||answer.length()>16000||!(model.equals("qwen2.5:7b")||model.equals("qwen2.5:3b")))throw new IOException("پاسخ هسته نامعتبر است");
+                    String answer=result.getString("answer"),model=result.getString("model");if(answer.trim().isEmpty()||answer.length()>16000||!(model.equals("qwen2.5:7b")||model.equals("qwen2.5:3b")||model.equals("qwen2.5:14b")))throw new IOException("پاسخ هسته نامعتبر است");
                     out.put("answer",answer);out.put("model",model);
                 }finally{conn.disconnect();active=null;}
             }

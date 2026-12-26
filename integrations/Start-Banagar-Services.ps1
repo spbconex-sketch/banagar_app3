@@ -9,8 +9,10 @@ if($Jarvis){
  $env:OPENJARVIS_HOME=Join-Path $Root 'jarvis-data'
  $env:OPENJARVIS_API_KEY=$data.jarvis.key
  $env:DO_NOT_TRACK='1'
+ $model=$data.jarvis.model
+ if(!$model -or $model -eq 'auto'){$model='qwen2.5:7b'}
  Push-Location (Join-Path $Root 'OpenJarvis')
- try { & uv run --no-sync jarvis serve --host 127.0.0.1 --port 17829 --engine ollama --model $data.jarvis.model --agent simple } finally {Pop-Location}
+ try { & uv run --no-sync jarvis serve --host 127.0.0.1 --port 17829 --engine ollama --model $model --agent simple } finally {Pop-Location}
 }else{
  & node (Join-Path $PSScriptRoot 'gateway.cjs')
 }
