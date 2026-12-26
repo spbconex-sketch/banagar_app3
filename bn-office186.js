@@ -96,7 +96,8 @@ const excerpt=E('textarea');excerpt.readOnly=true;excerpt.rows=4;excerpt.setAttr
 const query=E('textarea');query.placeholder='مثلاً: پیش‌نویس مشخصات فنی این نمونه برای قرارداد';query.maxLength=500;query.setAttribute('aria-label','درخواست شما از جارویس');
 const answer=E('textarea');answer.readOnly=true;answer.setAttribute('aria-label','پیش‌نویس پاسخ جارویس');
 const refBtns=E('div',null,'of186buttons');let selected=null,refEpoch=0,refSig='';
-function docList(){if(!U||typeof bnCoreList17419!=='function')return [];return bnCoreList17419().filter(x=>bnCoreAllowed17419(x))}
+const refAccess=()=>admin()||!!U&&Array.isArray(U.pg)&&['vault','catalog','shr','sales'].some(id=>U.pg.includes(id)&&allowed(id));
+function docList(){if(!refAccess()||typeof bnCoreList17419!=='function')return [];return bnCoreList17419().filter(x=>bnCoreAllowed17419(x)&&(admin()||x.m.bnCore17419?.approved&&x.m.bnCore17419?.share))}
 function xdoc(){return docList().find(x=>x.id===sel.value)}
 function citation(x){const m=x.m.bnCore17419||{};return 'مرجع: '+x.name+' | شناسه: '+x.id+' | '+(m.sha256?'SHA-256: '+m.sha256+' | ':'')+(m.approved?'مصوب':'نیازمند بازبینی')+(m.at?' | تاریخ: '+m.at:'')}
 function clearRef(){refEpoch++;selected=null;excerpt.value='';query.value='';answer.value='';details.textContent=''}
@@ -134,7 +135,7 @@ const update=()=>{if(U!==lastUser||D!==lastData){lastUser=U;lastData=D;monitorin
  b.hidden=!mainAdmin();const pwa=mainAdmin()&&!window.BanagarDesktop&&!window.BanagarHadi?.isNative;for(const x of [scan,start,renew,stop,connect])x.hidden=!pwa;mon.hidden=!pwa;if(pwa&&monitoring)void sendSnapshot();
  if(expiry&&Date.now()>=expiry){pr.textContent='';expiry=0;pstate.textContent='کد منقضی شد؛ در صورت نیاز کد جدید بگیرید.'}if(pairSession&&!valid(pairSession)){pr.textContent='';pairSession=null}
  for(const x of cb.children)x.hidden=!allowed(x.dataset.officeRoute);
- if(CUR==='hadiOffice'){populate();apply.hidden=!allowed('contracts');publish.hidden=!pwa;ref.hidden=!allowed('vault')&&!allowed('catalog')&&!allowed('shr')&&!allowed('sales')}
+ if(CUR==='hadiOffice'){populate();apply.hidden=!allowed('contracts');publish.hidden=!pwa;ref.hidden=!refAccess();toolbar.firstElementChild.hidden=!refAccess()}
 };
 const oldGo=go;go=function(){const r=oldGo.apply(this,arguments);update();return r};
 const oldLock=lockUI;lockUI=function(){monitoring=false;lastReport=0;clearRef();pr.textContent='';pairSession=null;refSig='';sel.replaceChildren();return oldLock.apply(this,arguments)};
