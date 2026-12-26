@@ -26,6 +26,14 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(()=>document.querySelector('#bnCommand30 .cc-gauge-value')?.textContent==='۶۰٪');
   assert.equal(await room.locator('.cc-gauge-value').textContent(),'۶۰٪');
   assert.equal(await room.locator('.cc-kpi strong').first().textContent(),'۱');
+  const control=page.locator('#bnControl185');await control.waitFor({state:'visible'});
+  assert.equal(await control.locator('.bn185grid').first().evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length),4);
+  assert.ok(await control.getByRole('button',{name:'بازاریابی ۳۶۰',exact:true}).isVisible());
+  await control.getByRole('button',{name:'CRM واتساپ',exact:true}).click();
+  assert.ok(await page.locator('#business185').isVisible());
+  assert.equal(await page.locator('#bn185Key').getAttribute('type'),'password');
+  await page.evaluate(()=>go('home'));
+
   await room.getByRole('button',{name:'تغییر تم روشن یا تاریک'}).click();assert.equal(await room.getAttribute('data-theme'),'light');
   if(width===393)await page.screenshot({path:path.join(shots,'command-room-light-'+width+'.png')});
   await room.getByRole('button',{name:'تغییر تم روشن یا تاریک'}).click();
@@ -45,6 +53,8 @@ const server=http.createServer((req,res)=>{
   assert.equal(await room.locator('.cc-kpi strong').first().textContent(),'—');
   assert.equal(await room.locator('.cc-gauge-card').first().isVisible(),false);assert.doesNotMatch(await room.locator('.cc-rail').textContent(),/پیش‌نویس آزمایشی مدیر/);
   assert.equal(await room.locator('.cc-nav [data-route=projects]').isVisible(),false);
+  assert.equal(await page.evaluate(()=>can('business185')),false);
+  assert.equal(await control.getByRole('button',{name:'CRM واتساپ',exact:true}).count(),0);
   assert.equal(errors.length,0,errors.join('\n'));console.log('command room OK',width,height);
   await c.close();
  }

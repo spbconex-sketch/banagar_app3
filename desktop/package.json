@@ -1,6 +1,6 @@
 {
   "name":"banagar-desktop",
-  "version":"18.4.0",
+  "version":"18.5.0",
   "description":"BANAGAR automation, local desktop candidate",
   "private":true,
   "author":"BANAGAR",
@@ -11,7 +11,7 @@
     "appId":"ir.banagar.automation.windows",
     "productName":"Banagar",
     "artifactName":"Banagar-Windows-${version}-Setup.${ext}",
-    "files":["main.cjs","preload.cjs","core.cjs","hub.cjs","lan.cjs","hadi-core.cjs","workspace.cjs","*.py","update-trust.json","web/**/*","package.json"],
+    "files":["main.cjs","preload.cjs","core.cjs","hub.cjs","lan.cjs","hadi-core.cjs","business-services.cjs","workspace.cjs","*.py","update-trust.json","web/**/*","package.json"],
     "asarUnpack":["*.py"],
     "win":{"target":"nsis","icon":"web/icon-512.png","verifyUpdateCodeSignature":true},
     "nsis":{"oneClick":false,"perMachine":false,"allowToChangeInstallationDirectory":true,"deleteAppDataOnUninstall":false,"createDesktopShortcut":true,"createStartMenuShortcut":true}

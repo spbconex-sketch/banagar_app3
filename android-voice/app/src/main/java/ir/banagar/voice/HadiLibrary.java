@@ -159,6 +159,21 @@ final class HadiLibrary {
                     out.put("answer",answer);out.put("model",model);
                 }finally{conn.disconnect();active=null;}
             }
+            else if(action.equals("hadiLanBusiness")){
+                if(qa)throw new IOException("نسخه QA به سرویس واقعی متصل نمی‌شود");
+                Pair p=pair;if(p==null)throw new IOException("ابتدا با بانک ویندوز جفت شوید");
+                String op=request.optString("op","");if(!"main".equals(request.optString("workspace"))||!java.util.Arrays.asList("status","chat","contacts","conversations","messages").contains(op))throw new IOException("فرمان نامعتبر");
+                JSONObject input=request.optJSONObject("body");if(input==null)input=new JSONObject();
+                byte[] body=new JSONObject().put("workspace","main").put("op",op).put("body",input).toString().getBytes("UTF-8");
+                if(body.length>24000)throw new IOException("درخواست بیش از حد مجاز");
+                HttpsURLConnection conn=connection(p,"/v1/business/read");active=conn;
+                try{conn.setReadTimeout(260000);conn.setRequestMethod("POST");conn.setRequestProperty("Content-Type","application/json");conn.setFixedLengthStreamingMode(body.length);conn.setDoOutput(true);try(OutputStream stream=conn.getOutputStream()){stream.write(body);}
+                    if(conn.getResponseCode()!=200)throw new IOException("سرویس کسب‌وکار در دسترس نیست یا مدیر آن را فعال نکرده است");
+                    JSONObject result=new JSONObject(read(conn.getInputStream(),1024*1024));
+                    if(epoch.get()!=requestEpoch||pair!=p||!result.optBoolean("ok"))throw new IOException("اتصال لغو شد");
+                    for(String k:new String[]{"workspace","jarvis","crm","answer","model","provider","items","next"})if(result.has(k))out.put(k,result.get(k));
+                }finally{conn.disconnect();active=null;}
+            }
             else if(action.equals("hadiLanList")){Pair p=pair;if(p==null)throw new IOException("ابتدا با بانک ویندوز جفت شوید");out.put("items",remote(p));}
             else if(action.equals("hadiLanDownload")){Pair p=pair;if(p==null)throw new IOException("ابتدا با بانک ویندوز جفت شوید");out.put("item",download(p,request.optString("id")));}
             else if(action.equals("hadiLanRead")){
