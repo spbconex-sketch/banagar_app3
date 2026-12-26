@@ -1,7 +1,8 @@
 'use strict';
 // Local-only OpenJarvis and account-scoped WACRM. No tool execution or message sending.
 const fs=require('node:fs/promises'),path=require('node:path');
-const MODEL='qwen2.5:7b', MODELS=new Set([MODEL,'qwen2.5:3b']);
+const MODEL='qwen2.5:7b', MODELS=new Set([MODEL,'qwen2.5:3b','qwen2.5:14b']);
+const os=require('node:os');
 const defaultPath=()=>path.join(process.env.LOCALAPPDATA||process.env.HOME||'.','Banagar','integrations','settings.json');
 const configPath=()=>process.env.BANAGAR_INTEGRATIONS_CONFIG||defaultPath();
 async function settings(){try{return JSON.parse(await fs.readFile(configPath(),'utf8'))}catch(e){if(e.code==='ENOENT')return {};throw Error('تنظیمات اتصال معتبر نیست.')}}
@@ -13,17 +14,23 @@ async function request(base,route,key,body,timeout=12000){
  if(!r.body)throw Error('پاسخ خالی');const reader=r.body.getReader(),parts=[];let n=0;try{for(;;){const {done,value}=await reader.read();if(done)break;n+=value.length;if(n>1024*1024)throw Error('پاسخ بیش از حد مجاز');parts.push(Buffer.from(value))}}finally{await reader.cancel().catch(()=>{})}
  return JSON.parse(Buffer.concat(parts).toString('utf8'));
 }
-function jarvis(c){if(!c.jarvis?.enabled||typeof c.jarvis.key!=='string'||c.jarvis.key.length<32)throw Error('OpenJarvis هنوز تنظیم نشده است.');const model=c.jarvis.model||MODEL;if(!MODELS.has(model))throw Error('مدل محلی نامعتبر است.');return {base:'http://127.0.0.1:17829',key:c.jarvis.key,model}}
-async function jarvisStatus(c){const j=jarvis(c);const v=await request(j.base,'/health',j.key);if(v.status!=='ok')throw Error('مدل محلی آماده نیست.');const ms=await request(j.base,'/v1/models',j.key);if(!ms.data?.some(m=>m.id===j.model))throw Error('مدل منتخب نصب نشده است.');return {ok:true,model:j.model,provider:'OpenJarvis'}}
+function jarvis(c){if(!c.jarvis?.enabled||typeof c.jarvis.key!=='string'||c.jarvis.key.length<32)throw Error('OpenJarvis هنوز تنظیم نشده است.');const model=c.jarvis.model||'auto';if(model!=='auto'&&!MODELS.has(model))throw Error('مدل محلی نامعتبر است.');return {base:'http://127.0.0.1:17829',key:c.jarvis.key,model}}
+function chooseModel(models,selection='auto',ram=os.totalmem()){
+ const available=models.filter(m=>MODELS.has(m));if(selection!=='auto'){if(!available.includes(selection))throw Error('مدل منتخب نصب یا در جارویس قابل دسترس نیست.');return selection}
+ // Do not assume RAM equals VRAM. Prefer 14B only if explicitly installed and host memory is sufficient; 7B remains the balanced fallback.
+ const order=ram>=24*1024**3?['qwen2.5:14b',MODEL,'qwen2.5:3b']:[MODEL,'qwen2.5:3b'];const picked=order.find(m=>available.includes(m));if(!picked)throw Error('مدل مناسب نصب نشده است.');return picked
+}
+async function jarvisStatus(c,selection='auto'){const j=jarvis(c);const v=await request(j.base,'/health',j.key);if(v.status!=='ok')throw Error('مدل محلی آماده نیست.');const ms=await request(j.base,'/v1/models',j.key);const models=(Array.isArray(ms.data)?ms.data:[]).map(m=>m.id).filter(m=>MODELS.has(m));const model=chooseModel(models,selection==='auto'?j.model:selection);return {ok:true,model,models,provider:'OpenJarvis',language:'fa-IR'}}
 let busy=false;
-async function jarvisChat(c,text){if(typeof text!=='string'||!text.trim()||text.length>4000)throw Error('متن پیام نامعتبر است.');if(busy)throw Error('هادی در حال پاسخ دادن است.');busy=true;try{const j=jarvis(c);const v=await request(j.base,'/v1/chat/completions',j.key,{model:j.model,messages:[{role:'system',content:'نام شما هادی است. به فارسی طبیعی پاسخ بده. هیچ عملیات، تغییر، ارسال پیام، دسترسی به فایل یا اجرای فرمان انجام نده و ادعای انجام آن را نکن. فقط پاسخ یا پیش‌نویس ارائه کن.'},{role:'user',content:text.trim()}],temperature:0.4,max_tokens:640,stream:false,tools:null},240000);const answer=v.choices?.[0]?.message?.content;if(typeof answer!=='string'||!answer.trim()||answer.length>16000||v.choices[0].message.tool_calls?.length)throw Error('پاسخ معتبر نیست.');return {ok:true,answer,model:j.model,provider:'OpenJarvis'}}finally{busy=false}}
+async function jarvisChat(c,text,selection='auto'){if(typeof text!=='string'||!text.trim()||text.length>4000)throw Error('متن پیام نامعتبر است.');if(selection!=='auto'&&!MODELS.has(selection))throw Error('مدل نامعتبر است.');if(busy)throw Error('هادی در حال پاسخ دادن است.');busy=true;try{const j=jarvis(c),ready=await jarvisStatus(c,selection);const v=await request(j.base,'/v1/chat/completions',j.key,{model:ready.model,messages:[{role:'system',content:'نام شما هادی، دستیار هوشمند بناگر است. زبان پیش‌فرض فارسی ایران است. با لحن طبیعی، محترمانه، گرم و دقیق، جمله‌های کوتاه و قابل خواندن با گفتار فارسی پاسخ بده. از واژه‌های انگلیسی غیرضروری و نشانه‌های اضافی پرهیز کن. اگر پاسخ را نمی‌دانی صریح بگو. هیچ عملیات، تغییر، ارسال پیام، دسترسی به فایل یا اجرای فرمان انجام نده و ادعای انجام آن را نکن. فقط پاسخ یا پیش‌نویس ارائه کن.'},{role:'user',content:text.trim()}],temperature:0.45,max_tokens:850,stream:false,tools:null},240000);const answer=v.choices?.[0]?.message?.content;if(typeof answer!=='string'||!answer.trim()||answer.length>16000||v.choices[0].message.tool_calls?.length)throw Error('پاسخ معتبر نیست.');return {ok:true,answer,model:ready.model,provider:'OpenJarvis'}}finally{busy=false}}
 function crm(c){if(!c.crm?.base||!c.crm?.key||!c.crm?.accountId)throw Error('WACRM هنوز متصل نیست.');return {base:endpoint(c.crm.base),key:c.crm.key,accountId:c.crm.accountId}}
 async function crmVerified(c){const j=crm(c),x=await request(j.base,'/api/v1/me',j.key);if(x.data?.account?.id!==j.accountId)throw Error('حساب WACRM با برند انتخابی تطبیق ندارد.');return {...j,name:String(x.data.account.name||'').slice(0,100),scopes:x.data.key?.scopes||[]}}
 const str=(x,n=120)=>typeof x==='string'?x.slice(0,n):'';
 async function business(c,w,op,body={}){
  requireWorkspace(c,w);
  if(op==='status'){const [a,b]=await Promise.allSettled([jarvisStatus(c),crmVerified(c)]);return {ok:true,workspace:w,jarvis:a.status==='fulfilled'?a.value:{ok:false},crm:b.status==='fulfilled'?{ok:true,name:b.value.name,scopes:b.value.scopes,dashboard:b.value.base}:{ok:false}}}
- if(op==='chat')return jarvisChat(c,body.text);
+ if(op==='chat')return jarvisChat(c,body.text,body.model||'auto');
+ if(op==='voice'){if(typeof body.text!=='string'||!body.text.trim()||body.text.length>350)throw Error('متن گفتاری نامعتبر است.');const v=await require('./hadi-core.cjs').speak(body.text);if(v.wav.length>6000000)throw Error('فایل صوتی بزرگ است.');return v}
  const j=await crmVerified(c);
  const cursor=typeof body.cursor==='string'&&body.cursor.length<=1000?'&cursor='+encodeURIComponent(body.cursor):'';
  if(op==='contacts'||op==='conversations'){
@@ -40,4 +47,4 @@ async function business(c,w,op,body={}){
  }
  throw Error('فرمان مجاز نیست.');
 }
-module.exports={settings,requireWorkspace,business,jarvisChat,jarvisStatus,endpoint,configPath};
+module.exports={settings,requireWorkspace,business,jarvisChat,jarvisStatus,chooseModel,endpoint,configPath};

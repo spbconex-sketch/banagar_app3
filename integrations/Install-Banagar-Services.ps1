@@ -1,6 +1,6 @@
 # Run as the normal Windows user. No elevation, no deleting/replacing existing folders.
 [CmdletBinding()]
-param([string]$Root = "$env:LOCALAPPDATA\Banagar\integrations", [ValidatePattern('^(main|w[a-z0-9]{1,60})$')][string]$Workspace='main', [switch]$InstallJarvis, [switch]$PrepareWacrm)
+param([string]$Root = "$env:LOCALAPPDATA\Banagar\integrations", [ValidatePattern('^(main|w[a-z0-9]{1,60})$')][string]$Workspace='main', [switch]$InstallJarvis, [switch]$PrepareWacrm, [switch]$PrepareStrongerPersianModel)
 $ErrorActionPreference='Stop'
 function Check-Exit($action) { if($LASTEXITCODE -ne 0){throw "$action failed ($LASTEXITCODE). Existing files were not removed."} }
 function Checkout-Pinned($name,$url,$sha){
@@ -21,7 +21,7 @@ $settings=Join-Path $Root 'settings.json'
 if(!(Test-Path $settings)){
   $bytes=New-Object byte[] 32; $rng=[Security.Cryptography.RandomNumberGenerator]::Create()
   try{$rng.GetBytes($bytes);$gateway=[BitConverter]::ToString($bytes).Replace('-','').ToLowerInvariant();$rng.GetBytes($bytes);$jarvis=[BitConverter]::ToString($bytes).Replace('-','').ToLowerInvariant()}finally{$rng.Dispose()}
-  $data=@{workspace=$Workspace;gatewayKey=$gateway;jarvis=@{enabled=$false;key=$jarvis;model='qwen2.5:7b'};crm=@{}}
+  $data=@{workspace=$Workspace;gatewayKey=$gateway;jarvis=@{enabled=$false;key=$jarvis;model='auto'};crm=@{}}
   $json=ConvertTo-Json $data -Depth 6
   [IO.File]::WriteAllText($settings,$json,[Text.UTF8Encoding]::new($false))
   # Restrict secrets to the current Windows user and SYSTEM.
@@ -53,6 +53,11 @@ enabled = false
   }
   $data.jarvis.enabled=$true
   [IO.File]::WriteAllText($settings,(ConvertTo-Json $data -Depth 6),[Text.UTF8Encoding]::new($false))
+}
+if($PrepareStrongerPersianModel){
+  $null=Get-Command ollama
+  Write-Host 'Optional 14B download (large model; existing 7B stays installed). Select it in Banagar only when ready.'
+  & ollama pull qwen2.5:14b; Check-Exit 'Prepare optional Persian model'
 }
 if($PrepareWacrm){
   $dest=Checkout-Pinned 'WACRM' 'https://github.com/ArnasDon/wacrm.git' 'd5b642f01c03696e4fa9b886e89721cfa82b1ba5'
