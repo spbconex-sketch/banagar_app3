@@ -29,6 +29,16 @@ const style=E('style');style.textContent=`
 :is(#business185,#wa185) .bn185status{font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 :is(#business185,#wa185) input[type=checkbox]{width:auto;margin:0 6px}:is(#business185,#wa185) select{width:100%;font:inherit;padding:10px}:is(#business185,#wa185) details{padding:10px 0;border-bottom:1px solid var(--ln,#34455a)}:is(#business185,#wa185) summary{cursor:pointer;font-weight:650}:is(#business185,#wa185) details p{line-height:1.9;margin:8px 0}
 @media(min-width:900px){#bnControl185 .bn185grid button{font-size:13px;min-height:68px}#bnControl185 .bn185icon{width:27px;height:27px}}
+
+#bnCommand30 #bnControl185{margin:0;padding:7px;align-self:stretch;min-width:0;border-radius:13px}
+#bnCommand30 #bnControl185 h3{font-size:12px;margin:0 0 5px}
+#bnCommand30 #bnControl185 .bn185grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px}
+#bnCommand30 #bnControl185 .bn185grid button{min-height:43px;line-height:1.2;font-size:10px;gap:3px;padding:4px 1px;border-radius:9px}
+#bnCommand30 #bnControl185 .bn185icon{width:19px;height:19px;color:var(--tile-accent,#fb9425)}
+#bnCommand30 #bnControl185 .toggler{min-height:30px;font-size:10px;margin-top:5px;padding:4px 9px}
+#bnCommand30 #bnControl185 .bn185grid button:focus-visible{outline:2px solid var(--cc-orange);outline-offset:1px}
+@media(min-width:1051px){#bnCommand30 #bnControl185 .bn185grid button{min-height:47px;font-size:11px}}
+
 `;document.head.append(style);
 const MODEL_LABELS={'qwen2.5:3b':'سبک · ۳ میلیارد','qwen2.5:7b':'متعادل · ۷ میلیارد','qwen2.5:14b':'قدرتمند · ۱۴ میلیارد'};
 const panel=E('section',null,'pgx');panel.id='business185';app.querySelector('main').append(panel);
@@ -40,10 +50,17 @@ if(Array.isArray(PG)&&!PG.some(x=>x[0]==='wa185'))PG.push(['wa185',PGN2.wa185]);
 if(typeof MODS!=='undefined'){if(!MODS.some(m=>m[0]==='business185'))MODS.push(['business185','mic',PGN2.business185,'مدل فارسی و مکالمه خصوصی','or']);if(!MODS.some(m=>m[0]==='wa185'))MODS.push(['wa185','chat',PGN2.wa185,'مدیریت گفتگو و اسناد','bl'])}
 const oldCan=can;can=id=>['business185','wa185'].includes(id)?!!U&&U.role==='admin'&&oldCan(id):oldCan(id);
 const head=E('div',null,'sh'),title=E('h2','هادی | جارویس فارسی'),back=B('اتاق فرمان',()=>go('home'),'sm s');head.append(title,back);panel.append(head);
+let verifiedState={hadi:false,crm:false,model:''};
+function announce(v={hadi:false,crm:false,model:''}){verifiedState=v;window.dispatchEvent(new Event('banagar-integrations'))}
 let session=null,seq=0,currentUser=null,currentData=null,readyModel=false,voiceAudio=null,voiceURL=null,micPending=false,voiceRun=0,voicePlaying=false;
 const model=E('select');model.id='bn185Model';model.setAttribute('aria-label','مدل زبان فارسی');
 const opt=(v,t)=>{const o=E('option',t);o.value=v;return o};model.append(opt('auto','خودکار · مدل مناسب نصب‌شده'));
 const speechAuto=E('input');speechAuto.type='checkbox';speechAuto.checked=true;const speechLabel=E('label','پخش خودکار فارسی (پس از دریافت پاسخ)');speechLabel.prepend(speechAuto);
+const autoPair=E('input');autoPair.type='checkbox';const autoPairLabel=E('label','اتصال خودکار گوشی جفت‌شده پس از ورود');autoPairLabel.prepend(autoPair);
+const autoKey=()=> 'bn1852-auto-pair-'+encodeURIComponent(String(U?.u||''))+'-'+workspace();
+const savedAuto=()=>{try{return localStorage.getItem(autoKey())==='1'}catch{return false}};
+autoPair.onchange=()=>{if(!admin()||!window.BanagarHadi?.isNative||workspace()!=='main'){autoPair.checked=false;return}if(autoPair.checked&&!confirm('از این پس پس از ورود مدیر، فقط وضعیت سرویس خصوصی جفت‌شده به‌طور خودکار بررسی شود؟')){autoPair.checked=false;return}try{localStorage.setItem(autoKey(),autoPair.checked?'1':'0')}catch{};if(autoPair.checked)startAuto()};
+function startAuto(){if(!admin()||workspace()!=='main'||!window.BanagarHadi?.isNative||!savedAuto()||session)return;session={workspace:workspace(),who:U,data:D,mode:'native'};void refresh()}
 const modelInfo=E('p','ابتدا اتصال را تأیید کنید.','mu');
 const status=E('p','هنوز به سرویس خصوصی متصل نشده‌اید.','bn185status');status.setAttribute('role','status');
 const settings=E('section',null,'bn185panel'),key=E('input'),keyLabel=E('label','کلید اتصال خصوصی محلی');
@@ -62,7 +79,7 @@ const end=B('قطع اتصال',()=>clear(true),'s');
 const guide=E('p','در ویندوز سرویس خصوصی را اجرا کنید. در اپ Android، اتصال امن کتابخانه شبکه و اجازه گفت‌وگو/CRM ویندوز لازم است. کلیدهای اصلی WhatsApp و OpenJarvis هرگز وارد اپ یا GitHub نمی‌شوند.','mu');
 const pairing=B('مرحله ۱: جفت‌سازی گوشی و تأیید هویت',()=>{if(route('hadiLan'))go('hadiLan')},'s');
 const verify=B('آزمون واقعی اتصال و پاسخ فارسی',async()=>{if(!valid())return;await work(async()=>{const r=await call('chat',{text:'فقط در یک جمله کوتاه فارسی بگو آماده گفت‌وگو با مدیر بناگر هستی.',model:model.value});if(!/[\u0600-\u06ff]/.test(r.answer||''))throw Error('پاسخ فارسی دریافت نشد.');return ()=>{modelInfo.textContent='آزمون فارسی موفق: '+r.model+' · '+r.answer}})},'s');
-const row=E('div',null,'bn185row');row.append(connect,nativeConnect,end);settings.append(E('h3','اتصال خصوصی و تأیید گوشی'),guide,pairing,keyLabel,key,row,status,E('h3','انتخاب موتور زبان فارسی'),model,modelInfo,verify);
+const row=E('div',null,'bn185row');row.append(connect,nativeConnect,end);settings.append(E('h3','اتصال خصوصی و تأیید گوشی'),guide,pairing,autoPairLabel,B('گفت‌وگوی محلی آفلاین',()=>{if(route('aic'))go('aic')},'s'),keyLabel,key,row,status,E('h3','انتخاب موتور زبان فارسی'),model,modelInfo,verify);
 model.onchange=()=>{modelInfo.textContent='مدل منتخب: '+(MODEL_LABELS[model.value]||'انتخاب خودکار')};
 panel.append(settings);
 const chat=E('section',null,'bn185panel'),q=E('textarea');q.rows=3;q.maxLength=3500;q.placeholder='پیام به هادی یا درخواست پیش‌نویس پاسخ…';q.setAttribute('aria-label','پیام به هادی');
@@ -89,7 +106,7 @@ const instructions=[['۱. اتصال و اپراتورها','در تنظیمات
 for(const [heading,body] of instructions){const d=E('details');d.append(E('summary',heading),E('p',body));help.append(d)}
 const shortcuts=E('div',null,'bn185row');for(const [id,label] of [['vault','کتابخانه اسناد'],['sales','فروش و پیش‌فاکتور'],['promo36026','بازاریابی ۳۶۰'],['ws12','برندها']])shortcuts.append(B(label,()=>{if(route(id))go(id)},'s'));help.append(shortcuts);wa.append(help);
 const business=E('section',null,'bn185panel');business.append(E('h3','مدیریت برند و گردش کار'),E('p','فضای کاری هر برند نسخه و اطلاعات مستقل دارد؛ داده جاری را پاک نکنید.'),B('کسب‌وکارها / برند مستقل',()=>{if(route('ws12'))go('ws12')},'s'),B('بازاریابی ۳۶۰ درجه',()=>{if(route('promo36026'))go('promo36026')},'s'),B('پشتیبان‌گیری',()=>{if(route('bkp'))go('bkp')},'s'));panel.append(business);
-function clear(show){seq++;stopAudio();if(micPending)try{RC?.abort()}catch{};micPending=false;mic.disabled=false;session=null;readyModel=false;model.replaceChildren(opt('auto','خودکار · مدل مناسب نصب‌شده'));modelInfo.textContent='ابتدا اتصال را تأیید کنید.';waPrompt.value='';waAnswer.textContent='';waState.textContent='اتصال خصوصی برقرار نیست.';dashboard='';next='';listOp='';key.value='';q.value='';answer.textContent='';list.replaceChildren();more.hidden=true;openCRM.disabled=true;crmStatus.textContent='اتصال رسمی WACRM هنوز تأیید نشده است.';if(show)status.textContent='اتصال قطع شد.'}
+function clear(show){seq++;stopAudio();if(micPending)try{RC?.abort()}catch{};micPending=false;mic.disabled=false;session=null;readyModel=false;announce();model.replaceChildren(opt('auto','خودکار · مدل مناسب نصب‌شده'));modelInfo.textContent='ابتدا اتصال را تأیید کنید.';waPrompt.value='';waAnswer.textContent='';waState.textContent='اتصال خصوصی برقرار نیست.';dashboard='';next='';listOp='';key.value='';q.value='';answer.textContent='';list.replaceChildren();more.hidden=true;openCRM.disabled=true;crmStatus.textContent='اتصال رسمی WACRM هنوز تأیید نشده است.';if(show)status.textContent='اتصال قطع شد.'}
 function valid(s=session){return !!s&&s===session&&admin()&&s.workspace===workspace()&&s.who===U&&s.data===D}
 async function call(op,body={}){
  const s=session;if(!valid(s))throw Error('ابتدا اتصال خصوصی را برقرار کنید.');
@@ -104,26 +121,30 @@ async function call(op,body={}){
 function stopAudio(){const active=voicePlaying||!!voiceAudio;voiceRun++;voicePlaying=false;try{voiceAudio?.pause();if(voiceURL)URL.revokeObjectURL(voiceURL);voiceAudio=voiceURL=null;if(active&&window.BanagarAmir?.isNative)window.BanagarAmir.stop();if(active&&window.BanagarDesktopVoice)window.BanagarDesktopVoice.stop()}catch{}}
 async function playVoice(text){if(!admin()||!text?.trim()||voicePlaying)return;stopAudio();const n=++voiceRun;voicePlaying=true;const clean=String(text).replace(/[*#_`]+/g,' ').replace(/\s+/g,' ').trim();try{if(window.BanagarAmir?.isNative||window.BanagarDesktopVoice){for(const chunk of clean.match(/.{1,450}(?:\s|$)|.{1,450}/gu)||[]){if(n!==voiceRun||!admin())return;if(!await speakSharedAmir(chunk,{force:true,now:true,device:true}))throw Error('موتور گفتار فارسی آماده نیست.')}}else{if(!valid()||session.mode!=='loopback')throw Error('برای گفتار فارسی، سرویس خصوصی ویندوز را متصل کنید.');for(const chunk of clean.match(/.{1,300}(?:\s|$)|.{1,300}/gu)||[]){if(n!==voiceRun||!admin())return;const r=await call('voice',{text:chunk});if(n!==voiceRun||!admin())return;if(typeof r.wav!=='string'||r.wav.length>6000000)throw Error('صدای فارسی معتبر نیست.');const bytes=Uint8Array.from(atob(r.wav),x=>x.charCodeAt(0));voiceURL=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));voiceAudio=new Audio(voiceURL);await new Promise((ok,no)=>{voiceAudio.onended=ok;voiceAudio.onerror=no;voiceAudio.onpause=ok;voiceAudio.play().catch(no)});URL.revokeObjectURL(voiceURL);voiceURL=null;voiceAudio=null;}}}catch(e){if(n===voiceRun)toast(e.message||'صدای محلی در دسترس نیست.')}finally{if(n===voiceRun)voicePlaying=false}}
 let pending=false;
-async function work(task){if(pending||!admin())return;const n=seq;pending=true;status.textContent=waState.textContent='در حال بررسی…';try{const apply=await task();if(n===seq&&valid()){apply();status.textContent=waState.textContent='پاسخ سرویس خصوصی دریافت شد.'}}catch(e){if(n===seq)status.textContent=waState.textContent=e.message||'اتصال ناموفق است.'}finally{pending=false}}
-async function refresh(){await work(async()=>{const r=await call('status');return ()=>{status.textContent='اتصال بررسی شد.';dashboard=r.crm?.ok?r.crm.dashboard:'';openCRM.disabled=!dashboard;crmStatus.textContent=r.crm?.ok?'حساب: '+r.crm.name+' · اتصال تأیید شد':'WACRM هنوز نصب یا تنظیم نشده است.';readyModel=!!r.jarvis?.ok;generate.disabled=!readyModel;const available=Array.isArray(r.jarvis?.models)?r.jarvis.models:[r.jarvis?.model].filter(Boolean);model.replaceChildren(opt('auto','خودکار · '+(r.jarvis?.model||'در انتظار اتصال')));for(const m of available)if(MODEL_LABELS[m])model.append(opt(m,MODEL_LABELS[m]+' · '+m));modelInfo.textContent=readyModel?'آماده: '+r.jarvis.model+' · مدل ۱۴ میلیاردی فقط در صورت نصب و توان مناسب انتخاب شود.':'مدل هنوز آماده نیست.';guide.textContent=r.jarvis?.ok?'OpenJarvis آماده است: '+r.jarvis.model:'OpenJarvis هنوز آماده نیست؛ تنظیمات ویندوز و مدل را بررسی کنید.'}})}
-window.BanagarBusiness185=Object.freeze({async ask(text){if(!valid()||!readyModel||!confirm('همین پیام به OpenJarvis خصوصی ارسال شود؟'))return null;const r=await call('chat',{text,model:model.value});return r.answer},ready:()=>valid()&&readyModel});
-const groups=[
- ['فروش و توسعه بازار',[['sales','فروش','receipt'],['contacts','مشتریان','users'],['mkt','بازاریابی','mega'],['promo36026','بازاریابی ۳۶۰','target'],['catalog','کاتالوگ','file'],['wa185','CRM واتساپ','chat'],['gal','گالری','image'],['imp','ورود CRM','download']]],
- ['مدیریت و عملیات',[['projects','پروژه‌ها','building'],['tasks','اقدامات','check'],['desk27','برنامه روزانه','cal'],['hadiOffice','دفتر مجازی','org'],['orgIntel25','مهندسی و دانش','layers'],['vault','کتابخانه','folder'],['contracts','قراردادها','file'],['fin','مالی','chart']]],
- ['هسته و سازمان',[['aic','هادی','mic'],['business185','هادی و جارویس','mic'],['hadiLan','شبکه خصوصی','share'],['ws12','برندها','swap'],['team','ادمین و تیم','users'],['settings','تنظیمات','gear'],['bkp','پشتیبان','folder'],['upd','به‌روزرسانی','spark']]]
+async function work(task){if(pending||!admin())return;const n=seq;pending=true;status.textContent=waState.textContent='در حال بررسی…';try{const apply=await task();if(n===seq&&valid()){apply();status.textContent=waState.textContent='پاسخ سرویس خصوصی دریافت شد.'}}catch(e){if(n===seq){readyModel=false;announce();status.textContent=waState.textContent=e.message||'اتصال ناموفق است.'}}finally{pending=false}}
+async function refresh(){await work(async()=>{const r=await call('status');return ()=>{status.textContent='اتصال بررسی شد.';dashboard=r.crm?.ok?r.crm.dashboard:'';openCRM.disabled=!dashboard;crmStatus.textContent=r.crm?.ok?'حساب: '+r.crm.name+' · اتصال تأیید شد':'WACRM هنوز نصب یا تنظیم نشده است.';readyModel=!!r.jarvis?.ok;announce({hadi:readyModel,crm:!!r.crm?.ok,model:readyModel?String(r.jarvis.model||''):''});generate.disabled=!readyModel;const available=Array.isArray(r.jarvis?.models)?r.jarvis.models:[r.jarvis?.model].filter(Boolean);model.replaceChildren(opt('auto','خودکار · '+(r.jarvis?.model||'در انتظار اتصال')));for(const m of available)if(MODEL_LABELS[m])model.append(opt(m,MODEL_LABELS[m]+' · '+m));modelInfo.textContent=readyModel?'آماده: '+r.jarvis.model+' · مدل ۱۴ میلیاردی فقط در صورت نصب و توان مناسب انتخاب شود.':'مدل هنوز آماده نیست.';guide.textContent=r.jarvis?.ok?'OpenJarvis آماده است: '+r.jarvis.model:'OpenJarvis هنوز آماده نیست؛ تنظیمات ویندوز و مدل را بررسی کنید.'}})}
+window.BanagarBusiness185=Object.freeze({async ask(text){if(!valid()||!readyModel||!confirm('همین پیام به OpenJarvis خصوصی ارسال شود؟'))return null;const r=await call('chat',{text,model:model.value});return r.answer},ready:()=>valid()&&readyModel,status:()=>valid()?{...verifiedState}:{hadi:false,crm:false,model:''}});
+const primary=[
+ ['projects','پروژه‌ها','building'],['tasks','اقدامات','check'],['sales','فروش','receipt'],['contacts','مشتریان','users'],
+ ['mkt','بازاریابی','mega'],['promo36026','بازاریابی ۳۶۰','target'],['catalog','کاتالوگ','file'],['wa185','CRM واتساپ','chat'],
+ ['orgIntel25','مهندسی و دانش','layers'],['supply','تأمین و انبار','box'],['fin','مالی','chart'],['contracts','قراردادها','file'],
+ ['desk27','برنامه روزانه','cal'],['hadiOffice','دفتر مجازی','org'],['gal','گالری','image'],['imp','ورود CRM','download'],
+ ['hadiLan','شبکه خصوصی','share'],['ws12','برندها','swap'],['team','ادمین و تیم','users'],['bkp','پشتیبان','folder']
 ];
-const squad=E('section');squad.id='bnControl185';squad.append(E('h3','تمام امکانات اتاق فرمان'));
-const cards=E('div'),allWrap=E('div');let expanded=false;allWrap.hidden=true;
-const moreModules=B('همه امکانات',()=>{expanded=!expanded;allWrap.hidden=!expanded;moreModules.textContent=expanded?'نمایش کمتر':'همه امکانات'},'toggler');
+const squad=E('section');squad.id='bnControl185';squad.append(E('h3','کنترل فرمان واحدها'));
+const cards=E('div',null,'bn185grid'),allWrap=E('div');let expanded=false;allWrap.hidden=true;
+const moreModules=B('بخش‌های تکمیلی',()=>{expanded=!expanded;allWrap.hidden=!expanded;moreModules.textContent=expanded?'نمایش کمتر':'بخش‌های تکمیلی'},'toggler');
+const legacy=B('ابزارهای تکمیلی قدیمی',()=>{window.BanagarLegacyTools1852?.()},'toggler');
 squad.append(cards,moreModules,allWrap);
 const mount=()=>{const dest=$('bnCommand30')?.querySelector('.cc-center')||home;if(squad.parentNode!==dest){if(dest===home)dest.prepend(squad);else{const lower=dest.querySelector('.cc-bottom');if(lower)dest.insertBefore(squad,lower);else dest.append(squad)}}};
-function tile(id,label,ico){const b=B('',()=>{if(route(id))go(id)}),icoEl=E('span',null,'bn185icon');icoEl.setAttribute('aria-hidden','true');icoEl.innerHTML=ic(ico||'grid');b.append(icoEl,E('span',label));return b}
+const permitted=id=>id==='supply'?route('sales'):route(id);
+function tile(id,label,ico,index=0){const b=B('',()=>{if(id==='supply'&&route('sales')){go('sales');if(typeof stab==='function')stab('sc')}else if(route(id))go(id)}),icoEl=E('span',null,'bn185icon');b.dataset.route=id;b.style.setProperty('--tile-accent',['#fb9425','#b495f2','#51bdf4','#f4bd4c'][index%4]);icoEl.setAttribute('aria-hidden','true');icoEl.innerHTML=ic(ico||'grid');b.append(icoEl,E('span',label));return b}
 let signature='';
-function sync(){if(!U){clear(false);signature='';squad.hidden=true;return}if(currentUser!==U||currentData!==D){clear(false);currentUser=U;currentData=D;signature=''}mount();squad.hidden=false;
- const seen=new Set(),shown=groups.map(([name,items])=>[name,items.filter(x=>{if(!route(x[0])||seen.has(x[0]))return false;seen.add(x[0]);return true})]).filter(x=>x[1].length);
- const rest=Object.entries(PGN2).filter(([id])=>!seen.has(id)&&!['home','mods'].includes(id)&&route(id));const sig=JSON.stringify([shown,rest,brand()]);if(sig===signature)return;signature=sig;
- cards.replaceChildren();for(const [label,items] of shown){const grid=E('div',null,'bn185grid');for(const x of items)grid.append(tile(...x));cards.append(E('h4',label),grid)}
- allWrap.replaceChildren();const grid=E('div',null,'bn185grid');for(const [id,label] of rest)grid.append(tile(id,String(label),typeof MM==='object'?MM[id]?.ic:'grid'));allWrap.append(grid);moreModules.hidden=!rest.length;
+function sync(){if(!U){clear(false);signature='';squad.hidden=true;expanded=false;allWrap.hidden=true;return}if(currentUser!==U||currentData!==D){clear(false);currentUser=U;currentData=D;signature='';autoPairLabel.hidden=!window.BanagarHadi?.isNative||workspace()!=='main';autoPair.checked=savedAuto();queueMicrotask(startAuto);expanded=false;allWrap.hidden=true;moreModules.textContent='بخش‌های تکمیلی'}mount();squad.hidden=false;
+ const seen=new Set(),shown=primary.filter(x=>{if(!permitted(x[0])||seen.has(x[0]))return false;seen.add(x[0]);return true});
+ const rest=Object.entries(PGN2).filter(([id])=>!seen.has(id)&&!['home','mods','vault','settings','aic','business185','upd'].includes(id)&&route(id));const sig=JSON.stringify([shown,rest,brand(),admin()]);if(sig===signature)return;signature=sig;
+ cards.replaceChildren();shown.forEach((x,i)=>cards.append(tile(...x,i)));
+ allWrap.replaceChildren();const grid=E('div',null,'bn185grid');rest.forEach(([id,label],i)=>grid.append(tile(id,String(label),typeof MM==='object'?MM[id]?.ic:'grid',i)));allWrap.append(grid);if(admin())allWrap.append(legacy);moreModules.hidden=!rest.length&&!admin();
  title.textContent='هادی و جارویس | '+brand();crmTitle.textContent='CRM واتساپ | '+brand();nativeConnect.hidden=!window.BanagarHadi?.isNative||workspace()!=='main';
 }
 const oldGo=go;go=function(){const r=oldGo.apply(this,arguments);sync();return r};

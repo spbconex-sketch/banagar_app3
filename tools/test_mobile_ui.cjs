@@ -320,7 +320,7 @@ const server=http.createServer((req,res)=>{let f=path.join(root,new URL(req.url,
  assert.equal(await page.evaluate(()=>window.__hadiLanFixture.find(x=>x.action==='hadiLanPairShort').code),'123456');
  assert.equal(await page.evaluate(()=>L('bn1823_lan_address','')),'https://192.168.10.2:8443');
  assert.equal(await page.locator('#bnLanPin1823').inputValue(),'');
- await page.evaluate(()=>{go('home');window.bnReset29()});
+ await page.evaluate(()=>{go('home');window.bnReset29();window.BanagarLegacyTools1852?.()});
  assert.ok(await page.locator('#manager29 summary').isVisible());
  await page.locator('#manager29').getByRole('button',{name:'گفت‌وگو با هادی',exact:true}).click();
  await page.locator('#hadiChat textarea').fill('سلام هادی');

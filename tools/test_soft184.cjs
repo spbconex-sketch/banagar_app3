@@ -2,7 +2,7 @@
 'use strict';
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 class Node {
- constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.hidden=false;this.attrs={};this.styles={};this.style={setProperty:(k,v)=>this.styles[k]=v};this.classes=new Set();this.classList={contains:k=>this.classes.has(k),toggle:(k,on)=>on?this.classes.add(k):this.classes.delete(k),remove:k=>this.classes.delete(k)};}
+ constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.hidden=false;this.attrs={};this.styles={};this.style={setProperty:(k,v)=>this.styles[k]=v};this.classes=new Set();this.classList={contains:k=>this.classes.has(k),add:k=>this.classes.add(k),toggle:(k,on)=>on?this.classes.add(k):this.classes.delete(k),remove:k=>this.classes.delete(k)};}
  append(...nodes){this.children.push(...nodes)}
  prepend(...nodes){this.children.unshift(...nodes)}
  replaceChildren(...nodes){this.children=nodes;this._text=''}
@@ -28,7 +28,7 @@ nodes.home.classes.add('on');
 const $=id=>nodes[id]||walk(doc.body).find(n=>n.id===id)||null;
 const store=new Map(),session={
  $,
- document:doc,window:{},getComputedStyle:()=>({getPropertyValue:()=>''}),localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},
+ document:doc,window:{addEventListener(){},scrollTo(){}},getComputedStyle:()=>({getPropertyValue:()=>''}),localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v)},
  U:{u:'qa',role:'admin',pg:[]},D:{p:[{s:'فعال',p:60},{s:'تکمیل‌شده',p:100},{s:'در انتظار',p:20}],t:[{t:'آزمون',x:0,d:'2026-12-25',unit27:'projects'},{t:'تکمیل',x:1}],pf:[{iso:'2026-12-25'}],f:[{a:100000000,k:'in'},{a:10000000,k:'out'}],su:[],hadi182Drafts:[{q:'نمونه آزمایشی',st:'نیازمند تأیید'}],k10:{log:[]}},
  P:['فعال','در انتظار','تکمیل‌شده'],PGN2:{projects:'پروژه‌ها'},APP_VERSION:'18.4.0',
  can:id=>session.U?.role==='admin'||session.U?.pg?.includes(id),scT:t=>true,ic:()=>'<svg></svg>',tdy:()=> '2026-12-25',jt:d=>d,

@@ -16,6 +16,7 @@ const server=http.createServer((req,res)=>{
   const c=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'}),page=await c.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>r.request().url().startsWith(origin)?r.continue():r.abort());
   await page.goto(origin+'/index.html',{waitUntil:'domcontentloaded'});
+  await page.getByRole('button',{name:'تغییر تم ورود'}).click();assert.equal(await page.locator('#lock').getAttribute('data-entry-theme'),'light');await page.getByRole('button',{name:'تغییر تم ورود'}).click();
   await page.evaluate(()=>{
    U={u:'qa-command',n:'آزمون بناگر',role:'admin',pg:[]};$('lock').hidden=true;$('app').hidden=false;
    D.t=[{id:'one',t:'بررسی نقشه آزمایشی',d:tdy(),o:'آزمون',by:U.u,x:0,unit27:'projects'},{id:'two',t:'پیگیری آزمایشی',d:'2001-01-01',o:'آزمون',by:U.u,x:0}];
@@ -40,10 +41,9 @@ const server=http.createServer((req,res)=>{
   assert.match(await room.locator('.cc-rail').textContent(),/پیش‌نویس آزمایشی مدیر/);
   const layout=await room.evaluate(n=>({outliers:[...n.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>n.getBoundingClientRect().right+2||e.getBoundingClientRect().left<n.getBoundingClientRect().left-2).map(e=>[e.className,e.textContent?.slice(0,40)]).slice(0,15),width:n.getBoundingClientRect().width,scroll:n.scrollWidth,client:n.clientWidth,body:document.documentElement.scrollWidth,view:innerWidth,core:n.querySelector('.cc-core').getBoundingClientRect().toJSON()}));
   if(width===1440||width===393||layout.scroll>layout.client+2){await page.locator('#toast').waitFor({state:'hidden',timeout:6000});await page.screenshot({path:path.join(shots,'command-room-'+width+'.png')})}
-  assert.ok(layout.scroll<=layout.client+2,JSON.stringify(layout));assert.ok(layout.core.width>100);if(width>=1050)assert.equal(await page.locator('#app>nav').isVisible(),false);
-  const station=room.locator('.cc-mobile-stations [data-route=projects]');await station.click();
-  const dialog=page.locator('#bnAgent30');await dialog.waitFor({state:'visible'});assert.match(await dialog.textContent(),/بررسی نقشه آزمایشی/);await dialog.getByRole('button',{name:'بستن'}).click();
-  await room.locator('.cc-core').click();assert.equal(await page.locator('#manager29 [aria-controls]').getAttribute('aria-expanded'),'true');
+  assert.ok(layout.scroll<=layout.client+2,JSON.stringify(layout));assert.ok(layout.core.width>70);if(width>=1050)assert.equal(await page.locator('#app>nav').isVisible(),false);
+  assert.equal(await control.locator('.bn185grid').first().locator('button').count(),20);assert.equal(await room.locator('.cc-mobile-stations').isVisible(),false);assert.equal(await page.locator('#home > #manager29').isVisible(),false);assert.ok(await room.locator('.cc-soft-nav').evaluate(e=>e.getBoundingClientRect().top<document.querySelector('.cc-banner').getBoundingClientRect().top));await control.locator('[data-route=projects]').click();assert.ok(await page.locator('#projects').isVisible());await page.evaluate(()=>go('home'));
+  await room.locator('.cc-core').click();assert.ok(await page.locator('#business185').isVisible());
   await page.evaluate(()=>go('home'));
   await room.locator('input[type=search]').fill('پروژه');
   assert.ok(await room.locator('.cc-search-list button').count()>0);const projectName=await page.evaluate(()=>PGN2.projects);await room.locator('.cc-search-list').getByRole('button',{name:projectName,exact:true}).click();
