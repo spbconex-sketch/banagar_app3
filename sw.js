@@ -1,7 +1,7 @@
 'use strict';
 const VERSION='18.6.0',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
-  "bn-office186.js": "915dd8e0027fac20fe54ba7eaaca06b83ce5a0f107425c35542a34e064a012b3",
+  "bn-office186.js": "39f87f26454df2a4f25096ffafc27e67c40ad985273a86a527548f419e236758",
   "index.html": "a2958db1731bc97bf9a28927b2bca4cbe42297a90a6db7c7575b315ac245ad54",
   "manifest.json": "2da11d93d2b90215003628e7a268afe6872861d2944f5bbb837d0fe79553d6ca",
   "icon.svg": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9",
