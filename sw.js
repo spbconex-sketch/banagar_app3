@@ -1,8 +1,9 @@
 'use strict';
-const VERSION='18.5.2',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='18.6.0',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
-  "index.html": "1b0296ecb6fdf9f5d4d26948bab086ba16cbe5447d3838cee837b461c8a4b3a9",
-  "manifest.json": "dc455afca2b898117f875cc5817f520027239927fb994f1be0862168ad3b2465",
+  "bn-office186.js": "915dd8e0027fac20fe54ba7eaaca06b83ce5a0f107425c35542a34e064a012b3",
+  "index.html": "a2958db1731bc97bf9a28927b2bca4cbe42297a90a6db7c7575b315ac245ad54",
+  "manifest.json": "2da11d93d2b90215003628e7a268afe6872861d2944f5bbb837d0fe79553d6ca",
   "icon.svg": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9",
   "icon-192.png": "8c79458a582483fc9ce5b1f7e3a15a06983b9e3708d3545e143c07cbcba0a3d6",
   "icon-512.png": "1b93db6eceaf2d73bbf9075f9ab6f584fc762e1f3819cc8283968ddbf606fbd4",
@@ -30,11 +31,11 @@ const FILES={
   "bn-vip31-studio-4.webp": "542fbc4d411eb302434b57130848bb500492dd9b4a5ab889ea91fa2b44948e68",
   "bn-vip31-studio-5.webp": "964c6ee4654b9c3f5fc3d1facf9f330b86780c258e951c5d1a0fe0d712ea8349",
   "bn-home32.js": "a35b1e38ee1f7b58450885ab4afab3e1ca851572145cdcf1fee415f0d32f867a",
-  "bn-proposal32.js": "99e449f28eb8c2372099005c6b9275ca55e752bbd31609cfe11d30708761bebd",
+  "bn-proposal32.js": "1ae5b17453ff611a90dd76bc75fc968f96ed2e69d922717469aa49ab5366d63b",
   "bn-menu33.js": "df6f26b4b4dd3ad730d631764024a763988a21ba8a8cbf29f9e59d019e2b437f",
   "bn-backup17.js": "c157d310f34b85183915d2104ac218b4b107d823cc2ce558ea434327630b1944",
   "bn-command-center30.js": "f17d27bea66a25450d3f3e76ae60773e6fc8963e688a86cb1325849fdba08ef1",
-  "bn-business185.js": "efa656f0490c1d6f84599c7ac3d590b4d0ad8c4be0072c7d2fa0da5deaf62b3e"
+  "bn-business185.js": "1fb7e3f624c7378c1aa82785896bc818e46757d9a266c2aa79e861b9dbb8f486"
 };
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{

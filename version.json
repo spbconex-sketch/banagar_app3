@@ -1,19 +1,19 @@
 {
-  "version": "18.5.2",
+  "version": "18.6.0",
   "date": "1405/10/05",
   "notes": [
-    "منوی ۴ ستون، حذف تکرار از داشبورد و حفظ ابزارهای تکمیلی؛ نمودارها از داده‌های واقعی فضای کاری.",
-    "حفظ رمز و اثر انگشت؛ نوار اصلی در بالا، چیدمان متناسب ویندوز و گوشی.",
-    "پخش فارسی پیش‌فرض پس از پاسخ؛ اتصال خودکار گوشی جفت‌شده با اجازه مدیر؛ وضعیت واتساپ فقط بعد از پاسخ سرویس خصوصی."
+    "ایستگاه‌های متحرک، شمارنده‌های واقعی، پایش نشست مجاز و تم روشن/تاریک؛ حرکت مصنوعی به معنی اجرای ایجنت نیست.",
+    "کد شش‌رقمی یک‌بارمصرف و تطبیق هویت TLS از سرویس محلی؛ نیازمند راه‌اندازی پل نسخه جدید روی ویندوز.",
+    "خواندن اصل PDF متنی و TXT، تطبیق هش، ارجاع به نسخه و درج پیش‌نویس با تأیید مدیر."
   ],
   "files": [
     {
       "p": "index.html",
-      "h": "1b0296ecb6fdf9f5d4d26948bab086ba16cbe5447d3838cee837b461c8a4b3a9"
+      "h": "a2958db1731bc97bf9a28927b2bca4cbe42297a90a6db7c7575b315ac245ad54"
     },
     {
       "p": "manifest.json",
-      "h": "dc455afca2b898117f875cc5817f520027239927fb994f1be0862168ad3b2465"
+      "h": "2da11d93d2b90215003628e7a268afe6872861d2944f5bbb837d0fe79553d6ca"
     },
     {
       "p": "icon.svg",
@@ -125,7 +125,7 @@
     },
     {
       "p": "bn-proposal32.js",
-      "h": "99e449f28eb8c2372099005c6b9275ca55e752bbd31609cfe11d30708761bebd"
+      "h": "1ae5b17453ff611a90dd76bc75fc968f96ed2e69d922717469aa49ab5366d63b"
     },
     {
       "p": "bn-menu33.js",
@@ -141,12 +141,16 @@
     },
     {
       "p": "bn-business185.js",
-      "h": "efa656f0490c1d6f84599c7ac3d590b4d0ad8c4be0072c7d2fa0da5deaf62b3e"
+      "h": "1fb7e3f624c7378c1aa82785896bc818e46757d9a266c2aa79e861b9dbb8f486"
+    },
+    {
+      "p": "bn-office186.js",
+      "h": "915dd8e0027fac20fe54ba7eaaca06b83ce5a0f107425c35542a34e064a012b3"
     }
   ],
   "android": {
-    "version": "18.5.2",
-    "versionCode": 18502,
+    "version": "18.6.0",
+    "versionCode": 18600,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -155,7 +159,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.5.2",
+    "version": "18.6.0",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -164,6 +168,31 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.0",
+      "title": "دفتر کار هوشمند بناگر و پل جارویس",
+      "changes": [
+        {
+          "title": "دفتر کار هوشمند و ایجنت‌های سازمانی",
+          "route": "hadiOffice",
+          "path": "دفتر کار مجازی ← فضای کار",
+          "detail": "ایستگاه‌های متحرک، شمارنده‌های واقعی، پایش نشست مجاز و تم روشن/تاریک؛ حرکت مصنوعی به معنی اجرای ایجنت نیست."
+        },
+        {
+          "title": "پل گوشی و ویندوز",
+          "route": "hadiOffice",
+          "path": "دفتر کار مجازی ← پل ارتباطی گوشی",
+          "detail": "کد شش‌رقمی یک‌بارمصرف و تطبیق هویت TLS از سرویس محلی؛ نیازمند راه‌اندازی پل نسخه جدید روی ویندوز."
+        },
+        {
+          "title": "بانک رفرنس و قرارداد",
+          "route": "hadiOffice",
+          "anchor": "bn186References",
+          "path": "دفتر کار مجازی ← بانک رفرنس و نسخه مستندات",
+          "detail": "خواندن اصل PDF متنی و TXT، تطبیق هش، ارجاع به نسخه و درج پیش‌نویس با تأیید مدیر."
+        }
+      ]
+    },
     {
       "version": "18.5.2",
       "title": "اتاق فرمان فشرده، یکپارچه و دو تم",
@@ -708,9 +737,9 @@
     }
   ],
   "web": {
-    "version": "18.5.2",
+    "version": "18.6.0",
     "channel": "pwa",
-    "releaseApproved": true,
+    "releaseApproved": false,
     "nativeReleaseApproved": false
   }
 }
