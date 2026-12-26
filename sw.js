@@ -15,7 +15,7 @@ const FILES={
   "bn-sales-engine26.js": "c82209acd9ec512da93b8dca02f02bd53fc60bf99d8c8d83d2bd75af3f709166",
   "bn-sales-sync26.js": "0cf634c588e7d93a2c59080cf60811f0561a00cb5990eec05a885338eb324466",
   "bn-sales-ui26.js": "c25c2440187510a2d701056594cc76b5da4870c97cc7db9e61ae0b090d0d3807",
-  "bn-business185.js": "0da2fc4c8978d09824c44474fdddab774633afb7de45f4add7d30d92ef62d303"
+  "bn-business185.js": "1964937ddb5c2d1f088ed8023de2de94736d3738600dd661907e510bd99efae0"
 };
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{

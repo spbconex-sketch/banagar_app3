@@ -11,7 +11,7 @@ const brand=()=>typeof BRAND12==='function'?BRAND12():'بناگر';
 const style=E('style');style.textContent=`
 #lcw .lc-g{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px 4px!important}
 #lcw .lc-a{min-width:0;white-space:normal;overflow-wrap:anywhere;padding:4px 1px}
-#lcw .lc-a .lc-i{width:clamp(36px,12vw,62px);height:clamp(36px,12vw,62px)}
+#lcw .lc-a .lc-i{width:clamp(48px,12vw,56px);height:clamp(48px,12vw,56px)}
 #lcw .lc-a>b{font-size:clamp(10px,2.7vw,14px);line-height:1.55}#lcw .lc-a>small{font-size:10px;line-height:1.4}
 #bnCommand30 .cc-mobile-stations{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 #bnCommand30 .cc-mobile-stations button{display:grid;justify-items:center;min-height:60px;font-size:clamp(10px,1.1vw,13px)}
