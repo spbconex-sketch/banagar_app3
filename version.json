@@ -1,14 +1,15 @@
 {
-  "version": "18.5.1",
+  "version": "18.5.2",
   "date": "1405/10/05",
   "notes": [
-    "هادی و جارویس مستقل با انتخاب مدل فارسی و آزمایش اتصال جفت‌شده؛ 14B اختیاری و 7B موجود محفوظ.",
-    "مرکز حرفه‌ای واتساپ مستقل با راهنمای ارسال اسناد و پیش‌نویس هوشمند؛ ارسال نیازمند تأیید کاربر است."
+    "منوی ۴ ستون، حذف تکرار از داشبورد و حفظ ابزارهای تکمیلی؛ نمودارها از داده‌های واقعی فضای کاری.",
+    "حفظ رمز و اثر انگشت؛ نوار اصلی در بالا، چیدمان متناسب ویندوز و گوشی.",
+    "پخش فارسی پیش‌فرض پس از پاسخ؛ اتصال خودکار گوشی جفت‌شده با اجازه مدیر؛ وضعیت واتساپ فقط بعد از پاسخ سرویس خصوصی."
   ],
   "files": [
     {
       "p": "index.html",
-      "h": "17664096a4a16f2ad9011dc2a8289415b070011f4b9a6a7f633ca7cca77445cb"
+      "h": "2deb75ff02e5b9ea08bc4bbd470fa8f2dfbb7562620e07801493bba9cead6fe6"
     },
     {
       "p": "manifest.json",
@@ -136,16 +137,16 @@
     },
     {
       "p": "bn-command-center30.js",
-      "h": "bd364a3b83bc1f6a8800388c021694c2885cef831f8d153dc60733de504072d4"
+      "h": "f17d27bea66a25450d3f3e76ae60773e6fc8963e688a86cb1325849fdba08ef1"
     },
     {
       "p": "bn-business185.js",
-      "h": "09b5454accfbdd0d9b47d857eb48c4c2da0e4e6562c1f745e6c2db913ea9fb5f"
+      "h": "efa656f0490c1d6f84599c7ac3d590b4d0ad8c4be0072c7d2fa0da5deaf62b3e"
     }
   ],
   "android": {
-    "version": "18.5.1",
-    "versionCode": 18501,
+    "version": "18.5.2",
+    "versionCode": 18502,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -154,7 +155,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.5.1",
+    "version": "18.5.2",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -163,6 +164,30 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.5.2",
+      "title": "اتاق فرمان فشرده، یکپارچه و دو تم",
+      "changes": [
+        {
+          "title": "کنترل فرمان ۲۰ ابزار، ۵ ردیف",
+          "route": "home",
+          "path": "اتاق فرمان ← کنترل فرمان واحدها",
+          "detail": "منوی ۴ ستون، حذف تکرار از داشبورد و حفظ ابزارهای تکمیلی؛ نمودارها از داده‌های واقعی فضای کاری."
+        },
+        {
+          "title": "تم روز و شب و ورود تازه",
+          "route": "settings",
+          "path": "ورود یا اتاق فرمان ← روز / شب",
+          "detail": "حفظ رمز و اثر انگشت؛ نوار اصلی در بالا، چیدمان متناسب ویندوز و گوشی."
+        },
+        {
+          "title": "وضعیت اتصال واقعی و هادی فارسی",
+          "route": "business185",
+          "path": "اتاق فرمان ← هادی",
+          "detail": "پخش فارسی پیش‌فرض پس از پاسخ؛ اتصال خودکار گوشی جفت‌شده با اجازه مدیر؛ وضعیت واتساپ فقط بعد از پاسخ سرویس خصوصی."
+        }
+      ]
+    },
     {
       "version": "18.5.1",
       "title": "هادی فارسی و مرکز حرفه‌ای واتساپ",
@@ -683,7 +708,7 @@
     }
   ],
   "web": {
-    "version": "18.5.1",
+    "version": "18.5.2",
     "channel": "pwa",
     "releaseApproved": true,
     "nativeReleaseApproved": false
