@@ -662,7 +662,7 @@
   "web": {
     "version": "18.5.0",
     "channel": "pwa",
-    "releaseApproved": false,
+    "releaseApproved": true,
     "nativeReleaseApproved": false
   }
 }
