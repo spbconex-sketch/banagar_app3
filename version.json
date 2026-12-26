@@ -1,15 +1,14 @@
 {
-  "version": "18.6.0",
+  "version": "18.6.1",
   "date": "1405/10/05",
   "notes": [
-    "ایستگاه‌های متحرک، شمارنده‌های واقعی، پایش نشست مجاز و تم روشن/تاریک؛ حرکت مصنوعی به معنی اجرای ایجنت نیست.",
-    "کد شش‌رقمی یک‌بارمصرف و تطبیق هویت TLS از سرویس محلی؛ نیازمند راه‌اندازی پل نسخه جدید روی ویندوز.",
-    "خواندن اصل PDF متنی و TXT، تطبیق هش، ارجاع به نسخه و درج پیش‌نویس با تأیید مدیر."
+    "دسترسی مستقیم مدیر ویندوز به پل خصوصی، بررسی شبکه و کد جفت‌سازی؛ نشان هویت را روی گوشی تأیید کنید.",
+    "راهنمای راه‌اندازی ویندوز، تشخیص کلید یا سرویس نامعتبر، بررسی مجدد بدون ورود کلید و حفظ متن هنگام اتصال."
   ],
   "files": [
     {
       "p": "index.html",
-      "h": "a2958db1731bc97bf9a28927b2bca4cbe42297a90a6db7c7575b315ac245ad54"
+      "h": "369c1e4f6075ea194c49ba1f58fabd5b0c9aafcc61a83c61915097dbaf7e82a5"
     },
     {
       "p": "manifest.json",
@@ -141,16 +140,16 @@
     },
     {
       "p": "bn-business185.js",
-      "h": "1fb7e3f624c7378c1aa82785896bc818e46757d9a266c2aa79e861b9dbb8f486"
+      "h": "0305023469a9b723990c12eb49b17e8d3f4cf055682e9ee8897c804147952eb7"
     },
     {
       "p": "bn-office186.js",
-      "h": "3431b567f4e0ea466e1134893198ee9594a84e6739c559d6547e0c81e69df8c7"
+      "h": "d6841930f99c1a8fb695766e2edc2355427d628afda3286c78ee7942e6b82507"
     }
   ],
   "android": {
-    "version": "18.6.0",
-    "versionCode": 18600,
+    "version": "18.6.1",
+    "versionCode": 18601,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -159,7 +158,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.0",
+    "version": "18.6.1",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -168,6 +167,24 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.1",
+      "title": "اصلاح پل خصوصی جارویس و کتابخانه شبکه",
+      "changes": [
+        {
+          "title": "اتصال ویندوز و گوشی",
+          "route": "hadiLan",
+          "path": "اسناد و اداری ← کتابخانه شبکه",
+          "detail": "دسترسی مستقیم مدیر ویندوز به پل خصوصی، بررسی شبکه و کد جفت‌سازی؛ نشان هویت را روی گوشی تأیید کنید."
+        },
+        {
+          "title": "راه‌اندازی و آزمون جارویس فارسی",
+          "route": "business185",
+          "path": "هادی و جارویس ← اتصال خصوصی",
+          "detail": "راهنمای راه‌اندازی ویندوز، تشخیص کلید یا سرویس نامعتبر، بررسی مجدد بدون ورود کلید و حفظ متن هنگام اتصال."
+        }
+      ]
+    },
     {
       "version": "18.6.0",
       "title": "دفتر کار هوشمند بناگر و پل جارویس",
@@ -737,9 +754,9 @@
     }
   ],
   "web": {
-    "version": "18.6.0",
+    "version": "18.6.1",
     "channel": "pwa",
-    "releaseApproved": true,
+    "releaseApproved": false,
     "nativeReleaseApproved": false
   }
 }

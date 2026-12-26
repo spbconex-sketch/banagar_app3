@@ -1,7 +1,7 @@
 name: BANAGAR 18.6 office candidate verification
 on:
   push:
-    branches: ['qa/office-jarvis-18.6.0', 'web/pwa-18.6.0-office']
+    branches: ['qa/hadi-bridge-18.6.1', 'web/pwa-18.6.1-bridge']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
           python - <<'PY'
           import json,hashlib,pathlib
           j=json.load(open('version.json'))
-          assert j['version']==j['android']['version']==j['windows']['version']=='18.6.0'
+          assert j['version']==j['android']['version']==j['windows']['version']=='18.6.1'
           assert not j['android']['releaseApproved'] and not j['windows']['releaseApproved']
           for x in j['files']:
               assert hashlib.sha256(pathlib.Path(x['p']).read_bytes()).hexdigest()==x['h'],x['p']
