@@ -1,7 +1,7 @@
 'use strict';
-const VERSION='18.5.0',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='18.5.1',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
-  "index.html": "5715ac9f08d4fa64b24a5bd48772a7f339828252bb36e6edbb8630e7bd5d2fe1",
+  "index.html": "17664096a4a16f2ad9011dc2a8289415b070011f4b9a6a7f633ca7cca77445cb",
   "manifest.json": "dc455afca2b898117f875cc5817f520027239927fb994f1be0862168ad3b2465",
   "icon.svg": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9",
   "icon-192.png": "8c79458a582483fc9ce5b1f7e3a15a06983b9e3708d3545e143c07cbcba0a3d6",
@@ -34,7 +34,7 @@ const FILES={
   "bn-menu33.js": "df6f26b4b4dd3ad730d631764024a763988a21ba8a8cbf29f9e59d019e2b437f",
   "bn-backup17.js": "c157d310f34b85183915d2104ac218b4b107d823cc2ce558ea434327630b1944",
   "bn-command-center30.js": "bd364a3b83bc1f6a8800388c021694c2885cef831f8d153dc60733de504072d4",
-  "bn-business185.js": "b634ca9dee578700e7c447a0e33c291d36645808ea7f0c3adc51c3288a0b31e6"
+  "bn-business185.js": "09b5454accfbdd0d9b47d857eb48c4c2da0e4e6562c1f745e6c2db913ea9fb5f"
 };
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{

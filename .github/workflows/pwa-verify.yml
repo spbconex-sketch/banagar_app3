@@ -1,7 +1,7 @@
 name: Banagar web PWA backup and update verification
 on:
   push:
-    branches: ['web/pwa-18.5.0-business', 'web/pwa-18.2.17']
+    branches: ['web/pwa-18.5.1-hadi', 'web/pwa-18.2.17']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,13 +22,13 @@ jobs:
           python - <<'PY'
           import json,hashlib,pathlib
           j=json.load(open('version.json')); m=json.load(open('manifest.json'))
-          assert j['version']=='18.5.0' and j['web']['channel']=='pwa'
+          assert j['version']=='18.5.1' and j['web']['channel']=='pwa'
           assert not j['android']['releaseApproved'] and not j['windows']['releaseApproved']
           assert m['id']=='./index.html' and m['start_url']=='./index.html' and m['scope']=='./'
           for x in j['files']:
               assert hashlib.sha256(pathlib.Path(x['p']).read_bytes()).hexdigest()==x['h'],x['p']
-          assert not list(pathlib.Path('.').glob('**/*18.5.0*.exe'))
-          assert not list(pathlib.Path('.').glob('**/*18.5.0*.apk'))
+          assert not list(pathlib.Path('.').glob('**/*18.5.1*.exe'))
+          assert not list(pathlib.Path('.').glob('**/*18.5.1*.apk'))
           print('PWA hashes and identity verified; no new native binary')
           PY
       - name: Verified rolling backup archives and safety
