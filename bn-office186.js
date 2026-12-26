@@ -61,7 +61,7 @@ const style=E('style');style.textContent=`
 @keyframes bn186ring{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes bn186scan{to{filter:brightness(1.3)}}@keyframes bn186work{to{transform:translateX(2px) rotate(2deg)}}
 #bnOffice1824[data-motion=off] *,#bnOffice1824[data-motion=off] *:before,#bnOffice1824[data-motion=off] *:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){#bnOffice1824 *,#bnOffice1824 *:before,#bnOffice1824 *:after{animation:none!important;transition:none!important}}
-`;document.head.append(style);
+`;document.body.append(style);
 office.querySelector('.of-head h2').textContent='دفتر کار هوشمند بناگر';
 office.querySelector('.of-meta').textContent='اتاق فرمان سازمان · میزهای عملیاتی و گزارش داده‌های ثبت‌شده';
 const scene=E('div',null,'of186hub');scene.id='bnOfficeHub186';
