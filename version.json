@@ -685,7 +685,7 @@
   "web": {
     "version": "18.5.1",
     "channel": "pwa",
-    "releaseApproved": false,
+    "releaseApproved": true,
     "nativeReleaseApproved": false
   }
 }
