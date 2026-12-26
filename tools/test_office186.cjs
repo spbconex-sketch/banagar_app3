@@ -24,6 +24,13 @@ try{for(const width of [393,1440,1920]){
  assert.match(await page.evaluate(()=>window.BanagarOfficeReference186.citation()),/SHA-256: [a-f0-9]{64}/);
  await page.getByRole('button',{name:'درج رفرنس در پیش‌نویس قرارداد',exact:true}).click();
  assert.match(await page.locator('#ctx').inputValue(),/office-fixture-file/);
+ await page.evaluate(()=>go('hadiLan'));
+ await page.locator('#hadiLan #bn186PairPanel').waitFor({state:'visible'});
+ assert.equal(await page.locator('#hadiLan .bn-lan-state').isVisible(),false);
+ await page.locator('#hadiLan #bn186PairPanel').getByRole('button',{name:'اتصال سرویس خصوصی',exact:true}).click();
+ await page.locator('#business185').waitFor({state:'visible'});
+ assert.equal(await page.locator('#business185').getByRole('button',{name:'بررسی دوباره اتصال',exact:true}).count(),1);
+ assert.equal(await page.locator('#bnOffice1824 #bn186PairPanel').count(),1);
  await page.evaluate(()=>go('hadiOffice'));await page.evaluate(()=>{U={u:'second',n:'کاربر دیگر',role:'user',pg:['tasks']};go('hadiOffice')});
  await page.waitForFunction(()=>window.BanagarOfficeReference186.citation()===null);
  assert.ok(!(await page.locator('#bn186References').isVisible()));

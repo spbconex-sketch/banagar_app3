@@ -54,7 +54,9 @@ const style=E('style');style.textContent=`
 #bnOffice1824 .of186ref{margin-top:10px}#bnOffice1824 .of186ref :is(input,textarea,select){width:100%;max-width:100%;margin:5px 0;min-height:42px;color:var(--of-ink);background:var(--of-bg);border:1px solid var(--of-line);border-radius:8px}
 #bnOffice1824 .of186ref textarea{min-height:95px;resize:vertical;white-space:pre-wrap}#bnOffice1824 .of186ref label{display:block;color:var(--of-sub);font-size:12px}
 #bnOffice1824 #bn186PairResult{direction:ltr;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0;color:var(--of-ink);font-size:13px;font-weight:700}
-#bnOffice1824 .of186panel[hidden]{display:none!important}
+#bnOffice1824 .of186panel[hidden],#hadiLan .of186panel[hidden]{display:none!important}
+#hadiLan .of186panel{padding:16px;margin:12px 0;border-radius:16px;background:var(--cd);border:1px solid var(--ln);color:var(--tx)}#hadiLan .of186buttons{display:flex;flex-wrap:wrap;gap:8px}#hadiLan .of186buttons button{min-height:44px;flex:1 1 150px}#hadiLan .of186state{line-height:1.9;overflow-wrap:anywhere}#hadiLan #bn186PairResult{direction:ltr;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:bold;text-align:left}#hadiLan select{width:100%;margin:8px 0}
+#hadiLan[data-bridge-pwa="yes"] .bn-lan-state{display:none!important}
 @media(min-width:950px){#bnOffice1824 .of-desks{grid-template-columns:repeat(5,minmax(0,1fr))}#bnOffice1824 .of186hub{grid-template-columns:minmax(180px,1fr) minmax(0,2fr)}#bnOffice1824 .of186metrics{grid-template-columns:repeat(4,minmax(0,1fr))}#bnOffice1824 .of186tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:600px) and (max-width:949px){#bnOffice1824 .of-desks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){#bnOffice1824 .of186hub{grid-template-columns:1fr}#bnOffice1824 .of186core{min-height:138px}#bnOffice1824 .of-visual{height:82px}#bnOffice1824 .of-desk{min-height:140px;padding:7px}}
@@ -71,7 +73,7 @@ office.querySelector('.of-roomtitle').after(scene);
 const toolbar=E('div',null,'of186buttons');const tools=E('div',null,'of186tools');
 const panel=(name)=>{const e=E('section',null,'of186panel');e.append(E('h3',name));tools.append(e);return e};
 const a=panel('جارویس و هادی فارسی'),hstate=E('p','اتصال بررسی نشده','of186state');const ab=E('div',null,'of186buttons');ab.append(B('گفت‌وگو و فرمان صوتی',()=>goSafe('business185')),B('هسته محلی',()=>goSafe('aic')));a.append(hstate,ab);
-const b=panel('پل ارتباطی گوشی'),pstate=E('p','کد امن فقط پس از درخواست مدیر صادر می‌شود.','of186state'),pr=E('pre');pr.id='bn186PairResult';pr.setAttribute('aria-live','polite');const ips=E('select');ips.setAttribute('aria-label','نشانی شبکه خصوصی ویندوز');ips.hidden=true;
+const b=panel('پل ارتباطی گوشی'),pairInstructions=E('p','۱. سرویس خصوصی ویندوز را از هادی و جارویس متصل کنید. ۲. بررسی شبکه را بزنید و نشانی را انتخاب کنید. ۳. کد اتصال بسازید و اجازه گفت‌وگو را تأیید کنید. ۴. نشانی، کد و نشان هویت را در کتابخانه شبکه گوشی تطبیق دهید.','of186state'),pstate=E('p','کد امن فقط پس از درخواست مدیر صادر می‌شود.','of186state'),pr=E('pre');pr.id='bn186PairResult';pr.setAttribute('aria-live','polite');const ips=E('select');ips.setAttribute('aria-label','نشانی شبکه خصوصی ویندوز');ips.hidden=true;
 const bp=E('div',null,'of186buttons');let pairSession=null,expiry=0;
 function showPair(r){if(!r?.ok)throw Error('پاسخ پل معتبر نیست.');expiry=r.expiresAt||0;pr.textContent=[r.address,r.shortCode&&'PIN: '+r.shortCode,r.fingerprint&&'ID: '+r.fingerprint].filter(Boolean).join('\n');pstate.textContent=r.shortCode?'کد یک‌بارمصرف؛ اعتبار تا '+new Date(expiry).toLocaleTimeString('fa-IR')+'؛ نشان هویت را روی گوشی تطبیق دهید.':r.active?'پل شبکه فعال است.':'پل شبکه متوقف است.'}
 const bridge=()=>window.BanagarBusiness185;
@@ -81,7 +83,7 @@ const start=B('ساخت کد اتصال',async()=>{if(!ips.value)throw Error('ا
 const renew=B('کد جدید',async()=>showPair(await pair('code')));
 const stop=B('قطع پل',async()=>{if(!confirm('اتصال همه دستگاه‌های جفت‌شده قطع شود؟'))return;showPair(await pair('stop'));pr.textContent='';expiry=0});
 const pairHelp=B('کتابخانه شبکه / ورود کد',()=>goSafe('hadiLan'));
-const connect=B('اتصال سرویس خصوصی',()=>goSafe('business185'));bp.append(scan,start,renew,stop,pairHelp,connect);b.append(pstate,ips,pr,bp);
+const connect=B('اتصال سرویس خصوصی',()=>goSafe('business185'));bp.append(scan,start,renew,stop,pairHelp,connect);b.id='bn186PairPanel';b.append(pairInstructions,pstate,ips,pr,bp);
 const c=panel('ارتباط و گردش کار شرکت'),cb=E('div',null,'of186buttons');for(const [id,label] of [['team','همکاران و دعوت امن'],['org','ساختار سازمان'],['contracts','قراردادها'],['fin','مالی'],['upd','کنترل نسخه']]){const x=B(label,()=>goSafe(id));x.dataset.officeRoute=id;cb.append(x)}c.append(E('p','دعوت همکار، سطح دسترسی و گردش کار از صفحات موجود انجام می‌شود.','of186state'),cb);
 const mon=panel('پایش داده‌های مدیریتی'),monState=E('p','پایش محلی فقط با اجازه مدیر فعال می‌شود.','of186state');let monitoring=false,monitorBusy=false,lastReport=0;
  function showMonitor(r){monitoring=!!r.active;const last=r.lastSnapshot;monState.textContent=monitoring?'پایش پل روشن است · '+(r.scanOk?'اسناد شبکه: '+fa(r.libraryCount):'کتابخانه بررسی نشده')+(last?' · آخرین داده سازمان: '+new Date(last.at).toLocaleTimeString('fa-IR'):' · هنوز داده سازمان دریافت نشده')+' · '+fa(r.snapshotCount||0)+' نمونه وضعیت در حافظه':'پایش متوقف است.'}
@@ -132,13 +134,13 @@ const update=()=>{if(U!==lastUser||D!==lastData){lastUser=U;lastData=D;monitorin
  for(const [id,el] of Object.entries(cells)){const d=office.querySelector('.of-desk[data-route="'+id+'"] .of-number');el.textContent=allowed(id)?d?.textContent||'—':'—'}
  const status=bridge()?.status();hstate.textContent=status?.hadi?'مدل تأییدشده: '+status.model+' · گفت‌وگو آماده است':'هسته خصوصی هنوز تأیید نشده است.';
  ab.firstElementChild.hidden=!allowed('business185');ab.lastElementChild.hidden=!allowed('aic');
- b.hidden=!mainAdmin();const pwa=mainAdmin()&&!window.BanagarDesktop&&!window.BanagarHadi?.isNative;for(const x of [scan,start,renew,stop,connect])x.hidden=!pwa;mon.hidden=!pwa;if(pwa&&monitoring)void sendSnapshot();
+ b.hidden=!mainAdmin();const pwa=mainAdmin()&&!window.BanagarDesktop&&!window.BanagarHadi?.isNative;const lan=$('hadiLan');const move=pwa&&CUR==='hadiLan'&&allowed('hadiLan')&&lan;if(move){if(b.parentNode!==lan)lan.append(b);lan.dataset.bridgePwa='yes'}else{if(b.parentNode!==tools)tools.insertBefore(b,c);if(lan)delete lan.dataset.bridgePwa}pairHelp.hidden=!!move;for(const x of [scan,start,renew,stop,connect])x.hidden=!pwa;mon.hidden=!pwa;if(pwa&&monitoring)void sendSnapshot();
  if(expiry&&Date.now()>=expiry){pr.textContent='';expiry=0;pstate.textContent='کد منقضی شد؛ در صورت نیاز کد جدید بگیرید.'}if(pairSession&&!valid(pairSession)){pr.textContent='';pairSession=null}
  for(const x of cb.children)x.hidden=!allowed(x.dataset.officeRoute);
  if(CUR==='hadiOffice'){populate();apply.hidden=!allowed('contracts');publish.hidden=!pwa;ref.hidden=!refAccess();toolbar.firstElementChild.hidden=!refAccess()}
 };
 const oldGo=go;go=function(){const r=oldGo.apply(this,arguments);update();return r};
-const oldLock=lockUI;lockUI=function(){monitoring=false;lastReport=0;clearRef();pr.textContent='';pairSession=null;refSig='';sel.replaceChildren();return oldLock.apply(this,arguments)};
+const oldLock=lockUI;lockUI=function(){if(b.parentNode!==tools)tools.insertBefore(b,c);b.hidden=true;if($('hadiLan'))delete $('hadiLan').dataset.bridgePwa;monitoring=false;lastReport=0;clearRef();pr.textContent='';pairSession=null;refSig='';sel.replaceChildren();return oldLock.apply(this,arguments)};
 setInterval(()=>{if(!document.hidden)update()},2000);
 window.addEventListener('banagar-integrations',update);
 window.BanagarOfficeReference186=Object.freeze({citation:()=>currentRef()?.cite||null});
