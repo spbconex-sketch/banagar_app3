@@ -1,7 +1,7 @@
 'use strict';
 const VERSION='18.5.2',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
-  "index.html": "2deb75ff02e5b9ea08bc4bbd470fa8f2dfbb7562620e07801493bba9cead6fe6",
+  "index.html": "1b0296ecb6fdf9f5d4d26948bab086ba16cbe5447d3838cee837b461c8a4b3a9",
   "manifest.json": "dc455afca2b898117f875cc5817f520027239927fb994f1be0862168ad3b2465",
   "icon.svg": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9",
   "icon-192.png": "8c79458a582483fc9ce5b1f7e3a15a06983b9e3708d3545e143c07cbcba0a3d6",

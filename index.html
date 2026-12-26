@@ -4032,6 +4032,7 @@ async function updtChk(manual=false,approvedVersion=''){
  if(window.BanagarDesktop)return manual?window.bn18DesktopCheck?.(true):undefined;
  if(window.BanagarAmir?.isNative)return nativeUpdateCheck(manual);
  if(!manual&&!approvedVersion&&!L('bnPwaAutoUpdate',true))return;
+ if(installing16&&manual&&!approvedVersion){const until=Date.now()+5000;while(installing16&&Date.now()<until)await new Promise(r=>setTimeout(r,100))}
  if(installing16||!U||U.role!=='admin'||!navigator.onLine||!navigator.serviceWorker?.controller){if(manual&&!U)toast('برای به‌روزرسانی با حساب مدیر وارد شوید.');return}
  installing16=true;const actor=U;
  try{
