@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='18.6.4',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='18.6.7',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
   "bn-office186.js": "d6841930f99c1a8fb695766e2edc2355427d628afda3286c78ee7942e6b82507",
   "bn-command-center30.js": "f17d27bea66a25450d3f3e76ae60773e6fc8963e688a86cb1325849fdba08ef1",
@@ -16,7 +16,11 @@ const FILES={
   "bn-sales-engine26.js": "c82209acd9ec512da93b8dca02f02bd53fc60bf99d8c8d83d2bd75af3f709166",
   "bn-sales-sync26.js": "0cf634c588e7d93a2c59080cf60811f0561a00cb5990eec05a885338eb324466",
   "bn-sales-ui26.js": "c25c2440187510a2d701056594cc76b5da4870c97cc7db9e61ae0b090d0d3807",
-  "bn-business185.js": "23adfb87ae5b3617c697b99a58bc9b80d84a2c95d19c6573f0b4a2978f28035c"
+  "bn-business185.js": "7a077b8ed0cd7a1280a255bafd946ad5c7ed5a97f61cdc4e9726e43a926a4b3e",
+  "index.html": "49234d3991d01bf66039eaf6be228162e87d61eed636b7ac4fd30ce6d0cdf223",
+  "bn-grok.js": "87a73dd67c9d1f48b8a365e972819d49e98a8e849269c54d0947a9d704528775",
+  "bn-grok-pcm.js": "b6c7f83663a485f6450688f272be3045dd498c8243180dabfcac4f70b6216fa7",
+  "bn-cockpit187.js": "0a9f83077597d86ef94011385914da5cc578acd160e5c137d42a97c6a80f427f"
 };
 const url=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -34,14 +38,15 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  entries.push([url('index.html'),shell]);
  const cache=await caches.open(CACHE);
  for(const [key,response] of entries)await cache.put(key,response);
- await self.skipWaiting()
+ if(!self.registration.active)await self.skipWaiting()
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
  await self.clients.claim()
 })()));
 self.addEventListener('message',e=>{
- if(e.data==='portal-version'&&e.ports[0])e.ports[0].postMessage(VERSION)
+ if(e.data==='portal-version'&&e.ports[0])e.ports[0].postMessage(VERSION);
+ if(e.data?.type==='banagar-activate'&&e.data.version===VERSION)e.waitUntil(self.skipWaiting())
 });
 self.addEventListener('fetch',event=>{
  const req=event.request,u=new URL(req.url);

@@ -43,6 +43,8 @@ const server=http.createServer((req,res)=>{
   if(width===1440||width===393||layout.scroll>layout.client+2){await page.locator('#toast').waitFor({state:'hidden',timeout:6000});await page.screenshot({path:path.join(shots,'command-room-'+width+'.png')})}
   assert.ok(layout.scroll<=layout.client+2,JSON.stringify(layout));assert.ok(layout.core.width>70);if(width>=1050)assert.equal(await page.locator('#app>nav').isVisible(),false);
   assert.equal(await control.locator('.bn185grid').first().locator('button').count(),20);assert.equal(await room.locator('.cc-mobile-stations').isVisible(),false);assert.equal(await page.locator('#home > #manager29').isVisible(),false);assert.ok(await room.locator('.cc-soft-nav').evaluate(e=>e.getBoundingClientRect().top<document.querySelector('.cc-banner').getBoundingClientRect().top));await control.locator('[data-route=projects]').click();assert.ok(await page.locator('#projects').isVisible());await page.evaluate(()=>go('home'));
+  await room.locator('#bnCockpitGrok').click();assert.ok(await page.locator('#bnGrok1866').isVisible());assert.ok(await page.locator('#bn185Model').isVisible());await page.evaluate(()=>go('home'));
+  assert.ok(await room.locator('#bnCockpitUpdate').isVisible());
   await room.locator('.cc-core').click();assert.ok(await page.locator('#business185').isVisible());
   await page.evaluate(()=>go('home'));
   await room.locator('input[type=search]').fill('پروژه');
@@ -53,7 +55,7 @@ const server=http.createServer((req,res)=>{
   assert.equal(await room.locator('.cc-kpi strong').first().textContent(),'—');
   assert.equal(await room.locator('.cc-gauge-card').first().isVisible(),false);assert.doesNotMatch(await room.locator('.cc-rail').textContent(),/پیش‌نویس آزمایشی مدیر/);
   assert.equal(await room.locator('.cc-nav [data-route=projects]').isVisible(),false);
-  assert.equal(await page.evaluate(()=>can('business185')||can('wa185')),false);
+  assert.equal(await page.evaluate(()=>can('business185')||can('wa185')),false);assert.equal(await room.locator('#bnCockpitGrok').isVisible(),false);assert.equal(await room.locator('#bnCockpitUpdate').isVisible(),false);
   assert.equal(await control.getByRole('button',{name:'CRM واتساپ',exact:true}).count(),0);
   assert.equal(errors.length,0,errors.join('\n'));console.log('command room OK',width,height);
   await c.close();
