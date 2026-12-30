@@ -1,7 +1,7 @@
 name: BANAGAR 18.6 office candidate verification
 on:
   push:
-    branches: ['web/qa-hadi-unified-18.6.4', 'web/pwa-18.6.1-bridge']
+    branches: ['web/qa-grok-cockpit-18.6.7']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
           python - <<'PY'
           import json,hashlib,pathlib
           j=json.load(open('version.json'))
-          assert j['version']==j['android']['version']==j['windows']['version']=='18.6.4'
+          assert j['version']==j['android']['version']==j['windows']['version']=='18.6.7'
           assert not j['android']['releaseApproved'] and not j['windows']['releaseApproved']
           for x in j['files']:
               assert hashlib.sha256(pathlib.Path(x['p']).read_bytes()).hexdigest()==x['h'],x['p']
@@ -34,6 +34,8 @@ jobs:
         run: |
           npm install --no-package-lock --no-save playwright@1.62.1
           npx playwright install --with-deps chromium
+      - name: Test Grok controller without live credentials
+        run: node tools/test_grok_voice.cjs
       - name: Shared office browser checks
         run: BANAGAR_TEST_SCREENSHOTS=ui-test-output node tools/test_office186.cjs
       - name: Preserve existing native UI regression
@@ -45,11 +47,11 @@ jobs:
           node tools/test_backup17_browser.cjs
       - uses: actions/checkout@v4
         with:
-          ref: 19a610cd6f989a31df21d437726128023e3be1a0
-          path: prior-1863
-      - name: Verify the exact 18.6.3 to 18.6.4 in-app update
+          ref: 589bb5201b1ad974cd6c1279c7e269f976917772
+          path: prior-1864
+      - name: Verify the exact 18.6.4 to 18.6.7 in-app update
         run: |
-          node tools/test_exact_update1864.cjs
+          node tools/test_exact_update1867.cjs
       - name: Test live voice controls with simulated microphone and local service
         run: node tools/test_live_voice_ui.cjs
       - uses: actions/upload-artifact@v4
