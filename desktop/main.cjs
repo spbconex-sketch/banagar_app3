@@ -7,7 +7,7 @@ const gateway=new lan.Gateway(),library=new lan.Library(),workspace=new (require
 const {createHash}=require('node:crypto');
 const trust=require('./update-trust.json');
 const ORIGIN='https://app.banagar.invalid', ENTRY=ORIGIN+'/index.html',RELEASE='https://github.com/spbconex-sketch/banagar_app3/releases';
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.css':'text/css; charset=utf-8'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.css':'text/css; charset=utf-8'};
 // Use an intercepted reserved HTTPS origin: Chromium CacheStorage requires HTTP(S). No DNS or server.
 app.setPath('userData',p.join(app.getPath('appData'),'BanagarAutomation'));
 app.setAppUserModelId('ir.banagar.automation.windows');
@@ -173,7 +173,7 @@ if(!app.requestSingleInstanceLock())app.quit();else{
   // Desktop data remains offline; explicitly opened public links leave this isolated renderer.
   session.defaultSession.webRequest.onBeforeRequest((d,cb)=>cb({cancel:!validURL(d.url)&&!d.url.startsWith('blob:https://app.banagar.invalid/')&&!d.url.startsWith('data:')}));
   session.defaultSession.setPermissionCheckHandler((wc,permission,origin,detail)=>wc===win?.webContents&&permission==='media'&&indexURL(detail?.requestingUrl||wc.getURL())&&detail?.mediaType==='audio');
-  session.defaultSession.setPermissionRequestHandler((wc,permission,cb,detail)=>{if(wc!==win?.webContents||permission!=='media'||!indexURL(detail.requestingUrl||wc.getURL())||!Array.isArray(detail.mediaTypes)||detail.mediaTypes.some(t=>t!=='audio'))return cb(false);confirm('اجازه ضبط میکروفون برای فرمان فارسی؟','ضبط فقط به پردازشگر محلی هادی فرستاده می‌شود.').then(cb,()=>cb(false))});
+  session.defaultSession.setPermissionRequestHandler((wc,permission,cb,detail)=>{if(wc!==win?.webContents||permission!=='media'||!indexURL(detail.requestingUrl||wc.getURL())||!Array.isArray(detail.mediaTypes)||detail.mediaTypes.some(t=>t!=='audio'))return cb(false);confirm('اجازه ضبط میکروفون برای فرمان فارسی؟','در حالت محلی، صدا به هادی می‌رسد؛ در حالت Grok با اجازه جداگانه شما به سرویس آنلاین xAI ارسال می‌شود.').then(cb,()=>cb(false))});
   session.defaultSession.on('will-download',(event,item,wc)=>{if(wc!==win?.webContents||!item.getURL().startsWith('blob:https://app.banagar.invalid/')){event.preventDefault();return}item.setSaveDialogOptions({defaultPath:p.join(app.getPath('downloads'),p.basename(item.getFilename()))})});
   registerHandlers();create();
  });

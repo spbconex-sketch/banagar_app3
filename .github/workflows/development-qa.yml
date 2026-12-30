@@ -1,0 +1,37 @@
+name: Banagar primary 18.6.6 unified Grok QA
+on:
+  push:
+    branches: [qa/primary-grok-18.6.6]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Source and protocol checks
+        run: |
+          python3 tools/amir_release_gate.py
+          node tools/test_migration.mjs
+          node tools/test_grok_voice.cjs
+          node tools/test_amir_bridge.mjs
+          node tools/test_live_voice_bridge.cjs
+          node tools/test_legacy_voice_bridge.cjs
+          node --test --test-concurrency=1 desktop/*.test.cjs integrations/gateway-pairing.test.cjs
+          node tools/test_backup17.cjs
+      - name: Browser QA (mock voice service, no real data)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+          node tools/test_live_voice_ui.cjs
+          node tools/test_pwa_update.cjs
+      - name: Verify identical staged Android and desktop
+        run: |
+          python3 tools/stage_shared_web.py android
+          python3 tools/stage_shared_web.py desktop
+          cmp desktop/web/index.html android-voice/app/src/main/assets/web/index.html

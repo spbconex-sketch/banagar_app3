@@ -53,6 +53,7 @@ const oldCan=can;can=id=>['business185','wa185'].includes(id)?!!U&&U.role==='adm
 const head=E('div',null,'sh'),title=E('h2','هادی | جارویس فارسی'),back=B('اتاق فرمان',()=>go('home'),'sm s');head.append(title,back);panel.append(head);
 let verifiedState={hadi:false,crm:false,model:''};
 function announce(v={hadi:false,crm:false,model:''}){verifiedState=v;window.dispatchEvent(new Event('banagar-integrations'))}
+let grok=null;
 let session=null,seq=0,currentUser=null,currentData=null,readyModel=false,voiceAudio=null,voiceURL=null,micPending=false,voiceRun=0,voicePlaying=false;
 const model=E('select');model.id='bn185Model';model.setAttribute('aria-label','مدل زبان فارسی');
 const opt=(v,t)=>{const o=E('option',t);o.value=v;return o};model.append(opt('auto','خودکار · مدل مناسب نصب‌شده'));
@@ -97,7 +98,7 @@ const answer=E('p','','bn185status');answer.setAttribute('aria-live','polite');
 const generate=B('پاسخ هادی',async()=>{if(!q.value.trim())return;await work(async()=>{const r=await call('chat',{text:q.value.trim(),model:model.value});if(typeof r.answer!=='string')throw Error('پاسخ نامعتبر');return ()=>{answer.textContent=r.answer;modelInfo.textContent='مدل پاسخ‌دهنده: '+r.model;if(speechAuto.checked)void playVoice(r.answer)}})},'p');
 const copy=B('کپی پیش‌نویس',async()=>{if(!admin()||!answer.textContent)return;try{await navigator.clipboard.writeText(answer.textContent);toast('پیش‌نویس کپی شد')}catch{toast('کپی در دسترس نیست')}},'s');
 const speech=B('خواندن پاسخ با صدای هادی',()=>playVoice(answer.textContent),'s');
-const mic=B('🎙 گفتار فارسی',()=>{if(!admin()||micPending)return;if(!window.BanagarAmir?.isNative&&!window.BanagarDesktopVoice){void startLive();return}const s=session,who=U;micPending=true;mic.disabled=true;if(!listenOnce(t=>{if(U===who&&session===s&&admin())q.value=t},()=>{micPending=false;mic.disabled=false})){micPending=false;mic.disabled=false}},'s');
+const mic=B('🎙 گفتار فارسی',()=>{if(grok?.active())grok.reset();if(!admin()||micPending)return;if(!window.BanagarAmir?.isNative&&!window.BanagarDesktopVoice){void startLive();return}const s=session,who=U;micPending=true;mic.disabled=true;if(!listenOnce(t=>{if(U===who&&session===s&&admin())q.value=t},()=>{micPending=false;mic.disabled=false})){micPending=false;mic.disabled=false}},'s');
 const stopVoice=B('توقف صدا',()=>stopAudio(),'s');
 const sample=B('آزمون صدای فارسی',()=>playVoice('سلام، من هادی، دستیار هوشمند بناگر هستم. خوشحالم که در کنار شما هستم.'),'s');
 const chatRow=E('div',null,'bn185row');chatRow.append(generate,copy,speech,stopVoice,sample);chat.append(E('h3','مکالمه با هادی | OpenJarvis'),E('p','زبان: فارسی ایران · گفتار داخلی هادی · ارسال متن فقط پس از تأیید شما','mu'),speechLabel,q,chatRow,answer);panel.append(chat);
@@ -171,6 +172,7 @@ async function captureLive(r){
 }
 function contextText(text){const label=String(PGN2[CUR]||'داشبورد').slice(0,100);return 'صفحه فعال: '+label+'\nدرخواست کاربر: '+text}
 async function startLive(){
+ if(grok?.active())grok.reset();
  if(live)return;
  if(typeof VB!=='undefined'&&VB)await vcmd();
  if(!valid()||!readyModel||workspace()!=='main'){liveState.textContent='ابتدا اتصال OpenJarvis را تأیید کنید.';return}
@@ -228,7 +230,7 @@ const instructions=[['۱. اتصال و اپراتورها','در تنظیمات
 for(const [heading,body] of instructions){const d=E('details');d.append(E('summary',heading),E('p',body));help.append(d)}
 const shortcuts=E('div',null,'bn185row');for(const [id,label] of [['vault','کتابخانه اسناد'],['sales','فروش و پیش‌فاکتور'],['promo36026','بازاریابی ۳۶۰'],['ws12','برندها']])shortcuts.append(B(label,()=>{if(route(id))go(id)},'s'));help.append(shortcuts);wa.append(help);
 const business=E('section',null,'bn185panel');business.append(E('h3','مدیریت برند و گردش کار'),E('p','فضای کاری هر برند نسخه و اطلاعات مستقل دارد؛ داده جاری را پاک نکنید.'),B('کسب‌وکارها / برند مستقل',()=>{if(route('ws12'))go('ws12')},'s'),B('بازاریابی ۳۶۰ درجه',()=>{if(route('promo36026'))go('promo36026')},'s'),B('پشتیبان‌گیری',()=>{if(route('bkp'))go('bkp')},'s'));panel.append(business);
-function clear(show){stopLive();if(typeof floatInput!=='undefined')floatInput.value='';seq++;stopAudio();if(micPending)try{RC?.abort()}catch{};micPending=false;mic.disabled=false;session=null;readyModel=false;announce();model.replaceChildren(opt('auto','خودکار · مدل مناسب نصب‌شده'));modelInfo.textContent='ابتدا اتصال را تأیید کنید.';waPrompt.value='';waAnswer.textContent='';waState.textContent='اتصال خصوصی برقرار نیست.';dashboard='';next='';listOp='';key.value='';q.value='';answer.textContent='';list.replaceChildren();more.hidden=true;openCRM.disabled=true;crmStatus.textContent='اتصال رسمی WACRM هنوز تأیید نشده است.';if(show)status.textContent='اتصال قطع شد.'}
+function clear(show){grok?.reset();stopLive();if(typeof floatInput!=='undefined')floatInput.value='';seq++;stopAudio();if(micPending)try{RC?.abort()}catch{};micPending=false;mic.disabled=false;session=null;readyModel=false;announce();model.replaceChildren(opt('auto','خودکار · مدل مناسب نصب‌شده'));modelInfo.textContent='ابتدا اتصال را تأیید کنید.';waPrompt.value='';waAnswer.textContent='';waState.textContent='اتصال خصوصی برقرار نیست.';dashboard='';next='';listOp='';key.value='';q.value='';answer.textContent='';list.replaceChildren();more.hidden=true;openCRM.disabled=true;crmStatus.textContent='اتصال رسمی WACRM هنوز تأیید نشده است.';if(show)status.textContent='اتصال قطع شد.'}
 function valid(s=session){return !!s&&s===session&&admin()&&s.workspace===workspace()&&s.who===U&&s.data===D}
 async function call(op,body={}){
  const s=session;if(!valid(s))throw Error('ابتدا اتصال خصوصی را برقرار کنید.');
@@ -242,7 +244,7 @@ async function call(op,body={}){
  if(!valid(s)||!r?.ok)throw Error('اتصال، مجوز یا فضای کاری معتبر نیست.');return r;
 }
 function stopAudio(){const active=voicePlaying||!!voiceAudio;voiceRun++;voicePlaying=false;try{voiceAudio?.pause();if(voiceURL)URL.revokeObjectURL(voiceURL);voiceAudio=voiceURL=null;if(active&&window.BanagarAmir?.isNative)window.BanagarAmir.stop();if(active&&window.BanagarDesktopVoice)window.BanagarDesktopVoice.stop()}catch{}}
-async function playVoice(text){if(!(admin()||localAllowed())||!text?.trim()||voicePlaying)return;stopAudio();const n=++voiceRun;voicePlaying=true;floatSync();const clean=String(text).replace(/[*#_`]+/g,' ').replace(/\s+/g,' ').trim();try{if(window.BanagarAmir?.isNative||window.BanagarDesktopVoice){for(const chunk of clean.match(/.{1,450}(?:\s|$)|.{1,450}/gu)||[]){if(n!==voiceRun||!(admin()||localAllowed()))return;if(!await speakSharedAmir(chunk,{force:true,now:true,device:true}))throw Error('موتور گفتار فارسی آماده نیست.')}}else{if(!valid()||session.mode!=='loopback')throw Error('برای گفتار فارسی، سرویس خصوصی ویندوز را متصل کنید.');for(const chunk of clean.match(/.{1,300}(?:\s|$)|.{1,300}/gu)||[]){if(n!==voiceRun||!(admin()||localAllowed()))return;const r=await call('voice',{text:chunk});if(n!==voiceRun||!(admin()||localAllowed()))return;if(typeof r.wav!=='string'||r.wav.length>6000000)throw Error('صدای فارسی معتبر نیست.');const bytes=Uint8Array.from(atob(r.wav),x=>x.charCodeAt(0));voiceURL=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));voiceAudio=new Audio(voiceURL);await new Promise((ok,no)=>{voiceAudio.onended=ok;voiceAudio.onerror=no;voiceAudio.onpause=ok;voiceAudio.play().catch(no)});URL.revokeObjectURL(voiceURL);voiceURL=null;voiceAudio=null;}}}catch(e){if(n===voiceRun)toast(e.message||'صدای محلی در دسترس نیست.')}finally{if(n===voiceRun)voicePlaying=false;floatSync()}}
+async function playVoice(text){if(grok?.active())grok.reset();if(!(admin()||localAllowed())||!text?.trim()||voicePlaying)return;stopAudio();const n=++voiceRun;voicePlaying=true;floatSync();const clean=String(text).replace(/[*#_`]+/g,' ').replace(/\s+/g,' ').trim();try{if(window.BanagarAmir?.isNative||window.BanagarDesktopVoice){for(const chunk of clean.match(/.{1,450}(?:\s|$)|.{1,450}/gu)||[]){if(n!==voiceRun||!(admin()||localAllowed()))return;if(!await speakSharedAmir(chunk,{force:true,now:true,device:true}))throw Error('موتور گفتار فارسی آماده نیست.')}}else{if(!valid()||session.mode!=='loopback')throw Error('برای گفتار فارسی، سرویس خصوصی ویندوز را متصل کنید.');for(const chunk of clean.match(/.{1,300}(?:\s|$)|.{1,300}/gu)||[]){if(n!==voiceRun||!(admin()||localAllowed()))return;const r=await call('voice',{text:chunk});if(n!==voiceRun||!(admin()||localAllowed()))return;if(typeof r.wav!=='string'||r.wav.length>6000000)throw Error('صدای فارسی معتبر نیست.');const bytes=Uint8Array.from(atob(r.wav),x=>x.charCodeAt(0));voiceURL=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));voiceAudio=new Audio(voiceURL);await new Promise((ok,no)=>{voiceAudio.onended=ok;voiceAudio.onerror=no;voiceAudio.onpause=ok;voiceAudio.play().catch(no)});URL.revokeObjectURL(voiceURL);voiceURL=null;voiceAudio=null;}}}catch(e){if(n===voiceRun)toast(e.message||'صدای محلی در دسترس نیست.')}finally{if(n===voiceRun)voicePlaying=false;floatSync()}}
 let pending=false;
 async function work(task){if(pending||!admin())return;const n=seq;pending=true;status.textContent=waState.textContent='در حال بررسی…';try{const apply=await task();if(n===seq&&valid()){status.textContent=waState.textContent='پاسخ سرویس خصوصی دریافت شد.';apply()}}catch(e){if(n===seq){readyModel=false;announce();status.textContent=waState.textContent=e.message||'اتصال ناموفق است.'}}finally{pending=false}}
 async function refresh(){await work(async()=>{const r=await call('status');return ()=>{status.textContent=r.jarvis?.ok?'✓ پل خصوصی و OpenJarvis آماده‌اند؛ اکنون آزمون پاسخ فارسی را بزنید.':'✓ پل خصوصی پاسخ داد؛ هسته OpenJarvis یا مدل Ollama هنوز آماده نیست. راهنمای فعال‌سازی را باز کنید.';dashboard=r.crm?.ok?r.crm.dashboard:'';openCRM.disabled=!dashboard;crmStatus.textContent=r.crm?.ok?'حساب: '+r.crm.name+' · اتصال تأیید شد':'WACRM هنوز نصب یا تنظیم نشده است.';readyModel=!!r.jarvis?.ok;announce({hadi:readyModel,crm:!!r.crm?.ok,model:readyModel?String(r.jarvis.model||''):''});generate.disabled=!readyModel;const available=Array.isArray(r.jarvis?.models)?r.jarvis.models:[r.jarvis?.model].filter(Boolean);model.replaceChildren(opt('auto','خودکار · '+(r.jarvis?.model||'در انتظار اتصال')));for(const m of available)if(MODEL_LABELS[m])model.append(opt(m,MODEL_LABELS[m]+' · '+m));modelInfo.textContent=readyModel?'آماده: '+r.jarvis.model+' · مدل ۱۴ میلیاردی فقط در صورت نصب و توان مناسب انتخاب شود.':'مدل هنوز آماده نیست؛ Ollama و OpenJarvis باید روی ویندوز روشن باشند.';guide.textContent=r.jarvis?.ok?'OpenJarvis آماده است: '+r.jarvis.model:'OpenJarvis هنوز آماده نیست؛ تنظیمات ویندوز و مدل را بررسی کنید.'}})}
@@ -283,6 +285,7 @@ const floatBody=E('div');floatBody.hidden=true;const floatState=E('p','','bn185s
 floatState.setAttribute('role','status');floatAnswer.setAttribute('aria-live','polite');
 const floatConnect=B('اتصال و تنظیمات',()=>go('business185'),'s'),floatStart=B('شروع گفت‌وگو',()=>startLive(),'p');
 const floatCommand=B('فرمان صوتی عملیات',async()=>{
+ if(grok?.active())grok.reset();
  if(!U)return;
  if(typeof VB!=='undefined'&&VB){await vcmd();liveState.textContent='فرمان صوتی متوقف شد.';floatSync();return}
  stopLive();if(typeof duplexStop17410==='function')duplexStop17410();if(typeof stop167==='function')stop167();
@@ -303,7 +306,8 @@ const floatSend=B('ارسال متن',async()=>{
  await work(async()=>{liveState.textContent='جارویس در حال پاسخ دادن…';const r=await call('chat',{text:contextText(text),model:liveModel(),live:true});return ()=>{answer.textContent=r.answer;liveState.textContent='پاسخ دریافت شد.';if(speechAuto.checked)void playVoice(r.answer)}});
  if(!readyModel)liveState.textContent=status.textContent;
 },'p');
-floatBody.append(floatState,floatPartial,floatInput,floatSend,floatStart,floatCommand,floatStop,floatConnect,floatAnswer);floater.append(handle,floatBody);document.body.append(floater);
+const floatGrok=B('گراک آنلاین',()=>{if(admin()){go('business185');$('bnGrok1866')?.scrollIntoView({block:'start',behavior:'smooth'})}},'s');
+floatBody.append(floatState,floatPartial,floatInput,floatSend,floatStart,floatCommand,floatStop,floatConnect,floatGrok,floatAnswer);floater.append(handle,floatBody);document.body.append(floater);
 style.textContent+=`
 #bnHadiFloat1863{position:fixed;z-index:2000;bottom:max(86px,env(safe-area-inset-bottom));right:14px;max-width:calc(100vw - 28px);direction:rtl;color:var(--tx,#f5f7fc)}
 #bnHadiFloat1863>button{touch-action:none;min-width:76px;min-height:48px;border-radius:26px;background:#d66b18;color:#fff;border:1px solid #ffb264;font-weight:800;box-shadow:0 6px 24px #0005}
@@ -319,13 +323,18 @@ handle.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-
 handle.onpointerup=handle.onpointercancel=()=>{drag=null;setTimeout(()=>{dragged=false},0)};
 function floatSync(){
  floater.hidden=!U;if(floater.hidden){floatBody.hidden=true;handle.setAttribute('aria-expanded','false');floatInput.value='';floatAnswer.textContent='';floatPartial.textContent='';return}
- for(const [target,source] of [[floatState,liveState],[floatAnswer,answer],[floatPartial,livePartial]])if(target.textContent!==source.textContent)target.textContent=source.textContent;const commandActive=typeof VB!=='undefined'&&!!VB;floatStop.disabled=!live&&!commandActive&&!voicePlaying;floatStart.disabled=!!live||commandActive;floatStart.hidden=!admin();floatConnect.hidden=!admin();floatSend.disabled=!!live||commandActive||!(readyModel&&admin()||localAllowed());
+ for(const [target,source] of [[floatState,liveState],[floatAnswer,answer],[floatPartial,livePartial]])if(target.textContent!==source.textContent)target.textContent=source.textContent;const commandActive=typeof VB!=='undefined'&&!!VB;floatStop.disabled=!live&&!commandActive&&!voicePlaying;floatStart.disabled=!!live||commandActive;floatStart.hidden=!admin();floatConnect.hidden=floatGrok.hidden=!admin();floatSend.disabled=!!live||commandActive||!(readyModel&&admin()||localAllowed());
  if(floater.style.left){floater.style.left=Math.max(0,Math.min(innerWidth-floater.offsetWidth,parseFloat(floater.style.left)))+'px';floater.style.top=Math.max(0,Math.min(innerHeight-floater.offsetHeight,parseFloat(floater.style.top)))+'px'}
 }
 const mirror=new MutationObserver(floatSync);for(const el of [liveState,livePartial,answer])mirror.observe(el,{childList:true,characterData:true,subtree:true});
 window.addEventListener('banagar-integrations',floatSync);window.addEventListener('resize',floatSync);
-const oldGo=go;go=function(){const r=oldGo.apply(this,arguments);if(live&&!valid(live.session))stopLive();sync();floatSync();return r};
+const oldGo=go;go=function(){const r=oldGo.apply(this,arguments);if(live&&!valid(live.session))stopLive();if(grok?.active()&&!panel.classList.contains('on'))grok.reset();sync();grok?.refresh();floatSync();return r};
 const oldRender=render;render=function(){const r=oldRender.apply(this,arguments);sync();floatSync();return r};
 const oldLock=lockUI;lockUI=function(){clear(false);signature='';currentUser=currentData=null;const r=oldLock.apply(this,arguments);floatSync();return r};
+const grokRoutes={projects:'projects',tasks:'tasks',sales:'sales',contacts:'contacts',library:'hadiLan',settings:'settings',home:'home'};
+if(window.BanagarGrok){
+ grok=window.BanagarGrok.mount(panel,{allowed:()=>admin()&&panel.classList.contains('on'),identity:()=>U,canOpen:m=>Object.hasOwn(grokRoutes,m)&&route(grokRoutes[m]),open:m=>go(grokRoutes[m]),stopLocal:()=>{stopLive();stopAudio();if(typeof duplexStop17410==='function')duplexStop17410();if(typeof stop167==='function')stop167();if(typeof VB!=='undefined'&&VB)void vcmd();if(micPending)try{RC?.abort()}catch{}}});
+ panel.insertBefore($('bnGrok1866'),settings);
+}
 sync();floatSync();
 })();

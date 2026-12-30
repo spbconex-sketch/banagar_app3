@@ -33,8 +33,8 @@ jobs:
       - name: Prepare identical shared application assets
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force desktop/web | Out-Null
-          Get-ChildItem -File | Where-Object { $_.Extension -in '.html','.js','.json','.png','.svg' } | Copy-Item -Destination desktop/web
+          python tools/stage_shared_web.py desktop
+          if ($LASTEXITCODE -ne 0) { throw 'Verified shared asset staging failed' }
           $version=(Get-Content version.json -Raw | ConvertFrom-Json).version
           if ($version -ne (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version) { throw 'Windows version mismatch' }
           if ((Get-FileHash index.html).Hash -ne (Get-FileHash desktop/web/index.html).Hash) { throw 'Desktop shell mismatch' }

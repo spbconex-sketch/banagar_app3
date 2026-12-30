@@ -39,9 +39,23 @@ const css=el('style');css.textContent=`
 #orgIntel25 .oi-stepbody{min-width:0;border-bottom:1px solid var(--ln);padding-bottom:10px}
 #orgIntel25 textarea,#orgIntel25 input,#orgIntel25 select{width:100%;margin:5px 0;font-size:14px}
 #orgIntel25 .oi-excerpt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto;background:var(--cd2);padding:9px;border-radius:8px;font-size:12px;line-height:1.7}
-#orgIntel25 .oi-status{padding:9px;background:var(--cd2);border-inline-start:3px solid #f4a35c;border-radius:8px;margin:8px 0;font-size:13px;line-height:1.7}
+#orgIntel25 .oi-status{padding:9px;background:var(--cd2);border-inline-start:1px solid #f4a35c;border-radius:8px;margin:8px 0;font-size:13px;line-height:1.7}
 #orgIntel25 .oi-select{display:flex;align-items:flex-start;gap:7px;margin:0;color:var(--tx)}
 #orgIntel25 .oi-select input{width:auto;min-width:18px;height:18px;margin:3px 0}
+#orgIntel25 .oi-document{border:1px solid var(--ln);border-radius:16px;padding:12px;margin:10px 0;background:var(--cd2);min-width:0}
+#orgIntel25 .oi-document:last-child{border-bottom:1px solid var(--ln)}
+#orgIntel25 .oi-document-head{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:start;gap:12px}
+#orgIntel25 .oi-document-info{min-width:0}
+#orgIntel25 .oi-document-info .oi-select{min-height:44px;align-items:center;font-size:13px;font-weight:800;overflow-wrap:anywhere;word-break:normal}
+#orgIntel25 .oi-document-info .oi-select b{min-width:0;unicode-bidi:plaintext}
+#orgIntel25 .oi-thumb{width:78px;min-height:98px;aspect-ratio:4/5;margin:0;padding:4px;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;border:1px solid #667d984f;border-radius:11px;background:linear-gradient(145deg,#334864,#132235);color:#e6edf7}
+#orgIntel25 .oi-thumb canvas{display:block;width:100%;height:auto;max-height:90px;object-fit:contain;border-radius:4px}
+#orgIntel25 .oi-thumb-label{font-size:10px;font-weight:800;line-height:1.55;text-align:center;overflow-wrap:anywhere}
+#orgIntel25 .oi-doc-meta{font-size:11px;line-height:1.65;color:var(--mu);display:block;overflow-wrap:anywhere;margin-top:3px}
+#orgIntel25 .oi-doc-snippet{margin:5px 0 0;font-size:12px!important;line-height:1.65;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--tx)}
+#orgIntel25 .oi-document .oi-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#orgIntel25 .oi-document .oi-actions button{width:100%;min-width:0;line-height:1.4;padding:8px 5px}
+@media (min-width:650px){#orgIntel25 .oi-document-head{grid-template-columns:96px minmax(0,1fr)}#orgIntel25 .oi-thumb{width:96px;min-height:118px}#orgIntel25 .oi-thumb canvas{max-height:110px}#orgIntel25 .oi-document .oi-actions{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:650px){#orgIntel25 .oi-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}#orgIntel25 .oi-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
 `;doc.head.append(css);
 const head=el('div',null,'oi-head');head.append(el('h2','مرکز هوشمند سازمان بناگر'),el('p','دانشِ مستند، مسیر فروش، نقش سازمانی و اقدام قابل پیگیری. هیچ دستور داخل سند خودکار اجرا نمی‌شود.','oi-sub'));
@@ -62,13 +76,82 @@ function documents(){
  if(!allowed())return[];
  const xs=bnCoreList17419().filter(bnCoreAllowed17419).map(x=>({store:'files',id:String(x.id),name:x.name,mime:x.mime,category:x.category,pin:x.m.bnCore17419?.approved===true,pinHash:x.m.bnCore17419?.sha256||''}));
  const known=new Set(xs.map(x=>x.store+':'+x.id));
- for(const x of [...(D.gi||[]),...(D.catLibPhotos17413||[])]){if(typeof x.id!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(x.id)||known.has('imgs:'+x.id))continue;known.add('imgs:'+x.id);xs.push({store:'imgs',id:String(x.id),name:E.clean(x.n||x.name||'تصویر کتابخانه')||'تصویر کتابخانه',mime:'image/*',category:'تصاویر',pin:false,pinHash:''})}
+ for(const x of [...(D.gi||[]),...(D.catLibPhotos17413||[])]){if(typeof x.id!=='string'||!/^[a-zA-Z0-9_-]{1,120}$/.test(x.id)||known.has('imgs:'+x.id))continue;known.add('imgs:'+x.id);const product=(D.pr||[]).find(p=>x.pid&&p.id===x.pid);const displayName=E.clean(x.fileName||x.n||x.name||'تصویر کتابخانه')||'تصویر کتابخانه';xs.push({store:'imgs',id:String(x.id),name:displayName,mime:'image/*',category:'تصاویر',pin:false,pinHash:'',product:product?{name:E.clean(product.n,100),dimension:E.clean(product.dim,100),area:Number(product.ar),description:E.clean(product.d,180)}:null,unlabelled:!x.fileName&&!x.n&&!x.name})}
  return xs
 }
 const docKey=x=>x.store+':'+x.id;
 function getDoc(store,id){return documents().find(x=>x.store===store&&x.id===String(id))}
 async function origin(x,s){const blob=x.store==='files'?await fileGet(x.id):(await IDB.get('imgs',x.id))?.blob;if(!same(s))throw Error('جلسه تغییر کرد.');return blob}
 async function pdfApi(){if(!pdfModule){pdfModule=import('./bn-pdf25.js').then(p=>{p.GlobalWorkerOptions.workerSrc=new URL('./bn-pdf-worker25.js',location.href).href;return p}).catch(e=>{pdfModule=null;throw Error('جزء PDF محلی بارگذاری نشد؛ بسته کامل نسخه را بررسی کنید.')})}return pdfModule}
+/* Ephemeral, lazy previews. Render only original local bytes in the authorized workspace;
+   only short-lived raster object URLs, no OCR, network, persistent derived data or changes to approval. */
+let previewBatch=null;
+function clearDocumentPreviews(){
+ const b=previewBatch;previewBatch=null;if(!b)return;b.active=false;b.observer?.disconnect();b.queue.length=0;b.jobs.clear();for(const cancel of [...b.cancel])try{cancel()}catch{}
+}
+function startDocumentPreviews(){
+ clearDocumentPreviews();const b={active:true,session:session(),queue:[],jobs:new Map(),cancel:new Set(),running:0,observer:null};previewBatch=b;
+ if(typeof IntersectionObserver==='function')b.observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;b.observer.unobserve(entry.target);const job=b.jobs.get(entry.target);b.jobs.delete(entry.target);if(job)b.queue.push(job)}runDocumentPreviews(b)},{rootMargin:'140px 0px'});
+ return b
+}
+const previewValid=(b,job)=>b.active&&previewBatch===b&&same(b.session)&&root.classList.contains('on')&&job.thumb.isConnected;
+function enqueueDocumentPreview(b,job){
+ if(b.observer){b.jobs.set(job.thumb,job);b.observer.observe(job.thumb)}else if(b.queue.length<12){b.queue.push(job);setTimeout(()=>runDocumentPreviews(b),0)}
+ else job.label.textContent='جزئیات فایل را باز کنید';
+}
+function runDocumentPreviews(b){
+ if(!b.active||b!==previewBatch)return;
+ while(b.running<1&&b.queue.length){const job=b.queue.shift();if(!previewValid(b,job))continue;b.running++;buildDocumentPreview(b,job).catch(()=>{if(previewValid(b,job))job.label.textContent='پیش‌نمایش موجود نیست'}).finally(()=>{b.running--;runDocumentPreviews(b)})}
+}
+const previewBytes=n=>n<1024?fa(n)+' بایت':n<1024*1024?fa((n/1024).toFixed(1))+' کیلوبایت':fa((n/(1024*1024)).toFixed(1))+' مگابایت';
+function docMagic(bytes){
+ if(new TextDecoder().decode(bytes).includes('%PDF-'))return 'pdf';
+ if(bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71&&bytes[4]===13&&bytes[5]===10&&bytes[6]===26&&bytes[7]===10)return 'image/png';
+ if(bytes[0]===255&&bytes[1]===216&&bytes[2]===255)return 'image/jpeg';
+ if(bytes[0]===71&&bytes[1]===73&&bytes[2]===70&&bytes[3]===56&&(bytes[4]===55||bytes[4]===57)&&bytes[5]===97)return 'image/gif';
+ if(bytes[0]===82&&bytes[1]===73&&bytes[2]===70&&bytes[3]===70&&bytes[8]===87&&bytes[9]===69&&bytes[10]===66&&bytes[11]===80)return 'image/webp';
+ return ''
+}
+function thumbnailCanvas(w,h){if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)throw Error('اندازه نامعتبر');const scale=Math.min(1,180/w,220/h),canvas=el('canvas');canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));canvas.setAttribute('role','img');return canvas}
+async function boundedPreview(b,fn,ms=12000){
+ let timer,cancel;try{return await Promise.race([Promise.resolve().then(fn),new Promise((_,reject)=>{cancel=()=>reject(Error('پیش‌نمایش متوقف شد'));b.cancel.add(cancel);timer=setTimeout(cancel,ms)})])}finally{clearTimeout(timer);if(cancel)b.cancel.delete(cancel)}
+}
+async function buildDocumentPreview(b,job){
+ const active=()=>previewValid(b,job),{x,thumb,label,meta,snippet}=job;
+ if(!active())return;const current=getDoc(x.store,x.id);if(!current)return;
+ const source=await origin(current,b.session);if(!active())return;
+ if(!source?.size){label.textContent='اصل فایل موجود نیست';meta.textContent='';return}
+ const sizeText=previewBytes(source.size);meta.textContent=sizeText;
+ if(source.size>E.MAX_BYTES){label.textContent='فایل بزرگ';return}
+ // Verify fixed approved documents before displaying their bytes or any metadata derived from them.
+ if(current.pinHash&&(await bnCoreHash17419(source))!==current.pinHash){if(active()){label.textContent='عدم تطابق اصل';meta.textContent='پیش‌نمایش مدرک قطعی متوقف شد'}return}
+ if(!active())return;
+ const bytes=new Uint8Array(await source.slice(0,1024).arrayBuffer());if(!active())return;
+ const kind=docMagic(bytes);let canvas=null,details='',excerpt='';
+ if(kind==='pdf'){
+  const pdf=await pdfApi();if(!active())return;
+  const input=new Uint8Array(await source.arrayBuffer());if(!active())return;
+  const task=pdf.getDocument({data:input,disableFontFace:false,useSystemFonts:true,isEvalSupported:false,useWorkerFetch:false,useWasm:false,isOffscreenCanvasSupported:false,isImageDecoderSupported:false,disableAutoFetch:true,disableStream:true,disableRange:true,stopAtErrors:true,maxImageSize:16000000,canvasMaxAreaInBytes:64000000});
+  let rendering=null;const destroy=()=>{try{rendering?.cancel()}catch{}try{Promise.resolve(task.destroy()).catch(()=>{})}catch{}};b.cancel.add(destroy);
+  try{await boundedPreview(b,async()=>{
+   const loaded=await task.promise;if(!active())return;const page=await loaded.getPage(1);if(!active())return;
+   const original=page.getViewport({scale:1});const scale=Math.min(2,180/original.width,220/original.height);if(!(scale>0&&Number.isFinite(scale)))throw Error('اندازه نامعتبر');
+   const viewport=page.getViewport({scale});canvas=el('canvas');canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));canvas.setAttribute('role','img');
+   const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('نمایش PDF در این دستگاه در دسترس نیست');
+   rendering=page.render({canvasContext:ctx,canvas,viewport,background:'#fff'});await rendering.promise;if(!active())return;
+   details='PDF · '+fa(loaded.numPages)+' صفحه · '+sizeText;
+   try{const content=await page.getTextContent();excerpt=E.clean(content.items.map(t=>typeof t.str==='string'?t.str:'').join(' ').replace(/\s+/g,' '),170)}catch{}
+   page.cleanup();
+  })}finally{b.cancel.delete(destroy);destroy()}
+ }else if(kind.startsWith('image/')){
+  // Decode only sniffed raster formats. Never use document-supplied SVG/HTML or remote URLs.
+  const imageBlob=new Blob([source],{type:kind});let u=URL.createObjectURL(imageBlob),im=el('img');
+  try{await boundedPreview(b,async()=>{await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(Error('تصویر معتبر نیست'));im.src=u});if(!active())return;const w=im.naturalWidth,h=im.naturalHeight;if(w*h>50000000)throw Error('تصویر بسیار بزرگ است');canvas=thumbnailCanvas(w,h);const ctx=canvas.getContext('2d');if(!ctx)throw Error('نمایش تصویر در دسترس نیست');ctx.drawImage(im,0,0,canvas.width,canvas.height);details='تصویر · '+fa(w)+' × '+fa(h)+' پیکسل · '+sizeText})}finally{im.onload=im.onerror=null;im.removeAttribute('src');URL.revokeObjectURL(u)}
+ }else{label.textContent='نوع فایل: '+(x.name.match(/\.([a-z0-9]{1,10})$/i)?.[1]?.toUpperCase()||'مدرک');return}
+ if(!active())return;
+ if(!canvas)throw Error('پیش‌نمایش موجود نیست');canvas.setAttribute('aria-label',(kind==='pdf'?'پیش‌نمایش صفحه اول: ':'پیش‌نمایش تصویر: ')+x.name);thumb.replaceChildren(canvas);meta.textContent=details;
+ if(excerpt){snippet.textContent='از صفحهٔ اول: '+excerpt;snippet.hidden=false}
+}
 const statusText={extracted:'متن استخراج شد؛ نیازمند بازبینی',reviewed:'نمایه بازبینی‌شده',missing:'اصل فایل یافت نشد','needs-text':'متن قابل استخراج نیست / نیازمند رونویسی',unsupported:'نوع فایل نیازمند بررسی دستی',error:'بررسی ناموفق'};
 async function inspect(x,s,force=false){
  const old=state().records.find(r=>r.store===x.store&&r.fileId===x.id),base={store:x.store,fileId:x.id,name:E.clean(x.name),category:E.clean(x.category),sha:'',pages:[],pageCount:0,truncated:false,method:'فهرست فایل',reviewedAt:0,at:Date.now(),status:'missing',note:''};
@@ -154,7 +237,7 @@ async function importOriginals(fs,folder=false){
  }finally{busy=false;if(same(s))paint()}
 }
 function docsPanel(){
- const p=panel('کتابخانه شخصی و بررسی مدارک'),all=documents(),shown=all.filter(x=>!docQuery||E.norm(x.name+' '+x.category).includes(E.norm(docQuery))).slice(0,docMax),v=state(),records=new Map(v.records.map(r=>[r.store+':'+r.fileId,r]));
+ const p=panel('کتابخانه شخصی و بررسی مدارک'),all=documents(),shown=all.filter(x=>!docQuery||E.norm(x.name+' '+x.category).includes(E.norm(docQuery))).slice(0,docMax),v=state(),records=new Map(v.records.map(r=>[r.store+':'+r.fileId,r])),batch=startDocumentPreviews();
  p.append(el('p','فقط فایل‌های همین فضای کاری؛ PDF متن‌دار و TXT/CSV/MD به‌صورت محلی تحلیل می‌شوند. برای اسکن، عکس و قالب‌های دیگر، رونویسی بازبینی‌شده لازم است. حداکثر ۱۰ فایل در هر نوبت.','mu'));
  const upload=el('input');upload.type='file';upload.multiple=true;upload.accept='.pdf,.txt,.md,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.dwg,.dxf,.zip,.odt,.ods,image/*';upload.setAttribute('aria-label','وارد کردن اصل مدارک');p.append(el('label','افزودن اصل PDF، تصویر، نقشه یا فایل اداری از ویندوز / گوشی'),upload);
  const folder=el('input');folder.type='file';folder.multiple=true;folder.setAttribute('webkitdirectory','');folder.setAttribute('aria-label','انتخاب پوشه ویندوز');
@@ -172,7 +255,12 @@ function docsPanel(){
   button('انتقال انتخاب‌شده به فرم ارسال مشتری',()=>openCustomerSend(all.filter(x=>selected.has(docKey(x)))),true)));
  if(!all.length)p.append(el('p','هنوز سندی در کتابخانه این فضای کاری ثبت نشده است.','mu'));
  for(const x of shown){
-  const row=el('div',null,'oi-row'),r=records.get(docKey(x)),l=el('label',null,'oi-select'),c=el('input');c.type='checkbox';c.checked=selected.has(docKey(x));c.onchange=()=>c.checked?selected.add(docKey(x)):selected.delete(docKey(x));l.append(c,el('b',x.name));row.append(l,el('small',x.category+(x.pin?' / اصل قطعی':' / ثبت‌شده'),'oi-source'),badge(r?statusText[r.status]||r.status:'بررسی نشده',r?.status),el('p',r?.note||'','mu'));
+  const row=el('div',null,'oi-row oi-document'),r=records.get(docKey(x)),l=el('label',null,'oi-select'),c=el('input');c.type='checkbox';c.checked=selected.has(docKey(x));c.onchange=()=>c.checked?selected.add(docKey(x)):selected.delete(docKey(x));l.append(c,el('b',x.name));
+  const card=el('div',null,'oi-document-head'),thumb=el('figure',null,'oi-thumb'),label=el('span','پیش‌نمایش محلی','oi-thumb-label'),info=el('div',null,'oi-document-info'),meta=el('small','','oi-doc-meta'),snippet=el('p','','oi-doc-snippet');snippet.hidden=true;thumb.append(label);
+  const category=typeof bnCoreCategory17419==='function'&&x.store==='files'?bnCoreCategory17419(x.category):x.category;
+  info.append(l,el('small',category+(x.pin?' / اصل قطعی':' / ثبت‌شده')+(x.unlabelled?' · بدون نام ثبت‌شده':''),'oi-source'),meta,badge(r?statusText[r.status]||r.status:'بررسی نشده',r?.status));
+  if(x.product){const v=[x.product.name,x.product.dimension?'ابعاد: '+x.product.dimension:'',Number.isFinite(x.product.area)&&x.product.area>0?'مساحت: '+fa(x.product.area)+' متر مربع':'',x.product.description].filter(Boolean);if(v.length)info.append(el('p','مشخصات ثبت‌شده محصول: '+v.join(' · '),'oi-doc-snippet'))}
+  if(r?.note)info.append(el('p',r.note,'mu'));info.append(snippet);card.append(thumb,info);row.append(card);enqueueDocumentPreview(batch,{x,thumb,label,meta,snippet});
   const detail=button('جزئیات و بازبینی',()=>{currentDoc=docKey(x);tab='docs';paint();$('oiDocDetail25')?.scrollIntoView({block:'start',behavior:'smooth'})},true);
   row.append(act(detail,button('ارسال اصل',()=>transferOriginals([x],'choose'),true),button('دریافت اصل',()=>transferOriginals([x],'save'),true),...(pdfSendable(x)?[button('فرم ارسال مشتری',()=>openCustomerSend([x]),true)]:[])));p.append(row)
  }
@@ -264,17 +352,17 @@ function actionsPanel(){
 }
 const tabsDef=[['sales','مسیر فروش'],['docs','بررسی مدارک'],['roles','نقش‌ها و نظام‌نامه'],['ask','هادی سازمانی'],['actions','اقدامات پیشنهادی']];
 for(const [id,title] of tabsDef){const b=button(title,()=>{tab=id;paint()});b.setAttribute('role','tab');buttons[id]=b;tabs.append(b)}
-function reset(){if(previewDialog?.open)previewDialog.close();previewDialog=null;epoch++;selected.clear();activeDraft=currentDoc=null;queryText='';docQuery='';docMax=60;tab='sales';owner=null;ws=null;body.replaceChildren();metrics.replaceChildren();say('');}
+function reset(){clearDocumentPreviews();if(previewDialog?.open)previewDialog.close();previewDialog=null;epoch++;selected.clear();activeDraft=currentDoc=null;queryText='';docQuery='';docMax=60;tab='sales';owner=null;ws=null;body.replaceChildren();metrics.replaceChildren();say('');}
 function paint(){
- if(!allowed()){root.hidden=true;return}root.hidden=false;
+ if(!allowed()){clearDocumentPreviews();body.replaceChildren();root.hidden=true;return}root.hidden=false;
  if(owner!==U||ws!==WS12){reset();owner=U;ws=WS12}
  const v=state(),rows=[['مدارک کتابخانه',documents().length],['نمایه بازبینی‌شده',v.records.filter(r=>r.status==='reviewed'&&getDoc(r.store,r.fileId)).length],['دستورالعمل',E.procedureRows(D,v.reference).length],['پیشنهاد در انتظار',v.drafts.filter(d=>d.status==='draft').length]];
  metrics.replaceChildren();for(const [t,n] of rows){const a=el('div',null,'oi-stat');a.append(el('strong',fa(n)),el('small',t));metrics.append(a)}
- for(const [id,b] of Object.entries(buttons))b.setAttribute('aria-selected',String(id===tab));body.replaceChildren();
+ for(const [id,b] of Object.entries(buttons))b.setAttribute('aria-selected',String(id===tab));clearDocumentPreviews();body.replaceChildren();
  if(tab==='sales')salesPanel();else if(tab==='docs')docsPanel();else if(tab==='roles')rolesPanel();else if(tab==='ask')askPanel();else actionsPanel()
 }
 window.bnOrgOpen25=(t='sales')=>{if(!allowed())return toast('ورود مدیر لازم است.');if(owner!==U||ws!==WS12){reset();owner=U;ws=WS12}if(tabsDef.some(x=>x[0]===t))tab=t;go(route);paint()};
-const baseGo=go;go=function(id){const r=baseGo.apply(this,arguments);if(id===route&&allowed())paint();for(const n of doc.querySelectorAll('.bnOrgLink25'))n.hidden=!allowed();return r};
+const baseGo=go;go=function(id){const r=baseGo.apply(this,arguments);if(id===route&&allowed())paint();else if(!root.classList.contains('on')){clearDocumentPreviews();body.replaceChildren()}for(const n of doc.querySelectorAll('.bnOrgLink25'))n.hidden=!allowed();return r};
 const baseLock=lockUI;lockUI=function(){reset();return baseLock.apply(this,arguments)};
 for(const [id,label,target] of [['vault','بررسی مدارک با هادی','docs'],['org','مهندسی نقش‌ها و نظام‌نامه','roles'],['adm','مرکز دانش سازمانی','roles'],['sales','راهنمای شفاف مسیر فروش','sales'],['aic','پرسش مستند از هادی','ask'],['ai','موتور بررسی مدارک','ask'],['hadiOffice','مرکز دانش و مهندسی سازمان','sales'],['snd','انتخاب اصل مدارک کتابخانه','docs'],['catalog','مدارک و انتقال به مشتری','docs']]){
  const s=$(id);if(!s)continue;const box=el('div',null,'pn bnOrgLink25'),b=button(label,()=>window.bnOrgOpen25(target));box.hidden=!allowed();box.append(b);const sh=s.querySelector(':scope > .sh');if(sh)sh.after(box);else s.prepend(box)

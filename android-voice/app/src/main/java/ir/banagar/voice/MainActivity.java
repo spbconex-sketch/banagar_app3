@@ -201,6 +201,21 @@ public class MainActivity extends Activity {
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    String[] resources = request.getResources();
+                    Uri origin = request.getOrigin();
+                    boolean trusted = origin != null && "https".equals(origin.getScheme())
+                        && "spbconex-sketch.github.io".equals(origin.getHost())
+                        && origin.getPort() == -1 && PAGE.equals(web.getUrl());
+                    if (trusted && resources.length == 1
+                        && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0])
+                        && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    } else { request.deny(); }
+                });
+            }
+
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); }
                 fileChooserCallback = callback;
