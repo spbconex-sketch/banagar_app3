@@ -42,7 +42,7 @@ const server=http.createServer((req,res)=>{
  await p.locator('#business185').getByText('در حال گوش دادن به فارسی…').waitFor();
  await p.waitForFunction(()=>[...document.querySelectorAll('#business185 p')].some(e=>e.textContent==='سلام'));
  await p.evaluate(()=>go('home'));
- await p.locator('#bnHadiFloat1863 > button').click();
+ await p.locator('#bnCockpit13 .bc13-core').click();
  await p.locator('#bnHadiFloat1863').getByText('در حال گوش دادن به فارسی…').waitFor();
  await p.locator('#bnHadiFloat1863').getByRole('button',{name:'توقف',exact:true}).click();
  await p.locator('#bnHadiFloat1863').getByText('گفت‌وگو متوقف شد.',{exact:true}).waitFor();
