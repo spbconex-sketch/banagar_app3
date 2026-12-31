@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),g=require('../bn-grok.js');
-assert.equal(g.URL,'wss://api.grok.com/v1/realtime?agent_id=agent_NQJ1yk9Awdxi6xWD');
+assert.equal(g.URL,'wss://api.x.ai/v1/realtime?agent_id=agent_JeoUmNm06WdfEpJB');
 assert.equal(g.GENERAL,'wss://api.grok.com/v1/realtime?model=grok-voice-latest');
 const fake='xai-realtime-client-secret-test-value-0123456789';
 assert.equal(g.protocol(fake),'xai-client-secret.'+fake);
@@ -8,7 +8,7 @@ let a=g.pcm(Float32Array.from([-1,-.5,0,.5,1]),24000),dv=new DataView(a.buffer);
 assert.deepEqual(Array.from({length:5},(_,i)=>dv.getInt16(i*2,true)),[-32768,-16384,0,16384,32767]);
 assert.equal(g.pcm(new Float32Array(48000),48000).length,48000);
 assert.equal(g.moduleProposal('{"module":"projects"}'),'projects');assert.equal(g.moduleProposal('{"module":"__proto__"}'),null);assert.equal(g.moduleProposal('{"module":"delete"}'),null);
-assert.equal(g.configuration().audio.input.format.rate,24000);assert.equal(g.configuration().turn_detection,null);assert.equal(g.configuration().tools.length,1);
+assert.equal(g.configuration().audio.input.format.rate,24000);assert.equal(g.configuration().turn_detection,null);assert.equal(g.configuration().tools.length,1);assert.deepEqual(Object.keys(g.transportConfiguration()).sort(),['audio','turn_detection']);
 console.log('PASS Grok credential guard, endpoint, PCM16 conversion, session config and safe module proposals');
 // Exercise the controller against a mock DOM/WebSocket; no provider call or real credential.
 class Element {
@@ -46,7 +46,7 @@ assert.deepEqual([...mem],[]);
  assert.ok(get('باز کردن حساب و ساخت API Key'));assert.ok(get('دریافت ابزار سریع ویندوز'));assert.equal(reg.disabled,true);get('پیش‌فاکتور').onclick();assert.match(all(card).find(x=>x.tagName==='textarea').value,/پیش‌فاکتور/);assert.equal(FakeSocket.last,undefined);
  assert.equal(connect.disabled,true);consent.checked=true;consent.onchange();assert.equal(connect.disabled,false);
  key.value='xai-...quaK';await connect.onclick();assert.equal(FakeSocket.last,undefined);
- key.value=fake;await connect.onclick();let ws=FakeSocket.last;assert.equal(key.value,'');assert.equal(test.disabled,true);ws.open();assert.equal(ws.messages[0].type,'session.update');assert.equal(test.disabled,true);
+ key.value=fake;await connect.onclick();let ws=FakeSocket.last;assert.equal(key.value,'');assert.equal(test.disabled,true);ws.open();assert.equal(ws.messages[0].type,'session.update');assert.deepEqual(ws.messages[0].session,g.transportConfiguration());assert.equal(test.disabled,true);
  ws.receive({type:'session.updated',session:{agent_id:g.AGENT}});assert.equal(test.disabled,false);await test.onclick();
  assert.deepEqual(ws.messages.slice(-2).map(x=>x.type),['conversation.item.create','response.create']);
  assert.equal(test.disabled,true);ws.receive({type:'response.output_audio_transcript.delta',delta:'آماده‌ام'});ws.receive({type:'response.done',response:{status:'completed'}});assert.ok(get('آماده‌ام'));assert.equal(test.disabled,false);assert.equal(reg.disabled,false);reg.onclick();assert.equal(ctrl.preferred(),true);assert.equal(changes,1);assert.equal([...mem.values()][0],'1');scope='manager-other';ctrl.refresh();assert.equal(ctrl.preferred(),false);scope='manager-main';ctrl.refresh();assert.equal(ctrl.preferred(),true);unreg.onclick();assert.equal(ctrl.preferred(),false);assert.equal(changes,2);
@@ -54,7 +54,8 @@ assert.deepEqual([...mem],[]);
  assert.equal(ws.messages.at(-1).item.output,'{"status":"proposal_only"}');assert.equal(opened,null);
  get('باز کردن پروژه‌ها').onclick();assert.equal(opened,'projects');assert.equal(ws.readyState,3);assert.equal(ctrl.active(),false);
  consent.checked=true;consent.onchange();key.value=fake;await connect.onclick();ws=FakeSocket.last;ws.open();ws.receive({type:'session.updated',session:{agent_id:g.AGENT}});permit=false;ws.receive({type:'response.done'});assert.equal(ctrl.active(),false);assert.equal(ws.readyState,3);
- permit=true;consent.checked=true;consent.onchange();key.value=fake;await connect.onclick();ws=FakeSocket.last;ws.open();ws.receive({type:'session.updated'});assert.equal(ctrl.active(),false);assert.equal(test.disabled,true);
+ permit=true;consent.checked=true;consent.onchange();key.value=fake;await connect.onclick();ws=FakeSocket.last;ws.open();ws.receive({type:'session.updated'});assert.equal(ctrl.active(),true);assert.equal(test.disabled,false);assert.equal(get('ارسال پیام').disabled,true);assert.equal(get('🎙 شروع گفتار').disabled,true);assert.equal(reg.disabled,true);await test.onclick();ws.receive({type:'response.output_audio_transcript.delta',delta:'من دستیار بناگر هستم'});ws.receive({type:'response.done',response:{status:'completed'}});assert.equal(reg.disabled,true);assert.equal(get('ارسال پیام').disabled,true);get('نقش دستیار اختصاصی را تأیید می‌کنم').onclick();assert.equal(reg.disabled,false);assert.equal(get('ارسال پیام').disabled,false);ctrl.reset();
+ consent.checked=true;consent.onchange();key.value=fake;await connect.onclick();ws=FakeSocket.last;ws.open();ws.receive({type:'session.created',session:{agent_id:'agent_wrong'}});assert.equal(ctrl.active(),false);assert.equal(ws.messages.length,1);
  const mode=all(card).find(x=>x.tagName==='select');mode.value='general';consent.checked=true;consent.onchange();key.value=fake;await quick.onclick();ws=FakeSocket.last;assert.equal(ws.url,g.GENERAL);ws.open();ws.receive({type:'session.updated'});assert.equal(test.disabled,true);assert.equal(ws.messages.at(-1).type,'response.create');ws.receive({type:'response.output_audio_transcript.delta',delta:'آماده‌ام'});ws.receive({type:'response.done',response:{status:'completed'}});consent.checked=false;consent.onchange();assert.equal(ctrl.active(),false);assert.equal(ws.readyState,3);
  console.log('PASS mocked session handshake, no premature connected state, Persian test, confirmed route proposal and scope revocation')
 })().catch(e=>{console.error(e);process.exitCode=1});
