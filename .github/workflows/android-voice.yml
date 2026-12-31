@@ -27,6 +27,8 @@ permissions:
   contents: read
 jobs:
   build:
+    if: >-
+      ${{ !(github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/soft-ui-18.4.0' && github.event.before == '3170cca8ddcf9c955d35241a4db290df7772b7fd' && github.event.head_commit.message == 'Publish owner-requested Banagar 18.4.0 in-app TEST from verified run 130') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -47,6 +49,16 @@ jobs:
           bash tools/prepare_native_shell.sh
           node tools/test_migration.mjs
           node tools/test_amir_bridge.mjs
+          node tools/test_hadi29.cjs
+          node tools/test_soft184.cjs
+          node --test desktop/business-services.test.cjs
+          if [[ "$GITHUB_REF_NAME" == 'qa/primary-grok-18.6.6' ]]; then
+            node tools/test_grok_voice.cjs
+            node tools/test_backup17.cjs
+            node tools/test_live_voice_bridge.cjs
+            node tools/test_legacy_voice_bridge.cjs
+            node --test integrations/gateway-pairing.test.cjs
+          fi
       - name: Verify responsive mobile menu and command review (synthetic browser)
         shell: bash
         run: |
@@ -57,6 +69,17 @@ jobs:
           node tools/test_bn19_docs.cjs
           node tools/test_bn19_pair.cjs
           node tools/test_mobile_ui.cjs
+          node tools/test_command30.cjs
+          if [[ "$GITHUB_REF_NAME" == 'qa/primary-grok-18.6.6' ]]; then
+            node tools/test_live_voice_ui.cjs
+            node tools/test_pwa_update.cjs
+          fi
+          if [[ "$GITHUB_REF_NAME" == 'qa/hadi-floating-18.6.3' || "$GITHUB_REF_NAME" == 'qa/hadi-unified-18.6.4' ]]; then
+            node tools/test_live_voice_bridge.cjs
+            node tools/test_legacy_voice_bridge.cjs
+            python tools/test_live_voice.py
+            node tools/test_live_voice_ui.cjs
+          fi
       - name: Upload synthetic UI screenshots
         if: always()
         uses: actions/upload-artifact@v4
@@ -72,7 +95,17 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/primary-grok-18.6.6' && github.event.before == '153228bc757d8310f39eb338e0f6b030745eae88' && github.event.head_commit.message == 'Banagar 18.6.6 owner-approved signed phone TEST release') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-unified-18.6.4' && github.event.before == 'd7c312cfe3df8f00aea2d96f85682d26f681d082' && github.event.head_commit.message == 'Banagar 18.6.4 signed TEST after streaming gate alignment') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '8b3279b16a81d961cbc66533661becd39aecb025' && github.event.head_commit.message == 'Banagar 18.6.3 owner-requested signed in-app TEST after voice stop fix') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '3c64df68d6e362e1361abfa9f4e142a6c639d523' && github.event.head_commit.message == 'Banagar 18.6.3 floating assistant signed QA candidate') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-live-18.6.2' && github.event.before == '5b391bb37d3bbcd2e93925f568bac69594e2ba8d' && github.event.head_commit.message == 'Banagar 18.6.2 owner-requested signed in-app TEST') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-bridge-18.6.1' && github.event.before == '88716d0241be2220f92bf92bdb9d63802db517b6' && github.event.head_commit.message == 'Banagar 18.6.1 owner-requested signed in-app TEST') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/office-jarvis-18.6.0' && github.event.before == 'e5aba8826a8640447748413f506f0148dd51327b' && github.event.head_commit.message == 'Banagar 18.6.0 owner-requested signed in-app TEST') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/compact-command-18.5.2' && github.event.head_commit.message == 'Banagar 18.5.2 owner-requested signed in-app TEST') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '58fb61831447b9c3482fa375a6cd282a27b0b381' && github.event.head_commit.message == 'Test future updates dynamically and publish Banagar 18.2.9 signed phone candidate') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.ref == 'refs/heads/qa/soft-ui-18.4.0' && github.event_name == 'push' && github.event.head_commit.message == 'Banagar 18.4.0 Soft UI signed QA candidate') ||
           (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch') ||
           (github.ref == 'refs/heads/feature/v18.2.6-sales-sync' && github.event_name == 'workflow_dispatch' && inputs.build_signed_candidate == true) ||
           (github.ref == 'refs/heads/feature/v18.2.6-sales-sync' && github.event_name == 'push' && github.event.head_commit.message == 'Allow owner-approved 18.2.6 signed phone candidate in Actions only [signed-candidate-test]') ||
@@ -105,6 +138,9 @@ jobs:
           fi
           expected=$(printf '%s' "$EXPECTED_CERT" | tr -d ':' | tr '[:upper:]' '[:lower:]')
           [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Invalid expected certificate digest"; exit 1; }
+          if [[ "$GITHUB_REF_NAME" == 'qa/primary-grok-18.6.6' ]]; then
+            [[ "$expected" == '2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2' ]] || { echo "::error::Installed publisher trust pin mismatch"; exit 1; }
+          fi
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/banagar-voice-release.jks"
           chmod 600 "$RUNNER_TEMP/banagar-voice-release.jks"
           actual=$(keytool -exportcert -keystore "$RUNNER_TEMP/banagar-voice-release.jks" -alias "$KEY_ALIAS" -storepass:env STORE_PASSWORD | sha256sum | cut -d' ' -f1)
@@ -177,6 +213,14 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/primary-grok-18.6.6' && github.event.before == '153228bc757d8310f39eb338e0f6b030745eae88' && github.event.head_commit.message == 'Banagar 18.6.6 owner-approved signed phone TEST release') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-unified-18.6.4' && github.event.before == 'd7c312cfe3df8f00aea2d96f85682d26f681d082' && github.event.head_commit.message == 'Banagar 18.6.4 signed TEST after streaming gate alignment') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '8b3279b16a81d961cbc66533661becd39aecb025' && github.event.head_commit.message == 'Banagar 18.6.3 owner-requested signed in-app TEST after voice stop fix') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-live-18.6.2' && github.event.before == '5b391bb37d3bbcd2e93925f568bac69594e2ba8d' && github.event.head_commit.message == 'Banagar 18.6.2 owner-requested signed in-app TEST') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-bridge-18.6.1' && github.event.before == '88716d0241be2220f92bf92bdb9d63802db517b6' && github.event.head_commit.message == 'Banagar 18.6.1 owner-requested signed in-app TEST') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/office-jarvis-18.6.0' && github.event.before == 'e5aba8826a8640447748413f506f0148dd51327b' && github.event.head_commit.message == 'Banagar 18.6.0 owner-requested signed in-app TEST') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/compact-command-18.5.2' && github.event.head_commit.message == 'Banagar 18.5.2 owner-requested signed in-app TEST') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-shared-18.2.10' && github.event.before == 'ddb304737774e0a603918d9f6176958df2316404' && github.event.head_commit.message == 'Build and publish owner-approved Banagar 18.2.10 signed Android test') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '58fb61831447b9c3482fa375a6cd282a27b0b381' && github.event.head_commit.message == 'Test future updates dynamically and publish Banagar 18.2.9 signed phone candidate') ||
       (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.publish_phone_candidate == true) ||
       (github.event_name == 'workflow_dispatch' && inputs.publish_phone_candidate == true && github.ref == 'refs/heads/feature/v18-windows-android')
@@ -222,6 +266,9 @@ jobs:
           set -euo pipefail
           version="$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')"
           tag="banagar-android-v$version"
+          if [[ "$GITHUB_REF_NAME" == 'qa/primary-grok-18.6.6' ]]; then
+            [[ "$version" == '18.6.6' ]] || { echo "::error::Owner approved only 18.6.6 TEST"; exit 1; }
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists; refusing to overwrite"; exit 1; fi
           gh release create "$tag" "publish/Banagar-Automation-$version.apk" publish/android-update.json --target "$GITHUB_SHA" --prerelease --title "Banagar $version — signed Android test" --notes "Owner-requested Android migration test. Update requires the existing Banagar signing identity and user confirmation. Windows physical testing and Authenticode signing remain pending; this is not a stable release. Back up the current phone before installing."
 
@@ -286,3 +333,67 @@ jobs:
           tag="banagar-android-v18.2.6"
           if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists; refusing to overwrite"; exit 1; fi
           gh release create "$tag" publish/Banagar-Automation-18.2.6.apk publish/android-update.json --target "9d7af586fa00685387124323fa4f3585d4fffd4f" --prerelease --title "Banagar 18.2.6 — signed Android test" --notes "Owner-requested Android migration test using the verified signed run 95 artifact. The in-app update requires matching existing signing identity and Android installation confirmation. Back up the current phone first; do not uninstall if incompatible. Physical-device testing remains pending. Not a stable release."
+
+  publish_184_owner_requested_test:
+    # One-time owner-requested experimental in-app update. Only the exact previously
+    # verified signed candidate may be released. Stable and Windows stay untouched.
+    if: >-
+      github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/soft-ui-18.4.0' && github.event.before == '3170cca8ddcf9c955d35241a4db290df7772b7fd' && github.event.head_commit.message == 'Publish owner-requested Banagar 18.4.0 in-app TEST from verified run 130'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '3170cca8ddcf9c955d35241a4db290df7772b7fd'
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Banagar-Automation-Signed-Candidate-130
+          path: candidate
+          github-token: ${{ github.token }}
+          run-id: '51863710074'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0'
+      - name: Validate exact signed candidate and generate native updater descriptor
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/make_android_update_manifest.py candidate publish
+          python3 - <<'PYCODE'
+          import hashlib,json,os,pathlib,re,subprocess
+          m=json.loads(pathlib.Path("candidate/metadata/build-manifest.json").read_text())
+          v=json.loads(pathlib.Path("version.json").read_text())
+          a=json.loads(pathlib.Path("publish/android-update.json").read_text())
+          assert m["commit"]=="3170cca8ddcf9c955d35241a4db290df7772b7fd" and str(m["run_id"])=="51863710074"
+          assert m["release_approved"] is False
+          assert m["version"]==v["version"]==a["version"]=="18.4.0" and a["versionCode"]==v["android"]["versionCode"]==18400
+          assert a["package"]=="ir.banagar.automation" and a["sha256"]=="4ec7b62651483256cba2debe092b45a45ee7de95b18d07637cead692e1c18cb8" and a["size"]==141230796
+          assert a["apk"]=="Banagar-Automation-18.4.0.apk"
+          assert a["certificate_sha256"]=="2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2"
+          apk=pathlib.Path("publish")/a["apk"]
+          with apk.open("rb") as f: assert hashlib.file_digest(f,"sha256").hexdigest()==a["sha256"]
+          tools=pathlib.Path(os.environ["ANDROID_HOME"])/"build-tools/35.0.0"
+          check=subprocess.check_output([str(tools/"apksigner"),"verify","--print-certs",str(apk)],text=True)
+          assert re.findall(r"certificate SHA-256 digest: ([0-9a-fA-F]{64})",check)==[a["certificate_sha256"]]
+          info=subprocess.check_output([str(tools/"aapt"),"dump","badging",str(apk)],text=True)
+          line=next(x for x in info.splitlines() if x.startswith("package:"))
+          assert "name='ir.banagar.automation'" in line and "versionCode='18400'" in line and "versionName='18.4.0'" in line
+          a["notes"]="نسخه آزمایشی ۱۸.۴.۰: اتاق فرمان جدید، تم روشن و تاریک، سلول‌های متحرک، نمودارهای داده‌محور و هادی فارسی. مسیر: خانه ← اتاق فرمان؛ تنظیمات ← تم اتاق فرمان. ابتدا پشتیبان بگیرید؛ نصب فقط با تأیید شما و امضای قبلی. آزمون عملی گوشی هنوز تأیید نشده است."
+          pathlib.Path("publish/android-update.json").write_text(json.dumps(a,ensure_ascii=False,indent=2)+"\n")
+          PYCODE
+      - name: Publish only the signed Android TEST release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="banagar-android-v18.4.0"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists; refusing to overwrite"; exit 1; fi
+          gh release create "$tag" publish/Banagar-Automation-18.4.0.apk publish/android-update.json --target "3170cca8ddcf9c955d35241a4db290df7772b7fd" --prerelease --title "Banagar 18.4.0 — signed Android in-app test" --notes "به‌روزرسانی آزمایشی اتاق فرمان بناگر به درخواست مالک. APK با گواهی دائمی و تأیید نصب کاربر؛ پیش از نصب از داده‌ها پشتیبان بگیرید. آزمون عملی دستگاه هنوز انجام نشده است. این انتشار پایدار نیست؛ PWA و نصاب ویندوز بدون تغییر."

@@ -26,23 +26,25 @@ public final class AmirSystemTtsService extends TextToSpeechService {
             if (onIsLanguageAvailable(request.getLanguage(),request.getCountry(),request.getVariant()) < 0) { callback.error(); return; }
             String text = request.getCharSequenceText().toString();
             if (text.trim().isEmpty() || text.length() > 3500) { callback.error(); return; }
-            HadiAudio audio = AmirEngine.generate(this,text,request.getSpeechRate()/100f);
-            float[] samples = audio.getSamples();
-            if (token != generation.get()) { callback.error(); return; }
-            if (callback.start(audio.getSampleRate(), AudioFormat.ENCODING_PCM_16BIT, 1) != TextToSpeech.SUCCESS) return;
+            if (callback.start(22050, AudioFormat.ENCODING_PCM_16BIT, 1) != TextToSpeech.SUCCESS) return;
             int size = Math.min(8192,callback.getMaxBufferSize()); size -= size % 2;
             if (size < 2) { callback.error(); return; }
-            byte[] pcm = new byte[size];
-            for (int offset=0;offset<samples.length;) {
-                if (token != generation.get()) { callback.error(); return; }
-                int count=Math.min(samples.length-offset,pcm.length/2);
-                for (int i=0;i<count;i++) {
-                    int v=(int)(Math.max(-1f,Math.min(1f,samples[offset+i]))*32767);
-                    pcm[2*i]=(byte)v; pcm[2*i+1]=(byte)(v>>>8);
+            final byte[] pcm = new byte[size];
+            AmirEngine.stream(this,text,request.getSpeechRate()/100f,()->token!=generation.get(),(samples,pause)->{
+                int total=samples.length+pause;
+                for(int offset=0;offset<total;){
+                    if(token!=generation.get())throw new java.io.IOException("Speech stopped");
+                    int count=Math.min(total-offset,pcm.length/2);
+                    for(int i=0;i<count;i++){
+                        int at=offset+i;
+                        int v=at<samples.length?Math.round(Math.max(-1f,Math.min(1f,samples[at]))*32767):0;
+                        pcm[2*i]=(byte)v;pcm[2*i+1]=(byte)(v>>>8);
+                    }
+                    if(callback.audioAvailable(pcm,0,count*2)!=TextToSpeech.SUCCESS)throw new java.io.IOException("Audio callback failed");
+                    offset+=count;
                 }
-                if (callback.audioAvailable(pcm,0,count*2)!=TextToSpeech.SUCCESS) return;
-                offset+=count;
-            }
+            });
+            if(token!=generation.get()){callback.error();return;}
             callback.done();
         } catch (Exception | LinkageError e) { callback.error(); }
     }

@@ -1,4 +1,4 @@
-import io,json,threading,wave,webbrowser,urllib.request
+import base64,io,json,secrets,threading,time,wave,webbrowser,urllib.request
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from piper_tts import PiperVoice
@@ -10,6 +10,47 @@ folder=Path(__file__).parent/'web'
 voice=PiperVoice.load('fa.onnx')
 model=Model('vosk-model-small-fa-0.42')
 lock=threading.Lock()
+listen_lock=threading.Lock()
+listeners={}
+def listen_live(action,data):
+    if not isinstance(data,dict): raise ValueError('invalid session')
+    now=time.monotonic()
+    with listen_lock:
+        for sid,item in list(listeners.items()):
+            if now-item['seen']>30 or now-item['start']>120:
+                del listeners[sid]
+        if action=='start':
+            if len(listeners)>=4: raise ValueError('recognizers busy')
+            sid=secrets.token_urlsafe(24)
+            listeners[sid]={'rec':KaldiRecognizer(model,16000),'start':now,'seen':now,'words':[],'size':0}
+            return {'ok':True,'id':sid}
+        sid=data.get('id')
+        if not isinstance(sid,str) or sid not in listeners: raise ValueError('invalid session')
+        item=listeners[sid]
+        item['seen']=now
+        if action=='cancel':
+            del listeners[sid]
+            return {'ok':True}
+        if action=='chunk':
+            pcm=base64.b64decode(data.get('pcm',''),validate=True)
+            if not 0<len(pcm)<=12000 or len(pcm)%2: raise ValueError('invalid PCM')
+            item['size']+=len(pcm)
+            if item['size']>16000*2*45:
+                del listeners[sid]
+                raise ValueError('audio limit')
+            rec=item['rec']
+            if rec.AcceptWaveform(pcm):
+                item['words'].append(json.loads(rec.Result()).get('text',''))
+                partial=''
+            else:
+                partial=json.loads(rec.PartialResult()).get('partial','')
+            return {'ok':True,'text':' '.join(item['words']+[partial]).strip()}
+        if action=='finish':
+            del listeners[sid]
+            final=json.loads(item['rec'].FinalResult()).get('text','')
+            return {'ok':True,'text':' '.join(item['words']+[final]).strip()}
+        raise ValueError('invalid operation')
+
 def speak(text):
     buf=io.BytesIO()
     with lock,wave.open(buf,'wb') as out: voice.synthesize_wav(text,out)
@@ -35,6 +76,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
     def do_GET(self):
         if self.headers.get('Host')!=host: return self.send_error(403)
+        if self.path=='/voice-health': return self.send(json.dumps(dict(ok=True,language='fa-IR',speech=True,recognition=True,streaming=True)), 'application/json')
         if self.path=='/health':
             ready=False
             try:
@@ -51,6 +93,8 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=1200000: return self.send_error(413)
             data=self.rfile.read(n)
+            if self.path in ('/listen/start','/listen/chunk','/listen/finish','/listen/cancel'):
+                return self.send(json.dumps(listen_live(self.path.rsplit('/',1)[1],json.loads(data)),ensure_ascii=False),'application/json')
             if self.path=='/voice': return self.send(speak(data.decode()[:1800]),'audio/wav')
             if self.path=='/listen':
                 rec=KaldiRecognizer(model,16000)

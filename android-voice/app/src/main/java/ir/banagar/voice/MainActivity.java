@@ -27,10 +27,10 @@ public class MainActivity extends Activity {
     private static final String ORIGIN = "https://spbconex-sketch.github.io";
     private static final String PAGE = ORIGIN + "/banagar_app3/index.html";
     private WebView web;
-    private boolean closed;
+    private volatile boolean closed;
     private final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
-    private android.media.MediaPlayer player;
-    private File playingFile;
+    private final java.util.concurrent.ExecutorService voiceWorker = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private volatile android.media.AudioTrack activeSpeechTrack;
     private volatile long speechGeneration;
     private long listenGeneration;
     private String current;
@@ -201,6 +201,21 @@ public class MainActivity extends Activity {
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    String[] resources = request.getResources();
+                    Uri origin = request.getOrigin();
+                    boolean trusted = origin != null && "https".equals(origin.getScheme())
+                        && "spbconex-sketch.github.io".equals(origin.getHost())
+                        && origin.getPort() == -1 && PAGE.equals(web.getUrl());
+                    if (trusted && resources.length == 1
+                        && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0])
+                        && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    } else { request.deny(); }
+                });
+            }
+
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); }
                 fileChooserCallback = callback;
@@ -383,36 +398,52 @@ public class MainActivity extends Activity {
 
     private void speakAmir(String text,String id,float rate) {
         final long token = speechGeneration;
-        worker.execute(() -> {
-            if (token != speechGeneration) return;
-            File wav = null;
+        voiceWorker.execute(() -> {
+            if (token != speechGeneration || closed) return;
+            android.media.AudioTrack track = null;
             try {
-                HadiAudio audio = AmirEngine.generate(this,text,rate);
-                if (token != speechGeneration) return;
-                wav = File.createTempFile("amir-",".wav",getCacheDir());
-                if (!audio.save(wav.getPath())) throw new IOException("Cannot save audio");
-                final File result = wav;
-                runOnUiThread(() -> {
-                    if (closed || token != speechGeneration || !id.equals(current)) { result.delete(); return; }
-                    try {
-                        playingFile = result;
-                        player = new android.media.MediaPlayer();
-                        player.setDataSource(result.getAbsolutePath());
-                        player.setOnPreparedListener(mp -> { if (player == mp && token == speechGeneration) mp.start(); });
-                        player.setOnCompletionListener(mp -> { if (player == mp) { releasePlayer(); finishSpeech(id,""); } });
-                        player.setOnErrorListener((mp,what,extra) -> { if (player == mp) { releasePlayer(); finishSpeech(id,"خطای پخش صدای هادی"); } return true; });
-                        player.prepareAsync();
-                    } catch (Exception e) { releasePlayer(); finishSpeech(id,"پخش صدای هادی ممکن نشد"); }
+                final int sampleRate=22050;
+                int minimum=android.media.AudioTrack.getMinBufferSize(sampleRate,android.media.AudioFormat.CHANNEL_OUT_MONO,android.media.AudioFormat.ENCODING_PCM_16BIT);
+                if(minimum<=0)throw new IOException("Audio buffer unavailable");
+                // A bounded ~1.5s buffer allows the following phrase to be inferred during playback.
+                track=new android.media.AudioTrack.Builder()
+                    .setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    .setAudioFormat(new android.media.AudioFormat.Builder().setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT).setSampleRate(sampleRate).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO).build())
+                    .setBufferSizeInBytes(Math.max(minimum*2,sampleRate*3))
+                    .setTransferMode(android.media.AudioTrack.MODE_STREAM).build();
+                if(track.getState()!=android.media.AudioTrack.STATE_INITIALIZED)throw new IOException("Audio track unavailable");
+                final android.media.AudioTrack playback=track;
+                activeSpeechTrack=playback;
+                final long[] frames={0};final boolean[] started={false};
+                final short[] buffer=new short[1024];
+                AmirEngine.Cancel cancel=()->closed||token!=speechGeneration||Thread.currentThread().isInterrupted();
+                AmirEngine.stream(this,text,rate,cancel,(samples,pause)->{
+                    if(cancel.cancelled())throw new IOException("Speech stopped");
+                    if(!started[0]){playback.play();started[0]=true;}
+                    int total=samples.length+pause;
+                    for(int offset=0;offset<total;){
+                        if(cancel.cancelled())throw new IOException("Speech stopped");
+                        int count=Math.min(buffer.length,total-offset);
+                        for(int i=0;i<count;i++){int at=offset+i;buffer[i]=at<samples.length?(short)Math.round(Math.max(-1f,Math.min(1f,samples[at]))*32767):0;}
+                        int written=playback.write(buffer,0,count,android.media.AudioTrack.WRITE_NON_BLOCKING);
+                        if(written<0)throw new IOException("Audio write failed");
+                        if(written==0){android.os.SystemClock.sleep(8);continue;}
+                        offset+=written;frames[0]+=written;
+                    }
                 });
-            } catch (Exception | LinkageError e) {
-                if (wav != null) wav.delete();
-                runOnUiThread(() -> { if (token == speechGeneration) finishSpeech(id,"آماده‌سازی موتور آفلاین هادی ناموفق بود"); });
+                // A response finishes only when the final buffered frames have actually played.
+                long deadline=android.os.SystemClock.elapsedRealtime()+5000;
+                while(!cancel.cancelled()&&(playback.getPlaybackHeadPosition() & 0xffffffffL)<frames[0]){
+                    if(android.os.SystemClock.elapsedRealtime()>deadline)throw new IOException("Audio playback timed out");
+                    Thread.sleep(25);
+                }
+                if(!cancel.cancelled())runOnUiThread(()->{if(token==speechGeneration)finishSpeech(id,"");});
+            }catch(Exception|LinkageError e){
+                runOnUiThread(()->{if(!closed&&token==speechGeneration)finishSpeech(id,"آماده‌سازی یا پخش موتور آفلاین هادی ناموفق بود");});
+            }finally{
+                if(track!=null){if(activeSpeechTrack==track)activeSpeechTrack=null;try{track.pause();track.flush();}catch(Exception ignored){}track.release();}
             }
         });
-    }
-    private void releasePlayer() {
-        if (player != null) { player.release(); player = null; }
-        if (playingFile != null) { playingFile.delete(); playingFile = null; }
     }
     private void cancelListening() {
         listenGeneration++;
@@ -476,6 +507,7 @@ public class MainActivity extends Activity {
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fa-IR");
             intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "fa-IR");
             intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true);
             speechRecognizer.startListening(intent);
         } catch (Exception e) { sendTranscript("", "شروع میکروفن ناموفق بود: " + e.getMessage()); }
     }
@@ -644,7 +676,8 @@ public class MainActivity extends Activity {
     }
     private void stopSpeech() {
         speechGeneration++;
-        releasePlayer();
+        android.media.AudioTrack track=activeSpeechTrack;
+        if(track!=null)try{track.pause();track.flush();}catch(Exception ignored){}
         if (current != null) { finishSpeech(current, "متوقف شد"); }
     }
     @Override protected void onStop() { stopSpeech(); cancelListening(); super.onStop(); }
@@ -654,6 +687,7 @@ public class MainActivity extends Activity {
         if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); fileChooserCallback = null; }
         stopSpeech();
         clearMigration();
+        voiceWorker.shutdownNow();
         worker.shutdownNow();
         if(updater!=null)updater.close();
         if(documentShare!=null)documentShare.close();
