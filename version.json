@@ -1124,7 +1124,7 @@
   "web": {
     "version": "18.6.13",
     "channel": "pwa",
-    "releaseApproved": false,
+    "releaseApproved": true,
     "nativeReleaseApproved": false
   },
   "development": {
