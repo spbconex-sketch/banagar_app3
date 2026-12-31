@@ -1074,11 +1074,11 @@
   "web": {
     "version": "18.6.11",
     "channel": "pwa",
-    "releaseApproved": false,
+    "releaseApproved": true,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "qa-hadi-natural-female",
+    "status": "pwa-verified-natural-female-voice-qa",
     "repository": "spbconex-sketch/banagar_app3",
     "sourceAndroid": "0e93f25ab07c3ae69c45dcaed4a95787dc584096",
     "sourcePwa": "7a85ffc01c39d44c2c38ba6f525880f54815a2ab",
