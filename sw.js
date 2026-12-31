@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='18.6.8',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='18.6.9',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
   "Banagar-Grok-Token.ps1": "091f7e6ccdd65bcf58913d5db543e103745f7f40ce42bd424d3c6e451cbfa688",
   "amir-bridge.html": "9acfe329c5d0313751e46f5907ecf0b4eb141ec199a36a6fe8486e1d288d68bb",
@@ -9,10 +9,10 @@ const FILES={
   "amir-model-import.html": "83c922d9ad71248236dd268d02a4143108c1d498ad51f9d4f0bcf028c531a3ff",
   "banagar-migration.js": "954f769ba8281397fe8b979fca6e5c092fd479ab51c2b6eb4926beec7c35ef49",
   "bn-backup17.js": "c157d310f34b85183915d2104ac218b4b107d823cc2ce558ea434327630b1944",
-  "bn-business185.js": "a3b6ce876c5184feca3036370800b3be66ccee15679c434257c8240bbbf0d9a4",
+  "bn-business185.js": "991e51c2c1a2d7b63105cc231c4ffcaafcb53de4b06ca70b474949c5a6486e82",
   "bn-command-center30.js": "f17d27bea66a25450d3f3e76ae60773e6fc8963e688a86cb1325849fdba08ef1",
   "bn-grok-pcm.js": "b6c7f83663a485f6450688f272be3045dd498c8243180dabfcac4f70b6216fa7",
-  "bn-grok.js": "dd1143ede85b403ed739d88adf271c7f3f655b8d138541897e0ff0f8e2308650",
+  "bn-grok.js": "44df724cbdc18215300167b0ece02631fa8d77583630f8f83ae5e76dc672a06b",
   "bn-home32.js": "a35b1e38ee1f7b58450885ab4afab3e1ca851572145cdcf1fee415f0d32f867a",
   "bn-menu33.js": "df6f26b4b4dd3ad730d631764024a763988a21ba8a8cbf29f9e59d019e2b437f",
   "bn-office186.js": "d6841930f99c1a8fb695766e2edc2355427d628afda3286c78ee7942e6b82507",
@@ -45,7 +45,7 @@ const FILES={
   "icon-512.png": "1b93db6eceaf2d73bbf9075f9ab6f584fc762e1f3819cc8283968ddbf606fbd4",
   "icon.svg": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9",
   "ideas.html": "393df01855c568220c30cb2410ce398d1e3477d27bafe589b464d1f10732ffba",
-  "index.html": "1b60521f56c94699d450719cf7480920b500b584dfcb78ca77a0996ab59c2309",
+  "index.html": "93e89a50657dbcba8f8cc3e1dd6181e2818a5a12793ca29f979b1530ae14cf48",
   "install.html": "252e713afa30258474afe885919505d3bd50d9b46291ea1b6190a2543f2e59ef",
   "local-assistant.html": "1cd993dbf0ef0028fde3473c8100870c7dcab86b1d06ec50f8637f170d61cc66",
   "local-tts.js": "baf909d83d8618375ae06600247023932f48dc6e52a867e424990f968a5fc5cb",
