@@ -98,7 +98,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
-          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/cockpit-18.6.13' && github.event.before == 'd8460b611e934853772e733a243d86abce0039ba' && github.event.head_commit.message == 'Banagar 18.6.13 signed cockpit TEST') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/cockpit-18.6.13' && github.event.before == 'eceef2aa4ffb2ac3372ad403a45cc2906897502e' && github.event.head_commit.message == 'Banagar 18.6.13 signed cockpit compatibility TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-unified-18.6.4' && github.event.before == 'd7c312cfe3df8f00aea2d96f85682d26f681d082' && github.event.head_commit.message == 'Banagar 18.6.4 signed TEST after streaming gate alignment') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '8b3279b16a81d961cbc66533661becd39aecb025' && github.event.head_commit.message == 'Banagar 18.6.3 owner-requested signed in-app TEST after voice stop fix') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '3c64df68d6e362e1361abfa9f4e142a6c639d523' && github.event.head_commit.message == 'Banagar 18.6.3 floating assistant signed QA candidate') ||
@@ -216,7 +216,7 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
-      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/cockpit-18.6.13' && github.event.before == 'd8460b611e934853772e733a243d86abce0039ba' && github.event.head_commit.message == 'Banagar 18.6.13 signed cockpit TEST') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/cockpit-18.6.13' && github.event.before == 'eceef2aa4ffb2ac3372ad403a45cc2906897502e' && github.event.head_commit.message == 'Banagar 18.6.13 signed cockpit compatibility TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-unified-18.6.4' && github.event.before == 'd7c312cfe3df8f00aea2d96f85682d26f681d082' && github.event.head_commit.message == 'Banagar 18.6.4 signed TEST after streaming gate alignment') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '8b3279b16a81d961cbc66533661becd39aecb025' && github.event.head_commit.message == 'Banagar 18.6.3 owner-requested signed in-app TEST after voice stop fix') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-live-18.6.2' && github.event.before == '5b391bb37d3bbcd2e93925f568bac69594e2ba8d' && github.event.head_commit.message == 'Banagar 18.6.2 owner-requested signed in-app TEST') ||

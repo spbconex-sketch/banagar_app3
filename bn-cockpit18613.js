@@ -133,5 +133,6 @@ const oldRender=render;render=function(){const r=oldRender.apply(this,arguments)
 const oldLock=lockUI;lockUI=function(){if(guide.open)guide.close();okr.replaceChildren();sig='';lastU=lastD=null;root.hidden=true;for(const x of stats){x.v.textContent='—';x.s.textContent=''}ch.forEach(x=>empty(x));app.classList.remove('bc13-active','bc13-tone');home.classList.remove('bc13-modern');return oldLock.apply(this,arguments)};
 new MutationObserver(queue).observe(legacy,{attributes:true,attributeFilter:['data-theme','data-motion']});
 document.addEventListener('change',queue);document.addEventListener('visibilitychange',queue);
+const previousLegacy=window.BanagarLegacyTools1852;window.BanagarLegacyTools1852=function(){if(!adm())return;sync();classic=true;sync();return previousLegacy?.apply(this,arguments)};
 window.BanagarCockpit13={classic(){sync();classic=true;sync()},modern(){classic=false;sync()}};queue();
 })();
