@@ -1,10 +1,10 @@
 {
-  "version": "18.6.11",
+  "version": "18.6.12",
   "date": "1405/10/10",
   "notes": [
-    "صدای زنانه مانا؛ فارسی طبیعی، مکث جمله‌ها، نصب اختیاری و تولید گفتار آفلاین پس از دریافت مدل.",
-    "تنظیم سرعت و مکث از داخل هادی و جارویس؛ صدای قبلی و تنظیمات گراک حفظ شده است.",
-    "هوش پاسخ‌گو همچنان از اطلاعات محلی و موتور خصوصی متصل استفاده می‌کند."
+    "دسته‌بندی یکپارچه ماژول‌ها و حذف نمایش تکراری هر مسیر در فهرست مشترک؛ دسترسی‌ها و اطلاعات فعلی حفظ می‌شوند.",
+    "هادی و جارویس: چهار بخش مستقل؛ باز شدن فقط با انتخاب کاربر و حفظ بخش منتخب برای هر حساب و فضای کاری.",
+    "صدای زنانه مانا و تنظیمات موتور و اتصال‌های قبلی بدون تغییر باقی مانده‌اند."
   ],
   "files": [
     {
@@ -45,7 +45,7 @@
     },
     {
       "p": "bn-business185.js",
-      "h": "1d9cb0295d1539e45060a96d619bf4427c4ab8b0c0dee70ca67d737ab977e21e"
+      "h": "38c1447151a787baef7dd8ddfc1cbda445d00dddba4ae6a0ad167a6688a41cbe"
     },
     {
       "p": "bn-command-center30.js",
@@ -81,11 +81,11 @@
     },
     {
       "p": "bn-menu33.js",
-      "h": "df6f26b4b4dd3ad730d631764024a763988a21ba8a8cbf29f9e59d019e2b437f"
+      "h": "5bedb7243982988362c2498b1c3cb98aee96b64e72299b7b175753246e2f5a4a"
     },
     {
       "p": "bn-office186.js",
-      "h": "d6841930f99c1a8fb695766e2edc2355427d628afda3286c78ee7942e6b82507"
+      "h": "328ab24396fc0b542b66cc94e5b6dda6adbd7503b0c998fe19c3a4ed2cfea20a"
     },
     {
       "p": "bn-org-engine25.js",
@@ -121,7 +121,7 @@
     },
     {
       "p": "bn-shell30.js",
-      "h": "9159280536268b0d98c5e632bc590cd8397c0251f316d5a0452d18e5f91aaf8c"
+      "h": "b8dfa523dfe92242b5001644b9f00ccb673c8b036931bdfd11bb38ea02cfa33b"
     },
     {
       "p": "bn-vip31-noir-0.webp",
@@ -205,7 +205,7 @@
     },
     {
       "p": "index.html",
-      "h": "5c14313cc4c8fa57e674bdab0271d646fb8cb71dd130a5828ce38a95d927397b"
+      "h": "f56accb73368ed67ce613f7802cd9d46f14a9ce64a548864db709eb25f973094"
     },
     {
       "p": "install.html",
@@ -261,8 +261,8 @@
     }
   ],
   "android": {
-    "version": "18.6.11",
-    "versionCode": 18611,
+    "version": "18.6.12",
+    "versionCode": 18612,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -271,7 +271,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.11",
+    "version": "18.6.12",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -280,6 +280,32 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.12",
+      "title": "یکپارچگی منوها و دستیارها (آزمایشی)",
+      "changes": [
+        {
+          "title": "انتخاب بخش دستیار",
+          "route": "business185",
+          "anchor": "bn18612Tabs",
+          "path": "هادی و جارویس ← بخش منتخب",
+          "detail": "هادی و جارویس: چهار بخش مستقل؛ باز شدن فقط با انتخاب کاربر و حفظ بخش منتخب برای هر حساب و فضای کاری."
+        },
+        {
+          "title": "صدای زنانه فارسی",
+          "route": "business185",
+          "anchor": "bnHadiNatural18611",
+          "path": "هادی و جارویس ← صدای فارسی",
+          "detail": "صدای زنانه مانا و تنظیمات موتور و اتصال‌های قبلی بدون تغییر باقی مانده‌اند."
+        },
+        {
+          "title": "دسته‌بندی همه ماژول‌ها",
+          "route": "mods",
+          "path": "بیشتر ← همه ماژول‌ها",
+          "detail": "دسته‌بندی یکپارچه ماژول‌ها و حذف نمایش تکراری هر مسیر در فهرست مشترک؛ دسترسی‌ها و اطلاعات فعلی حفظ می‌شوند."
+        }
+      ]
+    },
     {
       "version": "18.6.11",
       "title": "صدای زنانه طبیعی هادی (آزمایشی)",
@@ -1072,17 +1098,17 @@
     }
   ],
   "web": {
-    "version": "18.6.11",
+    "version": "18.6.12",
     "channel": "pwa",
-    "releaseApproved": true,
+    "releaseApproved": false,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "pwa-verified-natural-female-voice-qa",
+    "status": "qa-unified-assistant-categories",
     "repository": "spbconex-sketch/banagar_app3",
-    "sourceAndroid": "0e93f25ab07c3ae69c45dcaed4a95787dc584096",
-    "sourcePwa": "7a85ffc01c39d44c2c38ba6f525880f54815a2ab",
+    "sourceAndroid": "a2e1073edd6792215b70afc4f0fdc68f47152b0c",
+    "sourcePwa": "bb64d456aeca8bf0df7224a2163d129484e50191",
     "privateWindowsInstallerPublished": false,
-    "baseCommit": "0e93f25ab07c3ae69c45dcaed4a95787dc584096"
+    "baseCommit": "a2e1073edd6792215b70afc4f0fdc68f47152b0c"
   }
 }

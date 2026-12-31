@@ -72,7 +72,7 @@ const metrics=E('div',null,'of186metrics'),cells={};for(const [id,title] of [['t
 office.querySelector('.of-roomtitle').after(scene);
 const toolbar=E('div',null,'of186buttons');const tools=E('div',null,'of186tools');
 const panel=(name)=>{const e=E('section',null,'of186panel');e.append(E('h3',name));tools.append(e);return e};
-const a=panel('جارویس و هادی فارسی'),hstate=E('p','اتصال بررسی نشده','of186state');const ab=E('div',null,'of186buttons');ab.append(B('گفت‌وگو و فرمان صوتی',()=>goSafe('business185')),B('هسته محلی',()=>goSafe('aic')));a.append(hstate,ab);
+const a=panel('جارویس و هادی فارسی'),hstate=E('p','اتصال بررسی نشده','of186state');const ab=E('div',null,'of186buttons');ab.append(B('گفت‌وگو و فرمان صوتی',()=>{if(allowed('business185'))window.BanagarHadiSections?.open('conversation')}),B('هسته محلی',()=>goSafe('aic')));a.append(hstate,ab);
 const b=panel('پل ارتباطی گوشی'),pairInstructions=E('p','۱. سرویس خصوصی ویندوز را از هادی و جارویس متصل کنید. ۲. بررسی شبکه را بزنید و نشانی را انتخاب کنید. ۳. کد اتصال بسازید و اجازه گفت‌وگو را تأیید کنید. ۴. نشانی، کد و نشان هویت را در کتابخانه شبکه گوشی تطبیق دهید.','of186state'),pstate=E('p','کد امن فقط پس از درخواست مدیر صادر می‌شود.','of186state'),pr=E('pre');pr.id='bn186PairResult';pr.setAttribute('aria-live','polite');const ips=E('select');ips.setAttribute('aria-label','نشانی شبکه خصوصی ویندوز');ips.hidden=true;
 const bp=E('div',null,'of186buttons');let pairSession=null,expiry=0;
 function showPair(r){if(!r?.ok)throw Error('پاسخ پل معتبر نیست.');expiry=r.expiresAt||0;pr.textContent=[r.address,r.shortCode&&'PIN: '+r.shortCode,r.fingerprint&&'ID: '+r.fingerprint].filter(Boolean).join('\n');pstate.textContent=r.shortCode?'کد یک‌بارمصرف؛ اعتبار تا '+new Date(expiry).toLocaleTimeString('fa-IR')+'؛ نشان هویت را روی گوشی تطبیق دهید.':r.active?'پل شبکه فعال است.':'پل شبکه متوقف است.'}
@@ -83,7 +83,7 @@ const start=B('ساخت کد اتصال',async()=>{if(!ips.value)throw Error('ا
 const renew=B('کد جدید',async()=>showPair(await pair('code')));
 const stop=B('قطع پل',async()=>{if(!confirm('اتصال همه دستگاه‌های جفت‌شده قطع شود؟'))return;showPair(await pair('stop'));pr.textContent='';expiry=0});
 const pairHelp=B('کتابخانه شبکه / ورود کد',()=>goSafe('hadiLan'));
-const connect=B('اتصال سرویس خصوصی',()=>goSafe('business185'));bp.append(scan,start,renew,stop,pairHelp,connect);b.id='bn186PairPanel';b.append(pairInstructions,pstate,ips,pr,bp);
+const connect=B('اتصال سرویس خصوصی',()=>{if(allowed('business185'))window.BanagarHadiSections?.open('private')});bp.append(scan,start,renew,stop,pairHelp,connect);b.id='bn186PairPanel';b.append(pairInstructions,pstate,ips,pr,bp);
 const c=panel('ارتباط و گردش کار شرکت'),cb=E('div',null,'of186buttons');for(const [id,label] of [['team','همکاران و دعوت امن'],['org','ساختار سازمان'],['contracts','قراردادها'],['fin','مالی'],['upd','کنترل نسخه']]){const x=B(label,()=>goSafe(id));x.dataset.officeRoute=id;cb.append(x)}c.append(E('p','دعوت همکار، سطح دسترسی و گردش کار از صفحات موجود انجام می‌شود.','of186state'),cb);
 const mon=panel('پایش داده‌های مدیریتی'),monState=E('p','پایش محلی فقط با اجازه مدیر فعال می‌شود.','of186state');let monitoring=false,monitorBusy=false,lastReport=0;
  function showMonitor(r){monitoring=!!r.active;const last=r.lastSnapshot;monState.textContent=monitoring?'پایش پل روشن است · '+(r.scanOk?'اسناد شبکه: '+fa(r.libraryCount):'کتابخانه بررسی نشده')+(last?' · آخرین داده سازمان: '+new Date(last.at).toLocaleTimeString('fa-IR'):' · هنوز داده سازمان دریافت نشده')+' · '+fa(r.snapshotCount||0)+' نمونه وضعیت در حافظه':'پایش متوقف است.'}

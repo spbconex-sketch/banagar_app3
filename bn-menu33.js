@@ -85,7 +85,19 @@ const chapterLabel=el('label','سرفصل'),chapterSelect=el('select');chapterSe
 const current=el('span');current.id='bn33Current';current.setAttribute('aria-live','polite');chapterLabel.append(chapterSelect);chapter.append(chapterLabel,current);toolbar.after(chapter);
 const sectionName=id=>id==='home'?'داشبورد مدیریت':id==='mods'?'همه ماژول‌ها':SHN[id]||PGN2[id]||MM[id]?.t||$('ttl')?.textContent||'بناگر';
 let chapterSig='';
-function chapterSync(){const cs=catsOk();const cid=CUR==='mods'?category:cs.find(c=>c.ids.includes(CUR))?.id||'all';const items=[['all','همه ماژول‌ها'],...cs.map(c=>[c.id,c.n])];if(CUR==='home')items.unshift(['home','خانه']);
+// A single category owner for every permitted module; source registrations and permissions remain intact.
+function organizedCategories(){
+ const src=catsOk(),seen=new Set(),preferred={business185:'smart',aic:'smart',ai:'smart',voice:'smart',hadiOffice:'smart',wa185:'sale',hadiLan:'docs'};
+ const smart={id:'smart',n:'دستیار و هوش مصنوعی',ic:'spark',c:'or',ids:[]};
+ const buckets=src.map(c=>({...c,ids:[]}));if(!buckets.some(c=>c.id==='smart'))buckets.push(smart);
+ const registered=src.flatMap(c=>c.ids.map(id=>[id,c.id]));
+ // These registered application routes may be created by add-on modules after the original menu.
+ for(const id of ['business185','wa185'])if(MM[id]&&can(id)&&$(id)&&(!D.s.simple||typeof SIMPLE9==='undefined'||SIMPLE9.has(id))&&!registered.some(r=>r[0]===id))registered.push([id,preferred[id]]);
+ for(const [id,original] of registered){if(seen.has(id)||!MM[id]||!can(id)||!$(id))continue;seen.add(id);const dest=buckets.find(c=>c.id===(preferred[id]||original))||buckets.find(c=>c.id===original);if(dest)dest.ids.push(id)}
+ return buckets.filter(c=>c.ids.length);
+}
+
+function chapterSync(){const cs=organizedCategories();const cid=CUR==='mods'?category:cs.find(c=>c.ids.includes(CUR))?.id||'all';const items=[['all','همه ماژول‌ها'],...cs.map(c=>[c.id,c.n])];if(CUR==='home')items.unshift(['home','خانه']);
  const sig=JSON.stringify(items);if(sig!==chapterSig){chapterSig=sig;chapterSelect.replaceChildren(...items.map(([v,t])=>new Option(t,v)))}chapterSelect.value=CUR==='home'?'home':items.some(([v])=>v===cid)?cid:'all';
  current.textContent=sectionName(CUR);$('ttl').title=sectionName(CUR);
 }
@@ -105,13 +117,13 @@ if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>{if
 const featured=['aic','voice','bkp','settings','team','upd','lrn','ai','org10','gal','sales','projects','bnProposal32','vault','fin','pmd'];
 const captions={aic:['هسته هوشمند','دستیار هادی','or','spark'],voice:['صداگذار','صدا و یادآوری','pu','speaker'],bkp:['پشتیبان','نسخه و بازیابی','sl','cloud'],settings:['تنظیمات','حساب و ظاهر','sl','sun'],team:['همکاران','مدیریت اعضا','or','users'],upd:['به‌روزرسانی','نسخه جدید','or','rocket'],lrn:['آموزش','راهنما و مراحل','pu','book'],ai:['هوش مصنوعی','تحلیل و گفتگو','ye','brain'],org10:['نظام‌نامه','فرایندها','bl','book'],gal:['گالری','آلبوم تصاویر','pu','image'],sales:['فروش','مشتری و محصول','bl','receipt'],projects:['پروژه‌ها','پایش و اجرا','or','building'],bnProposal32:['پرونده کارفرما','بررسی و پیشنهاد','or','folder'],vault:['اسناد','مدارک و فایل‌ها','ye','folder'],fin:['مالی','حساب و بودجه','bl','wallet'],pmd:['گزارش پروژه','پایش عملکرد','sl','chart']};
 const norm=x=>String(x||'').trim().replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase();
-const accessible=()=>[...new Set(catsOk().flatMap(c=>c.ids))].filter(id=>MM[id]&&can(id)&&!!$(id));
+const accessible=()=>[...new Set(organizedCategories().flatMap(c=>c.ids))].filter(id=>MM[id]&&can(id)&&!!$(id));
 function order(ids){const set=new Set(ids);return [...featured.filter(x=>set.delete(x)),...set]}
 let category='all',filterOwner='',tabKeys=[];
 function tile(id,k){const m=MM[id],c=captions[id],label=c?.[0]||SHN[id]||m.t,caption=c?.[1]||String(m.d||'باز کردن بخش').trim().slice(0,42),color=c?.[2]||m.c||'sl',icon=c?.[3]&&Object.hasOwn(IC,c[3])?c[3]:m.ic;
  const n=bdg(id);return '<button type="button" class="lc-a" data-id="'+esc(id)+'" style="--d:'+k+'" aria-label="'+esc(label+'، '+caption)+'"><span class="lc-i m-'+esc(color)+'">'+ic(icon)+(n?'<b class="rb">'+fa(n>99?'99+':n)+'</b>':'')+'<u class="hi">'+ic('info')+'</u></span><b>'+esc(label)+'</b><small>'+esc(caption)+'</small></button>'}
 const previousDraw=lcDraw;
-lcDraw=function(){if(!U)return;lcInit();const w=$('lcd');if(!w)return;const allowed=accessible(),allow=new Set(allowed),cs=catsOk();if(filterOwner!==U.u){filterOwner=U.u;category='all';w.dataset.s=''}
+lcDraw=function(){if(!U)return;lcInit();const w=$('lcd');if(!w)return;const allowed=accessible(),allow=new Set(allowed),cs=organizedCategories();if(filterOwner!==U.u){filterOwner=U.u;category='all';w.dataset.s=''}
  const recent=RECENT().filter(id=>allow.has(id)),q=norm(LCQ),groups=[{id:'all',n:'همه',ic:'check',c:'or',ids:allowed},...cs];if(recent.length)groups.push({id:'recent',n:'اخیراً',ic:'clock',c:'sl',ids:recent});if(!groups.some(c=>c.id===category))category='all';
  tabKeys=groups.map(x=>x.id);const activeGroup=groups.find(c=>c.id===category)||groups[0],items=q?allowed.filter(id=>norm([MM[id].t,MM[id].d,SHN[id],...(captions[id]||[]),HELP[id]?.[0]].join(' ')).includes(q)):activeGroup.ids.filter(id=>allow.has(id));const ids=order(items);const sig=[U.u,LCQ,category,allowed.join('|'),recent.join('|'),ids.map(bdg).join()].join('~');if(w.dataset.s===sig)return;w.dataset.s=sig;
  const entry=(id,label,cls)=>allow.has(id)?'<button type="button" class="lc-rc bn33-fast '+cls+'" data-id="'+esc(id)+'">'+ic(MM[id].ic)+'<span>'+esc(label)+'</span></button>':'';
@@ -183,3 +195,4 @@ const check=dialog.querySelector('[data-act=check]');if(check){
  check.after(test)
 }
 })();
+

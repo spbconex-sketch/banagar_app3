@@ -31,9 +31,11 @@ const server=http.createServer((req,res)=>{
  await p.evaluate(()=>{U={u:'voice-fixture',n:'آزمون',role:'admin',pg:[]};$('lock').hidden=true;$('app').hidden=false;go('business185')});
  assert.equal(await p.locator('#bnFloat162').count(),0);assert.equal(await p.locator('#bnHadiFloat1863').count(),1);
  await p.setViewportSize({width:390,height:844});
+ await p.getByRole('tab',{name:/جارویس و اتصال خصوصی/}).click();
  await p.locator('#bn185Key').fill('x'.repeat(64));
  await p.getByRole('button',{name:'بررسی و اتصال',exact:true}).click();
  await p.waitForFunction(()=>window.BanagarBusiness185.ready());
+ await p.getByRole('tab',{name:/مکالمه و فرمان‌ها/}).click();
  await p.getByRole('button',{name:'بررسی موتور صوتی فارسی',exact:true}).click();
  await p.locator('#business185').getByText('✓ تشخیص زنده فارسی و صدای محلی آماده‌اند.').waitFor();
  await p.getByRole('button',{name:'🎙 شروع گفت‌وگوی زنده',exact:true}).click();
@@ -47,3 +49,4 @@ const server=http.createServer((req,res)=>{
  assert.ok(seen.includes('listen-start'));assert.ok(seen.includes('listen-chunk'));
  await p.waitForTimeout(300);assert.ok(seen.includes('listen-cancel'));await p.evaluate(()=>lockUI());await p.locator('#bnHadiFloat1863').waitFor({state:'hidden'});console.log('PASS: authenticated voice UI, live partial, stop and cancel (mock audio and service)');
  }finally{await b?.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+
