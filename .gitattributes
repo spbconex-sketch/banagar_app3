@@ -59,3 +59,8 @@
 /voice-neural.html -text
 /sw.js -text
 /version.json -text
+/HADI-VOICE-NOTICES.txt -text
+/bn-hadi-local.js -text
+/bn-hadi-ort-module.js -text
+/bn-hadi-ort.js -text
+/bn-hadi-worker.js -text
