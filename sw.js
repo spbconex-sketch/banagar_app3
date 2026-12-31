@@ -1,5 +1,5 @@
 'use strict';
-const VERSION='18.6.12',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
+const VERSION='18.6.13',PREFIX='banagar-portal-'+self.registration.scope+'-',CACHE=PREFIX+VERSION;
 const FILES={
   "Banagar-Grok-Token.ps1": "091f7e6ccdd65bcf58913d5db543e103745f7f40ce42bd424d3c6e451cbfa688",
   "HADI-VOICE-NOTICES.txt": "ec65f840e1e7846a5f10fd5f32ed9c0a0fa0a61acd79104727588708fbfd8fc8",
@@ -50,7 +50,8 @@ const FILES={
   "icon-512.png": "1b93db6eceaf2d73bbf9075f9ab6f584fc762e1f3819cc8283968ddbf606fbd4",
   "icon.svg": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9",
   "ideas.html": "393df01855c568220c30cb2410ce398d1e3477d27bafe589b464d1f10732ffba",
-  "index.html": "f56accb73368ed67ce613f7802cd9d46f14a9ce64a548864db709eb25f973094",
+  "bn-cockpit18613.js": "23aaa150a32f2586a812fe935012ffbcc124892938373ccc8385922c34e11143",
+  "index.html": "51851cbfe7f82577703d49ddc1dc9198e5e4945c378e52d9c6ffa6db4e45cf24",
   "install.html": "252e713afa30258474afe885919505d3bd50d9b46291ea1b6190a2543f2e59ef",
   "local-assistant.html": "1cd993dbf0ef0028fde3473c8100870c7dcab86b1d06ec50f8637f170d61cc66",
   "local-tts.js": "baf909d83d8618375ae06600247023932f48dc6e52a867e424990f968a5fc5cb",

@@ -52,7 +52,7 @@ jobs:
           node tools/test_hadi29.cjs
           node tools/test_soft184.cjs
           node --test desktop/business-services.test.cjs
-          if [[ "$GITHUB_REF_NAME" == 'qa/hadi-categories-18.6.12' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' ]]; then
             node tools/test_grok_voice.cjs
             node tools/test_backup17.cjs
             node tools/test_live_voice_bridge.cjs
@@ -70,11 +70,12 @@ jobs:
           node tools/test_bn19_pair.cjs
           node tools/test_mobile_ui.cjs
           node tools/test_command30.cjs
-          if [[ "$GITHUB_REF_NAME" == 'qa/hadi-categories-18.6.12' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' ]]; then
             node tools/test_live_voice_ui.cjs
             node tools/test_pwa_update.cjs
             node tools/test_hadi_natural.cjs
             node tools/test_hadi_categories18612.cjs
+            node tools/test_cockpit18613.cjs
           fi
           if [[ "$GITHUB_REF_NAME" == 'qa/hadi-floating-18.6.3' || "$GITHUB_REF_NAME" == 'qa/hadi-unified-18.6.4' ]]; then
             node tools/test_live_voice_bridge.cjs
@@ -97,7 +98,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
-          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-categories-18.6.12' && github.event.before == 'a2e1073edd6792215b70afc4f0fdc68f47152b0c' && github.event.head_commit.message == 'Banagar 18.6.12 signed assistant categories TEST') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/cockpit-18.6.13' && github.event.before == 'd8460b611e934853772e733a243d86abce0039ba' && github.event.head_commit.message == 'Banagar 18.6.13 signed cockpit TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-unified-18.6.4' && github.event.before == 'd7c312cfe3df8f00aea2d96f85682d26f681d082' && github.event.head_commit.message == 'Banagar 18.6.4 signed TEST after streaming gate alignment') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '8b3279b16a81d961cbc66533661becd39aecb025' && github.event.head_commit.message == 'Banagar 18.6.3 owner-requested signed in-app TEST after voice stop fix') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '3c64df68d6e362e1361abfa9f4e142a6c639d523' && github.event.head_commit.message == 'Banagar 18.6.3 floating assistant signed QA candidate') ||
@@ -140,7 +141,7 @@ jobs:
           fi
           expected=$(printf '%s' "$EXPECTED_CERT" | tr -d ':' | tr '[:upper:]' '[:lower:]')
           [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Invalid expected certificate digest"; exit 1; }
-          if [[ "$GITHUB_REF_NAME" == 'qa/hadi-categories-18.6.12' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' ]]; then
             [[ "$expected" == '2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2' ]] || { echo "::error::Installed publisher trust pin mismatch"; exit 1; }
           fi
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/banagar-voice-release.jks"
@@ -215,7 +216,7 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
-      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-categories-18.6.12' && github.event.before == 'a2e1073edd6792215b70afc4f0fdc68f47152b0c' && github.event.head_commit.message == 'Banagar 18.6.12 signed assistant categories TEST') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/cockpit-18.6.13' && github.event.before == 'd8460b611e934853772e733a243d86abce0039ba' && github.event.head_commit.message == 'Banagar 18.6.13 signed cockpit TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-unified-18.6.4' && github.event.before == 'd7c312cfe3df8f00aea2d96f85682d26f681d082' && github.event.head_commit.message == 'Banagar 18.6.4 signed TEST after streaming gate alignment') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '8b3279b16a81d961cbc66533661becd39aecb025' && github.event.head_commit.message == 'Banagar 18.6.3 owner-requested signed in-app TEST after voice stop fix') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-live-18.6.2' && github.event.before == '5b391bb37d3bbcd2e93925f568bac69594e2ba8d' && github.event.head_commit.message == 'Banagar 18.6.2 owner-requested signed in-app TEST') ||
@@ -268,12 +269,12 @@ jobs:
           set -euo pipefail
           version="$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')"
           tag="banagar-android-v$version"
-          if [[ "$GITHUB_REF_NAME" == 'qa/hadi-categories-18.6.12' ]]; then
-            [[ "$version" == '18.6.12' ]] || { echo "::error::Owner approved only 18.6.12 TEST"; exit 1; }
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' ]]; then
+            [[ "$version" == '18.6.13' ]] || { echo "::error::Owner approved only 18.6.13 TEST"; exit 1; }
           fi
           if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists; refusing to overwrite"; exit 1; fi
           assets=("publish/Banagar-Automation-$version.apk" publish/android-update.json)
-          if [[ "$GITHUB_REF_NAME" == 'qa/hadi-categories-18.6.12' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' ]]; then
             test -s Banagar-Grok-Quick.cmd
             assets+=(Banagar-Grok-Quick.cmd)
           fi
