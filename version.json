@@ -1,10 +1,10 @@
 {
-  "version": "18.6.12",
+  "version": "18.6.13",
   "date": "1405/10/10",
   "notes": [
-    "دسته‌بندی یکپارچه ماژول‌ها و حذف نمایش تکراری هر مسیر در فهرست مشترک؛ دسترسی‌ها و اطلاعات فعلی حفظ می‌شوند.",
-    "هادی و جارویس: چهار بخش مستقل؛ باز شدن فقط با انتخاب کاربر و حفظ بخش منتخب برای هر حساب و فضای کاری.",
-    "صدای زنانه مانا و تنظیمات موتور و اتصال‌های قبلی بدون تغییر باقی مانده‌اند."
+    "اتاق فرمان فشرده و واکنش‌گرا با نمودارهای داده واقعی و پنج ردیف میانبر آیکونی.",
+    "راهنمای چهار مرحله‌ای نصب، سیستم‌سازی، اتوماسیون و کنترل؛ دسترسی مستقیم به ماژول‌ها.",
+    "اهداف و نتایج کلیدی OKR، اتصال KPI و حفظ اطلاعات و تنظیمات قبلی."
   ],
   "files": [
     {
@@ -205,7 +205,7 @@
     },
     {
       "p": "index.html",
-      "h": "f56accb73368ed67ce613f7802cd9d46f14a9ce64a548864db709eb25f973094"
+      "h": "51851cbfe7f82577703d49ddc1dc9198e5e4945c378e52d9c6ffa6db4e45cf24"
     },
     {
       "p": "install.html",
@@ -258,11 +258,15 @@
     {
       "p": "voice-neural.html",
       "h": "083d84b1781c48611a5342bb64c6a4323b0959d6bc27257378b5eca619608548"
+    },
+    {
+      "p": "bn-cockpit18613.js",
+      "h": "23aaa150a32f2586a812fe935012ffbcc124892938373ccc8385922c34e11143"
     }
   ],
   "android": {
-    "version": "18.6.12",
-    "versionCode": 18612,
+    "version": "18.6.13",
+    "versionCode": 18613,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -271,7 +275,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.12",
+    "version": "18.6.13",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -280,6 +284,26 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.13",
+      "title": "اتاق فرمان یکپارچه بناگر (آزمایشی)",
+      "changes": [
+        {
+          "title": "اتاق فرمان",
+          "route": "home",
+          "anchor": "bnCockpit13",
+          "path": "خانه ← اتاق فرمان",
+          "detail": "اتاق فرمان فشرده و واکنش‌گرا با نمودارهای داده واقعی و پنج ردیف میانبر آیکونی."
+        },
+        {
+          "title": "اهداف و نتایج کلیدی",
+          "route": "bnOkr13",
+          "anchor": "bnOkr13",
+          "path": "ماژول‌ها ← OKR",
+          "detail": "اهداف و نتایج کلیدی OKR، اتصال KPI و حفظ اطلاعات و تنظیمات قبلی."
+        }
+      ]
+    },
     {
       "version": "18.6.12",
       "title": "یکپارچگی منوها و دستیارها (آزمایشی)",
@@ -1098,17 +1122,17 @@
     }
   ],
   "web": {
-    "version": "18.6.12",
+    "version": "18.6.13",
     "channel": "pwa",
-    "releaseApproved": true,
+    "releaseApproved": false,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "qa-unified-assistant-categories",
+    "status": "qa-unified-cockpit",
     "repository": "spbconex-sketch/banagar_app3",
-    "sourceAndroid": "a2e1073edd6792215b70afc4f0fdc68f47152b0c",
-    "sourcePwa": "bb64d456aeca8bf0df7224a2163d129484e50191",
+    "sourceAndroid": "d8460b611e934853772e733a243d86abce0039ba",
+    "sourcePwa": "abd1b48f1a815a9fd58bb9c01b59d00b982721d6",
     "privateWindowsInstallerPublished": false,
-    "baseCommit": "a2e1073edd6792215b70afc4f0fdc68f47152b0c"
+    "baseCommit": "d8460b611e934853772e733a243d86abce0039ba"
   }
 }

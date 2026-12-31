@@ -21,7 +21,7 @@ const server=http.createServer((req,res)=>{
    U={u:'qa-command',n:'آزمون بناگر',role:'admin',pg:[]};$('lock').hidden=true;$('app').hidden=false;
    D.t=[{id:'one',t:'بررسی نقشه آزمایشی',d:tdy(),o:'آزمون',by:U.u,x:0,unit27:'projects'},{id:'two',t:'پیگیری آزمایشی',d:'2001-01-01',o:'آزمون',by:U.u,x:0}];
    D.p=[{n:'پروژه آزمایشی',p:60,s:P[0],by:U.u}];D.su=[{n:'تأمین‌کننده آزمایشی'}];D.pf=[{iso:tdy(),no:'QA-1',cust:'آزمون',items:[],tot:0,st:0,by:U.u}];D.hadi182Drafts=[{q:'پیش‌نویس آزمایشی مدیر',st:'نیازمند تأیید',by:U.u}];
-   D.k10.log=[{a:'test',x:'گزارش آزمایشی',ts:Date.now()}];window.bnReset29?.();document.querySelectorAll('[data-p]').forEach(b=>b.hidden=!can(b.dataset.p));go('home');
+   D.k10.log=[{a:'test',x:'گزارش آزمایشی',ts:Date.now()}];window.bnReset29?.();document.querySelectorAll('[data-p]').forEach(b=>b.hidden=!can(b.dataset.p));go('home');window.BanagarCockpit13?.classic();
   });
   const room=page.locator('#bnCommand30');await room.waitFor({state:'visible'});
   await page.waitForFunction(()=>document.querySelector('#bnCommand30 .cc-gauge-value')?.textContent==='۶۰٪');
@@ -33,7 +33,7 @@ const server=http.createServer((req,res)=>{
   await control.getByRole('button',{name:'CRM واتساپ',exact:true}).click();
   assert.ok(await page.locator('#wa185').isVisible());assert.match(await page.locator('#wa185').innerText(),/ارسال اسناد/);assert.equal(await page.locator('#wa185 details').count(),6);await page.locator('#wa185').getByRole('button',{name:'اتصال و تأیید حساب'}).click();assert.ok(await page.locator('#business185').isVisible());assert.ok(await page.locator('#bn185Model').isVisible());assert.ok(await page.getByRole('button',{name:'آزمون واقعی اتصال و پاسخ فارسی'}).isVisible());
   assert.equal(await page.locator('#bn185Key').getAttribute('type'),'password');
-  await page.evaluate(()=>go('home'));
+  await page.evaluate(()=>{go('home');window.BanagarCockpit13?.classic()});
 
   await room.getByRole('button',{name:'تغییر تم روشن یا تاریک'}).click();assert.equal(await room.getAttribute('data-theme'),'light');
   if(width===393)await page.screenshot({path:path.join(shots,'command-room-light-'+width+'.png')});
@@ -42,13 +42,13 @@ const server=http.createServer((req,res)=>{
   const layout=await room.evaluate(n=>({outliers:[...n.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>n.getBoundingClientRect().right+2||e.getBoundingClientRect().left<n.getBoundingClientRect().left-2).map(e=>[e.className,e.textContent?.slice(0,40)]).slice(0,15),width:n.getBoundingClientRect().width,scroll:n.scrollWidth,client:n.clientWidth,body:document.documentElement.scrollWidth,view:innerWidth,core:n.querySelector('.cc-core').getBoundingClientRect().toJSON()}));
   if(width===1440||width===393||layout.scroll>layout.client+2){await page.locator('#toast').waitFor({state:'hidden',timeout:6000});await page.screenshot({path:path.join(shots,'command-room-'+width+'.png')})}
   assert.ok(layout.scroll<=layout.client+2,JSON.stringify(layout));assert.ok(layout.core.width>70);if(width>=1050)assert.equal(await page.locator('#app>nav').isVisible(),false);
-  assert.equal(await control.locator('.bn185grid').first().locator('button').count(),20);assert.equal(await room.locator('.cc-mobile-stations').isVisible(),false);assert.equal(await page.locator('#home > #manager29').isVisible(),false);assert.ok(await room.locator('.cc-soft-nav').evaluate(e=>e.getBoundingClientRect().top<document.querySelector('.cc-banner').getBoundingClientRect().top));await control.locator('[data-route=projects]').click();assert.ok(await page.locator('#projects').isVisible());await page.evaluate(()=>go('home'));
+  assert.equal(await control.locator('.bn185grid').first().locator('button').count(),20);assert.equal(await room.locator('.cc-mobile-stations').isVisible(),false);assert.equal(await page.locator('#home > #manager29').isVisible(),false);assert.ok(await room.locator('.cc-soft-nav').evaluate(e=>e.getBoundingClientRect().top<document.querySelector('.cc-banner').getBoundingClientRect().top));await control.locator('[data-route=projects]').click();assert.ok(await page.locator('#projects').isVisible());await page.evaluate(()=>{go('home');window.BanagarCockpit13?.classic()});
   await room.locator('.cc-core').click();assert.ok(await page.locator('#business185').isVisible());
-  await page.evaluate(()=>go('home'));
+  await page.evaluate(()=>{go('home');window.BanagarCockpit13?.classic()});
   await room.locator('input[type=search]').fill('پروژه');
   assert.ok(await room.locator('.cc-search-list button').count()>0);const projectName=await page.evaluate(()=>PGN2.projects);await room.locator('.cc-search-list').getByRole('button',{name:projectName,exact:true}).click();
   assert.ok(await page.locator('#projects').evaluate(x=>x.classList.contains('on')));
-  await page.evaluate(()=>{go('home');U={u:'qa-staff',n:'کاربر آزمایشی',role:'user',scope:'own',pg:['tasks']};window.bnReset29?.();go('home')});
+  await page.evaluate(()=>{go('home');window.BanagarCockpit13?.classic();U={u:'qa-staff',n:'کاربر آزمایشی',role:'user',scope:'own',pg:['tasks']};window.bnReset29?.();go('home');window.BanagarCockpit13?.classic()});
   await page.waitForFunction(()=>document.querySelector('#bnCommand30 .cc-rail .cc-card').hidden);
   assert.equal(await room.locator('.cc-kpi strong').first().textContent(),'—');
   assert.equal(await room.locator('.cc-gauge-card').first().isVisible(),false);assert.doesNotMatch(await room.locator('.cc-rail').textContent(),/پیش‌نویس آزمایشی مدیر/);
