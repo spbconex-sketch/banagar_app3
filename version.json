@@ -1,35 +1,71 @@
 {
-  "version": "18.6.4",
-  "date": "1405/10/06",
+  "version": "18.6.8",
+  "date": "1405/10/10",
   "notes": [
-    "یک کنترل شناور برای گفت‌وگو و فرمان؛ حذف کنترل شناور قدیمی و گروه‌بندی منوها، بدون حذف داده‌ها.",
-    "تولید و پخش مرحله‌ای PCM در اندروید، حافظه موقت تلفظ و تلفظ اعداد؛ همان مدل صوتی قبلی، نیازمند مقایسه شنیداری روی گوشی.",
-    "حالت سریع با مدل سبک نصب‌شده و سازگاری با پل قبلی؛ بهینه‌سازی سرویس ویندوز نیازمند به‌روزرسانی خصوصی است."
+    "اصلاح مسیر رسمی Grok Voice به api.grok.com و پشتیبانی از انتخاب صریح گراک رسمی با نقش بناگر یا ایجنت اختصاصی تأییدشده.",
+    "اجازه میکروفون اندروید در نخستین استفاده و اجازه محدود WebSocket ویندوز؛ کد موقت بدون ذخیره کلید اصلی.",
+    "حفظ هادی، جارویس، تنظیمات اتصال خصوصی و داده‌ها؛ آزمون نشست واقعی با اعتبار API و دستگاه لازم است."
   ],
   "files": [
     {
-      "p": "index.html",
-      "h": "58ea33e6d32e7b20f604f011401eb3684ae1b96330e18c60129f4f4a29979d04"
+      "p": "Banagar-Grok-Token.ps1",
+      "h": "091f7e6ccdd65bcf58913d5db543e103745f7f40ce42bd424d3c6e451cbfa688"
     },
     {
-      "p": "manifest.json",
-      "h": "2da11d93d2b90215003628e7a268afe6872861d2944f5bbb837d0fe79553d6ca"
+      "p": "amir-bridge.html",
+      "h": "9acfe329c5d0313751e46f5907ecf0b4eb141ec199a36a6fe8486e1d288d68bb"
     },
     {
-      "p": "icon.svg",
-      "h": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9"
+      "p": "amir-bridge.js",
+      "h": "facbecd24aa0f58ac743602520c5727572cc3eaa5c4d789958e21ed24eeb8200"
     },
     {
-      "p": "icon-192.png",
-      "h": "8c79458a582483fc9ce5b1f7e3a15a06983b9e3708d3545e143c07cbcba0a3d6"
+      "p": "amir-check.html",
+      "h": "6c1db880f56048daa2bb55bba844d1cbc751e38df02a6accd6e2ce547916dde1"
     },
     {
-      "p": "icon-512.png",
-      "h": "1b93db6eceaf2d73bbf9075f9ab6f584fc762e1f3819cc8283968ddbf606fbd4"
+      "p": "amir-memory.js",
+      "h": "8c9045bedb3797f35c6acbdb6319da1ee9b11d7dcb5c0fad51ca327153a894bf"
     },
     {
-      "p": "sale-config.json",
-      "h": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+      "p": "amir-model-import.html",
+      "h": "83c922d9ad71248236dd268d02a4143108c1d498ad51f9d4f0bcf028c531a3ff"
+    },
+    {
+      "p": "banagar-migration.js",
+      "h": "954f769ba8281397fe8b979fca6e5c092fd479ab51c2b6eb4926beec7c35ef49"
+    },
+    {
+      "p": "bn-backup17.js",
+      "h": "c157d310f34b85183915d2104ac218b4b107d823cc2ce558ea434327630b1944"
+    },
+    {
+      "p": "bn-business185.js",
+      "h": "a3b6ce876c5184feca3036370800b3be66ccee15679c434257c8240bbbf0d9a4"
+    },
+    {
+      "p": "bn-command-center30.js",
+      "h": "f17d27bea66a25450d3f3e76ae60773e6fc8963e688a86cb1325849fdba08ef1"
+    },
+    {
+      "p": "bn-grok-pcm.js",
+      "h": "b6c7f83663a485f6450688f272be3045dd498c8243180dabfcac4f70b6216fa7"
+    },
+    {
+      "p": "bn-grok.js",
+      "h": "dd1143ede85b403ed739d88adf271c7f3f655b8d138541897e0ff0f8e2308650"
+    },
+    {
+      "p": "bn-home32.js",
+      "h": "a35b1e38ee1f7b58450885ab4afab3e1ca851572145cdcf1fee415f0d32f867a"
+    },
+    {
+      "p": "bn-menu33.js",
+      "h": "df6f26b4b4dd3ad730d631764024a763988a21ba8a8cbf29f9e59d019e2b437f"
+    },
+    {
+      "p": "bn-office186.js",
+      "h": "d6841930f99c1a8fb695766e2edc2355427d628afda3286c78ee7942e6b82507"
     },
     {
       "p": "bn-org-engine25.js",
@@ -40,12 +76,16 @@
       "h": "c51a9c3ae8df7f93da36ef5675e0b6befd73c283c18ee4babf610803a89ff4e5"
     },
     {
+      "p": "bn-pdf-worker25.js",
+      "h": "7fc442c268d107d656755252cf38c422a88e825b7f0caaac6a5f58364dff4179"
+    },
+    {
       "p": "bn-pdf25.js",
       "h": "0d29c4871eff0b72f3896825f2673ddf7dfbccf815a7095a5d14f5aa68fab0e5"
     },
     {
-      "p": "bn-pdf-worker25.js",
-      "h": "7fc442c268d107d656755252cf38c422a88e825b7f0caaac6a5f58364dff4179"
+      "p": "bn-proposal32.js",
+      "h": "1ae5b17453ff611a90dd76bc75fc968f96ed2e69d922717469aa49ab5366d63b"
     },
     {
       "p": "bn-sales-engine26.js",
@@ -60,16 +100,8 @@
       "h": "c25c2440187510a2d701056594cc76b5da4870c97cc7db9e61ae0b090d0d3807"
     },
     {
-      "p": "bn-workflow30.js",
-      "h": "c99ad751a0c6f7898dd5acdccfd15cfe078ec95839646c749d326eb6522e84cd"
-    },
-    {
       "p": "bn-shell30.js",
       "h": "9159280536268b0d98c5e632bc590cd8397c0251f316d5a0452d18e5f91aaf8c"
-    },
-    {
-      "p": "bn-vip31.js",
-      "h": "afd9e4695c06a0820317986d408f0b7fb7913fdc4c53464e7def32e430c8c922"
     },
     {
       "p": "bn-vip31-noir-0.webp",
@@ -120,37 +152,97 @@
       "h": "964c6ee4654b9c3f5fc3d1facf9f330b86780c258e951c5d1a0fe0d712ea8349"
     },
     {
-      "p": "bn-home32.js",
-      "h": "a35b1e38ee1f7b58450885ab4afab3e1ca851572145cdcf1fee415f0d32f867a"
+      "p": "bn-vip31.js",
+      "h": "afd9e4695c06a0820317986d408f0b7fb7913fdc4c53464e7def32e430c8c922"
     },
     {
-      "p": "bn-proposal32.js",
-      "h": "1ae5b17453ff611a90dd76bc75fc968f96ed2e69d922717469aa49ab5366d63b"
+      "p": "bn-workflow30.js",
+      "h": "c99ad751a0c6f7898dd5acdccfd15cfe078ec95839646c749d326eb6522e84cd"
     },
     {
-      "p": "bn-menu33.js",
-      "h": "df6f26b4b4dd3ad730d631764024a763988a21ba8a8cbf29f9e59d019e2b437f"
+      "p": "central.js",
+      "h": "a5daf912155196eceef9151d906e1205cd0509d0ea19169c7b808bb0dd9e46d2"
     },
     {
-      "p": "bn-backup17.js",
-      "h": "c157d310f34b85183915d2104ac218b4b107d823cc2ce558ea434327630b1944"
+      "p": "file-approval.html",
+      "h": "7295ecbc9b1df670a6c43c480d579f0967cbb57e51c17ec61385eef0ff1a928a"
     },
     {
-      "p": "bn-command-center30.js",
-      "h": "f17d27bea66a25450d3f3e76ae60773e6fc8963e688a86cb1325849fdba08ef1"
+      "p": "icon-192.png",
+      "h": "8c79458a582483fc9ce5b1f7e3a15a06983b9e3708d3545e143c07cbcba0a3d6"
     },
     {
-      "p": "bn-business185.js",
-      "h": "23adfb87ae5b3617c697b99a58bc9b80d84a2c95d19c6573f0b4a2978f28035c"
+      "p": "icon-512.png",
+      "h": "1b93db6eceaf2d73bbf9075f9ab6f584fc762e1f3819cc8283968ddbf606fbd4"
     },
     {
-      "p": "bn-office186.js",
-      "h": "d6841930f99c1a8fb695766e2edc2355427d628afda3286c78ee7942e6b82507"
+      "p": "icon.svg",
+      "h": "acce5a0a58a289402bbe35c38f8ba512c3fd47d016d31886ba7627e42a9bc7b9"
+    },
+    {
+      "p": "ideas.html",
+      "h": "393df01855c568220c30cb2410ce398d1e3477d27bafe589b464d1f10732ffba"
+    },
+    {
+      "p": "index.html",
+      "h": "1b60521f56c94699d450719cf7480920b500b584dfcb78ca77a0996ab59c2309"
+    },
+    {
+      "p": "install.html",
+      "h": "252e713afa30258474afe885919505d3bd50d9b46291ea1b6190a2543f2e59ef"
+    },
+    {
+      "p": "local-assistant.html",
+      "h": "1cd993dbf0ef0028fde3473c8100870c7dcab86b1d06ec50f8637f170d61cc66"
+    },
+    {
+      "p": "local-tts.js",
+      "h": "baf909d83d8618375ae06600247023932f48dc6e52a867e424990f968a5fc5cb"
+    },
+    {
+      "p": "local-voice-test.html",
+      "h": "b3c01ac6cac4e9f71bc7c03fa5853406ca87240e790b8679285eb7aa4b39b53b"
+    },
+    {
+      "p": "manifest.json",
+      "h": "2da11d93d2b90215003628e7a268afe6872861d2944f5bbb837d0fe79553d6ca"
+    },
+    {
+      "p": "portal16.js",
+      "h": "7fdf03c08d594cdafea4429ba8ed4f373e62652388e5210e140bcb973da1cac4"
+    },
+    {
+      "p": "preview-16-1-1.html",
+      "h": "36699849bb8391b689d5fb0f1b9c7cdc4b4946f07a39a3439b90ceef3c6110f6"
+    },
+    {
+      "p": "sale-config.json",
+      "h": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "p": "v16.html",
+      "h": "17f7cd1f5b3d75cc569dd8036e518961a0d7a92a109fc355bf5e9770e9413aa5"
+    },
+    {
+      "p": "voice-duplex.html",
+      "h": "d10f631c416cbae0996d2340be30353cc0c144ee9456c19595acb3b934374e2d"
+    },
+    {
+      "p": "voice-lite.html",
+      "h": "f050e08171ca3237aa8bed430034c83c9c5e7893e25824e6c0da7406deffcd89"
+    },
+    {
+      "p": "voice-local-import-7.html",
+      "h": "21c12e700e4eb1fdf4f94be3229c32b419458d645816ac16e5bad368e6c3f4ed"
+    },
+    {
+      "p": "voice-neural.html",
+      "h": "083d84b1781c48611a5342bb64c6a4323b0959d6bc27257378b5eca619608548"
     }
   ],
   "android": {
-    "version": "18.6.4",
-    "versionCode": 18604,
+    "version": "18.6.8",
+    "versionCode": 18608,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -159,7 +251,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.4",
+    "version": "18.6.8",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -168,6 +260,84 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.8",
+      "title": "دستیار Grok آماده اتصال (آزمایشی)",
+      "changes": [
+        {
+          "title": "مسیر رسمی گفت‌وگوی Grok",
+          "route": "business185",
+          "path": "هادی و جارویس ← Grok",
+          "detail": "اصلاح مسیر رسمی Grok Voice به api.grok.com و پشتیبانی از انتخاب صریح گراک رسمی با نقش بناگر یا ایجنت اختصاصی تأییدشده."
+        },
+        {
+          "title": "صدا و ورودی دستگاه",
+          "route": "business185",
+          "path": "گراک ← آزمون پاسخ فارسی",
+          "detail": "اجازه میکروفون اندروید در نخستین استفاده و اجازه محدود WebSocket ویندوز؛ کد موقت بدون ذخیره کلید اصلی."
+        },
+        {
+          "title": "حفظ داده‌ها و دریافت نسخه",
+          "route": "upd",
+          "path": "به‌روزرسانی و توسعه",
+          "detail": "حفظ هادی، جارویس، تنظیمات اتصال خصوصی و داده‌ها؛ آزمون نشست واقعی با اعتبار API و دستگاه لازم است."
+        }
+      ]
+    },
+    {
+      "version": "18.6.6",
+      "title": "گراک | دستیار هوشمند بناگر (آزمایشی)",
+      "changes": [
+        {
+          "title": "گفت‌وگوی صوتی و متنی گراک",
+          "route": "business185",
+          "path": "هادی و جارویس ← Grok",
+          "detail": "ایجنت اختصاصی، کد موقت، آزمون فارسی و توقف صوت؛ نشست فقط با اجازه مدیر."
+        },
+        {
+          "title": "حفظ اتصال خصوصی",
+          "route": "business185",
+          "path": "اتصال خصوصی و تأیید گوشی",
+          "detail": "هسته محلی و کتابخانه شبکه بدون تغییر باقی می‌مانند؛ ارسال اطلاعات سازمانی خودکار نیست."
+        },
+        {
+          "title": "مسیر اصلی نصب",
+          "route": "upd",
+          "path": "به‌روزرسانی و توسعه",
+          "detail": "نشانی اصلی بناگر و منبع انتشار قبلی محفوظ؛ انتظار بررسی نسخه، امضا و آزمون واقعی."
+        }
+      ]
+    },
+    {
+      "version": "18.6.5",
+      "title": "نسخه یکپارچه توسعه بناگر (آزمایشی)",
+      "changes": [
+        {
+          "title": "هسته مشترک",
+          "route": "business185",
+          "path": "هادی و جارویس",
+          "detail": "یک سورس مشترک برای اندروید، PWA و ویندوز؛ حفظ گفتار مرحله‌ای و اتصال خصوصی."
+        },
+        {
+          "title": "مدیریت و اسناد",
+          "route": "home",
+          "path": "خانه و اتاق فرمان",
+          "detail": "ادغام رابط وب، طرح VIP، منو، پیشنهاد فنی و پشتیبان‌گیری با هسته بومی."
+        },
+        {
+          "title": "زنجیره توسعه مستقل",
+          "route": "home",
+          "path": "بررسی به‌روزرسانی",
+          "detail": "مرجع مستقل توسعه؛ انتشار و نصب عمومی تا آزمون و تایید مالک غیرفعال است."
+        },
+        {
+          "title": "نصب و یکپارچگی",
+          "route": "upd",
+          "path": "به‌روزرسانی و توسعه",
+          "detail": "مرکز واحد نصب، آدرس جدید، به‌روزرسانی، اتصال خصوصی و پشتیبان‌گیری؛ حذف مسیر موازی به‌روزرسانی."
+        }
+      ]
+    },
     {
       "version": "18.6.4",
       "title": "هادی یکپارچه و سبک (آزمایشی)",
@@ -809,9 +979,17 @@
     }
   ],
   "web": {
-    "version": "18.6.4",
+    "version": "18.6.8",
     "channel": "pwa",
-    "releaseApproved": true,
+    "releaseApproved": false,
     "nativeReleaseApproved": false
+  },
+  "development": {
+    "status": "qa-grok-ready-primary",
+    "repository": "spbconex-sketch/banagar_app3",
+    "sourceAndroid": "942f2fa119eddb8738962a30d77f3ccef8c3c5ea",
+    "sourcePwa": "589bb5201b1ad974cd6c1279c7e269f976917772",
+    "privateWindowsInstallerPublished": false,
+    "baseCommit": "06f95b4f73c8cbda1f20bd9d819f2f532a10fa99"
   }
 }
