@@ -95,7 +95,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
-          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/grok-ready-18.6.8' && github.event.before == '06f95b4f73c8cbda1f20bd9d819f2f532a10fa99' && github.event.head_commit.message == 'Banagar 18.6.8 owner-requested Grok signed phone TEST release') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/grok-ready-18.6.8' && github.event.before == 'efb2a91aa0496febd37fb118abde2f2e9b96a42c' && github.event.head_commit.message == 'Banagar 18.6.8 signed Grok TEST after dynamic version check') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-unified-18.6.4' && github.event.before == 'd7c312cfe3df8f00aea2d96f85682d26f681d082' && github.event.head_commit.message == 'Banagar 18.6.4 signed TEST after streaming gate alignment') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '8b3279b16a81d961cbc66533661becd39aecb025' && github.event.head_commit.message == 'Banagar 18.6.3 owner-requested signed in-app TEST after voice stop fix') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '3c64df68d6e362e1361abfa9f4e142a6c639d523' && github.event.head_commit.message == 'Banagar 18.6.3 floating assistant signed QA candidate') ||
@@ -213,7 +213,7 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
-      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/grok-ready-18.6.8' && github.event.before == '06f95b4f73c8cbda1f20bd9d819f2f532a10fa99' && github.event.head_commit.message == 'Banagar 18.6.8 owner-requested Grok signed phone TEST release') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/grok-ready-18.6.8' && github.event.before == 'efb2a91aa0496febd37fb118abde2f2e9b96a42c' && github.event.head_commit.message == 'Banagar 18.6.8 signed Grok TEST after dynamic version check') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-unified-18.6.4' && github.event.before == 'd7c312cfe3df8f00aea2d96f85682d26f681d082' && github.event.head_commit.message == 'Banagar 18.6.4 signed TEST after streaming gate alignment') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '8b3279b16a81d961cbc66533661becd39aecb025' && github.event.head_commit.message == 'Banagar 18.6.3 owner-requested signed in-app TEST after voice stop fix') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-live-18.6.2' && github.event.before == '5b391bb37d3bbcd2e93925f568bac69594e2ba8d' && github.event.head_commit.message == 'Banagar 18.6.2 owner-requested signed in-app TEST') ||
