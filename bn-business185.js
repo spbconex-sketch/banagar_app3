@@ -275,7 +275,7 @@ function sync(){if(!U){clear(false);signature='';squad.hidden=true;expanded=fals
  const rest=Object.entries(PGN2).filter(([id])=>!seen.has(id)&&!['home','mods','vault','settings','aic','business185','upd'].includes(id)&&route(id));const sig=JSON.stringify([shown,rest,brand(),admin()]);if(sig===signature)return;signature=sig;
  cards.replaceChildren();let index=0;for(const [label,items] of primaryGroups){const allowed=items.filter(x=>shown.includes(x));if(!allowed.length)continue;const heading=E('h4',label,'bn1864group');cards.append(heading);for(const x of allowed)cards.append(tile(...x,index++));}
  allWrap.replaceChildren();const grid=E('div',null,'bn185grid');rest.forEach(([id,label],i)=>grid.append(tile(id,String(label),typeof MM==='object'?MM[id]?.ic:'grid',i)));allWrap.append(grid);if(admin())allWrap.append(legacy);moreModules.hidden=!rest.length&&!admin();
- title.textContent='هادی و جارویس | '+brand();crmTitle.textContent='CRM واتساپ | '+brand();nativeConnect.hidden=!window.BanagarHadi?.isNative||workspace()!=='main';const phone=!!window.BanagarHadi?.isNative;key.hidden=keyLabel.hidden=connect.hidden=phone;
+ title.textContent='هادی و جارویس · Grok | '+brand();crmTitle.textContent='CRM واتساپ | '+brand();nativeConnect.hidden=!window.BanagarHadi?.isNative||workspace()!=='main';const phone=!!window.BanagarHadi?.isNative;key.hidden=keyLabel.hidden=connect.hidden=phone;
 }
 // A single assistant surface shares the same authenticated session on every permitted page.
 const floater=E('aside');floater.id='bnHadiFloat1863';floater.hidden=true;
@@ -306,7 +306,7 @@ const floatSend=B('ارسال متن',async()=>{
  await work(async()=>{liveState.textContent='جارویس در حال پاسخ دادن…';const r=await call('chat',{text:contextText(text),model:liveModel(),live:true});return ()=>{answer.textContent=r.answer;liveState.textContent='پاسخ دریافت شد.';if(speechAuto.checked)void playVoice(r.answer)}});
  if(!readyModel)liveState.textContent=status.textContent;
 },'p');
-const floatGrok=B('گراک آنلاین',()=>{if(admin()){go('business185');$('bnGrok1866')?.scrollIntoView({block:'start',behavior:'smooth'})}},'s');
+const floatGrok=B('Grok · دستیار هوشمند',()=>{if(admin()){go('business185');$('bnGrok1866')?.scrollIntoView({block:'start',behavior:'smooth'})}},'s');
 floatBody.append(floatState,floatPartial,floatInput,floatSend,floatStart,floatCommand,floatStop,floatConnect,floatGrok,floatAnswer);floater.append(handle,floatBody);document.body.append(floater);
 style.textContent+=`
 #bnHadiFloat1863{position:fixed;z-index:2000;bottom:max(86px,env(safe-area-inset-bottom));right:14px;max-width:calc(100vw - 28px);direction:rtl;color:var(--tx,#f5f7fc)}

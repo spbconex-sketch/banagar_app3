@@ -39,6 +39,8 @@ public class MainActivity extends Activity {
     private SpeechRecognizer speechRecognizer;
     private JavaScriptReplyProxy listenReply;
     private static final int REQUEST_MIC = 7813;
+    private static final int REQUEST_GROK_MIC = 7819;
+    private PermissionRequest pendingGrokMic;
     private ValueCallback<Uri[]> fileChooserCallback;
     private static final int PICK_WEB_FILE = 7812;
     private static final int PICK_MODEL = 7811;
@@ -208,12 +210,21 @@ public class MainActivity extends Activity {
                     boolean trusted = origin != null && "https".equals(origin.getScheme())
                         && "spbconex-sketch.github.io".equals(origin.getHost())
                         && origin.getPort() == -1 && PAGE.equals(web.getUrl());
-                    if (trusted && resources.length == 1
-                        && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0])
-                        && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
-                    } else { request.deny(); }
+                    if (!trusted || resources.length != 1
+                        || !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0]) || closed) {
+                        request.deny(); return;
+                    }
+                    if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); return;
+                    }
+                    if (pendingGrokMic != null) { request.deny(); return; }
+                    pendingGrokMic = request;
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_GROK_MIC);
                 });
+            }
+
+            @Override public void onPermissionRequestCanceled(PermissionRequest request) {
+                runOnUiThread(() -> { if (pendingGrokMic == request) pendingGrokMic = null; });
             }
 
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
@@ -513,6 +524,15 @@ public class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == REQUEST_GROK_MIC) {
+            PermissionRequest request = pendingGrokMic; pendingGrokMic = null;
+            if (request != null) {
+                if (!closed && PAGE.equals(web.getUrl()) && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED)
+                    request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                else request.deny();
+            }
+            return;
+        }
         if(requestCode==REQUEST_CONTACTS_BULK){if(bulkContactReply!=null){if(results.length>0&&results[0]==PackageManager.PERMISSION_GRANTED)readBulkContacts();else finishBulkContacts(null,"مجوز خواندن مخاطبین داده نشد");}return;}
         if (requestCode == BanagarNotifications.REQUEST_NOTIFICATION) { notifications.permissionResult(); return; }
         if (requestCode == REQUEST_MIC && listenReply != null) {
@@ -680,7 +700,7 @@ public class MainActivity extends Activity {
         if(track!=null)try{track.pause();track.flush();}catch(Exception ignored){}
         if (current != null) { finishSpeech(current, "متوقف شد"); }
     }
-    @Override protected void onStop() { stopSpeech(); cancelListening(); super.onStop(); }
+    @Override protected void onStop() { if (pendingGrokMic != null) { pendingGrokMic.deny(); pendingGrokMic = null; } stopSpeech(); cancelListening(); super.onStop(); }
     @Override protected void onDestroy() {
         closed = true;
         if (speechRecognizer != null) { speechRecognizer.destroy(); speechRecognizer = null; }
