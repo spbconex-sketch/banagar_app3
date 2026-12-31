@@ -279,7 +279,7 @@ function sync(){if(!U){clear(false);signature='';squad.hidden=true;expanded=fals
 }
 // A single assistant surface shares the same authenticated session on every permitted page.
 const floater=E('aside');floater.id='bnHadiFloat1863';floater.hidden=true;
-const handle=B('🎙 هادی',()=>{if(dragged)return;floatBody.hidden=!floatBody.hidden;handle.setAttribute('aria-expanded',String(!floatBody.hidden))});
+const handle=B('🎙 هادی',()=>{if(dragged)return;if(grok?.preferred()&&admin()){floatBody.hidden=true;handle.setAttribute('aria-expanded','false');go('business185');$('bnGrok1866')?.scrollIntoView({block:'start',behavior:'smooth'});return}floatBody.hidden=!floatBody.hidden;handle.setAttribute('aria-expanded',String(!floatBody.hidden))});
 handle.setAttribute('aria-label','دستیار شناور هادی');handle.setAttribute('aria-expanded','false');
 const floatBody=E('div');floatBody.hidden=true;const floatState=E('p','','bn185status'),floatPartial=E('p'),floatAnswer=E('p'),floatInput=E('textarea');floatInput.rows=2;floatInput.maxLength=3500;floatInput.placeholder='سؤال یا درخواست پیش‌نویس';floatInput.setAttribute('aria-label','پیام دستیار شناور');
 floatState.setAttribute('role','status');floatAnswer.setAttribute('aria-live','polite');
@@ -307,13 +307,13 @@ const floatSend=B('ارسال متن',async()=>{
  if(!readyModel)liveState.textContent=status.textContent;
 },'p');
 const floatGrok=B('Grok · دستیار هوشمند',()=>{if(admin()){go('business185');$('bnGrok1866')?.scrollIntoView({block:'start',behavior:'smooth'})}},'s');
-floatBody.append(floatState,floatPartial,floatInput,floatSend,floatStart,floatCommand,floatStop,floatConnect,floatGrok,floatAnswer);floater.append(handle,floatBody);document.body.append(floater);
+floatBody.append(floatGrok,floatState,floatPartial,floatInput,floatSend,floatStart,floatCommand,floatStop,floatConnect,floatAnswer);floater.append(handle,floatBody);document.body.append(floater);
 style.textContent+=`
 #bnHadiFloat1863{position:fixed;z-index:2000;bottom:max(86px,env(safe-area-inset-bottom));right:14px;max-width:calc(100vw - 28px);direction:rtl;color:var(--tx,#f5f7fc)}
 #bnHadiFloat1863>button{touch-action:none;min-width:76px;min-height:48px;border-radius:26px;background:#d66b18;color:#fff;border:1px solid #ffb264;font-weight:800;box-shadow:0 6px 24px #0005}
 #bnHadiFloat1863>div{width:min(310px,calc(100vw - 28px));max-height:52vh;overflow:auto;background:var(--cd,#172a3e);border:1px solid var(--ln,#4d6482);border-radius:16px;padding:12px;box-shadow:0 12px 40px #0006}
 #bnHadiFloat1863 textarea{width:100%;box-sizing:border-box;font:inherit}#bnHadiFloat1863 p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}#bnHadiFloat1863 button{margin:3px}
-#bnHadiFloat1863[hidden],#bnHadiFloat1863 [hidden]{display:none!important}
+#bnGrok1866 h4{font-size:14px;margin:16px 0 8px}#bnGrok1866 .bn185row a{display:block;flex:1;min-width:120px;padding:10px;text-align:center;border-radius:10px;border:1px solid var(--ln,#34455a);color:inherit;text-decoration:none}#bnGrok1866 .bn185row{margin:8px 0}#bnGrok1866 .bn185panel{padding:10px;margin:8px 0}#bnGrok1866 details a{display:block;padding:8px 0;overflow-wrap:anywhere}#bnHadiFloat1863[hidden],#bnHadiFloat1863 [hidden]{display:none!important}
 #bnControl185 .bn1864group{grid-column:1/-1;color:inherit;margin:5px 0 0;font-size:10px;opacity:.85;border-bottom:1px solid var(--ln,#34455a);padding-bottom:2px}
 @media(prefers-reduced-motion:reduce){#bnHadiFloat1863 *{animation:none!important;transition:none!important}}
 `;
@@ -322,7 +322,7 @@ handle.onpointerdown=e=>{dragged=false;drag={x:e.clientX,y:e.clientY,rect:floate
 handle.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)<8&&!dragged)return;dragged=true;floater.style.right='auto';floater.style.bottom='auto';floater.style.left=Math.max(0,Math.min(innerWidth-floater.offsetWidth,drag.rect.left+dx))+'px';floater.style.top=Math.max(0,Math.min(innerHeight-floater.offsetHeight,drag.rect.top+dy))+'px'};
 handle.onpointerup=handle.onpointercancel=()=>{drag=null;setTimeout(()=>{dragged=false},0)};
 function floatSync(){
- floater.hidden=!U;if(floater.hidden){floatBody.hidden=true;handle.setAttribute('aria-expanded','false');floatInput.value='';floatAnswer.textContent='';floatPartial.textContent='';return}
+ const primary=!!grok?.preferred();handle.textContent=primary?'🎙 گراک':'🎙 هادی';handle.setAttribute('aria-label',primary?'دستیار شناور گراک':'دستیار شناور هادی');floatGrok.textContent=primary?'گراک · دستیار اصلی و فرمان‌ها':'گراک · راه‌اندازی سریع و فرمان‌ها';floater.hidden=!U;if(floater.hidden){floatBody.hidden=true;handle.setAttribute('aria-expanded','false');floatInput.value='';floatAnswer.textContent='';floatPartial.textContent='';return}
  for(const [target,source] of [[floatState,liveState],[floatAnswer,answer],[floatPartial,livePartial]])if(target.textContent!==source.textContent)target.textContent=source.textContent;const commandActive=typeof VB!=='undefined'&&!!VB;floatStop.disabled=!live&&!commandActive&&!voicePlaying;floatStart.disabled=!!live||commandActive;floatStart.hidden=!admin();floatConnect.hidden=floatGrok.hidden=!admin();floatSend.disabled=!!live||commandActive||!(readyModel&&admin()||localAllowed());
  if(floater.style.left){floater.style.left=Math.max(0,Math.min(innerWidth-floater.offsetWidth,parseFloat(floater.style.left)))+'px';floater.style.top=Math.max(0,Math.min(innerHeight-floater.offsetHeight,parseFloat(floater.style.top)))+'px'}
 }
@@ -333,7 +333,7 @@ const oldRender=render;render=function(){const r=oldRender.apply(this,arguments)
 const oldLock=lockUI;lockUI=function(){clear(false);signature='';currentUser=currentData=null;const r=oldLock.apply(this,arguments);floatSync();return r};
 const grokRoutes={projects:'projects',tasks:'tasks',sales:'sales',contacts:'contacts',library:'hadiLan',settings:'settings',home:'home'};
 if(window.BanagarGrok){
- grok=window.BanagarGrok.mount(panel,{allowed:()=>admin()&&panel.classList.contains('on'),identity:()=>U,canOpen:m=>Object.hasOwn(grokRoutes,m)&&route(grokRoutes[m]),open:m=>go(grokRoutes[m]),stopLocal:()=>{stopLive();stopAudio();if(typeof duplexStop17410==='function')duplexStop17410();if(typeof stop167==='function')stop167();if(typeof VB!=='undefined'&&VB)void vcmd();if(micPending)try{RC?.abort()}catch{}}});
+ grok=window.BanagarGrok.mount(panel,{allowed:()=>admin()&&panel.classList.contains('on'),identity:()=>U,profileScope:()=>admin()&&U?.u?JSON.stringify([String(U.u),workspace()]):'',onPreference:floatSync,canOpen:m=>Object.hasOwn(grokRoutes,m)&&route(grokRoutes[m]),open:m=>go(grokRoutes[m]),stopLocal:()=>{stopLive();stopAudio();if(typeof duplexStop17410==='function')duplexStop17410();if(typeof stop167==='function')stop167();if(typeof VB!=='undefined'&&VB)void vcmd();if(micPending)try{RC?.abort()}catch{}}});
  panel.insertBefore($('bnGrok1866'),settings);
 }
 sync();floatSync();
