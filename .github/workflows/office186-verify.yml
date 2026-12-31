@@ -29,7 +29,8 @@ jobs:
       - name: Install Chromium
         run: |
           npm install --no-package-lock --no-save playwright@1.62.1
-          npx playwright install --with-deps chromium
+          chrome=$(command -v google-chrome || command -v chromium || true)
+          if [[ -n "$chrome" ]]; then echo "BANAGAR_CHROME=$chrome" >> "$GITHUB_ENV"; else npx playwright install chromium; fi
       - name: Preserve dashboard and office browser checks
         run: |
           node tools/test_command30.cjs
