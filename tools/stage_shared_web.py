@@ -7,7 +7,7 @@ parser=argparse.ArgumentParser()
 parser.add_argument('platform', choices=['android','desktop'])
 args=parser.parse_args()
 target=root/('android-voice/app/src/main/assets/web' if args.platform=='android' else 'desktop/web')
-manifest=json.loads((root/'version.json').read_text())
+manifest=json.loads((root/'version.json').read_text(encoding='utf-8'))
 assert manifest['version']==manifest['android']['version']==manifest['windows']['version']==manifest['web']['version']
 target.mkdir(parents=True,exist_ok=True)
 names=[]
