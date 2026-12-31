@@ -1,7 +1,7 @@
-name: Banagar primary 18.6.11 local female Persian voice QA
+name: Banagar primary 18.6.12 unified assistant categories QA
 on:
   push:
-    branches: [qa/hadi-natural-18.6.11]
+    branches: [qa/hadi-categories-18.6.12]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -31,6 +31,7 @@ jobs:
           node tools/test_live_voice_ui.cjs
           node tools/test_pwa_update.cjs
           node tools/test_hadi_natural.cjs
+          node tools/test_hadi_categories18612.cjs
       - name: Verify identical staged Android and desktop
         run: |
           python3 tools/stage_shared_web.py android
@@ -72,3 +73,4 @@ jobs:
           "NODE_PATH=$env:RUNNER_TEMP/banagar-ui/node_modules" >> $env:GITHUB_ENV
       - name: Exercise Windows Electron and synthetic migration
         run: node desktop/smoke.cjs
+
