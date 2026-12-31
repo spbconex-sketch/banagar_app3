@@ -1,10 +1,10 @@
 {
-  "version": "18.6.9",
+  "version": "18.6.10",
   "date": "1405/10/10",
   "notes": [
-    "دکمه حساب رسمی، ابزار سریع ویندوز، چسباندن کد و آزمون خودکار فارسی با تأیید شما.",
-    "انتخاب محلی و قابل برگشت پس از آزمون فارسی؛ پیش‌نویس پیش‌فاکتور، قرارداد، کاتالوگ و پیگیری. هیچ عملیات خودکار انجام نمی‌شود.",
-    "پکیج آزمایشی هماهنگ؛ هادی محلی، اتصال خصوصی و داده‌ها محفوظ می‌مانند."
+    "مسیر Deployment کنسول و شناسه جدید؛ نقش و صدای منتشرشده در کنسول بازنویسی نمی‌شوند.",
+    "تطابق شناسه، یا آزمون معرفی و تأیید دستی نقش در صورت عدم اعلام شناسه؛ قبل از تأیید، پیام شخصی یا صوت ارسال نمی‌شود.",
+    "فایل دریافت مستقیم ابزار ویندوز، بدون ذخیره کلید اصلی؛ کد موقت پنج دقیقه‌ای."
   ],
   "files": [
     {
@@ -53,7 +53,7 @@
     },
     {
       "p": "bn-grok.js",
-      "h": "44df724cbdc18215300167b0ece02631fa8d77583630f8f83ae5e76dc672a06b"
+      "h": "6a0ab5ddb140de6139f051fe8d5e55a4bc76a1f7e2693d180e04047a9e7e6e97"
     },
     {
       "p": "bn-home32.js",
@@ -185,7 +185,7 @@
     },
     {
       "p": "index.html",
-      "h": "93e89a50657dbcba8f8cc3e1dd6181e2818a5a12793ca29f979b1530ae14cf48"
+      "h": "1848312b7581c87f386db350f9a046c17fe86a7f0e2658070e99a55191abfdd0"
     },
     {
       "p": "install.html",
@@ -241,8 +241,8 @@
     }
   ],
   "android": {
-    "version": "18.6.9",
-    "versionCode": 18609,
+    "version": "18.6.10",
+    "versionCode": 18610,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -251,7 +251,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.9",
+    "version": "18.6.10",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -260,6 +260,33 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.10",
+      "title": "اتصال دستیار اختصاصی جدید گراک (آزمایشی)",
+      "changes": [
+        {
+          "title": "اتصال به ایجنت جدید",
+          "route": "business185",
+          "anchor": "bnGrok1866",
+          "path": "هادی و جارویس ← گراک",
+          "detail": "مسیر Deployment کنسول و شناسه جدید؛ نقش و صدای منتشرشده در کنسول بازنویسی نمی‌شوند."
+        },
+        {
+          "title": "تست و ثبت دستیار",
+          "route": "business185",
+          "anchor": "bnGrok1866",
+          "path": "گراک ← اتصال و آزمون",
+          "detail": "تطابق شناسه، یا آزمون معرفی و تأیید دستی نقش در صورت عدم اعلام شناسه؛ قبل از تأیید، پیام شخصی یا صوت ارسال نمی‌شود."
+        },
+        {
+          "title": "ابزار دریافت کد موقت",
+          "route": "business185",
+          "anchor": "bnGrokSetup1869",
+          "path": "گراک ← دریافت کد امن",
+          "detail": "فایل دریافت مستقیم ابزار ویندوز، بدون ذخیره کلید اصلی؛ کد موقت پنج دقیقه‌ای."
+        }
+      ]
+    },
     {
       "version": "18.6.9",
       "title": "راه‌اندازی سریع و فرمان‌های اصلی گراک (آزمایشی)",
@@ -1005,17 +1032,17 @@
     }
   ],
   "web": {
-    "version": "18.6.9",
+    "version": "18.6.10",
     "channel": "pwa",
     "releaseApproved": false,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "qa-grok-setup-primary",
+    "status": "qa-new-grok-agent-primary",
     "repository": "spbconex-sketch/banagar_app3",
-    "sourceAndroid": "078d0c282483ddc6cd9ad3f9b9447852d98e98d1",
-    "sourcePwa": "34f6dba90dde14c8fe22f3a2d2d37e4fcd7cd754",
+    "sourceAndroid": "dabb12e5c6ba2b5a5c1f34cb6eb7a53e3a467631",
+    "sourcePwa": "4d28d2d8a982c3ce25bee47caf262d912d941412",
     "privateWindowsInstallerPublished": false,
-    "baseCommit": "078d0c282483ddc6cd9ad3f9b9447852d98e98d1"
+    "baseCommit": "dabb12e5c6ba2b5a5c1f34cb6eb7a53e3a467631"
   }
 }
