@@ -1,10 +1,10 @@
 {
-  "version": "18.6.13",
-  "date": "1405/10/10",
+  "version": "18.6.14",
+  "date": "1405/10/11",
   "notes": [
-    "اتاق فرمان فشرده و واکنش‌گرا با نمودارهای داده واقعی و پنج ردیف میانبر آیکونی.",
-    "راهنمای چهار مرحله‌ای نصب، سیستم‌سازی، اتوماسیون و کنترل؛ دسترسی مستقیم به ماژول‌ها.",
-    "اهداف و نتایج کلیدی OKR، اتصال KPI و حفظ اطلاعات و تنظیمات قبلی."
+    "چهار صفحه یکپارچه نصب، سیستم‌سازی، اتوماسیون و اتاق فرمان با پوسته متحرک بناگر.",
+    "پنج نمودار مبتنی بر داده واقعی و بیست میانبر آیکونی، با کنترل دسترسی و حفظ مسیرهای قبلی.",
+    "گرافیک فشرده و واکنش‌گرا، دستیار هادی، راهنمای نصب و به‌روزرسانی درون برنامه."
   ],
   "files": [
     {
@@ -205,7 +205,7 @@
     },
     {
       "p": "index.html",
-      "h": "51851cbfe7f82577703d49ddc1dc9198e5e4945c378e52d9c6ffa6db4e45cf24"
+      "h": "02b38546b76a752bdb412a5952c640ad9ad423a78261d3909476036d50739426"
     },
     {
       "p": "install.html",
@@ -261,12 +261,28 @@
     },
     {
       "p": "bn-cockpit18613.js",
-      "h": "69de7e30e9dd14330719c95a95728f92e683328c200830e5100a161608125654"
+      "h": "82543bd93ff108296e447b34225f6c8224283de8ce6c8d7f231126e98f066f3e"
+    },
+    {
+      "p": "bn-motion14-hadi-still.webp",
+      "h": "87b2a30ca53da0a0245e47c91463f537d4b56559ae4bcbc15b84ed8a2699cdc2"
+    },
+    {
+      "p": "bn-motion14-hadi.gif",
+      "h": "96e2b2c8827082b102296381c5705d8b8a4ce2affa7e13894ddc043e4a09f966"
+    },
+    {
+      "p": "bn-motion14-icons.webp",
+      "h": "0c79fb29d03756ab86f64e60022561b1f9c12087573fa26103679471f1e786db"
+    },
+    {
+      "p": "bn-motion14-scene.webp",
+      "h": "0b1212366798f2cd57209ed1f048d422c3917c5574bc69b69f4194ce7af130ed"
     }
   ],
   "android": {
-    "version": "18.6.13",
-    "versionCode": 18613,
+    "version": "18.6.14",
+    "versionCode": 18614,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -275,7 +291,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.13",
+    "version": "18.6.14",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -284,6 +300,26 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.14",
+      "title": "بناگر Motion UI — چهار بخش (آزمایشی)",
+      "changes": [
+        {
+          "title": "چهار صفحه اتاق فرمان",
+          "route": "home",
+          "anchor": "bnCockpit13",
+          "path": "خانه ← اتاق فرمان",
+          "detail": "چهار صفحه یکپارچه نصب، سیستم‌سازی، اتوماسیون و اتاق فرمان با پوسته متحرک بناگر."
+        },
+        {
+          "title": "نمودارها و میانبرهای عملیاتی",
+          "route": "home",
+          "anchor": "bnCockpit13",
+          "path": "خانه ← اتاق فرمان",
+          "detail": "پنج نمودار مبتنی بر داده واقعی و بیست میانبر آیکونی، با کنترل دسترسی و حفظ مسیرهای قبلی."
+        }
+      ]
+    },
     {
       "version": "18.6.13",
       "title": "اتاق فرمان یکپارچه بناگر (آزمایشی)",
@@ -1122,17 +1158,17 @@
     }
   ],
   "web": {
-    "version": "18.6.13",
+    "version": "18.6.14",
     "channel": "pwa",
     "releaseApproved": false,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "qa-unified-cockpit",
+    "status": "qa-motion-four-screens",
     "repository": "spbconex-sketch/banagar_app3",
-    "sourceAndroid": "d8460b611e934853772e733a243d86abce0039ba",
-    "sourcePwa": "abd1b48f1a815a9fd58bb9c01b59d00b982721d6",
+    "sourceAndroid": "5506cdba9dd2cee66b0c564a0ad6557794b4d4c1",
+    "sourcePwa": "2240ba97e9add8f829cb4804d37bf75514dc0f4e",
     "privateWindowsInstallerPublished": false,
-    "baseCommit": "d8460b611e934853772e733a243d86abce0039ba"
+    "baseCommit": "5506cdba9dd2cee66b0c564a0ad6557794b4d4c1"
   }
 }

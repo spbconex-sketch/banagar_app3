@@ -1,12 +1,15 @@
-/* BANAGAR 18.6.13 — responsive command cockpit. No credentials or existing records are modified. */
+/* BANAGAR 18.6.14 — Motion UI, four real views using preserved permissions and data. */
 ;(()=>{
 'use strict';
 const app=$('app'),home=$('home'),legacy=$('bnCommand30');if(!app||!home||!legacy)return;
 const E=(t,x,c)=>{const a=document.createElement(t);if(x!=null)a.textContent=x;if(c)a.className=c;return a};
 const N=new Intl.NumberFormat('fa-IR',{maximumFractionDigits:1}),fmt=v=>v==null?'—':N.format(v),rows=k=>Array.isArray(D?.[k])?D[k]:[],adm=()=>U?.role==='admin',permit=id=>!!U&&!!$(id)?.classList.contains('pgx')&&can(id),num=v=>{if(v==null||String(v).trim()==='')return null;const t=String(v).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٬,]/g,'').replace(/٫/g,'.');const n=Number(t);return Number.isFinite(n)?n:null};
-const icon=i=>{const s=E('span',null,'bc13-icon');s.setAttribute('aria-hidden','true');s.innerHTML=ic(i)||'';return s};
+const artNames=['helmet','tasks','calendar','office','growth','customers','contract','catalog','finance','calculator','warehouse','report','org','workflow','kpi','okr','docs','library','assistant','settings','sales','workspace','campaign','shield','connect'];
+const legacyArt={building:'helmet',check:'tasks',cal:'calendar',org:'org',receipt:'sales',users:'customers',file:'contract',book:'library',wallet:'finance',box:'warehouse',mega:'campaign',chart:'report',share:'workflow',folder:'docs',gear:'settings',home:'growth',spark:'workspace',mic:'assistant',menu:'workspace',plus:'workspace',swap:'workspace'};
+const art=n=>{const a=E('span',null,'bc13-icon bm14-art');a.setAttribute('aria-hidden','true');const x=Math.max(0,artNames.indexOf(n));a.style.setProperty('--bm-x',(x%5*25)+'%');a.style.setProperty('--bm-y',(Math.floor(x/5)*25)+'%');return a};
+const icon=i=>{if(artNames.includes(i)||legacyArt[i])return art(legacyArt[i]||i);const a=E('span',null,'bc13-icon');a.setAttribute('aria-hidden','true');a.innerHTML=ic(i)||'';return a};
 const button=(txt,fn,i,cl)=>{const b=E('button',null,cl);b.type='button';if(i)b.append(icon(i));b.append(E('span',txt));b.onclick=fn;return b};
-const route=(id,tab)=>{if(!permit(id))return;go(id);if(tab==='sc')stab('sc');if(id==='plab'&&tab){LAB.tab=tab;plabR(1)}if(id==='business185'&&tab)window.BanagarHadiSections?.reveal($('bn18612-'+tab))};
+const route=(id,tab)=>{if(!permit(id))return;go(id);if(id==='sales'&&['sc','pf'].includes(tab))stab(tab);if(id==='plab'&&tab){LAB.tab=tab;plabR(1)}if(id==='business185'&&tab)window.BanagarHadiSections?.reveal($('bn18612-'+tab))};
 const css=E('style');css.textContent=`
 #bnCockpit13,#bnGuide13,#bnOkr13{--bc-ink:#f4f6fb;--bc-muted:#b6c4d6;--bc-base:#080f1c;--bc-panel:linear-gradient(145deg,#23364a,#111d2e 54%,#0b1423);--bc-line:#415870;--bc-gold:#ffab3f;--bc-shadow:0 4px 10px #0006,inset 0 1px #ffffff18;direction:rtl;color:var(--bc-ink);font-family:inherit;text-align:right}
 #bnCockpit13[data-theme=light],#bnGuide13[data-theme=light],#bnOkr13[data-theme=light]{--bc-ink:#13263f;--bc-muted:#485f78;--bc-base:#e8eff7;--bc-panel:linear-gradient(145deg,#fff,#e5edf7);--bc-line:#aabed2;--bc-gold:#a94c00;--bc-shadow:0 3px 8px #46617d25,inset 0 1px #fff}
@@ -74,29 +77,157 @@ const css=E('style');css.textContent=`
 @media(max-width:650px){#app.bncc-active.bc13-active>header{display:block!important}#app.bc13-active #bn33Top{width:100%;margin-bottom:3px!important}#app.bc13-active #bn33Chapter{width:100%;margin-bottom:3px!important}#app.bc13-active .bn30-top{width:100%;margin-top:0!important;overflow-x:auto;flex-wrap:nowrap!important}#app.bc13-active>main{padding-bottom:calc(var(--bn33-dock,60px) + 2px)!important}}
 @media(max-width:500px){#app.bc13-active #bn33Chapter{margin-bottom:3px!important}#app.bc13-active .bn30-top{min-height:40px;padding-block:0!important}#app.bc13-active .bn30-top button{min-height:36px!important}#app.bc13-active #bn33Rail{bottom:var(--bn33-dock,60px)}#bnCockpit13{padding:5px;gap:5px}.bc13-main,.bc13-kpis,.bc13-charts,.bc13-grid{gap:4px}#bnCockpit13 .bc13-banner{min-height:57px;padding:6px 8px;gap:4px}#bnCockpit13 .bc13-banner button{font-size:10px;padding:3px 4px;max-width:94px;min-height:40px}#bnCockpit13 .bc13-banner button .bc13-icon{width:15px;height:15px}.bc13-banner small{font-size:9px!important}#bnCockpit13 .bc13-kpi{padding:5px;min-height:59px}.bc13-kpi label{font-size:9px}.bc13-kpi strong{font-size:16px}.bc13-kpi small{font-size:8px}.bc13-chart b{font-size:10px}#bnCockpit13 .bc13-chart{min-height:68px;padding:5px;gap:2px}.bc13-chart-figure{min-height:32px}.bc13-ring{width:38px;height:38px}.bc13-ring span{width:28px;height:28px;font-size:11px}.bc13-plot{height:30px}#bnCockpit13 .bc13-core{min-height:68px}#bnCockpit13 .bc13-tile{min-height:44px;font-size:10px;gap:1px;padding:2px}.bc13-tile .bc13-icon{width:23px;height:23px}.bc13-foot{font-size:9px}}
 @media(prefers-reduced-motion:no-preference){#bnCockpit13[data-motion=on] .bc13-plot i{animation:bc13-rise .65s ease-out both}@keyframes bc13-rise{from{transform:scaleY(.04)}to{transform:scaleY(1)}}#bnCockpit13[data-motion=on] .bc13-core .bc13-icon{animation:bc13-breathe 3s ease-in-out infinite}@keyframes bc13-breathe{50%{filter:drop-shadow(0 0 14px #ffb13c)}}}
+/* Approved BANAGAR Motion UI assets; actual text and controls remain HTML */
+#bnCockpit13{--bm-art:url('bn-motion14-icons.webp');gap:6px;border-radius:16px;background:radial-gradient(ellipse at 4% 5%,#2d45683b,transparent 58%),var(--bc-base)}
+#bnCockpit13 .bc13-banner{background:linear-gradient(270deg,#0b1425 20%,#101a2d70 60%,transparent),var(--bc-photo) center 46%/cover}
+#bnCockpit13 .bm14-art,#bnGuide13 .bm14-art,#bnOkr13 .bm14-art{background-image:url('bn-motion14-icons.webp')!important;background-size:500% 500%!important;background-position:var(--bm-x) var(--bm-y)!important;background-repeat:no-repeat!important;background-color:transparent!important;border:0!important;padding:0!important;filter:drop-shadow(0 2px 3px #01061388)}
+#bnCockpit13 .bc13-tile .bm14-art{width:29px;height:29px;transition:transform .18s ease}
+#bnCockpit13 .bc13-tile:hover .bm14-art{transform:translateY(-2px)}
+#bnCockpit13 .bc13-main{align-items:stretch}
+#bnCockpit13 .bm14-four{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:transparent;position:static;width:auto;z-index:auto;padding:0;box-shadow:none;border:0;margin:0}
+#bnCockpit13 .bm14-tab{display:grid;place-items:center;gap:2px;min-height:44px;font-size:11px;font-weight:750;text-align:center;padding:3px 1px}
+.bm14-tab .bm14-art{width:22px;height:22px}
+#bnCockpit13 .bm14-tab.bm14-current{color:#ffd08c;border-color:#ffc05f;background:radial-gradient(ellipse at 50% 100%,#b86a2433,transparent 85%),var(--bc-panel);box-shadow:inset 0 -2px #ffae45}
+#bnCockpit13[data-theme=light] .bm14-tab.bm14-current{color:#793a00;background:#ffe5bd}
+#bnCockpit13 .bm14-panel{min-width:0;background:var(--bc-panel);border:1px solid var(--bc-line);border-radius:13px;padding:7px;box-shadow:var(--bc-shadow);display:grid;gap:5px}
+#bnCockpit13 .bm14-label{margin:0;color:var(--bc-ink)!important;font-size:12px;line-height:1.3;text-align:right}
+#bnCockpit13 .bc13-chart{background:linear-gradient(180deg,#17263b,#0d1623);min-height:70px}
+#bnCockpit13[data-theme=light] .bc13-chart{background:linear-gradient(150deg,#fff,#e3edf8)}
+#bnCockpit13 .bc13-charts{grid-template-columns:repeat(6,minmax(0,1fr))}
+#bnCockpit13 .bc13-charts .bc13-chart{grid-column:span 2;overflow:hidden}
+#bnCockpit13 .bc13-charts .bc13-chart:nth-child(-n+2){grid-column:span 3}
+#bnCockpit13 .bc13-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;align-content:stretch;gap:4px}
+#bnCockpit13 .bc13-tile{min-height:50px;gap:2px;font-size:11px;line-height:1.15;padding:2px;overflow-wrap:anywhere}
+#bnCockpit13 .bc13-kpi{justify-items:center;text-align:center;min-height:66px}
+#bnCockpit13 .bc13-kpi label{display:grid;justify-items:center;min-width:0;text-align:center;gap:1px;font-size:10px}
+#bnCockpit13 .bc13-kpi label .bm14-art{width:20px;height:20px}
+#bnCockpit13 .bc13-kpi strong{font-size:clamp(15px,3vw,26px)}
+#bnCockpit13 .bc13-kpi small{font-size:9px}
+.bm14-foot{display:flex;align-items:center;gap:6px;min-width:0}
+#bnCockpit13 .bc13-core{min-height:42px;width:auto;flex:0 1 auto;padding:2px 7px;font-size:11px;background:var(--bc-panel);color:var(--bc-ink);box-shadow:var(--bc-shadow)}
+#bnCockpit13 .bc13-core span:last-child{font-size:11px}
+.bm14-holo{width:40px;height:40px;object-fit:contain;display:block;border-radius:9px}
+.bc13-foot{flex:1}
+.bm14-extra{display:grid;gap:6px}
+.bm14-actions,.bm14-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.bm14-flow .bc13-tile{border-color:var(--bc-gold)!important}
+.bm14-illustration{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;align-items:center;padding:4px}
+.bm14-illustration img{width:100%;height:100px;object-fit:cover;border-radius:10px}
+.bm14-illustration b{color:var(--bc-gold);font-size:13px}.bm14-illustration p{color:var(--bc-muted);font-size:11px;line-height:1.65;margin:4px 0}
+.bm14-tree{display:grid;gap:8px;justify-items:center;padding:6px}.bm14-leader{display:flex;gap:4px;align-items:center;justify-content:center;min-height:45px;padding:4px 16px;border:1px solid var(--bc-gold);border-radius:12px;background:var(--bc-panel);font-size:13px;position:relative}
+.bm14-leader:after{content:'';position:absolute;bottom:-10px;height:10px;left:50%;border-left:2px solid var(--bc-gold)}
+.bm14-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%;border-top:2px solid var(--bc-gold);padding-top:7px}
+.bm14-units>p{grid-column:1/-1}
+.bm14-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bm14-summary{display:grid;gap:4px;padding:8px;border:1px solid var(--bc-line);border-radius:10px;background:var(--bc-base);color:var(--bc-muted);font-size:11px;text-align:center}
+.bm14-summary b{font-size:17px;color:var(--bc-gold)}
+#bnCockpit13 .bm14-primary{background:linear-gradient(#ffce76,#ff8e12);border-color:#ffcf77;color:#1b1715;font-weight:bold;min-height:44px}
+#bnCockpit13 .bc13-chart b{white-space:normal;overflow-wrap:anywhere}
+#bnCockpit13 .bc13-plot svg{filter:drop-shadow(0 0 4px #f4a32b55)}
+@media(min-width:1000px){#bnCockpit13 .bm14-label{font-size:15px}#bnCockpit13 .bm14-panel{padding:10px}#bnCockpit13 .bc13-main{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);direction:ltr}#bnCockpit13 .bc13-chart{min-height:134px}#bnCockpit13 .bc13-tile{min-height:60px;font-size:13px}#bnCockpit13 .bc13-tile .bm14-art{width:36px;height:36px}#bnCockpit13 .bc13-kpi{min-height:82px}#bnCockpit13 .bm14-tab{font-size:13px;min-height:50px}#bnCockpit13 .bm14-extra{grid-template-columns:1fr 1fr;align-items:start}#bnCockpit13 .bm14-extra>.bm14-primary{grid-column:1/-1}.bm14-extra .bm14-panel{min-height:175px}.bm14-illustration img{height:135px}.bm14-illustration p{font-size:13px}.bm14-illustration b{font-size:16px}}
+@media(max-width:500px){
+#bnCockpit13{gap:4px;padding:4px}#bnCockpit13 .bm14-panel{padding:5px;gap:4px}
+#bnCockpit13 .bc13-kpi{min-height:58px;padding:3px;gap:1px}#bnCockpit13 .bc13-kpi label{font-size:9px;line-height:1.05}#bnCockpit13 .bc13-kpi label .bm14-art{width:17px;height:17px}#bnCockpit13 .bc13-kpi small{font-size:8px;line-height:1.1}#bnCockpit13 .bc13-kpi strong{font-size:15px;line-height:1.1}
+#bnCockpit13 .bc13-tile{min-height:44px;font-size:10px;gap:1px}#bnCockpit13 .bc13-tile .bm14-art{width:25px;height:25px}
+#bnCockpit13 .bc13-chart{min-height:67px}#bnCockpit13 .bc13-chart small{font-size:8px;line-height:1.1}#bnCockpit13 .bc13-chart b{font-size:10px}#bnCockpit13 .bc13-chart-figure{min-height:27px}
+#bnCockpit13 .bc13-plot{height:28px}#bnCockpit13 .bc13-ring{width:35px;height:35px}#bnCockpit13 .bc13-ring span{width:25px;height:25px}
+#bnCockpit13 .bc13-core{min-height:42px}.bm14-holo{width:34px;height:34px}.bc13-foot{font-size:8px}
+#bnCockpit13 .bm14-four .bm14-tab{font-size:10px;min-height:44px}
+}
+@media(max-width:360px){#bnCockpit13 .bc13-banner{flex-wrap:wrap}#bnCockpit13 .bc13-banner>div{flex:1 0 100%}#bnCockpit13 .bc13-banner button{max-width:none;flex:1;min-height:36px}#bnCockpit13 .bc13-kpi label{font-size:9px}#bnCockpit13 .bc13-tile{font-size:10px}#bnCockpit13 .bc13-chart small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){#bnCockpit13 .bm14-art,#bnCockpit13 .bc13-plot i{transition:none!important;animation:none!important}}
+
+
+#bnCockpit13 .bm14-header-toggle{display:none}
+#bnCockpit13 .bc13-banner .bc13-core{width:44px;min-width:44px;min-height:44px;padding:2px;display:grid;place-items:center;gap:0}
+#bnCockpit13 .bc13-banner .bc13-core span:last-child{font-size:9px}
+#bnCockpit13 .bc13-banner .bm14-holo{width:29px;height:29px}
+#bnCockpit13 .bm14-cash{position:relative;align-items:stretch}
+#bnCockpit13 .bm14-cash:before{content:'';position:absolute;left:2px;right:2px;top:50%;border-top:1px solid var(--bc-line)}
+#bnCockpit13 .bm14-cash>span{display:block;position:relative;flex:1}
+#bnCockpit13 .bm14-cash i{position:absolute;height:var(--bm-h);width:100%;bottom:50%;background:linear-gradient(0deg,#244b7a,#51bfff)}
+#bnCockpit13 .bm14-cash [data-sign=negative] i{bottom:auto;top:50%;background:linear-gradient(#ffbd65,#bd6730)}
+body:has(#app.bc13-active #bnCockpit13 .bc13-core:not([hidden])) #bnHadiFloat1863:has(>div[hidden]){display:none!important}
+@media(max-width:650px){
+#app.bc13-active:not(.bm14-expanded)>header #bn33Chapter,#app.bc13-active:not(.bm14-expanded)>header .bn30-top{display:none!important}
+#bnCockpit13 .bm14-header-toggle{display:block;font-size:10px;min-height:44px;max-width:56px}
+#bnCockpit13 .bc13-banner{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px 7px;min-height:0}
+#bnCockpit13 .bc13-banner>div{grid-column:1/-1}
+#bnCockpit13 .bc13-banner h2{font-size:16px}
+#bnCockpit13 .bc13-banner button{min-height:44px;max-width:none;width:100%;font-size:10px}
+#bnCockpit13 .bc13-banner .bc13-core{min-width:0;width:100%;display:flex;align-items:center;justify-content:center;gap:2px}
+#bnCockpit13 .bc13-banner .bc13-core .bm14-holo{width:28px;height:28px}
+#bnCockpit13 .bm14-foot{display:none}
+}
+
 `;document.head.append(css);
 const root=E('section');root.id='bnCockpit13';root.setAttribute('aria-label','اتاق فرمان هوشمند بناگر');
-const photo=legacy.querySelector('.cc-banner')?.style.getPropertyValue('--cc-art');if(photo)root.style.setProperty('--bc-photo',photo);
+root.style.setProperty('--bc-photo','url(bn-motion14-scene.webp)');
 const banner=E('div',null,'bc13-banner'),title=E('div');title.append(E('h2','اتاق فرمان بناگر'),E('small','مدیریت یکپارچه · '+APP_VERSION));banner.append(title,button('راه‌اندازی و راهنما',()=>openGuide(0),'spark'));
 const kpis=E('div',null,'bc13-kpis'),main=E('div',null,'bc13-main'),charts=E('div',null,'bc13-charts'),grid=E('div',null,'bc13-grid'),foot=E('div',null,'bc13-foot');
 const stat=(id,t,i,color)=>{const b=button('',()=>route(id),null,'bc13-kpi'),l=E('label'),v=E('strong','—'),s=E('small','');l.append(icon(i),E('span',t));b.replaceChildren(l,v,s);b.style.setProperty('--accent',color);kpis.append(b);return {id,b,v,s}};
 const stats=[stat('projects','پروژه فعال','building','#ffaf48'),stat('tasks','اقدام باز','check','#b7a0ff'),stat('sales','پیش‌فاکتور','receipt','#67caff'),stat('fin','تراز مالی','wallet','#ffbf56')];
 const chart=(id,t,tab,accent)=>{const b=button('',()=>route(id,tab),null,'bc13-chart'),f=E('div',null,'bc13-chart-figure'),s=E('small','');b.replaceChildren(E('b',t),f,s);b.style.setProperty('--accent',accent);b.dataset.chart=t;charts.append(b);return {id,b,f,s}};
-const ch=[chart('projects','وضعیت پروژه‌ها',null,'#ffb34e'),chart('tasks','انجام اقدامات',null,'#b59bff'),chart('sales','فروش ۶ ماه',null,'#65bbff'),chart('fin','تراز ۶ ماه',null,'#ffae46'),chart('plab','تحقق KPI','kpi','#58d6db')];
-const core=button('هادی و جارویس',()=>route(permit('business185')?'business185':'aic'),'mic','bc13-core');charts.append(core);
+const ch=[chart('projects','وضعیت پروژه‌ها',null,'#ffb34e'),chart('bnOkr13','تحقق OKR',null,'#b59bff'),chart('sales','فروش ۶ ماه',null,'#65bbff'),chart('fin','تراز ۶ ماه',null,'#ffae46'),chart('plab','تحقق KPI','kpi','#58d6db')];
+const core=button('هادی',()=>{if(!U||(!permit('business185')&&!permit('aic')))return;const b=$('bnHadiFloat1863')?.querySelector(':scope > button');if(b&&!$('bnHadiFloat1863').hidden)b.click();else route(permit('business185')?'business185':'aic')},null,'bc13-core');core.setAttribute('aria-label','دستیار هادی و جارویس');const coreImg=E('img',null,'bm14-holo');coreImg.src='bn-motion14-hadi-still.webp';coreImg.alt='';coreImg.decoding='async';core.prepend(coreImg);charts.replaceChildren(ch[3].b,ch[2].b,ch[0].b,ch[4].b,ch[1].b);
 const defs=[
-['projects','پروژه‌ها','building','#ffaf48'],['tasks','اقدامات','check','#b9a2ff'],['cal','تقویم','cal','#74c9ff'],['hadiOffice','دفتر مجازی','org','#f7bd61'],
-['sales','فروش','receipt','#65caff'],['contacts','مشتریان','users','#ffae48'],['contracts','قراردادها','file','#bbacff'],['catalog','کاتالوگ','book','#7bd6ef'],
+['projects','پروژه‌ها','building','#ffaf48'],['tasks','اقدامات','check','#b9a2ff'],['cal','تقویم','cal','#74c9ff'],['hadiOffice','دفتر مجازی','office','#f7bd61'],
+['sales','فروش','sales','#65caff'],['contacts','مشتریان','users','#ffae48'],['contracts','قراردادها','file','#bbacff'],['catalog','کاتالوگ','catalog','#7bd6ef'],
 ['fin','مالی','wallet','#ffba59'],['sales','تأمین و انبار','box','#84cbff','sc'],['mkt','بازاریابی','mega','#ffad60'],['pmd','گزارش‌ها','chart','#abafff'],
-['org','سازمان','org','#ffb04e'],['plab','KPI','chart','#5bd5d4','kpi'],['bnOkr13','OKR','check','#b6a1ff'],['workflow30','اتوماسیون','share','#79c8ff'],
-['vault','اسناد','folder','#ffbf73'],['orgIntel25','دانش سازمان','book','#a9bdff'],['business185','اتصال خصوصی','share','#67d1ed','private'],['settings','تنظیمات','gear','#c5cddd']
+['org','سازمان','org','#ffb04e'],['plab','KPI','kpi','#5bd5d4','kpi'],['bnOkr13','OKR','okr','#b6a1ff'],['workflow30','اتوماسیون','share','#79c8ff'],
+['vault','اسناد','folder','#ffbf73'],['orgIntel25','دانش سازمان','book','#a9bdff'],['business185','هادی و جارویس','assistant','#67d1ed','private'],['settings','تنظیمات','gear','#c5cddd']
 ];
 const tiles=defs.map(([id,t,i,c,tab])=>{const b=button(t,()=>route(id,tab),i,'bc13-tile');b.style.setProperty('--accent',c);b.dataset.route=id;if(tab)b.dataset.tab=tab;grid.append(b);return {id,b}});
 const more=button('همه ماژول‌ها',()=>route('mods'),'menu'),date=E('span','');const updateButton=button('به‌روزرسانی',()=>route('upd'),'spark');banner.append(updateButton);foot.append(date,more);
-main.append(charts,grid);root.append(banner,kpis,main);home.prepend(root);
+const chartPanel=E('section',null,'bm14-panel'),gridPanel=E('section',null,'bm14-panel');
+chartPanel.append(E('h3','سنجش عملکرد','bm14-label'),charts);gridPanel.append(E('h3','کنترل واحدها','bm14-label'),grid);
+main.append(chartPanel,gridPanel);const fourNav=E('div',null,'bm14-four');fourNav.setAttribute('role','navigation');fourNav.setAttribute('aria-label','چهار بخش اصلی بناگر');const extra=E('section',null,'bm14-extra');extra.hidden=true;
+const homeFoot=E('div',null,'bm14-foot');homeFoot.append(foot);const headerToggle=button('سرفصل‌ها',()=>{const on=app.classList.toggle('bm14-expanded');headerToggle.setAttribute('aria-expanded',String(on))},null,'bm14-header-toggle');headerToggle.setAttribute('aria-expanded','false');banner.append(headerToggle,core);
+root.append(banner,fourNav,kpis,main,extra,homeFoot);home.prepend(root);
 let classic=false;
 const pref=E('div',null,'pn');pref.append(E('h3','نمای اتاق فرمان'),button('نمای کلاسیک و ابزارهای قبلی',()=>{classic=true;go('home');sync()},'menu'),button('نمای جدید بناگر',()=>{classic=false;go('home');sync()},'home'));$('settings')?.prepend(pref);
 const backModern=button('بازگشت به نمای جدید',()=>{classic=false;sync()},'home');legacy.prepend(backModern);
+const tabDefs=[['راه‌اندازی','workspace','نصب و تنظیم فضای کاری'],['سیستم‌سازی','org','ساختار، فرایند، شاخص و هدف'],['اتوماسیون','workflow','مدیریت فروش از درخواست تا پیگیری'],['اتاق فرمان','growth','مدیریت یکپارچه پروژه، فروش و سازمان']];
+let pane=3,paneSig='';
+const paneButtons=tabDefs.map(([t,i],n)=>{const b=button(t,()=>setPane(n),i,'bm14-tab');b.dataset.pane=String(n);fourNav.append(b);return b});
+function setPane(n){if(!U||!Number.isInteger(n)||n<0||n>3)return;pane=n;paneSig='';drawPane(true);updateMotion();if(n===3){sig='';queue()}}
+function section(t,children){const p=E('section',null,'bm14-panel');p.append(E('h3',t,'bm14-label'),...children);return p}
+function actionGrid(defs,cl='bm14-actions'){const g=E('div',null,cl);for(const [id,t,i,tab] of defs){if(!permit(id))continue;const b=button(t,()=>route(id,tab),i,'bc13-tile');b.dataset.route=id;if(tab)b.dataset.tab=tab;g.append(b)}if(!g.childElementCount)g.append(E('p','دسترسی به این بخش هنوز فعال نیست.','bc13-empty'));return g}
+function summary(t,v){const d=E('div',null,'bm14-summary');d.append(E('span',t),E('b',v));return d}
+function realRatio(items,aKey,gKey){const nums=(Array.isArray(items)?items:[]).map(x=>{const a=num(x[aKey]),g=num(x[gKey]);return a!==null&&g>0?Math.max(0,Math.min(100,a/g*100)):null}).filter(x=>x!=null);return nums.length?fmt(nums.reduce((a,b)=>a+b,0)/nums.length)+'٪':'ثبت نشده'}
+function drawPane(force=false){
+ if(!U)return;
+ const showHome=pane===3;kpis.hidden=main.hidden=homeFoot.hidden=!showHome;extra.hidden=showHome;
+ const t=tabDefs[pane];title.firstChild.textContent=showHome?'اتاق فرمان بناگر':t[0]+' بناگر';title.lastChild.textContent=t[2]+' · '+APP_VERSION;
+ paneButtons.forEach((b,n)=>{b.classList.toggle('bm14-current',n===pane);if(n===pane)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(showHome){extra.replaceChildren();return}
+ const defs=sections[pane][3],a=adm(),org=a&&permit('org')?D.org:null,lab=a&&permit('plab')?D.k10?.lab:null;
+ const flows=a&&permit('workflow30')&&Array.isArray(D.bnWorkflow30?.rows)?D.bnWorkflow30.rows:[];
+ const keys=JSON.stringify([pane,a,['ws12','business185','settings','upd','org','plab','bnOkr13','contacts','sales','workflow30','tasks','projects','contracts','cal','catalog','vault','fin','mkt'].map(permit),org?.head,org?.units?.map(u=>[u.n,u.head]),lab?.kpi,lab?.okr,flows.map(x=>[x.kind,x.status]),a&&permit('sales')?rows('pf').length:null,U.u,legacy.dataset.theme]);
+ if(keys===paneSig&&!force)return;paneSig=keys;extra.replaceChildren();
+ if(pane===0){
+   const setup=actionGrid([['ws12','فضای کاری','workspace'],['business185','کسب‌وکار و برند','office'],['settings','مجوزها و تنظیمات','shield'],['business185','اتصال دستیار','connect','private']]);
+   extra.append(section('راه‌اندازی در چهار گام',[setup]));
+   const block=E('div',null,'bm14-illustration'),img=E('img');img.src='bn-motion14-scene.webp';img.alt='';img.loading='lazy';const copy=E('div');copy.append(E('b','فضای کاری موجود'),E('p','تعریف و تغییر کسب‌وکار، دسترسی‌ها و سرویس خصوصی از فرم‌های واقعی بناگر انجام می‌شود. هیچ مجوز سیستمی به‌صورت خودکار تغییر نمی‌کند.'));block.append(img,copy);extra.append(section('کسب‌وکار و تنظیمات',[block,actionGrid([['ws12','مدیریت کسب‌وکارها','workspace'],['settings','تنظیمات دستگاه','settings'],['business185','هادی و اتصال خصوصی','assistant','private'],['upd','بررسی نسخه','growth']])]));
+   extra.append(button('ورود به سیستم‌سازی',()=>setPane(1),null,'bm14-primary'))
+ }else if(pane===1){
+   const tree=E('div',null,'bm14-tree'),head=E('div',null,'bm14-leader');head.append(art('org'),E('b',org?.head||'مدیریت'));tree.append(head);const units=E('div',null,'bm14-units');
+   if(org&&Array.isArray(org.units)){org.units.slice(0,3).forEach(u=>units.append(button(String(u.n||'واحد'),()=>route('org'),'office','bc13-tile')));if(org.units.length>3)units.append(button('همه '+fmt(org.units.length)+' واحد',()=>route('org'),'org','bc13-tile'))}else units.append(E('p',permit('org')?'ساختار در ماژول سازمان قابل مشاهده است.':'دسترسی سازمانی محدود است.','bc13-empty'));tree.append(units);
+   extra.append(section('ساختار سازمانی',[tree,actionGrid([['org','سازمان','org'],['plab','فرایندها','workflow','raci'],['plab','KPI','kpi','kpi'],['bnOkr13','OKR','okr']])]));
+   const values=E('div',null,'bm14-summary-grid');values.append(summary('تحقق شاخص‌ها',lab?realRatio(lab.kpi,'ac','tg'):'—'),summary('تحقق اهداف',lab?realRatio(lab.okr,'actual','target'):'—'));
+   extra.append(section('سنجش و راه‌اندازی',[values,actionGrid([['org','تعریف مسئولیت‌ها','org'],['plab','تعریف شاخص‌ها','kpi','kpi'],['plab','تعریف گردش کار','workflow','raci'],['bnOkr13','تعریف هدف','okr']])]),button('ورود به اتوماسیون',()=>setPane(2),null,'bm14-primary'));
+ }else{
+   const steps=actionGrid([['contacts','درخواست مشتری','customers'],['sales','پیش‌فاکتور','contract','pf'],['workflow30','تأیید مدیر','shield'],['tasks','پیگیری','tasks']],'bm14-flow');
+   extra.append(section('گردش کار فروش',[steps]));
+   extra.append(section('ماژول‌های عملیاتی',[actionGrid([['projects','پروژه‌ها','helmet'],['sales','فروش','sales'],['contacts','مشتریان','customers'],['contracts','قراردادها','contract'],['tasks','اقدامات','tasks'],['cal','تقویم','calendar'],['catalog','کاتالوگ','catalog'],['sales','تأمین و انبار','warehouse','sc'],['vault','اسناد','docs'],['fin','مالی','finance'],['mkt','کمپین','campaign'],['workflow30','CRM','workflow']])]));
+   const values=E('div',null,'bm14-summary-grid');values.append(summary('در انتظار تأیید',a&&permit('workflow30')?fmt(flows.filter(x=>x.status==='pending').length):'—'),summary('پیش‌فاکتور ثبت‌شده',a&&permit('sales')?fmt(rows('pf').length):'—'));
+   extra.append(section('کنترل فرایندهای واقعی',[values,actionGrid([['sales','ساخت پیش‌فاکتور','contract','pf'],['workflow30','مدیریت گردش کار','workflow']])]),button('ورود به اتاق فرمان',()=>setPane(3),null,'bm14-primary'));
+ }
+}
+const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+function updateMotion(){const active=!!U&&home.classList.contains('on')&&!classic&&!document.hidden&&root.dataset.motion==='on'&&!motionQuery.matches;const src=active?'bn-motion14-hadi.gif':'bn-motion14-hadi-still.webp';if(coreImg.getAttribute('src')!==src)coreImg.src=src}
+motionQuery.addEventListener?.('change',updateMotion);
+
 function empty(c,t='داده‌ای ثبت نشده'){c.f.replaceChildren(E('span',t,'bc13-empty'));c.s.textContent=''}
 function ring(c,val,a,b,sub){const r=E('div',null,'bc13-ring');r.style.setProperty('--a',a+'%');r.style.setProperty('--b',b+'%');r.append(E('span',fmt(val)));c.f.replaceChildren(r);c.s.textContent=sub}
 function gauge(c,v,sub){if(v==null)return empty(c);const g=E('div',null,'bc13-gauge'),tr=E('div',null,'bc13-track'),fill=E('i');fill.style.setProperty('--w',Math.max(0,Math.min(100,v))+'%');tr.append(fill);g.append(E('span',fmt(v)+'٪'),tr);c.f.replaceChildren(g);c.s.textContent=sub}
@@ -104,20 +235,22 @@ const persianMonths=['فروردین','اردیبهشت','خرداد','تیر','
 const persianParts=d=>{const a=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric'}).formatToParts(d);return [+a.find(x=>x.type==='year').value,+a.find(x=>x.type==='month').value]};
 function months(){const [year,month]=persianParts(new Date()),last=year*12+month-1;return Array.from({length:6},(_,i)=>{const x=last-5+i,y=Math.floor(x/12),m=x%12+1;return [y+'-'+m,persianMonths[m-1]]})}
 function chartBars(c,values,labels,sub){const plot=E('div',null,'bc13-plot'),max=Math.max(1,...values);values.forEach((v,i)=>{const bar=E('i');bar.style.setProperty('--h',100*v/max+'%');bar.title=labels[i]+': '+fmt(v);plot.append(bar)});plot.setAttribute('role','img');plot.setAttribute('aria-label',labels.map((l,i)=>l+': '+fmt(values[i])).join('، '));c.f.replaceChildren(plot);c.s.textContent=labels[0]+' تا '+labels.at(-1)+' · '+sub}
-function chartLine(c,values,labels,sub){const plot=E('div',null,'bc13-plot'),lo=Math.min(0,...values),hi=Math.max(1,...values),coords=values.map((v,i)=>[i*19+3,32-(v-lo)/(hi-lo)*29]);const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 102 35');const path=document.createElementNS(svg.namespaceURI,'polyline');path.setAttribute('points',coords.map(v=>v.join(',')).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','2.1');svg.append(path);for(const [x,y] of coords){const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r','2');dot.setAttribute('fill','currentColor');svg.append(dot)}plot.append(svg);plot.setAttribute('role','img');plot.setAttribute('aria-label',labels.map((l,i)=>l+': '+fmt(values[i])+' میلیون تومان').join('، '));c.f.replaceChildren(plot);c.s.textContent=labels[0]+' تا '+labels.at(-1)+' · '+sub}
+function chartBarsSigned(c,values,labels,sub){const plot=E('div',null,'bc13-plot bm14-cash'),max=Math.max(1,...values.map(Math.abs));values.forEach((v,i)=>{const slot=E('span'),bar=E('i');slot.style.setProperty('--bm-h',Math.abs(v)/max*49+'%');slot.dataset.sign=v<0?'negative':'positive';bar.title=labels[i]+': '+fmt(v)+' میلیون تومان';slot.append(bar);plot.append(slot)});plot.setAttribute('role','img');plot.setAttribute('aria-label',labels.map((l,i)=>l+': '+fmt(values[i])+' میلیون تومان').join('، '));c.f.replaceChildren(plot);c.s.textContent=labels[0]+' تا '+labels.at(-1)+' · '+sub}
+function chartLine(c,values,labels,sub){const plot=E('div',null,'bc13-plot'),lo=Math.min(0,...values),hi=Math.max(1,...values),coords=values.map((v,i)=>[i*19+3,32-(v-lo)/(hi-lo)*29]);const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 102 35');const path=document.createElementNS(svg.namespaceURI,'polyline');path.setAttribute('points',coords.map(v=>v.join(',')).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','2.1');svg.append(path);for(const [x,y] of coords){const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r','2');dot.setAttribute('fill','currentColor');svg.append(dot)}plot.append(svg);plot.setAttribute('role','img');plot.setAttribute('aria-label',labels.map((l,i)=>l+': '+fmt(values[i])+(c.id==='sales'?' پیش‌فاکتور':' میلیون تومان')).join('، '));c.f.replaceChildren(plot);c.s.textContent=labels[0]+' تا '+labels.at(-1)+' · '+sub}
 function faMonth(r,months){const raw=String(r.iso||r.d||r.date||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));let m=raw.match(/^(\d{4})[\/-](\d{1,2})/);let key;if(m){if(+m[1]>=1700){const date=new Date(raw.length===7?raw+'-01':raw.slice(0,10)+'T12:00:00');if(Number.isNaN(+date))return -1;key=persianParts(date).join('-')}else key=(+m[1])+'-'+(+m[2])}else{const y=raw.match(/\b(1\d{3})\b/),p=persianMonths.findIndex(x=>raw.includes(x));if(y&&p>=0)key=(+y[1])+'-'+(p+1)}return months.findIndex(x=>x[0]===key)}
 let sig='',lastU=null,lastD=null,queued=false;
-function sync(){queued=false;const active=!!U&&home.classList.contains('on');if(U!==lastU||D!==lastD){lastU=U;lastD=D;sig='';classic=false;if(guide.open)guide.close()}home.classList.toggle('bc13-modern',active&&!classic);app.classList.toggle('bc13-active',active&&!classic);app.classList.toggle('bc13-tone',!!U);root.hidden=!active||classic;root.dataset.theme=guide.dataset.theme=okr.dataset.theme=legacy.dataset.theme||'dark';root.dataset.motion=legacy.dataset.motion||'on';if(!active||classic)return;
+function sync(){queued=false;const active=!!U&&home.classList.contains('on');if(U!==lastU||D!==lastD){lastU=U;lastD=D;sig='';paneSig='';pane=3;app.classList.remove('bm14-expanded');headerToggle.setAttribute('aria-expanded','false');classic=false;if(guide.open)guide.close()}home.classList.toggle('bc13-modern',active&&!classic);app.classList.toggle('bc13-active',active&&!classic);app.classList.toggle('bc13-tone',!!U);root.hidden=!active||classic;root.dataset.theme=guide.dataset.theme=okr.dataset.theme=legacy.dataset.theme||'dark';root.dataset.motion=legacy.dataset.motion||'on';updateMotion();if(!active||classic)return;core.hidden=!permit('business185')&&!permit('aic');drawPane();if(pane!==3)return;
 const p=adm()&&permit('projects')?rows('p'):null,t=permit('tasks')?rows('t').filter(x=>scT(x)&&(adm()||!x.unit27||can(x.unit27))):null,q=adm()&&permit('sales')?rows('pf'):null,f=adm()&&permit('fin')?rows('f'):null;
 const values=[p?.filter(x=>x.s===P[0]).length,t?.filter(x=>!x.x).length,q?.length,f?f.reduce((a,x)=>a+(x.k==='in'?1:-1)*(num(x.a)||0),0)/1e6:null],kpis=adm()&&permit('plab')?(D.k10?.lab?.kpi||[]):[],ratios=kpis.map(x=>{const a=num(x.ac),g=num(x.tg);return a!=null&&g>0?Math.max(0,Math.min(100,a/g*100)):null}).filter(x=>x!=null);
+const okrs=adm()&&permit('bnOkr13')?(D.k10?.lab?.okr||[]):[],or=okrs.map(x=>{const a=num(x.actual),g=num(x.target);return a!=null&&g>0?Math.max(0,Math.min(100,a/g*100)):null}).filter(x=>x!=null);
 const m=months(),sales=Array(6).fill(0),cash=Array(6).fill(0);let qn=0,fn=0;for(const x of q||[]){const i=faMonth(x,m);if(i>=0){sales[i]++;qn++}}for(const x of f||[]){const i=faMonth(x,m);if(i>=0){cash[i]+=(x.k==='in'?1:-1)*(num(x.a)||0)/1e6;fn++}}
-const next=JSON.stringify([values,p?.map(x=>x.s),t?.map(x=>x.x),sales,cash,ratios,qn,fn,tiles.map(x=>permit(x.id)),ch.map(x=>permit(x.id)),permit('business185'),permit('aic')]);if(next===sig)return;sig=next;
+const next=JSON.stringify([values,p?.map(x=>x.s),t?.map(x=>x.x),sales,cash,ratios,or,qn,fn,tiles.map(x=>permit(x.id)),ch.map(x=>permit(x.id)),permit('business185'),permit('aic')]);if(next===sig)return;sig=next;
 const subs=[p?'از '+fmt(p.length)+' پروژه':'محدود',t?'از '+fmt(t.length)+' اقدام':'محدود',q?'ثبت‌شده':'محدود',f?'میلیون تومان':'محدود'];stats.forEach((x,i)=>{x.b.disabled=!permit(x.id);x.v.textContent=fmt(values[i]);x.s.textContent=subs[i]});
 updateButton.hidden=!permit('upd');tiles.forEach(x=>x.b.hidden=!permit(x.id));ch.forEach(x=>x.b.hidden=!permit(x.id));core.hidden=!permit('business185')&&!permit('aic');
 if(p?.length){const a=100*p.filter(x=>x.s===P[0]).length/p.length,b=a+100*p.filter(x=>x.s===P[2]).length/p.length;ring(ch[0],p.length,a,b,fmt(p.filter(x=>x.s===P[0]).length)+' فعال · '+fmt(p.filter(x=>x.s===P[2]).length)+' تکمیل')}else empty(ch[0],p?'بدون پروژه':'محدود');
-gauge(ch[1],t?.length?Math.round(t.filter(x=>x.x).length/t.length*100):null,t?fmt(t.filter(x=>x.x).length)+' انجام‌شده':'');
-if(qn)chartBars(ch[2],sales,m.map(x=>x[1]),fmt(qn)+' پیش‌فاکتور');else empty(ch[2],q?'بدون فروش دوره':'محدود');
-if(fn)chartLine(ch[3],cash,m.map(x=>x[1]),'خالص ماهانه · میلیون تومان');else empty(ch[3],f?'بدون تراکنش دوره':'محدود');
+gauge(ch[1],or.length?Math.round(or.reduce((a,b)=>a+b,0)/or.length):null,fmt(or.length)+' هدف عددی');
+if(qn)chartLine(ch[2],sales,m.map(x=>x[1]),fmt(qn)+' پیش‌فاکتور');else empty(ch[2],q?'بدون فروش دوره':'محدود');
+if(fn)chartBarsSigned(ch[3],cash,m.map(x=>x[1]),'خالص ماهانه · میلیون تومان');else empty(ch[3],f?'بدون تراکنش دوره':'محدود');
 gauge(ch[4],ratios.length?Math.round(ratios.reduce((a,b)=>a+b,0)/ratios.length):null,fmt(ratios.length)+' شاخص عددی');date.textContent=new Date().toLocaleDateString('fa-IR',{weekday:'long',month:'long',day:'numeric'})+' · '+APP_VERSION;
 }
 const oldCan=can;can=function(id){if(id==='bnOkr13')return adm()&&oldCan('plab');return oldCan(id)};
@@ -130,9 +263,9 @@ function openGuide(step){if(!U)return;guide.dataset.theme=legacy.dataset.theme;g
 function queue(){if(!queued){queued=true;requestAnimationFrame(sync)}}
 const oldGo=go;go=function(){const r=oldGo.apply(this,arguments);if(CUR==='bnOkr13')renderOkr();queue();return r};
 const oldRender=render;render=function(){const r=oldRender.apply(this,arguments);queue();return r};
-const oldLock=lockUI;lockUI=function(){if(guide.open)guide.close();okr.replaceChildren();sig='';lastU=lastD=null;root.hidden=true;for(const x of stats){x.v.textContent='—';x.s.textContent=''}ch.forEach(x=>empty(x));app.classList.remove('bc13-active','bc13-tone');home.classList.remove('bc13-modern');return oldLock.apply(this,arguments)};
+const oldLock=lockUI;lockUI=function(){if(guide.open)guide.close();okr.replaceChildren();extra.replaceChildren();paneSig='';pane=3;coreImg.src='bn-motion14-hadi-still.webp';sig='';lastU=lastD=null;root.hidden=true;for(const x of stats){x.v.textContent='—';x.s.textContent=''}ch.forEach(x=>empty(x));app.classList.remove('bc13-active','bc13-tone');home.classList.remove('bc13-modern');return oldLock.apply(this,arguments)};
 new MutationObserver(queue).observe(legacy,{attributes:true,attributeFilter:['data-theme','data-motion']});
 document.addEventListener('change',queue);document.addEventListener('visibilitychange',queue);
 const previousLegacy=window.BanagarLegacyTools1852;window.BanagarLegacyTools1852=function(){if(!adm())return;sync();classic=true;sync();return previousLegacy?.apply(this,arguments)};
-window.BanagarCockpit13={classic(){sync();classic=true;sync()},modern(){classic=false;sync()}};queue();
+window.BanagarCockpit13={classic(){sync();classic=true;sync()},modern(){classic=false;setPane(3);sync()},motionPage(n){setPane(n)},motionCurrent(){return pane}};queue();
 })();
