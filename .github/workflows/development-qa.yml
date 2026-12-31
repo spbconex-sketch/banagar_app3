@@ -1,7 +1,7 @@
-name: Banagar primary 18.6.10 unified Grok QA
+name: Banagar primary 18.6.11 local female Persian voice QA
 on:
   push:
-    branches: [qa/grok-agent-18.6.10]
+    branches: [qa/hadi-natural-18.6.11]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -30,6 +30,7 @@ jobs:
           npx playwright install --with-deps chromium
           node tools/test_live_voice_ui.cjs
           node tools/test_pwa_update.cjs
+          node tools/test_hadi_natural.cjs
       - name: Verify identical staged Android and desktop
         run: |
           python3 tools/stage_shared_web.py android

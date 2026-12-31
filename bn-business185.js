@@ -101,7 +101,29 @@ const speech=B('خواندن پاسخ با صدای هادی',()=>playVoice(answ
 const mic=B('🎙 گفتار فارسی',()=>{if(grok?.active())grok.reset();if(!admin()||micPending)return;if(!window.BanagarAmir?.isNative&&!window.BanagarDesktopVoice){void startLive();return}const s=session,who=U;micPending=true;mic.disabled=true;if(!listenOnce(t=>{if(U===who&&session===s&&admin())q.value=t},()=>{micPending=false;mic.disabled=false})){micPending=false;mic.disabled=false}},'s');
 const stopVoice=B('توقف صدا',()=>stopAudio(),'s');
 const sample=B('آزمون صدای فارسی',()=>playVoice('سلام، من هادی، دستیار هوشمند بناگر هستم. خوشحالم که در کنار شما هستم.'),'s');
-const chatRow=E('div',null,'bn185row');chatRow.append(generate,copy,speech,stopVoice,sample);chat.append(E('h3','مکالمه با هادی | OpenJarvis'),E('p','زبان: فارسی ایران · گفتار داخلی هادی · ارسال متن فقط پس از تأیید شما','mu'),speechLabel,q,chatRow,answer);panel.append(chat);
+const chatRow=E('div',null,'bn185row');chatRow.append(generate,copy,speech,stopVoice,sample);chat.append(E('h3','مکالمه با هادی | OpenJarvis'),E('p','زبان: فارسی ایران · گفتار داخلی هادی · ارسال متن فقط پس از تأیید شما','mu'),speechLabel,q,chatRow,answer);const voiceBox=E('section',null,'bn185card');voiceBox.id='bnHadiNatural18611';
+const voiceTitle=E('h3','صدای طبیعی هادی | زنانه فارسی');
+const voiceState=E('p','بررسی مدل روی دستگاه…','bn185status');voiceState.setAttribute('role','status');
+const V=window.BanagarLocalVoice;
+const allowedVoice=()=>admin()||localAllowed();
+const voiceHelp=E('p','صدای مانا، بدون هزینه API؛ دریافت اولیه حدود ۶۰ مگابایت. پس از نصب، تولید گفتار روی همین دستگاه انجام می‌شود. تشخیص میکروفون و هوش پاسخ‌گو از موتور قبلی استفاده می‌کنند.','mu');
+const voiceInstall=B('دریافت و نصب صدای زنانه',async()=>{if(!allowedVoice()||!V)return;if(!confirm('مدل فارسی و فایل اجرایی آن (حدود ۶۰ مگابایت) دریافت و روی این دستگاه ذخیره شود؟'))return;await V.install((t,p)=>{voiceState.textContent=t+(Number.isFinite(p)?' '+Math.round(p*100)+'٪':'')});paintVoice()});
+const voiceTest=B('آزمون صدای زنانه',async()=>{if(!allowedVoice()||!V?.details().installed)return;V.choose('mana');try{await V.unlock();await playVoice('سلام هادی جان، به بناگر خوش آمدید. من دستیار هوشمند شما هستم. امروز دوست دارید از کجا شروع کنیم؟')}catch{toast('ابتدا اجازه پخش صدا را بدهید.')}});
+const voiceClassic=B('بازگشت به صدای قبلی',()=>{if(allowedVoice()){stopAudio();V?.choose('classic')}});
+const voiceSelect=B('انتخاب صدای زنانه',()=>{if(allowedVoice()&&V?.details().installed){stopAudio();V.choose('mana');void V.unlock().catch(()=>{})}});
+const voiceRate=E('select'),voicePause=E('select');
+function voiceOption(el,value,label){const op=E('option',label);op.value=value;el.append(op)}
+for(const [v,l] of [[.88,'آرام'],[.96,'طبیعی'],[1.07,'سریع']])voiceOption(voiceRate,v,l);
+for(const [v,l] of [[.65,'مکث کوتاه'],[1,'مکث طبیعی'],[1.55,'مکث بیشتر']])voiceOption(voicePause,v,l);
+voiceRate.setAttribute('aria-label','سرعت گفتار');voicePause.setAttribute('aria-label','مکث جمله‌ها');
+voiceRate.onchange=voicePause.onchange=()=>{if(allowedVoice())V?.configure(+voiceRate.value,+voicePause.value)};
+const voiceCredit=E('a','مدل tiny-ava / صدای Mana — CC BY 4.0','mu');voiceCredit.href='https://huggingface.co/mehdi-hf/tiny-ava';voiceCredit.target='_blank';voiceCredit.rel='noopener noreferrer';
+const voiceRow=E('div',null,'bn185row');voiceRow.append(voiceInstall,voiceTest,voiceSelect,voiceClassic,voiceRate,voicePause);
+function paintVoice(){const d=V?.details();if(!d){voiceState.textContent='موتور زنانه در این نسخه بارگذاری نشده است.';voiceInstall.disabled=true;return}voiceInstall.disabled=d.installing||!d.supported;voiceTest.disabled=voiceSelect.disabled=!d.installed||d.installing;voiceClassic.disabled=!d.selected;voiceRate.value=String(d.rate);voicePause.value=String(d.pause);if(!d.installing)voiceState.textContent=!d.supported?'این دستگاه از موتور جدید پشتیبانی نمی‌کند؛ صدای قبلی در دسترس می‌ماند.':d.installed?(d.selected?'صدای زنانه انتخاب شده است؛ برای شنیدن، آزمون را بزنید.':'مدل نصب شده؛ صدای قبلی فعال است.'):(d.checked?'مدل زنانه هنوز روی این دستگاه نصب نیست.':'بررسی مدل روی دستگاه…')}
+voiceBox.append(voiceTitle,voiceHelp,voiceState,voiceRow,voiceCredit);
+window.addEventListener('banagar-hadi-voice-change',paintVoice);paintVoice();void V?.check();
+panel.append(voiceBox);
+panel.append(chat);
 let live=null;
 const liveState=E('p','برای مکالمه زنده، پل خصوصی و موتور صوتی سازگار را بررسی کنید.','bn185status');
 liveState.setAttribute('role','status');
@@ -170,7 +192,7 @@ async function captureLive(r){
   return String(final.text||'').trim();
  }finally{node.onaudioprocess=null;source.disconnect();node.disconnect();r.cancel=null}
 }
-function contextText(text){const label=String(PGN2[CUR]||'داشبورد').slice(0,100);return 'صفحه فعال: '+label+'\nدرخواست کاربر: '+text}
+function contextText(text){const label=String(PGN2[CUR]||'داشبورد').slice(0,100);return 'راهنمای پاسخ: فارسی طبیعی و روان، کوتاه و حرفه‌ای؛ پاسخ مستقیم، در صورت ابهام یک سؤال؛ ادعای اجرای کار بدون تأیید نکن.\nصفحه فعال: '+label+'\nدرخواست کاربر: '+text}
 async function startLive(){
  if(grok?.active())grok.reset();
  if(live)return;
@@ -243,8 +265,8 @@ async function call(op,body={}){
  }
  if(!valid(s)||!r?.ok)throw Error('اتصال، مجوز یا فضای کاری معتبر نیست.');return r;
 }
-function stopAudio(){const active=voicePlaying||!!voiceAudio;voiceRun++;voicePlaying=false;try{voiceAudio?.pause();if(voiceURL)URL.revokeObjectURL(voiceURL);voiceAudio=voiceURL=null;if(active&&window.BanagarAmir?.isNative)window.BanagarAmir.stop();if(active&&window.BanagarDesktopVoice)window.BanagarDesktopVoice.stop()}catch{}}
-async function playVoice(text){if(grok?.active())grok.reset();if(!(admin()||localAllowed())||!text?.trim()||voicePlaying)return;stopAudio();const n=++voiceRun;voicePlaying=true;floatSync();const clean=String(text).replace(/[*#_`]+/g,' ').replace(/\s+/g,' ').trim();try{if(window.BanagarAmir?.isNative||window.BanagarDesktopVoice){for(const chunk of clean.match(/.{1,450}(?:\s|$)|.{1,450}/gu)||[]){if(n!==voiceRun||!(admin()||localAllowed()))return;if(!await speakSharedAmir(chunk,{force:true,now:true,device:true}))throw Error('موتور گفتار فارسی آماده نیست.')}}else{if(!valid()||session.mode!=='loopback')throw Error('برای گفتار فارسی، سرویس خصوصی ویندوز را متصل کنید.');for(const chunk of clean.match(/.{1,300}(?:\s|$)|.{1,300}/gu)||[]){if(n!==voiceRun||!(admin()||localAllowed()))return;const r=await call('voice',{text:chunk});if(n!==voiceRun||!(admin()||localAllowed()))return;if(typeof r.wav!=='string'||r.wav.length>6000000)throw Error('صدای فارسی معتبر نیست.');const bytes=Uint8Array.from(atob(r.wav),x=>x.charCodeAt(0));voiceURL=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));voiceAudio=new Audio(voiceURL);await new Promise((ok,no)=>{voiceAudio.onended=ok;voiceAudio.onerror=no;voiceAudio.onpause=ok;voiceAudio.play().catch(no)});URL.revokeObjectURL(voiceURL);voiceURL=null;voiceAudio=null;}}}catch(e){if(n===voiceRun)toast(e.message||'صدای محلی در دسترس نیست.')}finally{if(n===voiceRun)voicePlaying=false;floatSync()}}
+function stopAudio(){const active=voicePlaying||!!voiceAudio;voiceRun++;voicePlaying=false;try{voiceAudio?.pause();if(voiceURL)URL.revokeObjectURL(voiceURL);voiceAudio=voiceURL=null;if(active)window.BanagarLocalVoice?.stop();if(active&&window.BanagarAmir?.isNative)window.BanagarAmir.stop();if(active&&window.BanagarDesktopVoice)window.BanagarDesktopVoice.stop()}catch{}}
+async function playVoice(text){if(grok?.active())grok.reset();if(!(admin()||localAllowed())||!text?.trim()||voicePlaying)return;stopAudio();const n=++voiceRun;voicePlaying=true;floatSync();const clean=String(text).replace(/[*#_`]+/g,' ').replace(/\s+/g,' ').trim();try{if(window.BanagarLocalVoice?.selected()){await window.BanagarLocalVoice.unlock();for(const chunk of clean.match(/.{1,850}(?:\s|$)|.{1,850}/gu)||[]){if(n!==voiceRun||!(admin()||localAllowed()))return;const r=await window.BanagarLocalVoice.speak(chunk);if(!r.ok)throw Error(r.error)}}else if(window.BanagarAmir?.isNative||window.BanagarDesktopVoice){for(const chunk of clean.match(/.{1,450}(?:\s|$)|.{1,450}/gu)||[]){if(n!==voiceRun||!(admin()||localAllowed()))return;if(!await speakSharedAmir(chunk,{force:true,now:true,device:true}))throw Error('موتور گفتار فارسی آماده نیست.')}}else{if(!valid()||session.mode!=='loopback')throw Error('برای گفتار فارسی، سرویس خصوصی ویندوز را متصل کنید.');for(const chunk of clean.match(/.{1,300}(?:\s|$)|.{1,300}/gu)||[]){if(n!==voiceRun||!(admin()||localAllowed()))return;const r=await call('voice',{text:chunk});if(n!==voiceRun||!(admin()||localAllowed()))return;if(typeof r.wav!=='string'||r.wav.length>6000000)throw Error('صدای فارسی معتبر نیست.');const bytes=Uint8Array.from(atob(r.wav),x=>x.charCodeAt(0));voiceURL=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));voiceAudio=new Audio(voiceURL);await new Promise((ok,no)=>{voiceAudio.onended=ok;voiceAudio.onerror=no;voiceAudio.onpause=ok;voiceAudio.play().catch(no)});URL.revokeObjectURL(voiceURL);voiceURL=null;voiceAudio=null;}}}catch(e){if(n===voiceRun)toast(e.message||'صدای محلی در دسترس نیست.')}finally{if(n===voiceRun)voicePlaying=false;floatSync()}}
 let pending=false;
 async function work(task){if(pending||!admin())return;const n=seq;pending=true;status.textContent=waState.textContent='در حال بررسی…';try{const apply=await task();if(n===seq&&valid()){status.textContent=waState.textContent='پاسخ سرویس خصوصی دریافت شد.';apply()}}catch(e){if(n===seq){readyModel=false;announce();status.textContent=waState.textContent=e.message||'اتصال ناموفق است.'}}finally{pending=false}}
 async function refresh(){await work(async()=>{const r=await call('status');return ()=>{status.textContent=r.jarvis?.ok?'✓ پل خصوصی و OpenJarvis آماده‌اند؛ اکنون آزمون پاسخ فارسی را بزنید.':'✓ پل خصوصی پاسخ داد؛ هسته OpenJarvis یا مدل Ollama هنوز آماده نیست. راهنمای فعال‌سازی را باز کنید.';dashboard=r.crm?.ok?r.crm.dashboard:'';openCRM.disabled=!dashboard;crmStatus.textContent=r.crm?.ok?'حساب: '+r.crm.name+' · اتصال تأیید شد':'WACRM هنوز نصب یا تنظیم نشده است.';readyModel=!!r.jarvis?.ok;announce({hadi:readyModel,crm:!!r.crm?.ok,model:readyModel?String(r.jarvis.model||''):''});generate.disabled=!readyModel;const available=Array.isArray(r.jarvis?.models)?r.jarvis.models:[r.jarvis?.model].filter(Boolean);model.replaceChildren(opt('auto','خودکار · '+(r.jarvis?.model||'در انتظار اتصال')));for(const m of available)if(MODEL_LABELS[m])model.append(opt(m,MODEL_LABELS[m]+' · '+m));modelInfo.textContent=readyModel?'آماده: '+r.jarvis.model+' · مدل ۱۴ میلیاردی فقط در صورت نصب و توان مناسب انتخاب شود.':'مدل هنوز آماده نیست؛ Ollama و OpenJarvis باید روی ویندوز روشن باشند.';guide.textContent=r.jarvis?.ok?'OpenJarvis آماده است: '+r.jarvis.model:'OpenJarvis هنوز آماده نیست؛ تنظیمات ویندوز و مدل را بررسی کنید.'}})}
@@ -300,7 +322,7 @@ const floatSend=B('ارسال متن',async()=>{
  if(!valid()||!readyModel){
   if(!localAllowed()){liveState.textContent='به دستیار محلی یا اتصال خصوصی دسترسی ندارید.';return}
   answer.textContent=localAnswer17412(text);liveState.textContent='پاسخ محلی از اطلاعات مجاز برنامه (بدون مدل ویندوز).';
-  if(speechAuto.checked&&(window.BanagarAmir?.isNative||window.BanagarDesktopVoice))void playVoice(answer.textContent);
+  if(speechAuto.checked&&(window.BanagarLocalVoice?.selected()||window.BanagarAmir?.isNative||window.BanagarDesktopVoice))void playVoice(answer.textContent);
   return;
  }
  await work(async()=>{liveState.textContent='جارویس در حال پاسخ دادن…';const r=await call('chat',{text:contextText(text),model:liveModel(),live:true});return ()=>{answer.textContent=r.answer;liveState.textContent='پاسخ دریافت شد.';if(speechAuto.checked)void playVoice(r.answer)}});
