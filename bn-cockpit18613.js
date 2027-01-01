@@ -271,6 +271,58 @@ body:has(#app.bc13-active #bnCockpit13 .bc13-core:not([hidden])) #bnHadiFloat186
 @media(min-width:1000px){#bnCockpit13 .bm16-team{grid-column:1/-1}.bm16-person b{font-size:13px!important}.bm16-avatar{width:43px!important;height:43px!important}}
 @media(prefers-reduced-motion:no-preference){#bnCockpit13[data-motion=on].bm15-active .bm16-person{animation:bm16-turn .23s ease-out both}@keyframes bm16-turn{from{opacity:.55}to{opacity:1}}}
 
+
+/* Banagar 7 / night skin. Keep existing skin choices, layout and controls. */
+#bnCockpit13:not([data-theme=light]) {
+  --bc-base:#060c18;
+  --bc-panel:linear-gradient(152deg,#22334d 0%,#101b2e 38%,#080f1c 92%);
+  --bc-line:#465975;
+  --bc-ink:#f6f8ff;
+  --bc-muted:#c1cee2;
+  --bc-gold:#ffab31;
+  --bc-shadow:inset 0 1px 1px #e3efff2b,0 5px 14px #02071355;
+  background:radial-gradient(ellipse at 72% 0%,#1a3050,transparent 52%),var(--bc-base);
+}
+#bnCockpit13:not([data-theme=light]) .bc13-banner {
+  isolation:isolate;
+  border-radius:18px;
+  border-color:#475f80;
+  box-shadow:inset 0 -23px 40px #03081385,0 5px 18px #01061170;
+}
+#bnCockpit13:not([data-theme=light]) .bc13-banner h2 {
+  text-shadow:0 2px 7px #020616;
+  line-height:1.5;
+}
+#bnCockpit13:not([data-theme=light]) .bc13-banner:after {
+  content:'';position:absolute;pointer-events:none;z-index:-1;
+  inset:auto -6% 3px 14%;height:60%;border-radius:50%;
+  transform:rotate(-4deg);border-bottom:2px solid #ffbf55;
+  filter:drop-shadow(0 2px 4px #ff7700);
+}
+#bnCockpit13:not([data-theme=light]) .bc13-banner>button:first-of-type,
+#bnCockpit13:not([data-theme=light]) .bm14-tab.bm14-current,
+#bnCockpit13:not([data-theme=light]) .bm15-skins button[aria-pressed=true] {
+  background:linear-gradient(#ffc45b,#ff8b0d);color:#211403;
+  border-color:#ffcf80;box-shadow:inset 0 1px #fff9,0 2px 12px #ff89002b;
+}
+#bnCockpit13:not([data-theme=light]) :is(.bc13-kpi,.bc13-tile,.bc13-chart,.bm16-team,.bm14-panel) {
+  background:var(--bc-panel);border-radius:clamp(12px,1.4vw,20px);
+  border-top-color:#7185a2;box-shadow:var(--bc-shadow);
+}
+#bnCockpit13:not([data-theme=light]) .bc13-kpi:is(:first-child,:last-child) {
+  box-shadow:var(--bc-shadow),inset 0 -9px 18px -10px #ff870058;
+}
+#bnCockpit13:not([data-theme=light]) .bc13-tile .bm14-art {filter:drop-shadow(0 1px 5px #7dc8ff40)}
+#bnCockpit13:not([data-theme=light]) button:focus-visible {outline:2px solid #ffd584;outline-offset:1px}
+#bnCockpit13:not([data-theme=light]) :is(.bc13-tile,.bc13-kpi):enabled:is(:hover,:focus-visible) {
+  border-color:#ffb84f;box-shadow:inset 0 -7px 20px #ff900021,0 0 10px #ff961228;
+}
+@media(prefers-reduced-motion:no-preference) {
+  #bnCockpit13[data-motion=on].bm15-active .bc13-banner:after {animation:bn7-trace 1.15s ease-out}
+  #bnCockpit13[data-motion=on].bm15-active .bc13-tile:enabled:is(:hover,:focus-visible,:active) .bm14-art {animation:bn7-turn .48s ease-out}
+  @keyframes bn7-trace {from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+  @keyframes bn7-turn {50%{transform:perspective(130px) rotateY(-32deg) translateY(-2px) scale(1.08)}}
+}
 `;document.head.append(css);
 const root=E('section');root.id='bnCockpit13';root.setAttribute('aria-label','اتاق فرمان هوشمند بناگر');
 root.style.setProperty('--bc-photo','url(bn-motion14-scene.webp)');
