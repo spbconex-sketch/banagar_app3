@@ -1,10 +1,12 @@
 {
-  "version": "18.6.15",
+  "version": "18.6.16",
   "date": "1405/10/11",
   "notes": [
-    "دو پوسته فشرده و هولوگرام با پنجره شیشه‌ای راهنمای ماژول و کنترل داده واقعی.",
-    "موشن سبک، GIF بهینه و توقف جلوه‌ها با کاهش حرکت یا خروج از صفحه.",
-    "اصلاح بازگشت زیرصفحه‌ها، حفظ اطلاعات و اتصال قبلی."
+    "پوسته سوم تیم هوشمند با هولوگرام مرکزی و همکاران واقعی قابل انتخاب.",
+    "چرخش کنترل‌شده و ورود به پرونده همکار با حفظ سطح دسترسی.",
+    "حفظ دو پوسته قبلی و تمام اطلاعات و اتصالات.",
+    "واگذاری کار به همکاران و هادی، جارویس یا گراک از فرم واقعی اقدامات، بدون اجرای خودکار تأییدنشده.",
+    "مرجع PDF و نظام‌نامه: شرح وظایف واقعی ثبت‌شده، وظایف واحد و جستجوی مستندات بازبینی‌شده."
   ],
   "files": [
     {
@@ -93,7 +95,7 @@
     },
     {
       "p": "bn-org-ui25.js",
-      "h": "c51a9c3ae8df7f93da36ef5675e0b6befd73c283c18ee4babf610803a89ff4e5"
+      "h": "ffb4346618f1460e5976c49d9362d1791a507501aee9340391fcc1b912210181"
     },
     {
       "p": "bn-pdf-worker25.js",
@@ -205,7 +207,7 @@
     },
     {
       "p": "index.html",
-      "h": "8b5e7177d0bc998066945879b4d723c81a4c0f250466504bf732388e733c02d7"
+      "h": "ba6215e39f271a109b466dc96a15e573aaef6678f91c085f3a6d613ddf1b3a8d"
     },
     {
       "p": "install.html",
@@ -261,7 +263,7 @@
     },
     {
       "p": "bn-cockpit18613.js",
-      "h": "73ddd327930f07d6efb5d2244cddb89345f95930df693532e72d3baf13859f83"
+      "h": "e1c2a4ec9331efefe3e78053473cd1ac855c3d317d27b2976bac480c36d207ff"
     },
     {
       "p": "bn-motion14-hadi-still.webp",
@@ -289,8 +291,8 @@
     }
   ],
   "android": {
-    "version": "18.6.15",
-    "versionCode": 18615,
+    "version": "18.6.16",
+    "versionCode": 18616,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -299,7 +301,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.15",
+    "version": "18.6.16",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -308,6 +310,19 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.16",
+      "title": "هسته مرکزی و تیم چرخشی بناگر",
+      "changes": [
+        {
+          "title": "تیم هوشمند کنار هولوگرام",
+          "route": "home",
+          "anchor": "bnCockpit13",
+          "path": "اتاق فرمان ← هولوگرام ← تیم هوشمند",
+          "detail": "نمایش همکاران واقعی فضای کاری برای مدیر مجاز؛ چرخش انتخابی و ورود به پرونده همکار."
+        }
+      ]
+    },
     {
       "version": "18.6.15",
       "title": "پوسته‌های متحرک و سبک بناگر",
@@ -1186,17 +1201,17 @@
     }
   ],
   "web": {
-    "version": "18.6.15",
+    "version": "18.6.16",
     "channel": "pwa",
     "releaseApproved": true,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "qa-motion-skins",
+    "status": "qa-motion-team",
     "repository": "spbconex-sketch/banagar_app3",
-    "sourceAndroid": "f0e92873c5064790d16c8e87748f1ff32762c5aa",
-    "sourcePwa": "8cd93220b792dc9fcce6927c5ad0efd6b4aa253f",
+    "sourceAndroid": "a2fe0b540792b75e97be0a92b95dda12c26bbc56",
+    "sourcePwa": "b30be74217279274f0dca35f6ba1a21f061633f0",
     "privateWindowsInstallerPublished": false,
-    "baseCommit": "f0e92873c5064790d16c8e87748f1ff32762c5aa"
+    "baseCommit": "a2fe0b540792b75e97be0a92b95dda12c26bbc56"
   }
 }

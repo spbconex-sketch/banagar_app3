@@ -361,7 +361,7 @@ function paint(){
  for(const [id,b] of Object.entries(buttons))b.setAttribute('aria-selected',String(id===tab));clearDocumentPreviews();body.replaceChildren();
  if(tab==='sales')salesPanel();else if(tab==='docs')docsPanel();else if(tab==='roles')rolesPanel();else if(tab==='ask')askPanel();else actionsPanel()
 }
-window.bnOrgOpen25=(t='sales')=>{if(!allowed())return toast('ورود مدیر لازم است.');if(owner!==U||ws!==WS12){reset();owner=U;ws=WS12}if(tabsDef.some(x=>x[0]===t))tab=t;go(route);paint()};
+window.bnOrgOpen25=(t='sales',query='')=>{if(!allowed())return toast('ورود مدیر لازم است.');if(owner!==U||ws!==WS12){reset();owner=U;ws=WS12}if(tabsDef.some(x=>x[0]===t))tab=t;if(t==='ask'&&typeof query==='string'&&query.trim())queryText=query.slice(0,200);go(route);paint()};
 const baseGo=go;go=function(id){const r=baseGo.apply(this,arguments);if(id===route&&allowed())paint();else if(!root.classList.contains('on')){clearDocumentPreviews();body.replaceChildren()}for(const n of doc.querySelectorAll('.bnOrgLink25'))n.hidden=!allowed();return r};
 const baseLock=lockUI;lockUI=function(){reset();return baseLock.apply(this,arguments)};
 for(const [id,label,target] of [['vault','بررسی مدارک با هادی','docs'],['org','مهندسی نقش‌ها و نظام‌نامه','roles'],['adm','مرکز دانش سازمانی','roles'],['sales','راهنمای شفاف مسیر فروش','sales'],['aic','پرسش مستند از هادی','ask'],['ai','موتور بررسی مدارک','ask'],['hadiOffice','مرکز دانش و مهندسی سازمان','sales'],['snd','انتخاب اصل مدارک کتابخانه','docs'],['catalog','مدارک و انتقال به مشتری','docs']]){
