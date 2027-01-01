@@ -1,7 +1,7 @@
-name: BANAGAR 18.6.18 unified cockpit and exact PWA update verification
+name: BANAGAR 18.6.19 unified cockpit and exact PWA update verification
 on:
   push:
-    branches: ['web/qa-compact-cockpit-18.6.18', 'web/pwa-18.6.1-bridge']
+    branches: ['web/qa-hadi-mascot-18.6.19', 'web/pwa-18.6.1-bridge']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
           python - <<'PY'
           import json,hashlib,pathlib
           j=json.load(open('version.json'))
-          assert j['version']==j['android']['version']==j['windows']['version']==j['web']['version']=='18.6.18'
+          assert j['version']==j['android']['version']==j['windows']['version']==j['web']['version']=='18.6.19'
           assert not j['android']['releaseApproved'] and not j['windows']['releaseApproved']
           for x in j['files']:
               assert hashlib.sha256(pathlib.Path(x['p']).read_bytes()).hexdigest()==x['h'],x['p']
@@ -41,10 +41,10 @@ jobs:
           node tools/test_backup17_browser.cjs
       - uses: actions/checkout@v4
         with:
-          ref: e3e578926caf3283185556d9d3b6faf18e49da6e
-          path: prior-18617
-      - name: Verify the exact 18.6.17 to 18.6.18 in-app update and Grok settings
-        run: node tools/test_exact_update18618.cjs
+          ref: 934821fa4b5f92bed0aafc97391a22e0ec253b9e
+          path: prior-18618
+      - name: Verify the exact 18.6.18 to 18.6.19 in-app update and Grok settings
+        run: node tools/test_exact_update18619.cjs
       - name: Real female PCM and cached offline re-inference
         run: node tools/test_hadi_natural.cjs
       - name: Test live voice controls with simulated microphone and local service
@@ -56,9 +56,10 @@ jobs:
           node tools/test_motion16.cjs
           node tools/test_grok_direct17.cjs
           node tools/test_compact18.cjs
+          node tools/test_mascot19.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: banagar-18618-compact-qa
+          name: banagar-18619-hadi-qa
           path: ui-test-output/
           if-no-files-found: ignore
