@@ -1,10 +1,10 @@
 {
-  "version": "18.6.19",
+  "version": "18.6.21",
   "date": "1405/10/11",
   "notes": [
-    "هادی، سفیر سفید و آبی بناگر با حرکت آرام، پلک‌زدن و هاله نور.",
-    "راهنمای تصویری و صوتی بخش‌های مجاز کنار میانبرها؛ حفظ دستیار، میکروفن و اتصال قبلی.",
-    "راهنمای مرحله‌ای با نشانگر پیشرفت، برگشت و جلو رفتن به انتخاب کاربر و برجسته کردن یک کنترل واقعی در هر مرحله."
+    "معرفی صوتی خودکار هادی فقط یک بار در هر صفحه، برای هر کاربر و فضای کاری؛ تکرار فقط با درخواست شما.",
+    "میزهای تصویری اتاق فرمان با دسترسی مستقیم به بخش‌های مجاز و دفتر مجازی.",
+    "نمای متحرک با رعایت تنظیمات حرکت و امکان بازگشت به چیدمان قبلی."
   ],
   "files": [
     {
@@ -205,7 +205,7 @@
     },
     {
       "p": "index.html",
-      "h": "1aec91d2ab10d5a28d6c8892737eaf468d840db932e722f1423c7b1cb9f8eb24"
+      "h": "77722b99aa65551b081b1aecd84d2f071d98632ef48f09c497a9974c5d4549e1"
     },
     {
       "p": "install.html",
@@ -261,7 +261,7 @@
     },
     {
       "p": "bn-cockpit18613.js",
-      "h": "f889410fcc3dd2bd0f24806646961aaed2a590269a656da2e5194242cc723e9f"
+      "h": "b1a5d988300d06f2efae9e52e23520c60cd2c4f7c1bc8ddee7418f76efa78966"
     },
     {
       "p": "bn-motion14-hadi-still.webp",
@@ -286,11 +286,15 @@
     {
       "p": "bn-motion15-building.webp",
       "h": "c874116e468e18de6e1ffa043b33211f8e9eb96217c3f6c1b4a4fbceb9932ac4"
+    },
+    {
+      "p": "bn-studio20.webp",
+      "h": "03fd877be9a17a4c99f496535a01ec023883a5a5a35b3b40dd52668660b23936"
     }
   ],
   "android": {
-    "version": "18.6.19",
-    "versionCode": 18619,
+    "version": "18.6.21",
+    "versionCode": 18621,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -299,7 +303,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.19",
+    "version": "18.6.21",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -308,6 +312,32 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.21",
+      "title": "هادی آرام؛ معرفی یک‌باره",
+      "changes": [
+        {
+          "title": "توضیح صوتی فقط یک‌بار",
+          "route": "business185",
+          "anchor": "bnHadiFloat1863",
+          "path": "دستیار شناور ← توضیح صوتی",
+          "detail": "معرفی خودکار هر صفحه فقط یک بار در هر فضای کاری و برای هر کاربر؛ درخواست دستی، مکالمه و اعلان‌های ضروری بدون تغییر. شامل استودیوی تصویری ۱۸.۶.۲۰."
+        }
+      ]
+    },
+    {
+      "version": "18.6.20",
+      "title": "اتاق فرمان تصویری",
+      "changes": [
+        {
+          "title": "میزهای لمسی بناگر",
+          "route": "home",
+          "anchor": "bnCockpit13",
+          "path": "خانه ← اتاق فرمان",
+          "detail": "میزهای تصویری اتاق فرمان با دسترسی مستقیم به بخش‌های مجاز و دفتر مجازی. نمای متحرک با رعایت تنظیمات حرکت و امکان بازگشت به چیدمان قبلی."
+        }
+      ]
+    },
     {
       "version": "18.6.19",
       "title": "هادی، سفیر متحرک بناگر",
@@ -1238,18 +1268,17 @@
     }
   ],
   "web": {
-    "version": "18.6.19",
+    "version": "18.6.21",
     "channel": "pwa",
-    "releaseApproved": true,
+    "releaseApproved": false,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "qa-hadi-mascot-pwa",
+    "status": "qa-studio-quiet",
     "repository": "spbconex-sketch/banagar_app3",
-    "sourceAndroid": "2acfb2c15c8ad4de388d68e545e1b802d70fff62",
-    "sourcePwa": "934821fa4b5f92bed0aafc97391a22e0ec253b9e",
+    "sourceAndroid": "f92394f7578340edcc2d8b0d034812c9cc90213a",
+    "sourcePwa": "fdcb0f81515ffa7c67adc7d30a2639c665dcf96c",
     "privateWindowsInstallerPublished": false,
-    "baseCommit": "934821fa4b5f92bed0aafc97391a22e0ec253b9e",
-    "sourceMascotCommit": "1f349f6c5ed7f5b46e8fa14dfb9d7b462c8943fc"
+    "baseCommit": "f92394f7578340edcc2d8b0d034812c9cc90213a"
   }
 }
