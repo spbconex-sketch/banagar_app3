@@ -111,6 +111,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/studio-quiet-18.6.21' && github.event.before == 'f8d5551e51cee6a4358b17603815a6000aa7d7b3' && github.event.head_commit.message == 'Banagar 18.6.21 owner-approved visual studio quiet Hadi signed in-app TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/studio-18.6.20' && github.event.before == 'e2b8d91a81749a97d4de7909a1eef99999a0892b' && github.event.head_commit.message == 'Banagar 18.6.20 owner-approved visual studio signed in-app TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-mascot-18.6.19' && github.event.before == '1f349f6c5ed7f5b46e8fa14dfb9d7b462c8943fc' && github.event.head_commit.message == 'Banagar 18.6.19 owner-approved Hadi mascot signed in-app TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/compact-cockpit-18.6.18' && github.event.before == 'fb4397eaf7341692ce90f1ed1e9ebcd7a725d1b7' && github.event.head_commit.message == 'Banagar 18.6.18 owner-approved signed experimental UI update') ||
@@ -236,6 +237,7 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/studio-quiet-18.6.21' && github.event.before == 'f8d5551e51cee6a4358b17603815a6000aa7d7b3' && github.event.head_commit.message == 'Banagar 18.6.21 owner-approved visual studio quiet Hadi signed in-app TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/studio-18.6.20' && github.event.before == 'e2b8d91a81749a97d4de7909a1eef99999a0892b' && github.event.head_commit.message == 'Banagar 18.6.20 owner-approved visual studio signed in-app TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-mascot-18.6.19' && github.event.before == '1f349f6c5ed7f5b46e8fa14dfb9d7b462c8943fc' && github.event.head_commit.message == 'Banagar 18.6.19 owner-approved Hadi mascot signed in-app TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/compact-cockpit-18.6.18' && github.event.before == 'fb4397eaf7341692ce90f1ed1e9ebcd7a725d1b7' && github.event.head_commit.message == 'Banagar 18.6.18 owner-approved signed experimental UI update') ||
@@ -294,6 +296,11 @@ jobs:
               assert a["package"] == "ir.banagar.automation" and a["certificate_sha256"] == "2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2"
               a["notes"] = "نسخه آزمایشی ۱۸.۶.۲۰: اتاق فرمان تصویری با شش میز لمسی برای پروژه‌ها، اقدامات، دفتر مجازی، فروش، مشتریان و هادی. پیش از نصب از داده‌ها پشتیبان بگیرید؛ آزمون ارتقا و نصب روی گوشی واقعی هنوز انجام نشده است."
               pathlib.Path("publish/android-update.json").write_text(json.dumps(a,ensure_ascii=False,indent=2)+"\n")
+          if os.environ.get("GITHUB_REF_NAME") == "qa/studio-quiet-18.6.21":
+              assert m["release_approved"] is False and a["version"] == "18.6.21" and a["versionCode"] == 18621
+              assert a["package"] == "ir.banagar.automation" and a["certificate_sha256"] == "2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2"
+              a["notes"] = "نسخه آزمایشی ۱۸.۶.۲۱: اتاق فرمان تصویری کلود و راهنمای خودکار یک‌باره هادی در هر صفحه؛ تکرار فقط با درخواست شما. پیش از نصب از داده‌ها پشتیبان بگیرید؛ آزمون ارتقا و نصب روی گوشی واقعی هنوز انجام نشده است."
+              pathlib.Path("publish/android-update.json").write_text(json.dumps(a,ensure_ascii=False,indent=2)+"\n")
           tool=pathlib.Path(os.environ["ANDROID_HOME"])/"build-tools/35.0.0/apksigner"
           check=subprocess.check_output([str(tool),"verify","--print-certs",str(pathlib.Path("publish")/a["apk"])],text=True)
           assert re.findall(r"certificate SHA-256 digest: ([0-9a-fA-F]{64})",check)==[a["certificate_sha256"]]
@@ -326,14 +333,18 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == 'qa/studio-18.6.20' ]]; then
             [[ "$version" == '18.6.20' ]] || exit 1
           fi
+          if [[ "$GITHUB_REF_NAME" == 'qa/studio-quiet-18.6.21' ]]; then
+            [[ "$version" == '18.6.21' ]] || exit 1
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists; refusing to overwrite"; exit 1; fi
           assets=("publish/Banagar-Automation-$version.apk" publish/android-update.json)
           if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' || "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then
             test -s Banagar-Grok-Quick.cmd
             assets+=(Banagar-Grok-Quick.cmd)
           fi
-          if [[ "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' || "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' || "$GITHUB_REF_NAME" == 'qa/studio-18.6.20' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' || "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' || "$GITHUB_REF_NAME" == 'qa/studio-18.6.20' || "$GITHUB_REF_NAME" == 'qa/studio-quiet-18.6.21' ]]; then
             notes="Owner-requested experimental compact UI update. Existing app signing identity and user confirmation required. Back up first. Physical-device testing remains pending. Not stable."
+            if [[ "$GITHUB_REF_NAME" == 'qa/studio-quiet-18.6.21' ]]; then notes="Banagar 18.6.21 studio and one-time Hadi page narration. Signed in-app pre-release with existing package identity and user confirmation. Back up first. Physical-device testing pending."; fi
             if [[ "$GITHUB_REF_NAME" == 'qa/studio-18.6.20' ]]; then notes="Banagar 18.6.20 visual command studio phone test. Signed in-app pre-release with existing package identity and user confirmation. Back up first. Physical-device upgrade testing not completed."; fi
             if [[ "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then notes="Owner-requested animated Hadi ambassador and staged guide test. Existing app signing identity and user confirmation required. Back up first. Physical-device testing remains pending. Not stable."; fi
             gh release create "$tag" "${assets[@]}" --draft --target "$GITHUB_SHA" --prerelease --title "Banagar $version — signed Android test" --notes "$notes"
