@@ -1,0 +1,37 @@
+const {chromium}=require('playwright');const fs=require('fs');const assert=require('node:assert/strict');
+(async()=>{const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+for(const width of [320,360,393,430,1280]){
+ const page=await browser.newPage({viewport:{width,height:820}});
+ const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ await page.setContent('<!doctype html><html dir="rtl" lang="fa"><head><style>.pgx{display:none}.pgx.on{display:block}body{margin:0;background:#101b28;font-family:Arial,sans-serif}</style></head><body><main id="app"><section id="home" class="pgx on"><section id="bnCockpit13"><header class="bc13-banner"></header></section></section>'+['gal','tasks','contacts','fin','mkt','sales','catalog','gal','workflow30','org','team','vault','projects','orgIntel25','contracts','bkp','bnOkr13'].map(x=>'<section id="'+x+'" class="pgx"></section>').join('')+'</main><script>let U={u:"qa",role:"admin",n:"مدیر"},D={t:[{t:"قدیمی",o:"کاربر",d:"2027-01-03",x:0}],p:[{n:"پروژه قدیمی"}],fl:[{id:"f1",n:"سند موجود"}]},CUR="home";const $=i=>document.getElementById(i);const PG=[["home","خانه"],["tasks","اقدامات"],["vault","کتابخانه"]],PGN2=Object.fromEntries(PG),MM={},MODS=[];let can=id=>U&&U.role==="admin";function go(id){CUR=id;document.querySelectorAll(".pgx").forEach(n=>n.classList.toggle("on",n.id===id))}function render(){}function lockUI(){U=null}function sv(){window.saved=JSON.stringify(D)}function toast(t){window.lastToast=t}function bnCoreList17419(){return D.fl.map(x=>({id:x.id,name:x.n,m:x}))}function bnCoreAllowed17419(){return true}function nlu(){return {actions:[]}}let VB=0;async function vproc(){window.fallback=true}async function vcmd(){window.listened=true}window.confirm=()=>window.consent===true</script>');
+ await page.addScriptTag({path:require('node:path').resolve(__dirname,'..','bn-business-os22.js')});
+ assert.equal(await page.evaluate(()=>BanagarRouteVoice22.resolve('گالری را باز کن')),'gal');assert.equal(await page.evaluate(()=>BanagarRouteVoice22.resolve('گالری را حذف کن')),null);await page.evaluate(()=>vcmd());assert.equal(await page.evaluate(()=>window.listened),undefined);await page.evaluate(()=>{window.consent=true;return vcmd()});assert.equal(await page.evaluate(()=>window.listened),true);await page.evaluate(()=>vproc('گالری را باز کن'));assert.equal(await page.evaluate(()=>CUR),'gal');await page.evaluate(()=>go('home'));await page.getByRole('button',{name:'مدل کسب‌وکار · بوم ۹ بخشی'}).click();
+ assert.equal(await page.locator('.bos-card').count(),9);
+ assert.equal(await page.locator('#bnBusinessOS22').evaluate(n=>n.scrollWidth<=n.clientWidth+1),true);
+ await page.getByRole('button',{name:'استراتژی',exact:true}).click();
+ await page.getByLabel('نام کسب‌وکار').fill('آزمایش');
+ await page.getByRole('button',{name:'ذخیره تحلیل و هدف'}).click();
+ await page.getByRole('button',{name:'بوم',exact:true}).click();
+ await page.locator('.bos-card').filter({hasText:'مشتریان هدف'}).click();
+ await page.getByLabel('وضعیت موجود').fill('نیازسنجی اولیه');
+ await page.getByLabel('وضعیت اعتبارسنجی').selectOption('approved');
+ await page.getByRole('button',{name:'ذخیره این بخش'}).click();
+ assert.match(await page.evaluate(()=>window.lastToast),/شواهد/);
+ for(const [label,val] of [['شواهد و نتیجهٔ آزمون','مصاحبه'],['تصمیم و راهبرد','آزمون بازار'],['مسئول','مدیر'],['شاخص سنجش','تعداد'],['هدف کمی','10'],['تاریخ بازبینی','2027-01-03']])await page.getByLabel(label,{exact:true}).first().fill(val);
+ await page.getByRole('button',{name:'ذخیره این بخش'}).click();
+ await page.getByLabel('انتخاب از کتابخانه').selectOption('f1');
+ await page.getByRole('button',{name:'اتصال سند'}).click();
+ await page.getByLabel('عنوان اقدام').fill('پیگیری مشتری');
+ await page.getByLabel('مسئول',{exact:true}).last().fill('مدیر');
+ await page.getByLabel('موعد',{exact:true}).fill('2027-01-03');
+ await page.getByRole('button',{name:'ثبت اقدام',exact:true}).click();
+ const saved=await page.evaluate(()=>JSON.parse(window.saved));
+ assert.equal(saved.t.length,2);assert.equal(saved.t[1].t,'قدیمی');assert.equal(saved.p[0].n,'پروژه قدیمی');assert.equal(saved.fl[0].id,'f1');
+ assert.equal(saved.bnBusinessOS22.blocks.customer.status,'approved');assert.deepEqual(saved.bnBusinessOS22.blocks.customer.docs,['f1']);
+ assert.equal(saved.t[0].bos22.block,'customer');
+ await page.getByRole('button',{name:'اقدامات',exact:true}).first().click();assert.equal(await page.getByText('پیگیری مشتری',{exact:true}).count(),1);
+ await page.getByRole('button',{name:'اسناد و ابزار'}).click();await page.getByLabel('جستجوی سند').fill('سند');assert.equal(await page.getByText('سند موجود',{exact:true}).count(),1);
+ await page.evaluate(()=>lockUI());assert.equal(await page.locator('#bnBusinessOS22').textContent(),'');
+ assert.deepEqual(errors,[]);await page.close();console.log(width+'px: pass');
+}
+await browser.close()})().catch(e=>{console.error(e);process.exit(1)});
