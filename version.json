@@ -1,10 +1,10 @@
 {
-  "version": "18.6.21",
-  "date": "1405/10/11",
+  "version": "18.6.22",
+  "date": "1405/10/12",
   "notes": [
-    "معرفی صوتی خودکار هادی فقط یک بار در هر صفحه، برای هر کاربر و فضای کاری؛ تکرار فقط با درخواست شما.",
-    "میزهای تصویری اتاق فرمان با دسترسی مستقیم به بخش‌های مجاز و دفتر مجازی.",
-    "نمای متحرک با رعایت تنظیمات حرکت و امکان بازگشت به چیدمان قبلی."
+    "مدل عملیاتی ۹ بخشی، تحلیل وضع موجود و استراتژی، اتصال به اقدامات و کتابخانه موجود؛ بدون حذف داده‌ها.",
+    "دو گوینده قابل انتخاب، مکث کوتاه برای مانا، فرمان دقیق فارسی مانند «گالری را باز کن» با تأیید کاربر.",
+    "نسخهٔ پیشنهادی؛ پیش از انتشار باید QA دستگاه، امضا و به‌روزرسانی داخل اپ تأیید شود."
   ],
   "files": [
     {
@@ -45,7 +45,7 @@
     },
     {
       "p": "bn-business185.js",
-      "h": "718c7a0e8a204c97e26b81459c8350f7860cdf8c7bccaf826df0bc50191624fc"
+      "h": "1c8469cb35fb1dd3d15520f4a0197678057b8f4e29827f5a0a86507130ae7a58"
     },
     {
       "p": "bn-command-center30.js",
@@ -205,7 +205,7 @@
     },
     {
       "p": "index.html",
-      "h": "77722b99aa65551b081b1aecd84d2f071d98632ef48f09c497a9974c5d4549e1"
+      "h": "8189c959648636f476178ff34ee990365101d42326c256ca7cda2b95e445d343"
     },
     {
       "p": "install.html",
@@ -290,11 +290,15 @@
     {
       "p": "bn-studio20.webp",
       "h": "03fd877be9a17a4c99f496535a01ec023883a5a5a35b3b40dd52668660b23936"
+    },
+    {
+      "p": "bn-business-os22.js",
+      "h": "ebe862a22db50ff3ba5738880280dab91535e0a2036540c7f946d61719997ca5"
     }
   ],
   "android": {
-    "version": "18.6.21",
-    "versionCode": 18621,
+    "version": "18.6.22",
+    "versionCode": 18622,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -303,7 +307,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.21",
+    "version": "18.6.22",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -312,6 +316,26 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.22",
+      "title": "مدل عملیاتی کسب‌وکار و فرمان فارسی",
+      "changes": [
+        {
+          "title": "بوم عملیاتی ۹ بخشی",
+          "route": "bnBusinessOS22",
+          "anchor": "bnBusinessOS22",
+          "path": "خانه ← مدل کسب‌وکار",
+          "detail": "وضع موجود، فرضیه، شاهد، تصمیم، شاخص، مسئول، بازبینی، اقدام واقعی و پیوند به سند در یک فضای کاری."
+        },
+        {
+          "title": "دو گوینده و فرمان فارسی",
+          "route": "business185",
+          "anchor": "bnHadiNatural18611",
+          "path": "هادی و جارویس ← صدای فارسی",
+          "detail": "مانا با مکث کوتاه و سرعت پیشنهادی؛ صدای قبلی دستگاه با انتخاب کاربر. فرمان‌های دقیق باز کردن صفحه با کنترل مجوز و میکروفون."
+        }
+      ]
+    },
     {
       "version": "18.6.21",
       "title": "هادی آرام؛ معرفی یک‌باره",
@@ -1268,17 +1292,17 @@
     }
   ],
   "web": {
-    "version": "18.6.21",
+    "version": "18.6.22",
     "channel": "pwa",
     "releaseApproved": false,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "qa-studio-quiet",
+    "status": "qa-business-os",
     "repository": "spbconex-sketch/banagar_app3",
     "sourceAndroid": "f92394f7578340edcc2d8b0d034812c9cc90213a",
     "sourcePwa": "fdcb0f81515ffa7c67adc7d30a2639c665dcf96c",
     "privateWindowsInstallerPublished": false,
-    "baseCommit": "f92394f7578340edcc2d8b0d034812c9cc90213a"
+    "baseCommit": "be3de5b844c0456bea1f88b42b47ae2834ba0adf"
   }
 }
