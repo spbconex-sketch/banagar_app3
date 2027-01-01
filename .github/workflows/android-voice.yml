@@ -52,7 +52,7 @@ jobs:
           node tools/test_hadi29.cjs
           node tools/test_soft184.cjs
           node --test desktop/business-services.test.cjs
-          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' ]]; then
             node tools/test_grok_voice.cjs
             node tools/test_backup17.cjs
             node tools/test_live_voice_bridge.cjs
@@ -70,13 +70,14 @@ jobs:
           node tools/test_bn19_pair.cjs
           node tools/test_mobile_ui.cjs
           node tools/test_command30.cjs
-          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' ]]; then
             node tools/test_live_voice_ui.cjs
             node tools/test_pwa_update.cjs
             node tools/test_hadi_natural.cjs
             node tools/test_hadi_categories18612.cjs
             node tools/test_cockpit18613.cjs
             if [[ "$GITHUB_REF_NAME" == "qa/motion-18.6.14" ]]; then node tools/test_motion14.cjs; fi
+            if [[ "$GITHUB_REF_NAME" == "qa/motion-skins-18.6.15" ]]; then node tools/test_motion15.cjs; fi
           fi
           if [[ "$GITHUB_REF_NAME" == 'qa/hadi-floating-18.6.3' || "$GITHUB_REF_NAME" == 'qa/hadi-unified-18.6.4' ]]; then
             node tools/test_live_voice_bridge.cjs
@@ -99,6 +100,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/motion-skins-18.6.15' && github.event.before == 'f0e92873c5064790d16c8e87748f1ff32762c5aa' && github.event.head_commit.message == 'Banagar 18.6.15 owner-approved Motion skins signed in-app TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/motion-18.6.14' && github.event.before == '08149d6e12b1701fa5d41ea9cb6cb5c77e28d8c0' && github.event.head_commit.message == 'Banagar 18.6.14 owner-approved Motion UI signed in-app TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/cockpit-18.6.13' && github.event.before == '27b2375813844c0834c44f3f3bd65fd201033f3f' && github.event.head_commit.message == 'Banagar 18.6.13 signed cockpit verified legacy TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-unified-18.6.4' && github.event.before == 'd7c312cfe3df8f00aea2d96f85682d26f681d082' && github.event.head_commit.message == 'Banagar 18.6.4 signed TEST after streaming gate alignment') ||
@@ -143,7 +145,7 @@ jobs:
           fi
           expected=$(printf '%s' "$EXPECTED_CERT" | tr -d ':' | tr '[:upper:]' '[:lower:]')
           [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Invalid expected certificate digest"; exit 1; }
-          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' ]]; then
             [[ "$expected" == '2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2' ]] || { echo "::error::Installed publisher trust pin mismatch"; exit 1; }
           fi
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/banagar-voice-release.jks"
@@ -218,7 +220,8 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
-      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/motion-18.6.14' && github.event.before == '08149d6e12b1701fa5d41ea9cb6cb5c77e28d8c0' && github.event.head_commit.message == 'Banagar 18.6.14 owner-approved Motion UI signed in-app TEST') ||
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/motion-skins-18.6.15' && github.event.before == 'f0e92873c5064790d16c8e87748f1ff32762c5aa' && github.event.head_commit.message == 'Banagar 18.6.15 owner-approved Motion skins signed in-app TEST') ||
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/motion-18.6.14' && github.event.before == '08149d6e12b1701fa5d41ea9cb6cb5c77e28d8c0' && github.event.head_commit.message == 'Banagar 18.6.14 owner-approved Motion UI signed in-app TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/cockpit-18.6.13' && github.event.before == '27b2375813844c0834c44f3f3bd65fd201033f3f' && github.event.head_commit.message == 'Banagar 18.6.13 signed cockpit verified legacy TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-unified-18.6.4' && github.event.before == 'd7c312cfe3df8f00aea2d96f85682d26f681d082' && github.event.head_commit.message == 'Banagar 18.6.4 signed TEST after streaming gate alignment') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-floating-18.6.3' && github.event.before == '8b3279b16a81d961cbc66533661becd39aecb025' && github.event.head_commit.message == 'Banagar 18.6.3 owner-requested signed in-app TEST after voice stop fix') ||
@@ -272,8 +275,10 @@ jobs:
           set -euo pipefail
           version="$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')"
           tag="banagar-android-v$version"
-          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' ]]; then
-            if [[ "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' ]]; then
+            if [[ "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' ]]; then
+              [[ "$version" == '18.6.15' ]] || exit 1
+            elif [[ "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' ]]; then
               [[ "$version" == '18.6.14' ]] || exit 1
             else
               [[ "$version" == '18.6.13' ]] || exit 1
@@ -281,7 +286,7 @@ jobs:
           fi
           if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists; refusing to overwrite"; exit 1; fi
           assets=("publish/Banagar-Automation-$version.apk" publish/android-update.json)
-          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' ]]; then
             test -s Banagar-Grok-Quick.cmd
             assets+=(Banagar-Grok-Quick.cmd)
           fi
