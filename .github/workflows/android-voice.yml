@@ -18,6 +18,8 @@ on:
       - 'tools/prepare_native_shell.sh'
       - 'tools/test_migration.mjs'
       - 'tools/test_mobile_ui.cjs'
+      - 'tools/test_guide_once21.cjs'
+      - 'tools/test_studio21.cjs'
       - 'tools/test_amir_bridge.mjs'
       - 'amir-bridge.js'
       - 'banagar-migration.js'
