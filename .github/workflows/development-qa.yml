@@ -33,7 +33,7 @@ jobs:
           node tools/test_pwa_update.cjs
           node tools/test_hadi_natural.cjs
           node tools/test_hadi_categories18612.cjs
-          if [[ -f tools/test_business_os22.cjs ]]; then node tools/test_business_os22.cjs; fi
+          if [[ -f tools/test_business_os22.cjs ]]; then node tools/test_business_os22.cjs && node tools/test_business_os22_integrated.cjs; fi
           node tools/test_cockpit18613.cjs
           if [[ "${GITHUB_REF_NAME}" == 'qa/hadi-mascot-18.6.19' || "${GITHUB_HEAD_REF:-}" == 'qa/hadi-mascot-18.6.19' ]]; then
             node tools/test_mascot19.cjs

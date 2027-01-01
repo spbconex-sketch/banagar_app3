@@ -19,6 +19,7 @@ const faN=n=>new Intl.NumberFormat('fa-IR').format(n);
 const el=(tag,txt,cls)=>{let n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
 const btn=(txt,fn,cls)=>{let n=el('button',txt,cls||'');n.type='button';n.onclick=fn;return n};
 const canOpen=id=>!!U&&U.role==='admin'&&can(id)&&!!$(id)?.classList.contains('pgx');
+const oldCan=can;can=function(id){if(id===RID&&U?.role!=='admin')return false;return oldCan.apply(this,arguments)};
 const allowed=()=>!!U&&U.role==='admin'&&can(RID);
 const plain=(v,max=2500)=>String(v??'').trim().slice(0,max);
 const flash=t=>{try{toast(t)}catch{}};

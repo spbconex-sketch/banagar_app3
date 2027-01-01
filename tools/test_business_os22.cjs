@@ -12,7 +12,7 @@ for(const width of [320,360,393,430,1280]){
  await page.getByLabel('نام کسب‌وکار').fill('آزمایش');
  await page.getByRole('button',{name:'ذخیره تحلیل و هدف'}).click();
  await page.getByRole('button',{name:'بوم',exact:true}).click();
- await page.getByRole('button',{name:/مشتریان هدف/}).click();
+ await page.locator('.bos-card').filter({hasText:'مشتریان هدف'}).click();
  await page.getByLabel('وضعیت موجود').fill('نیازسنجی اولیه');
  await page.getByLabel('وضعیت اعتبارسنجی').selectOption('approved');
  await page.getByRole('button',{name:'ذخیره این بخش'}).click();
