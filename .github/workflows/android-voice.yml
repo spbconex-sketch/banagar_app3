@@ -70,6 +70,11 @@ jobs:
           node tools/test_bn19_pair.cjs
           node tools/test_mobile_ui.cjs
           node tools/test_command30.cjs
+          if [[ "$GITHUB_REF_NAME" == 'qa/studio-quiet-18.6.21' ]]; then
+            node tools/test_studio21.cjs
+            node tools/test_guide_once21.cjs
+            node tools/test_mascot19.cjs
+          fi
           if [[ "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then node tools/test_mascot19.cjs; fi
           if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' || "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then
             node tools/test_live_voice_ui.cjs
