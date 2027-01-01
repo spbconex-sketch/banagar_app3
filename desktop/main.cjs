@@ -1,5 +1,5 @@
 'use strict';
-const {app,BrowserWindow,protocol,session,ipcMain,dialog,shell,Menu}=require('electron');
+const {app,BrowserWindow,protocol,session,ipcMain,dialog,shell,Menu,net}=require('electron');
 const fs=require('node:fs/promises'),p=require('node:path'),{spawn}=require('node:child_process');
 const core=require('./core.cjs'),hub=require('./hub.cjs'),lan=require('./lan.cjs');
 const hadiCore=require('./hadi-core.cjs'),businessServices=require('./business-services.cjs');
@@ -19,6 +19,7 @@ const cfgPath=()=>p.join(app.getPath('userData'),'desktop-settings.json');
 const root=()=>typeof config.backupRoot==='string'?config.backupRoot:core.DEFAULT_BACKUP_ROOT;
 const failure=e=>({ok:false,error:e?.message||String(e)});
 const validURL=url=>{try{const u=new URL(url);return u.protocol==='https:'&&u.hostname==='app.banagar.invalid'&&!u.port&&!u.username&&!u.password&&/^\/(?:[A-Za-z0-9._-]+)?$/.test(u.pathname)&&!u.pathname.includes('..')}catch{return false}};
+const grokTokenRequest=(url,method)=>url==='https://api.grok.com/v1/realtime/client_secrets'&&['POST','OPTIONS'].includes(method);
 const indexURL=url=>validURL(url)&&['/','/index.html'].includes(new URL(url).pathname);
 function handle(name,fn){ipcMain.handle('bn18:'+name,async(event,...args)=>{if(!win||event.sender!==win.webContents||!event.senderFrame||event.senderFrame!==win.webContents.mainFrame||!indexURL(event.senderFrame.url))return {ok:false,error:'دسترسی نامعتبر'};try{return await fn(...args)}catch(e){return failure(e)}})}
 async function confirm(message,detail=''){const r=await dialog.showMessageBox(win,{type:'question',title:'بناگر',message,detail,buttons:['انجام شود','لغو'],defaultId:1,cancelId:1,noLink:true});return r.response===0}
@@ -165,13 +166,14 @@ if(!app.requestSingleInstanceLock())app.quit();else{
   try{config=JSON.parse(await fs.readFile(cfgPath(),'utf8'))||{}}catch{config={}}
   Menu.setApplicationMenu(null);
   protocol.handle('https',async request=>{
+   if(grokTokenRequest(request.url,request.method))return net.fetch(request,{bypassCustomProtocolHandlers:true,redirect:'error'});
    if(!validURL(request.url)||request.method!=='GET')return new Response('Not found',{status:404});
    const name=new URL(request.url).pathname.slice(1)||'index.html',type=types[p.extname(name)];
    if(!type)return new Response('Not found',{status:404});
    try{return new Response(await fs.readFile(p.join(__dirname,'web',name)),{headers:{'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})}catch{return new Response('Not found',{status:404})}
   });
   // Desktop data remains offline; explicitly opened public links leave this isolated renderer.
-  session.defaultSession.webRequest.onBeforeRequest((d,cb)=>cb({cancel:!validURL(d.url)&&!d.url.startsWith('blob:https://app.banagar.invalid/')&&!d.url.startsWith('data:')&&!(d.webContentsId===win?.webContents.id&&d.resourceType==='webSocket'&&(d.url==='wss://api.x.ai/v1/realtime?agent_id=agent_JeoUmNm06WdfEpJB'||d.url==='wss://api.grok.com/v1/realtime?model=grok-voice-latest'))}));
+  session.defaultSession.webRequest.onBeforeRequest((d,cb)=>cb({cancel:!validURL(d.url)&&!d.url.startsWith('blob:https://app.banagar.invalid/')&&!d.url.startsWith('data:')&&!(d.webContentsId===win?.webContents.id&&(grokTokenRequest(d.url,d.method)||(d.resourceType==='webSocket'&&(d.url==='wss://api.x.ai/v1/realtime?agent_id=agent_JeoUmNm06WdfEpJB'||d.url==='wss://api.grok.com/v1/realtime?model=grok-voice-latest'))))}));
   session.defaultSession.setPermissionCheckHandler((wc,permission,origin,detail)=>wc===win?.webContents&&permission==='media'&&indexURL(detail?.requestingUrl||wc.getURL())&&detail?.mediaType==='audio');
   session.defaultSession.setPermissionRequestHandler((wc,permission,cb,detail)=>{if(wc!==win?.webContents||permission!=='media'||!indexURL(detail.requestingUrl||wc.getURL())||!Array.isArray(detail.mediaTypes)||detail.mediaTypes.some(t=>t!=='audio'))return cb(false);confirm('اجازه ضبط میکروفون برای فرمان فارسی؟','در حالت محلی، صدا به هادی می‌رسد؛ در حالت Grok با اجازه جداگانه شما به سرویس آنلاین xAI ارسال می‌شود.').then(cb,()=>cb(false))});
   session.defaultSession.on('will-download',(event,item,wc)=>{if(wc!==win?.webContents||!item.getURL().startsWith('blob:https://app.banagar.invalid/')){event.preventDefault();return}item.setSaveDialogOptions({defaultPath:p.join(app.getPath('downloads'),p.basename(item.getFilename()))})});
