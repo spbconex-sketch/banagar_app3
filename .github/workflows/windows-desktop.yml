@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   build:
-    if: github.ref != 'refs/heads/qa/soft-ui-18.4.0' && github.ref != 'refs/heads/qa/motion-skins-18.6.15'
+    if: github.ref != 'refs/heads/qa/soft-ui-18.4.0' && github.ref != 'refs/heads/qa/motion-skins-18.6.15' && github.ref != 'refs/heads/qa/motion-team-18.6.16'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

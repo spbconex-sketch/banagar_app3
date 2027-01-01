@@ -1,4 +1,4 @@
-/* BANAGAR 18.6.15 — Motion skins, compact and hologram; real routes and data. */
+/* BANAGAR 18.6.16 — Motion UI with permission-scoped rotating team carousel. */
 ;(()=>{
 'use strict';
 const app=$('app'),home=$('home'),legacy=$('bnCommand30');if(!app||!home||!legacy)return;
@@ -220,22 +220,56 @@ body:has(#app.bc13-active #bnCockpit13 .bc13-core:not([hidden])) #bnHadiFloat186
 @media(max-width:350px){#bnCockpit13 .bc13-banner h2{font-size:15px}#bnCockpit13 .bc13-kpi strong{font-size:13px}#bnCockpit13 .bc13-kpi label{font-size:9px}#bnCockpit13 .bc13-tile{font-size:10px}}
 @media(prefers-reduced-motion:no-preference){#bnCockpit13[data-motion=on].bm15-active .bc13-banner:before{animation:bm15-glow 3.8s ease-in-out infinite alternate}#bnCockpit13[data-motion=on].bm15-active .bc13-chart:focus-visible .bc13-plot{animation:bm15-in .28s ease-out}#bnCockpit13[data-motion=on].bm15-active .bm14-primary{animation:bm15-glow 4.1s ease-in-out infinite alternate}@keyframes bm15-glow{0%{opacity:.7}100%{opacity:1}}@keyframes bm15-in{from{opacity:.55}to{opacity:1}}}
 @media(prefers-reduced-motion:reduce){#bnCockpit13 *{animation:none!important;transition:none!important}}
-#bnMotion15Preview{direction:rtl;width:min(410px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #8fcfff;border-radius:17px;padding:12px;background:linear-gradient(145deg,#294b67ee,#10223cf5 55%,#332c50ef);color:#f5f8ff;box-shadow:0 0 24px #6ac2ff75,0 6px 40px #000b;text-align:right;font-family:inherit}
-#bnMotion15Preview::backdrop{background:#07101db3}
-#bnMotion15Preview[open]{display:grid;gap:12px}
-#bnMotion15Preview .bm15-preview-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
-#bnMotion15Preview .bm15-preview-head h3{margin:0;color:#fff!important;font-size:18px;flex:1}
+#bnMotion15Preview,#bnMotion16Team{direction:rtl;width:min(410px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #8fcfff;border-radius:17px;padding:12px;background:linear-gradient(145deg,#294b67ee,#10223cf5 55%,#332c50ef);color:#f5f8ff;box-shadow:0 0 24px #6ac2ff75,0 6px 40px #000b;text-align:right;font-family:inherit}
+#bnMotion15Preview::backdrop,#bnMotion16Team::backdrop{background:#07101db3}
+#bnMotion15Preview[open],#bnMotion16Team[open]{display:grid;gap:12px}
+#bnMotion15Preview .bm15-preview-head,#bnMotion16Team .bm15-preview-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#bnMotion15Preview .bm15-preview-head h3,#bnMotion16Team .bm15-preview-head h3{margin:0;color:#fff!important;font-size:18px;flex:1}
 #bnMotion15Preview .bm14-art{background-image:url('bn-motion14-icons.webp');background-size:500% 500%;background-position:var(--bm-x) var(--bm-y);background-repeat:no-repeat;width:38px;height:38px;flex:none}
-#bnMotion15Preview p{font-size:14px;line-height:1.75;color:#eef6ff;margin:0}
-#bnMotion15Preview button{min-height:44px;border:1px solid #7698bd;border-radius:11px;padding:8px;color:#f5f8ff;background:#18334d;font:inherit;cursor:pointer}
+#bnMotion15Preview p,#bnMotion16Team p{font-size:14px;line-height:1.75;color:#eef6ff;margin:0}
+#bnMotion15Preview button,#bnMotion16Team button{min-height:44px;border:1px solid #7698bd;border-radius:11px;padding:8px;color:#f5f8ff;background:#18334d;font:inherit;cursor:pointer}
 #bnMotion15Preview button:focus-visible{outline:2px solid #ffd08b}
-#bnMotion15Preview .bm15-enter{background:linear-gradient(#ffce74,#ff8d16);border-color:#ffe0a6;color:#241509;font-weight:850;box-shadow:0 0 11px #e98d4050;width:100%}
+#bnMotion15Preview .bm15-enter,#bnMotion16Team .bm15-enter{background:linear-gradient(#ffce74,#ff8d16);border-color:#ffe0a6;color:#241509;font-weight:850;box-shadow:0 0 11px #e98d4050;width:100%}
 #bnMotion15Preview .bm15-preview-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
 #bnMotion15Preview button:disabled{opacity:.45}
 #bnMotion15Preview[data-theme=light]{background:linear-gradient(145deg,#e1f4ff,#fff3e5);color:#152a40;border-color:#587fa7}
 #bnMotion15Preview[data-theme=light] p,#bnMotion15Preview[data-theme=light] h3{color:#152a40!important}
 @media(prefers-reduced-motion:no-preference){#bnMotion15Preview[open]{animation:bm15-glass .23s ease-out both}@keyframes bm15-glass{from{opacity:.4;transform:translateY(7px)}to{opacity:1;transform:none}}}
 
+
+
+/* Team orbit: stable touch targets, rotation by page, permission-scoped people. */
+#bnCockpit13 .bm16-team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:center;padding:6px;border:1px solid var(--bc-line);border-radius:13px;background:radial-gradient(ellipse at 50% 50%,#264a644d,transparent 68%),var(--bc-base)}
+#bnCockpit13 .bm16-team-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:4px}
+#bnCockpit13 .bm16-team-head b{font-weight:850;color:var(--bc-ink)}
+#bnCockpit13 .bm16-team-controls{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--bc-muted);font-size:11px}
+#bnCockpit13 .bm16-team-controls button{min-height:44px;min-width:44px;padding:3px 8px;color:var(--bc-ink);font-weight:bold}
+#bnCockpit13 .bm16-team .bm15-center{grid-column:2;grid-row:auto}
+#bnCockpit13 .bm16-person{min-height:72px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:10px;padding:3px;white-space:normal;text-align:center;border-radius:12px}
+#bnCockpit13 .bm16-person b{max-width:100%;overflow-wrap:anywhere;line-height:1.2;font-size:11px;color:var(--bc-ink)}
+#bnCockpit13 .bm16-person small{color:var(--bc-muted);font-size:9px;overflow-wrap:anywhere}
+#bnCockpit13 .bm16-avatar{width:37px;height:37px;border:1px solid #65c5e1;border-radius:50%;background:radial-gradient(ellipse at 30% 20%,#427b9e,#10283a);box-shadow:0 0 7px #68c7f068,inset 0 1px #fff5;display:grid;place-items:center;color:#fff;font-size:16px;font-weight:850;text-transform:uppercase}
+#bnCockpit13[data-theme=light] .bm16-avatar{background:#d7e9f9;color:#204e73}
+#bnCockpit13 .bm16-empty{font-size:11px;text-align:center;color:var(--bc-muted);line-height:1.6}
+#bnCockpit13[data-pane="3"][data-skin="team"] .bm16-team{display:grid}
+#bnCockpit13 .bm16-team[hidden],#bnCockpit13 .bm16-team button[hidden]{display:none!important}
+#bnCockpit13 .bm16-team-head button{min-height:44px;font-size:10px;padding:3px 6px}
+#bnCockpit13 .bm16-agents{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-top:4px;border-top:1px solid var(--bc-line)}
+#bnCockpit13 .bm16-agent{display:flex;align-items:center;justify-content:center;gap:3px;min-height:44px;color:var(--bc-ink);font-size:11px;font-weight:800;border-color:#637fa2}
+#bnCockpit13 .bm16-agent .bm14-art{width:24px;height:24px}
+#bnMotion16Team .bm16-duty{display:grid;gap:6px;border:1px solid #6b8dab;border-radius:10px;padding:8px;max-height:34vh;overflow:auto;background:#0b1c2fa0}
+#bnMotion16Team .bm16-duty p,#bnMotion16Team .bm16-duty small{font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+#bnMotion16Team .bm16-duty b{font-size:12px;color:#ffdc95}
+#bnMotion16Team .bm16-duty-row{display:flex;align-items:center;gap:4px;justify-content:space-between;font-size:12px}
+#bnMotion16Team .bm16-duty-row button{font-size:10px;flex:none}
+#bnMotion16Team [hidden]{display:none!important}
+#bnMotion16Team[data-theme=light] .bm16-duty{background:#e5f1fc;color:#16304a}
+#bnMotion16Team[data-theme=light] .bm16-duty b{color:#8e4900}
+#bnMotion16Team .bm16-avatar{width:38px;height:38px;border:1px solid #65c5e1;border-radius:50%;background:#204866;display:grid;place-items:center;color:#fff;font-size:16px;font-weight:850}
+#bnMotion16Team .bm14-art{background-image:url('bn-motion14-icons.webp');background-size:500% 500%;background-position:var(--bm-x) var(--bm-y);background-repeat:no-repeat;width:38px;height:38px;flex:none}
+
+@media(min-width:1000px){#bnCockpit13 .bm16-team{grid-column:1/-1}.bm16-person b{font-size:13px!important}.bm16-avatar{width:43px!important;height:43px!important}}
+@media(prefers-reduced-motion:no-preference){#bnCockpit13[data-motion=on].bm15-active .bm16-person{animation:bm16-turn .23s ease-out both}@keyframes bm16-turn{from{opacity:.55}to{opacity:1}}}
 
 `;document.head.append(css);
 const root=E('section');root.id='bnCockpit13';root.setAttribute('aria-label','اتاق فرمان هوشمند بناگر');
@@ -261,19 +295,40 @@ chartPanel.append(E('h3','سنجش عملکرد','bm14-label'),charts);gridPanel
 main.append(chartPanel,gridPanel);const fourNav=E('div',null,'bm14-four');fourNav.setAttribute('role','navigation');fourNav.setAttribute('aria-label','چهار بخش اصلی بناگر');const extra=E('section',null,'bm14-extra');extra.hidden=true;
 const homeFoot=E('div',null,'bm14-foot');homeFoot.append(foot);const headerToggle=button('سرفصل‌ها',()=>{const on=app.classList.toggle('bm14-expanded');headerToggle.setAttribute('aria-expanded',String(on))},null,'bm14-header-toggle');headerToggle.setAttribute('aria-expanded','false');banner.append(headerToggle,core);
 const skins=E('div',null,'bm15-skins');skins.setAttribute('role','group');skins.setAttribute('aria-label','پوسته اتاق فرمان');
-const skinCompact=button('پوسته فشرده',()=>chooseSkin('compact'),'growth'),skinHolo=button('هولوگرام',()=>chooseSkin('holo'),'workspace');skinCompact.setAttribute('aria-label','اتاق فرمان فشرده');skinHolo.setAttribute('aria-label','نمای هولوگرام');skins.append(skinCompact,skinHolo);
+const skinCompact=button('پوسته فشرده',()=>chooseSkin('compact'),'growth'),skinHolo=button('هولوگرام',()=>chooseSkin('holo'),'workspace'),skinTeam=button('تیم هوشمند',()=>chooseSkin('team'),'customers');skinCompact.setAttribute('aria-label','اتاق فرمان فشرده');skinHolo.setAttribute('aria-label','نمای هولوگرام');skinTeam.setAttribute('aria-label','نمای تیم هوشمند');skins.append(skinCompact,skinHolo,skinTeam);
 const orbit=E('div',null,'bm15-orbit'),orbitCenter=E('div',null,'bm15-center'),orbitImage=E('img');orbitImage.src='bn-motion15-building.webp';orbitImage.alt='';orbitImage.decoding='async';orbitCenter.append(orbitImage,E('b','هسته هوشمند بناگر'));orbit.append(orbitCenter);orbit.hidden=true;
 const alertStrip=button('',()=>route('tasks'),'tasks','bm15-alert');const alertLabel=E('span','اقدامات باز');alertStrip.append(alertLabel);alertStrip.hidden=true;
-main.insertBefore(orbit,chartPanel);
+const teamOrbit=E('div',null,'bm16-team'),teamHeader=E('div',null,'bm16-team-head'),teamTitle=E('b','همکاران پیرامون هسته مرکزی'),teamManage=button('مدیریت تیم',()=>route('team'),'customers');teamHeader.append(teamTitle,teamManage);
+const teamLeft=E('div'),teamRight=E('div'),teamControls=E('div',null,'bm16-team-controls'),teamCounter=E('span','');
+const agentStrip=E('div',null,'bm16-agents');agentStrip.setAttribute('aria-label','ایجنت‌های فضای کاری');
+const agentDefs=[['هادی','ایجنت هادی','voice','موتور فارسی و فرمان محلی'],['جارویس','ایجنت جارویس','private','پل خصوصی ویندوز و ابزارهای اجرایی'],['گراک','ایجنت گراک','grok','دستیار آنلاین؛ اتصال و اعتبار جداگانه لازم است']];
+const agentButtons=agentDefs.map(([label,owner,tab,desc],i)=>{const b=button(label,()=>showAgent(i),'assistant','bm16-agent');agentStrip.append(b);return b});const teamPrev=button('قبلی',()=>turnTeam(-1)),teamNext=button('بعدی',()=>turnTeam(1));teamControls.append(teamPrev,teamCounter,teamNext);teamOrbit.append(teamHeader,teamLeft,teamRight,teamControls,agentStrip);teamOrbit.hidden=true;
+const teamDialog=E('dialog');teamDialog.id='bnMotion16Team';teamDialog.setAttribute('aria-label','همکار منتخب');document.body.append(teamDialog);
+let teamPage=0,teamSig='';
+const teamAllowed=()=>adm()&&permit('team');
+const teamMembers=()=>teamAllowed()&&Array.isArray(US)?US.filter(u=>u&&typeof u.u==='string'&&typeof u.n==='string'&&u.n.trim()):[];
+function teamRole(u){return String(u.t||D.org?.units?.find(x=>x.id===u.unit)?.n||(u.role==='admin'?'مدیر':'همکار')).slice(0,50)}
+function teamInitials(u){return String(u.n).trim().split(/\s+/).slice(0,2).map(x=>Array.from(x)[0]||'').join(' ')}
+function taskDraft(owner,title=''){if(!adm()||!permit('tasks'))return;if($('tt')?.value.trim()&&(($('to')?.value&&$('to').value!==owner)||(title&&$('tt').value!==title))&&!confirm('پیش‌نویس اقدام موجود تغییر کند؟'))return;teamDialog.close();route('tasks');const target=$('to');if(target)target.value=owner;if(title&&$('tt'))$('tt').value=title.slice(0,240);requestAnimationFrame(()=>{$('tt')?.focus();$('tt')?.scrollIntoView({block:'center',behavior:'smooth'})})}
+function showAgent(i){if(!adm()||!permit('business185')||!agentDefs[i])return;const [label,owner,tab,desc]=agentDefs[i];const head=E('div',null,'bm15-preview-head');head.append(icon('assistant'),E('h3',label),button('بستن',()=>teamDialog.close()));const open=permit('tasks')?rows('t').filter(x=>!x.x&&x.o===owner&&scT(x)).length:null;const note=E('p',desc+(open===null?'':' · '+fmt(open)+' اقدام باز')+'؛ واگذاری، اقدام در فضای کاری ثبت می‌کند. اجرای خودکار یا اتصال زنده تضمین نمی‌شود.');const refs=button('مرجع نظام‌نامه و مسیرهای کار',()=>{if(!permit('orgIntel25'))return;teamDialog.close();window.bnOrgOpen25?.('roles')},'book');refs.hidden=!permit('orgIntel25');const enter=button('واگذاری اقدام',()=>taskDraft(owner),null,'bm15-enter');enter.hidden=!permit('tasks');const assistant=button('ورود به ایجنت',()=>{if(!permit('business185'))return;teamDialog.close();route('business185',tab)},'assistant');teamDialog.dataset.theme=legacy.dataset.theme;teamDialog.replaceChildren(head,note,refs,enter,assistant);if(!teamDialog.open)teamDialog.showModal()}
+function showPerson(id){if(!teamAllowed())return;const u=teamMembers().find(x=>x.u===id);if(!u)return;const head=E('div',null,'bm15-preview-head');head.append(E('span',teamInitials(u),'bm16-avatar'),E('h3',u.n),button('بستن',()=>teamDialog.close()));const desc=E('p',teamRole(u));const detail=E('div',null,'bm16-duty');const duty=String(u.duty||'').trim();if(duty)detail.append(E('b','شرح وظایف فرد · حساب ثبت‌شده'),E('p',duty.slice(0,1800)));else detail.append(E('small','شرح وظایف شخصی در حساب ثبت نشده است.'));
+ const unit=permit('orgIntel25')&&window.BanagarOrgEngine25?.unitRows?window.BanagarOrgEngine25.unitRows(D,D.bnOrgKnowledge25?.reference||null).find(x=>x.id===u.unit):null;
+ if(unit?.duties?.length){detail.append(E('b','وظایف واحد: '+unit.name+' · '+unit.source));for(const t of unit.duties.slice(0,4)){const row=E('div',null,'bm16-duty-row');row.append(E('span',t),button('پیش‌نویس اقدام',()=>taskDraft(u.n,t)));detail.append(row)}}
+ if(permit('tasks')){const assigned=rows('t').filter(x=>!x.x&&x.o===u.n&&scT(x));detail.append(E('b',fmt(assigned.length)+' اقدام باز این مسئول'));for(const x of assigned.slice(0,5))detail.append(E('p',String(x.t||'').slice(0,140)+(x.d?' · موعد: '+String(x.d):' · بدون موعد')))}
+ const refs=button('مرجع PDF شرح وظایف و مسیرها',()=>{if(!permit('orgIntel25'))return;teamDialog.close();window.bnOrgOpen25?.('ask',u.n+' '+(unit?.name||teamRole(u)))},'book');refs.hidden=!permit('orgIntel25');
+ const enter=button('ورود به پرونده همکار',()=>{if(!teamAllowed())return;const idx=US.findIndex(x=>x.u===id);if(idx<0)return;teamDialog.close();route('team');teamTab('us');requestAnimationFrame(()=>{const el=$('tt_'+idx)?.closest('details');if(el){el.open=true;el.scrollIntoView({block:'nearest',behavior:'smooth'})}})},null,'bm15-enter');const assign=button('واگذاری اقدام',()=>{if(teamAllowed())taskDraft(u.n)},'tasks');assign.hidden=!permit('tasks');teamDialog.dataset.theme=legacy.dataset.theme;teamDialog.replaceChildren(head,desc,detail,refs,enter,assign);if(!teamDialog.open)teamDialog.showModal()}
+function drawTeam(force=false){const list=teamMembers();teamOrbit.hidden=skin!=='team'||pane!==3;teamManage.hidden=!teamAllowed();agentStrip.hidden=!adm()||!permit('business185');if(teamDialog.open&&!teamAllowed())teamDialog.close();const pages=Math.max(1,list.length);teamPage=Math.min(teamPage,pages-1);const signature=JSON.stringify([teamAllowed(),teamPage,list.map(u=>[u.u,u.n,teamRole(u)])]);if(signature===teamSig&&!force)return;teamSig=signature;const v=list.length>1?[list[teamPage],list[(teamPage+1)%list.length]]:list;for(const [el,u] of [[teamLeft,v[0]],[teamRight,v[1]]]){el.replaceChildren();if(u){const btn=button('',()=>showPerson(u.u),null,'bm16-person');btn.setAttribute('aria-label','همکار '+u.n);btn.replaceChildren(E('span',teamInitials(u),'bm16-avatar'),E('b',u.n),E('small',teamRole(u)));el.append(btn)}else el.append(E('p',teamAllowed()?'همکار دیگری در این صفحه نیست':'دسترسی محدود','bm16-empty'))}teamPrev.disabled=teamNext.disabled=pages<=1;teamCounter.textContent=teamAllowed()?fmt(teamPage+1)+' از '+fmt(pages)+' · '+fmt(list.length)+' نفر':'فقط مدیر مجاز';}
+function turnTeam(d){const n=Math.max(1,teamMembers().length);teamPage=(teamPage+d+n)%n;drawTeam(true)}
+main.insertBefore(teamOrbit,chartPanel);main.insertBefore(orbit,chartPanel);
 fourNav.append(skins);root.append(banner,fourNav,kpis,alertStrip,main,extra,homeFoot);home.prepend(root);
 const preview=E('dialog');preview.id='bnMotion15Preview';preview.setAttribute('aria-label','راهنمای تعاملی ماژول');document.body.append(preview);
 const tileInfo=['ایجاد، برنامه‌ریزی و پیگیری پروژه‌ها؛ بررسی پیشرفت، منابع و هزینه‌های ثبت‌شده.','مدیریت اقدام‌ها، مسئول و موعد؛ پیگیری وضعیت کارها.','برنامه روزانه، رویدادها و یادآوری‌های واقعی.','دفتر کار و مرکز عملیات سازمان؛ دسترسی به ابزارهای مدیریتی.','فرصت‌های فروش، پیش‌فاکتور و مسیر پیگیری.','دفتر مشتریان، اشخاص، شرکت‌ها و پیگیری ارتباطات.','قراردادها، شرایط و مستندات پروژه.','کاتالوگ محصولات، رزومه و اسناد فنی.','درآمد، هزینه و تراز مالی ثبت‌شده.','تأمین‌کنندگان، محصولات و موجودی.','کمپین‌ها و ارتباطات بازاریابی.','پایش شاخص‌ها، پروژه‌ها و گزارش‌های ثبت‌شده.','نقش‌ها، واحدها و مسئولیت‌های سازمان.','تعریف شاخص قابل اندازه‌گیری و مقدار واقعی.','هدف، نتیجه کلیدی، مسئول و پیشرفت واقعی.','نقشه گردش کار، تأیید مدیر و پیگیری.','اسناد و پیوست‌های دارای مجوز.','دانش، رفرنس‌ها و رویه‌های سازمان.','دستیار فارسی و اتصال خصوصی ویندوز؛ وضعیت اتصال را در صفحه واقعی بررسی کنید.','تنظیمات دستگاه، ظاهر و مجوزهای برنامه.'];
 function showTile(index){if(!U||!Number.isInteger(index)||!defs[index]||!permit(defs[index][0]))return;const allowed=defs.map((d,i)=>permit(d[0])?i:-1).filter(i=>i>=0),pos=allowed.indexOf(index),[id,label,artName,,tab]=defs[index];if(pos<0)return;const head=E('div',null,'bm15-preview-head');head.append(icon(artName),E('h3',label),button('بستن',()=>preview.close(),'x','bm15-close'));const desc=E('p',tileInfo[index]||'باز کردن بخش مجاز');const enter=button('ورود به '+label,()=>{if(!permit(id))return;preview.close();route(id,tab)},'spark','bm15-enter');const nav=E('div',null,'bm15-preview-nav');const previous=button('قبلی',()=>showTile(allowed[Math.max(0,pos-1)])),next=button('بعدی',()=>showTile(allowed[Math.min(allowed.length-1,pos+1)]));previous.disabled=pos===0;next.disabled=pos===allowed.length-1;nav.append(previous,E('span',fmt(pos+1)+' از '+fmt(allowed.length)),next);
  preview.dataset.theme=legacy.dataset.theme;preview.replaceChildren(head,desc,enter,nav);if(!preview.open)preview.showModal();}
 let skin='compact';const skinKey=()=>U?'bn18615.skin:'+encodeURIComponent(JSON.stringify([String(U.u),String(WS12)])):'';
-function readSkin(){try{return localStorage.getItem(skinKey())==='holo'?'holo':'compact'}catch{return 'compact'}}
-function chooseSkin(value){if(!U||!['compact','holo'].includes(value))return;skin=value;try{localStorage.setItem(skinKey(),skin)}catch{}applySkin();drawPane(true);updateMotion()}
-function applySkin(){root.dataset.skin=skin;skinCompact.setAttribute('aria-pressed',String(skin==='compact'));skinHolo.setAttribute('aria-pressed',String(skin==='holo'));skinCompact.hidden=skin==='compact';skinHolo.hidden=skin==='holo';const orbitTiles=skin==='holo'?[tiles[0],tiles[4],tiles[8],tiles[7]]:[];orbit.replaceChildren(orbitCenter,...orbitTiles.map(x=>x.b));grid.replaceChildren(...tiles.filter(x=>!orbitTiles.includes(x)).map(x=>x.b));orbit.hidden=skin!=='holo'||pane!==3}
+function readSkin(){try{const v=localStorage.getItem(skinKey());return ['team','holo'].includes(v)?v:'compact'}catch{return 'compact'}}
+function chooseSkin(value){if(!U||!['compact','holo','team'].includes(value))return;skin=value;try{localStorage.setItem(skinKey(),skin)}catch{}applySkin();drawPane(true);updateMotion()}
+function applySkin(){root.dataset.skin=skin;skinCompact.setAttribute('aria-pressed',String(skin==='compact'));skinHolo.setAttribute('aria-pressed',String(skin==='holo'));skinTeam.setAttribute('aria-pressed',String(skin==='team'));skinCompact.hidden=skin!=='team';skinHolo.hidden=skin!=='compact';skinTeam.hidden=skin!=='holo';const orbitTiles=skin==='holo'?[tiles[0],tiles[4],tiles[8],tiles[7]]:[];orbit.replaceChildren(...(skin==='holo'?[orbitCenter]:[]),...orbitTiles.map(x=>x.b));if(skin==='team')teamOrbit.insertBefore(orbitCenter,teamRight);else if(skin!=='holo')orbit.append(orbitCenter);grid.replaceChildren(...tiles.filter(x=>!orbitTiles.includes(x)).map(x=>x.b));orbit.hidden=skin!=='holo'||pane!==3;drawTeam(true)}
 
 let classic=false;
 const pref=E('div',null,'pn');pref.append(E('h3','نمای اتاق فرمان'),button('نمای کلاسیک و ابزارهای قبلی',()=>{classic=true;go('home');sync()},'menu'),button('نمای جدید بناگر',()=>{classic=false;go('home');sync()},'home'));$('settings')?.prepend(pref);
@@ -288,8 +343,8 @@ function summary(t,v){const d=E('div',null,'bm14-summary');d.append(E('span',t),
 function realRatio(items,aKey,gKey){const nums=(Array.isArray(items)?items:[]).map(x=>{const a=num(x[aKey]),g=num(x[gKey]);return a!==null&&g>0?Math.max(0,Math.min(100,a/g*100)):null}).filter(x=>x!=null);return nums.length?fmt(nums.reduce((a,b)=>a+b,0)/nums.length)+'٪':'ثبت نشده'}
 function drawPane(force=false){
  if(!U)return;
- const showHome=pane===3;root.dataset.pane=String(pane);kpis.hidden=main.hidden=homeFoot.hidden=skins.hidden=!showHome;alertStrip.hidden=!showHome||!permit('tasks');orbit.hidden=!showHome||skin!=='holo';extra.hidden=showHome;
- const t=tabDefs[pane];title.firstChild.textContent=showHome?(skin==='holo'?'اتاق فرمان هوشمند':'اتاق فرمان بناگر'):t[0]+' بناگر';title.lastChild.textContent=t[2]+' · '+APP_VERSION;
+ const showHome=pane===3;root.dataset.pane=String(pane);kpis.hidden=main.hidden=homeFoot.hidden=skins.hidden=!showHome;alertStrip.hidden=!showHome||!permit('tasks');orbit.hidden=!showHome||skin!=='holo';drawTeam();extra.hidden=showHome;
+ const t=tabDefs[pane];title.firstChild.textContent=showHome?(skin==='team'?'هسته و تیم هوشمند':skin==='holo'?'اتاق فرمان هوشمند':'اتاق فرمان بناگر'):t[0]+' بناگر';title.lastChild.textContent=t[2]+' · '+APP_VERSION;
  paneButtons.forEach((b,n)=>{b.classList.toggle('bm14-current',n===pane);if(n===pane)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  if(showHome){extra.replaceChildren();return}
  const defs=sections[pane][3],a=adm(),org=a&&permit('org')?D.org:null,lab=a&&permit('plab')?D.k10?.lab:null;
@@ -316,7 +371,7 @@ function drawPane(force=false){
  }
 }
 const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
-function updateMotion(){const active=!!U&&home.classList.contains('on')&&!classic&&!document.hidden&&root.dataset.motion==='on'&&!motionQuery.matches;root.classList.toggle('bm15-active',active);const src=active?'bn-motion15-hadi.gif':'bn-motion14-hadi-still.webp';if(coreImg.getAttribute('src')!==src)coreImg.src=src;const model=active&&skin==='holo'&&pane===3?'bn-motion15-building.gif':'bn-motion15-building.webp';if(orbitImage.getAttribute('src')!==model)orbitImage.src=model}
+function updateMotion(){const active=!!U&&home.classList.contains('on')&&!classic&&!document.hidden&&root.dataset.motion==='on'&&!motionQuery.matches;root.classList.toggle('bm15-active',active);const src=active?'bn-motion15-hadi.gif':'bn-motion14-hadi-still.webp';if(coreImg.getAttribute('src')!==src)coreImg.src=src;const model=active&&['holo','team'].includes(skin)&&pane===3?'bn-motion15-building.gif':'bn-motion15-building.webp';if(orbitImage.getAttribute('src')!==model)orbitImage.src=model}
 motionQuery.addEventListener?.('change',updateMotion);
 
 function empty(c,t='داده‌ای ثبت نشده'){c.f.replaceChildren(E('span',t,'bc13-empty'));c.s.textContent=''}
@@ -330,7 +385,7 @@ function chartBarsSigned(c,values,labels,sub){const plot=E('div',null,'bc13-plot
 function chartLine(c,values,labels,sub){const plot=E('div',null,'bc13-plot'),lo=Math.min(0,...values),hi=Math.max(1,...values),coords=values.map((v,i)=>[i*19+3,32-(v-lo)/(hi-lo)*29]);const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 102 35');const path=document.createElementNS(svg.namespaceURI,'polyline');path.setAttribute('points',coords.map(v=>v.join(',')).join(' '));path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','2.1');svg.append(path);for(const [x,y] of coords){const dot=document.createElementNS(svg.namespaceURI,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r','2');dot.setAttribute('fill','currentColor');svg.append(dot)}plot.append(svg);plot.setAttribute('role','img');plot.setAttribute('aria-label',labels.map((l,i)=>l+': '+fmt(values[i])+(c.id==='sales'?' پیش‌فاکتور':' میلیون تومان')).join('، '));c.f.replaceChildren(plot);c.s.textContent=labels[0]+' تا '+labels.at(-1)+' · '+sub}
 function faMonth(r,months){const raw=String(r.iso||r.d||r.date||'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));let m=raw.match(/^(\d{4})[\/-](\d{1,2})/);let key;if(m){if(+m[1]>=1700){const date=new Date(raw.length===7?raw+'-01':raw.slice(0,10)+'T12:00:00');if(Number.isNaN(+date))return -1;key=persianParts(date).join('-')}else key=(+m[1])+'-'+(+m[2])}else{const y=raw.match(/\b(1\d{3})\b/),p=persianMonths.findIndex(x=>raw.includes(x));if(y&&p>=0)key=(+y[1])+'-'+(p+1)}return months.findIndex(x=>x[0]===key)}
 let sig='',lastU=null,lastD=null,queued=false;
-function sync(){queued=false;const active=!!U&&home.classList.contains('on');if(U!==lastU||D!==lastD){lastU=U;lastD=D;sig='';paneSig='';pane=3;app.classList.remove('bm14-expanded');headerToggle.setAttribute('aria-expanded','false');classic=false;skin=U?readSkin():'compact';applySkin();if(preview.open)preview.close();if(guide.open)guide.close()}home.classList.toggle('bc13-modern',active&&!classic);app.classList.toggle('bc13-active',active&&!classic);app.classList.toggle('bc13-tone',!!U);root.hidden=!active||classic;root.dataset.theme=guide.dataset.theme=okr.dataset.theme=legacy.dataset.theme||'dark';root.dataset.motion=legacy.dataset.motion||'on';updateMotion();bkUpd();if(!active||classic)return;core.hidden=!permit('business185')&&!permit('aic');drawPane();if(pane!==3)return;
+function sync(){queued=false;const active=!!U&&home.classList.contains('on');if(U!==lastU||D!==lastD){lastU=U;lastD=D;sig='';paneSig='';pane=3;app.classList.remove('bm14-expanded');headerToggle.setAttribute('aria-expanded','false');classic=false;skin=U?readSkin():'compact';teamPage=0;teamSig='';if(teamDialog.open)teamDialog.close();applySkin();if(preview.open)preview.close();if(guide.open)guide.close()}home.classList.toggle('bc13-modern',active&&!classic);app.classList.toggle('bc13-active',active&&!classic);app.classList.toggle('bc13-tone',!!U);root.hidden=!active||classic;root.dataset.theme=guide.dataset.theme=okr.dataset.theme=legacy.dataset.theme||'dark';root.dataset.motion=legacy.dataset.motion||'on';updateMotion();bkUpd();if(!active||classic)return;core.hidden=!permit('business185')&&!permit('aic');drawPane();if(pane!==3)return;
 const p=adm()&&permit('projects')?rows('p'):null,t=permit('tasks')?rows('t').filter(x=>scT(x)&&(adm()||!x.unit27||can(x.unit27))):null,q=adm()&&permit('sales')?rows('pf'):null,f=adm()&&permit('fin')?rows('f'):null;
 alertStrip.hidden=!permit('tasks');alertLabel.textContent=t?fmt(t.filter(x=>!x.x).length)+' اقدام باز · مشاهده و پیگیری':'اقدامات باز';const values=[p?.filter(x=>x.s===P[0]).length,t?.filter(x=>!x.x).length,q?.length,f?f.reduce((a,x)=>a+(x.k==='in'?1:-1)*(num(x.a)||0),0)/1e6:null],kpis=adm()&&permit('plab')?(D.k10?.lab?.kpi||[]):[],ratios=kpis.map(x=>{const a=num(x.ac),g=num(x.tg);return a!=null&&g>0?Math.max(0,Math.min(100,a/g*100)):null}).filter(x=>x!=null);
 const okrs=adm()&&permit('bnOkr13')?(D.k10?.lab?.okr||[]):[],or=okrs.map(x=>{const a=num(x.actual),g=num(x.target);return a!=null&&g>0?Math.max(0,Math.min(100,a/g*100)):null}).filter(x=>x!=null);
@@ -354,7 +409,7 @@ function openGuide(step){if(!U)return;guide.dataset.theme=legacy.dataset.theme;g
 function queue(){if(!queued){queued=true;requestAnimationFrame(sync)}}
 const oldGo=go;go=function(){const r=oldGo.apply(this,arguments);if(CUR==='bnOkr13')renderOkr();queue();return r};
 const oldRender=render;render=function(){const r=oldRender.apply(this,arguments);queue();return r};
-const oldLock=lockUI;lockUI=function(){if(preview.open)preview.close();preview.replaceChildren();if(guide.open)guide.close();okr.replaceChildren();extra.replaceChildren();paneSig='';pane=3;coreImg.src='bn-motion14-hadi-still.webp';orbitImage.src='bn-motion15-building.webp';root.classList.remove('bm15-active');skin='compact';applySkin();sig='';lastU=lastD=null;root.hidden=true;for(const x of stats){x.v.textContent='—';x.s.textContent=''}ch.forEach(x=>empty(x));app.classList.remove('bc13-active','bc13-tone');home.classList.remove('bc13-modern');return oldLock.apply(this,arguments)};
+const oldLock=lockUI;lockUI=function(){if(teamDialog.open)teamDialog.close();teamDialog.replaceChildren();teamPage=0;teamSig='';if(preview.open)preview.close();preview.replaceChildren();if(guide.open)guide.close();okr.replaceChildren();extra.replaceChildren();paneSig='';pane=3;coreImg.src='bn-motion14-hadi-still.webp';orbitImage.src='bn-motion15-building.webp';root.classList.remove('bm15-active');skin='compact';teamLeft.replaceChildren();teamRight.replaceChildren();teamCounter.textContent='';applySkin();teamLeft.replaceChildren();teamRight.replaceChildren();teamCounter.textContent='';sig='';lastU=lastD=null;root.hidden=true;for(const x of stats){x.v.textContent='—';x.s.textContent=''}ch.forEach(x=>empty(x));app.classList.remove('bc13-active','bc13-tone');home.classList.remove('bc13-modern');return oldLock.apply(this,arguments)};
 new MutationObserver(queue).observe(legacy,{attributes:true,attributeFilter:['data-theme','data-motion']});
 document.addEventListener('change',queue);document.addEventListener('visibilitychange',queue);
 const previousLegacy=window.BanagarLegacyTools1852;window.BanagarLegacyTools1852=function(){if(!adm())return;sync();classic=true;sync();return previousLegacy?.apply(this,arguments)};
