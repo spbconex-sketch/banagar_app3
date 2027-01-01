@@ -52,7 +52,7 @@ jobs:
           node tools/test_hadi29.cjs
           node tools/test_soft184.cjs
           node --test desktop/business-services.test.cjs
-          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' || "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then
             node tools/test_grok_voice.cjs
             node tools/test_backup17.cjs
             node tools/test_live_voice_bridge.cjs
@@ -70,7 +70,8 @@ jobs:
           node tools/test_bn19_pair.cjs
           node tools/test_mobile_ui.cjs
           node tools/test_command30.cjs
-          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then node tools/test_mascot19.cjs; fi
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' || "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then
             node tools/test_live_voice_ui.cjs
             node tools/test_pwa_update.cjs
             node tools/test_hadi_natural.cjs
@@ -103,6 +104,7 @@ jobs:
         # an Actions-only migration candidate for physical-phone verification,
         # never a GitHub Release or automatic updater publication.
         if: >-
+          (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-mascot-18.6.19' && github.event.before == '1f349f6c5ed7f5b46e8fa14dfb9d7b462c8943fc' && github.event.head_commit.message == 'Banagar 18.6.19 owner-approved Hadi mascot signed in-app TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/compact-cockpit-18.6.18' && github.event.before == 'fb4397eaf7341692ce90f1ed1e9ebcd7a725d1b7' && github.event.head_commit.message == 'Banagar 18.6.18 owner-approved signed experimental UI update') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/grok-direct-18.6.17' && github.event.before == '47977127b3872397d8326c7895ab373c09352853' && github.event.head_commit.message == 'Banagar 18.6.17 owner-approved Grok API signed in-app TEST') ||
           (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/motion-team-18.6.16' && github.event.before == 'a2fe0b540792b75e97be0a92b95dda12c26bbc56' && github.event.head_commit.message == 'Banagar 18.6.16 owner-approved team Motion signed in-app TEST') ||
@@ -151,7 +153,7 @@ jobs:
           fi
           expected=$(printf '%s' "$EXPECTED_CERT" | tr -d ':' | tr '[:upper:]' '[:lower:]')
           [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Invalid expected certificate digest"; exit 1; }
-          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' || "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then
             [[ "$expected" == '2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2' ]] || { echo "::error::Installed publisher trust pin mismatch"; exit 1; }
           fi
           printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/banagar-voice-release.jks"
@@ -226,6 +228,7 @@ jobs:
   publish_phone_candidate:
     # Explicit manual review only. Never publish from ordinary pushes.
     if: >-
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-mascot-18.6.19' && github.event.before == '1f349f6c5ed7f5b46e8fa14dfb9d7b462c8943fc' && github.event.head_commit.message == 'Banagar 18.6.19 owner-approved Hadi mascot signed in-app TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/compact-cockpit-18.6.18' && github.event.before == 'fb4397eaf7341692ce90f1ed1e9ebcd7a725d1b7' && github.event.head_commit.message == 'Banagar 18.6.18 owner-approved signed experimental UI update') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/grok-direct-18.6.17' && github.event.before == '47977127b3872397d8326c7895ab373c09352853' && github.event.head_commit.message == 'Banagar 18.6.17 owner-approved Grok API signed in-app TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/motion-team-18.6.16' && github.event.before == 'a2fe0b540792b75e97be0a92b95dda12c26bbc56' && github.event.head_commit.message == 'Banagar 18.6.16 owner-approved team Motion signed in-app TEST') ||
@@ -272,6 +275,11 @@ jobs:
           assert m["commit"]==os.environ["GITHUB_SHA"] and m["run_id"]==os.environ["GITHUB_RUN_ID"]
           assert m["version"]==v["version"]==a["version"] and a["versionCode"]==v["android"]["versionCode"]
           assert a['version']==v['windows']['version']==json.loads(pathlib.Path("desktop/package.json").read_text())['version']
+          if os.environ.get("GITHUB_REF_NAME") == "qa/hadi-mascot-18.6.19":
+              assert m["release_approved"] is False and a["version"] == "18.6.19" and a["versionCode"] == 18619
+              assert a["package"] == "ir.banagar.automation" and a["certificate_sha256"] == "2abf90185ef04ce351cad285a6f47616e9404cb0429cbb8a80d80e0bcffd1dd2"
+              a["notes"] = "نسخه آزمایشی ۱۸.۶.۱۹: هادی، سفیر متحرک سفید و آبی، راهنمای مرحله‌ای و توضیح صوتی فارسی. پیش از نصب از داده‌ها پشتیبان بگیرید؛ آزمون عملی گوشی هنوز تأیید نشده است."
+              pathlib.Path("publish/android-update.json").write_text(json.dumps(a,ensure_ascii=False,indent=2)+"\n")
           tool=pathlib.Path(os.environ["ANDROID_HOME"])/"build-tools/35.0.0/apksigner"
           check=subprocess.check_output([str(tool),"verify","--print-certs",str(pathlib.Path("publish")/a["apk"])],text=True)
           assert re.findall(r"certificate SHA-256 digest: ([0-9a-fA-F]{64})",check)==[a["certificate_sha256"]]
@@ -284,8 +292,10 @@ jobs:
           set -euo pipefail
           version="$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')"
           tag="banagar-android-v$version"
-          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' ]]; then
-            if [[ "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' || "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then
+            if [[ "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then
+              [[ "$version" == '18.6.19' ]] || exit 1
+            elif [[ "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' ]]; then
               [[ "$version" == '18.6.18' ]] || exit 1
             elif [[ "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' ]]; then
               [[ "$version" == '18.6.17' ]] || exit 1
@@ -301,12 +311,14 @@ jobs:
           fi
           if gh release view "$tag" >/dev/null 2>&1; then echo "Release already exists; refusing to overwrite"; exit 1; fi
           assets=("publish/Banagar-Automation-$version.apk" publish/android-update.json)
-          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' ]]; then
+          if [[ "$GITHUB_REF_NAME" == 'qa/cockpit-18.6.13' || "$GITHUB_REF_NAME" == 'qa/motion-18.6.14' || "$GITHUB_REF_NAME" == 'qa/motion-skins-18.6.15' || "$GITHUB_REF_NAME" == 'qa/motion-team-18.6.16' || "$GITHUB_REF_NAME" == 'qa/grok-direct-18.6.17' || "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' || "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then
             test -s Banagar-Grok-Quick.cmd
             assets+=(Banagar-Grok-Quick.cmd)
           fi
-          if [[ "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' ]]; then
-            gh release create "$tag" "${assets[@]}" --draft --target "$GITHUB_SHA" --prerelease --title "Banagar $version — signed Android test" --notes "Owner-requested experimental compact UI update. Existing app signing identity and user confirmation required. Back up first. Physical-device testing remains pending. Not stable."
+          if [[ "$GITHUB_REF_NAME" == 'qa/compact-cockpit-18.6.18' || "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then
+            notes="Owner-requested experimental compact UI update. Existing app signing identity and user confirmation required. Back up first. Physical-device testing remains pending. Not stable."
+            if [[ "$GITHUB_REF_NAME" == 'qa/hadi-mascot-18.6.19' ]]; then notes="Owner-requested animated Hadi ambassador and staged guide test. Existing app signing identity and user confirmation required. Back up first. Physical-device testing remains pending. Not stable."; fi
+            gh release create "$tag" "${assets[@]}" --draft --target "$GITHUB_SHA" --prerelease --title "Banagar $version — signed Android test" --notes "$notes"
             for file in "${assets[@]}"; do
               filename=$(basename "$file")
               actual=$(gh release view "$tag" --json assets --jq ".assets[] | select(.name == \"$filename\") | .digest")

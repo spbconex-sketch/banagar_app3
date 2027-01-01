@@ -1,9 +1,10 @@
 {
-  "version": "18.6.18",
+  "version": "18.6.19",
   "date": "1405/10/11",
   "notes": [
-    "میز ابزار فشرده با جست‌وجو و سنجاق ابزارهای مجاز برای هر کاربر.",
-    "پوسته شب، حرکت آیکون‌ها و امکان بازگشت به چیدمان قبلی."
+    "هادی، سفیر سفید و آبی بناگر با حرکت آرام، پلک‌زدن و هاله نور.",
+    "راهنمای تصویری و صوتی بخش‌های مجاز کنار میانبرها؛ حفظ دستیار، میکروفن و اتصال قبلی.",
+    "راهنمای مرحله‌ای با نشانگر پیشرفت، برگشت و جلو رفتن به انتخاب کاربر و برجسته کردن یک کنترل واقعی در هر مرحله."
   ],
   "files": [
     {
@@ -44,7 +45,7 @@
     },
     {
       "p": "bn-business185.js",
-      "h": "38c1447151a787baef7dd8ddfc1cbda445d00dddba4ae6a0ad167a6688a41cbe"
+      "h": "718c7a0e8a204c97e26b81459c8350f7860cdf8c7bccaf826df0bc50191624fc"
     },
     {
       "p": "bn-command-center30.js",
@@ -204,7 +205,7 @@
     },
     {
       "p": "index.html",
-      "h": "f258539c6f72e9713fb1ac9ddf75ff17c3641ec452cb58e7256edc8f8bacb95b"
+      "h": "1aec91d2ab10d5a28d6c8892737eaf468d840db932e722f1423c7b1cb9f8eb24"
     },
     {
       "p": "install.html",
@@ -260,7 +261,7 @@
     },
     {
       "p": "bn-cockpit18613.js",
-      "h": "7fda47c0b63780be2a0cc0bf16156925e84b02bfa36eaab0c892c7257ec53769"
+      "h": "f889410fcc3dd2bd0f24806646961aaed2a590269a656da2e5194242cc723e9f"
     },
     {
       "p": "bn-motion14-hadi-still.webp",
@@ -288,8 +289,8 @@
     }
   ],
   "android": {
-    "version": "18.6.18",
-    "versionCode": 18618,
+    "version": "18.6.19",
+    "versionCode": 18619,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -298,7 +299,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.18",
+    "version": "18.6.19",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -307,6 +308,19 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.19",
+      "title": "هادی، سفیر متحرک بناگر",
+      "changes": [
+        {
+          "title": "دستیار رباتیک و راهنمای سیار",
+          "route": "business185",
+          "anchor": "bnHadiFloat1863",
+          "path": "دستیار شناور ← راهنمای تصویری بخش‌ها",
+          "detail": "ربات سفید و آبی با هاله و پلک‌زدن، معرفی بخش‌های مجاز کنار میانبرها، راهنمای متنی و صدای فارسی با موتور موجود؛ بدون میکروفن تکراری. آموزش مرحله‌به‌مرحله، برجسته‌کردن یک کنترل در هر مرحله و برگشت/ادامه با تأیید خود کاربر."
+        }
+      ]
+    },
     {
       "version": "18.6.18",
       "title": "اتاق فرمان فشرده",
@@ -1224,17 +1238,17 @@
     }
   ],
   "web": {
-    "version": "18.6.18",
+    "version": "18.6.19",
     "channel": "pwa",
     "releaseApproved": false,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "qa-compact-cockpit",
+    "status": "qa-hadi-mascot",
     "repository": "spbconex-sketch/banagar_app3",
     "sourceAndroid": "2acfb2c15c8ad4de388d68e545e1b802d70fff62",
     "sourcePwa": "284427dc25c8cc1c5a7021fab93c36f2a9f2b67c",
     "privateWindowsInstallerPublished": false,
-    "baseCommit": "09eeccf497e5d6ae2284523f785412c6e69b1159"
+    "baseCommit": "d6638b1ebbb27d59dd8179646e07a4f5d52f2e45"
   }
 }

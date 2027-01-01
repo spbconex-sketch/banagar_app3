@@ -1,7 +1,7 @@
 name: Signed Windows in-app release
 on:
   push:
-    branches: ['qa/hadi-shared-18.2.10', 'qa/compact-cockpit-18.6.18']
+    branches: ['qa/hadi-shared-18.2.10', 'qa/compact-cockpit-18.6.18', 'qa/hadi-mascot-18.6.19']
     paths: ['.github/workflows/windows-signed.yml']
   workflow_dispatch:
     inputs:
@@ -111,6 +111,7 @@ jobs:
   private_candidate:
     # Owner-requested experimental Windows installer; never upload publicly.
     if: >-
+      (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/hadi-mascot-18.6.19' && github.event.before == 'acd7568d76fdc4ca7d1f034b30b35755d0eca752' && github.event.head_commit.message == 'Banagar 18.6.19 owner-approved private signed Windows TEST') ||
       (github.repository == 'spbconex-sketch/banagar_app3' && github.event_name == 'push' && github.ref == 'refs/heads/qa/compact-cockpit-18.6.18' && github.event.before == 'fb4397eaf7341692ce90f1ed1e9ebcd7a725d1b7' && github.event.head_commit.message == 'Banagar 18.6.18 owner-approved signed experimental UI update')
     runs-on: windows-latest
     permissions:
@@ -155,7 +156,7 @@ jobs:
         shell: pwsh
         env:
           PIN: ${{ vars.BANAGAR_WINDOWS_CERT_SHA256 }}
-          APPROVED: '18.6.18'
+          APPROVED: ${{ github.ref_name == 'qa/hadi-mascot-18.6.19' && '18.6.19' || '18.6.18' }}
         run: |
           $v=Get-Content version.json -Raw | ConvertFrom-Json
           if ($env:APPROVED -notmatch '^\d+\.\d+\.\d+$' -or $env:APPROVED -ne $v.version -or $v.windows.version -ne $v.version) {throw 'Version mismatch'}
@@ -173,23 +174,32 @@ jobs:
         shell: pwsh
         env:
           PIN: ${{ vars.BANAGAR_WINDOWS_CERT_SHA256 }}
-          VERSION: '18.6.18'
+          VERSION: ${{ github.ref_name == 'qa/hadi-mascot-18.6.19' && '18.6.19' || '18.6.18' }}
         run: |
           $file=Get-Item "desktop/dist/Banagar-Windows-$env:VERSION-Setup.exe" -ErrorAction Stop
           $s=Get-AuthenticodeSignature -LiteralPath $file.FullName
           if ($s.Status -ne 'Valid' -or $s.SignerCertificate.GetCertHashString('SHA256') -ne $env:PIN) {throw 'Unexpected Windows signature'}
+          if ($env:VERSION -eq '18.6.19') {
+            $app=Get-Item 'desktop/dist/win-unpacked/Banagar.exe' -ErrorAction Stop
+            $signature=Get-AuthenticodeSignature -LiteralPath $app.FullName
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.GetCertHashString('SHA256') -ne $env:PIN) { throw 'Unexpected Windows application signature' }
+            $packedVersion=$app.VersionInfo.ProductVersion
+            if ($packedVersion -notmatch '^18\.6\.19(?:\.0)?$') { throw 'Unexpected Windows application version' }
+          }
           Get-FileHash $file.FullName
       - name: Attach verified installer to private owner draft only
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.ref_name == 'qa/hadi-mascot-18.6.19' && '18.6.19' || '18.6.18' }}
         run: |
-          $tag='banagar-windows-v18.6.18-test'
-          $file=Get-Item 'desktop/dist/Banagar-Windows-18.6.18-Setup.exe' -ErrorAction Stop
+          if ($env:VERSION -notin @('18.6.18','18.6.19')) { throw 'Unexpected private candidate version' }
+          $tag="banagar-windows-v$($env:VERSION)-test"
+          $file=Get-Item "desktop/dist/Banagar-Windows-$($env:VERSION)-Setup.exe" -ErrorAction Stop
           $digest='sha256:'+((Get-FileHash $file.FullName).Hash.ToLowerInvariant())
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) { throw 'Release already exists; refusing to overwrite' }
-          gh release create $tag $file.FullName --draft --prerelease --target $env:GITHUB_SHA --title 'Banagar 18.6.18 — private signed Windows test' --notes 'Owner-only draft; signed candidate, physical-device verification pending. Do not publish.'
+          gh release create $tag $file.FullName --draft --prerelease --target $env:GITHUB_SHA --title "Banagar $($env:VERSION) — private signed Windows test" --notes 'Owner-only draft; signed candidate, physical-device verification pending. Do not publish.'
           if ($LASTEXITCODE -ne 0) { throw 'Draft creation failed' }
           $r=gh release view $tag --json isDraft,assets | ConvertFrom-Json
           if (!$r.isDraft -or $r.assets.Count -ne 1 -or $r.assets[0].digest -ne $digest) { throw 'Draft asset digest mismatch; not approved' }

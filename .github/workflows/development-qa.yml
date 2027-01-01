@@ -1,7 +1,7 @@
 name: Banagar unified compact cockpit QA
 on:
   push:
-    branches: [qa/cockpit-18.6.13, qa/compact-cockpit-18.6.18]
+    branches: [qa/cockpit-18.6.13, qa/compact-cockpit-18.6.18, qa/hadi-mascot-18.6.19]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -33,6 +33,9 @@ jobs:
           node tools/test_hadi_natural.cjs
           node tools/test_hadi_categories18612.cjs
           node tools/test_cockpit18613.cjs
+          if [[ "${GITHUB_REF_NAME}" == 'qa/hadi-mascot-18.6.19' || "${GITHUB_HEAD_REF:-}" == 'qa/hadi-mascot-18.6.19' ]]; then
+            node tools/test_mascot19.cjs
+          fi
           if [[ "${GITHUB_REF_NAME}" == 'qa/compact-cockpit-18.6.18' || "${GITHUB_HEAD_REF:-}" == 'qa/compact-cockpit-18.6.18' ]]; then
             node tools/test_motion16.cjs
             node tools/test_grok_direct17.cjs
