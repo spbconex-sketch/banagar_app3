@@ -1,10 +1,10 @@
 {
-  "version": "18.6.14",
+  "version": "18.6.15",
   "date": "1405/10/11",
   "notes": [
-    "چهار صفحه یکپارچه نصب، سیستم‌سازی، اتوماسیون و اتاق فرمان با پوسته متحرک بناگر.",
-    "پنج نمودار مبتنی بر داده واقعی و بیست میانبر آیکونی، با کنترل دسترسی و حفظ مسیرهای قبلی.",
-    "گرافیک فشرده و واکنش‌گرا، دستیار هادی، راهنمای نصب و به‌روزرسانی درون برنامه."
+    "دو پوسته فشرده و هولوگرام با پنجره شیشه‌ای راهنمای ماژول و کنترل داده واقعی.",
+    "موشن سبک، GIF بهینه و توقف جلوه‌ها با کاهش حرکت یا خروج از صفحه.",
+    "اصلاح بازگشت زیرصفحه‌ها، حفظ اطلاعات و اتصال قبلی."
   ],
   "files": [
     {
@@ -81,7 +81,7 @@
     },
     {
       "p": "bn-menu33.js",
-      "h": "5bedb7243982988362c2498b1c3cb98aee96b64e72299b7b175753246e2f5a4a"
+      "h": "5a24513a67884509362b4b9a76f569ab60511d19fa7ae899c7f0a14428df4cc0"
     },
     {
       "p": "bn-office186.js",
@@ -205,7 +205,7 @@
     },
     {
       "p": "index.html",
-      "h": "02b38546b76a752bdb412a5952c640ad9ad423a78261d3909476036d50739426"
+      "h": "8b5e7177d0bc998066945879b4d723c81a4c0f250466504bf732388e733c02d7"
     },
     {
       "p": "install.html",
@@ -261,15 +261,11 @@
     },
     {
       "p": "bn-cockpit18613.js",
-      "h": "82543bd93ff108296e447b34225f6c8224283de8ce6c8d7f231126e98f066f3e"
+      "h": "73ddd327930f07d6efb5d2244cddb89345f95930df693532e72d3baf13859f83"
     },
     {
       "p": "bn-motion14-hadi-still.webp",
       "h": "87b2a30ca53da0a0245e47c91463f537d4b56559ae4bcbc15b84ed8a2699cdc2"
-    },
-    {
-      "p": "bn-motion14-hadi.gif",
-      "h": "96e2b2c8827082b102296381c5705d8b8a4ce2affa7e13894ddc043e4a09f966"
     },
     {
       "p": "bn-motion14-icons.webp",
@@ -278,11 +274,23 @@
     {
       "p": "bn-motion14-scene.webp",
       "h": "0b1212366798f2cd57209ed1f048d422c3917c5574bc69b69f4194ce7af130ed"
+    },
+    {
+      "p": "bn-motion15-hadi.gif",
+      "h": "00ae248f0424cb04f8de28be372850637aae2c2ebe688139e01d83b84e944bfe"
+    },
+    {
+      "p": "bn-motion15-building.gif",
+      "h": "25256e52298b6ae4534a343f38083cd47972e084f547b4b978f0353e03b2ac02"
+    },
+    {
+      "p": "bn-motion15-building.webp",
+      "h": "c874116e468e18de6e1ffa043b33211f8e9eb96217c3f6c1b4a4fbceb9932ac4"
     }
   ],
   "android": {
-    "version": "18.6.14",
-    "versionCode": 18614,
+    "version": "18.6.15",
+    "versionCode": 18615,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -291,7 +299,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.14",
+    "version": "18.6.15",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -300,6 +308,26 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.15",
+      "title": "پوسته‌های متحرک و سبک بناگر",
+      "changes": [
+        {
+          "title": "اتاق فرمان فشرده و هولوگرام",
+          "route": "home",
+          "anchor": "bnCockpit13",
+          "path": "اتاق فرمان ← انتخاب پوسته",
+          "detail": "دو نمای عملیاتی با آیکون سه‌بعدی، نور و هولوگرام سبک، اطلاعات واقعی و کنترل دسترسی."
+        },
+        {
+          "title": "بازگشت هوشمند چهار صفحه",
+          "route": "home",
+          "anchor": "bnCockpit13",
+          "path": "اتاق فرمان ← بازگشت",
+          "detail": "بازگشت از زیرصفحه و بستن راهنما بدون خروج از برنامه."
+        }
+      ]
+    },
     {
       "version": "18.6.14",
       "title": "بناگر Motion UI — چهار بخش (آزمایشی)",
@@ -1158,17 +1186,17 @@
     }
   ],
   "web": {
-    "version": "18.6.14",
+    "version": "18.6.15",
     "channel": "pwa",
     "releaseApproved": true,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "qa-motion-four-screens",
+    "status": "qa-motion-skins",
     "repository": "spbconex-sketch/banagar_app3",
-    "sourceAndroid": "5506cdba9dd2cee66b0c564a0ad6557794b4d4c1",
-    "sourcePwa": "2240ba97e9add8f829cb4804d37bf75514dc0f4e",
+    "sourceAndroid": "f0e92873c5064790d16c8e87748f1ff32762c5aa",
+    "sourcePwa": "8cd93220b792dc9fcce6927c5ad0efd6b4aa253f",
     "privateWindowsInstallerPublished": false,
-    "baseCommit": "5506cdba9dd2cee66b0c564a0ad6557794b4d4c1"
+    "baseCommit": "f0e92873c5064790d16c8e87748f1ff32762c5aa"
   }
 }

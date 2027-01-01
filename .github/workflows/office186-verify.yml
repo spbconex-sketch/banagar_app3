@@ -1,7 +1,7 @@
-name: BANAGAR 18.6.14 unified cockpit and exact PWA update verification
+name: BANAGAR 18.6.15 unified cockpit and exact PWA update verification
 on:
   push:
-    branches: ['web/qa-motion-18.6.14', 'web/pwa-18.6.1-bridge']
+    branches: ['web/qa-motion-skins-18.6.15', 'web/pwa-18.6.1-bridge']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
           python - <<'PY'
           import json,hashlib,pathlib
           j=json.load(open('version.json'))
-          assert j['version']==j['android']['version']==j['windows']['version']==j['web']['version']=='18.6.14'
+          assert j['version']==j['android']['version']==j['windows']['version']==j['web']['version']=='18.6.15'
           assert not j['android']['releaseApproved'] and not j['windows']['releaseApproved']
           for x in j['files']:
               assert hashlib.sha256(pathlib.Path(x['p']).read_bytes()).hexdigest()==x['h'],x['p']
@@ -41,10 +41,10 @@ jobs:
           node tools/test_backup17_browser.cjs
       - uses: actions/checkout@v4
         with:
-          ref: 2240ba97e9add8f829cb4804d37bf75514dc0f4e
-          path: prior-18613
-      - name: Verify the exact 18.6.13 to 18.6.14 in-app update and Grok settings
-        run: node tools/test_exact_update18614.cjs
+          ref: 8cd93220b792dc9fcce6927c5ad0efd6b4aa253f
+          path: prior-18614
+      - name: Verify the exact 18.6.14 to 18.6.15 in-app update and Grok settings
+        run: node tools/test_exact_update18615.cjs
       - name: Real female PCM and cached offline re-inference
         run: node tools/test_hadi_natural.cjs
       - name: Test live voice controls with simulated microphone and local service
@@ -53,11 +53,11 @@ jobs:
         run: |
           node tools/test_hadi_categories18612.cjs
           node tools/test_cockpit18613.cjs
-          node tools/test_motion14.cjs
+          node tools/test_motion15.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: hadi-18614-qa-screenshots
+          name: hadi-18615-qa-screenshots
           path: ui-test-output/
           if-no-files-found: ignore
 
