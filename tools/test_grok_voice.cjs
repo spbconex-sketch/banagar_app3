@@ -60,3 +60,12 @@ assert.deepEqual([...mem],[]);
  console.log('PASS mocked session handshake, no premature connected state, Persian test, confirmed route proposal and scope revocation')
 })().catch(e=>{console.error(e);process.exitCode=1});
 
+// Full owner-entered API key is exchanged only with the pinned HTTPS provider.
+(async()=>{
+ const raw='xai-test-full-key-fixture-0123456789';assert.ok(g.keyOK(raw));assert.ok(!g.keyOK(fake));assert.ok(!g.keyOK('xai-...quaK'));
+ const sig=new AbortController().signal;
+ const t=await g.mintKey(raw,sig,async(url,o)=>{assert.equal(url,'https://api.grok.com/v1/realtime/client_secrets');assert.equal(o.method,'POST');assert.equal(o.headers.Authorization,'Bearer '+raw);assert.equal(o.cache,'no-store');assert.equal(o.redirect,'error');assert.equal(o.credentials,'omit');assert.equal(o.signal,sig);assert.deepEqual(JSON.parse(o.body),{expires_after:{seconds:300}});return {ok:true,json:async()=>({value:fake})}});assert.equal(t,fake);
+ for(const n of [401,402,403,429])await assert.rejects(g.mintKey(raw,sig,async()=>({ok:false,status:n})),e=>e.mintStatus===n);
+ await assert.rejects(g.mintKey(raw,sig,async()=>({ok:true,json:async()=>({value:raw})})),/invalid temporary/);
+ console.log('PASS full key exchange fixed HTTPS only, ephemeral-only validation, status handling');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,12 +1,10 @@
 {
-  "version": "18.6.16",
+  "version": "18.6.17",
   "date": "1405/10/11",
   "notes": [
-    "پوسته سوم تیم هوشمند با هولوگرام مرکزی و همکاران واقعی قابل انتخاب.",
-    "چرخش کنترل‌شده و ورود به پرونده همکار با حفظ سطح دسترسی.",
-    "حفظ دو پوسته قبلی و تمام اطلاعات و اتصالات.",
-    "واگذاری کار به همکاران و هادی، جارویس یا گراک از فرم واقعی اقدامات، بدون اجرای خودکار تأییدنشده.",
-    "مرجع PDF و نظام‌نامه: شرح وظایف واقعی ثبت‌شده، وظایف واحد و جستجوی مستندات بازبینی‌شده."
+    "ورود مستقیم کلید اصلی xAI در تنظیمات گراک، یا استفاده از روش قبلی کد موقت.",
+    "تولید خودکار کد امن فقط از نشانی رسمی Grok؛ بدون ذخیره کلید در اطلاعات و پشتیبان.",
+    "آزمون فارسی، دریافت صوت و خطاهای اعتبار/مجوز؛ حفظ سه پوسته و هادی آفلاین."
   ],
   "files": [
     {
@@ -59,7 +57,7 @@
     },
     {
       "p": "bn-grok.js",
-      "h": "6a0ab5ddb140de6139f051fe8d5e55a4bc76a1f7e2693d180e04047a9e7e6e97"
+      "h": "8f7761904fb987082db334b4fe24ea06ed8919b73f338da37c4069c52d4e220c"
     },
     {
       "p": "bn-hadi-local.js",
@@ -207,7 +205,7 @@
     },
     {
       "p": "index.html",
-      "h": "ba6215e39f271a109b466dc96a15e573aaef6678f91c085f3a6d613ddf1b3a8d"
+      "h": "29b28fe087b5a9b21b8f256b9ec64d14b421f3c7f84c6e89e39b795519870b38"
     },
     {
       "p": "install.html",
@@ -291,8 +289,8 @@
     }
   ],
   "android": {
-    "version": "18.6.16",
-    "versionCode": 18616,
+    "version": "18.6.17",
+    "versionCode": 18617,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -301,7 +299,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.16",
+    "version": "18.6.17",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -310,6 +308,19 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.17",
+      "title": "ورود مستقیم کلید API و مکالمه صوتی گراک",
+      "changes": [
+        {
+          "title": "کلید اصلی API، دریافت کد امن و آزمون صدا",
+          "route": "business185",
+          "anchor": "bnGrok1866",
+          "path": "هادی و جارویس ← گراک آنلاین",
+          "detail": "کلید اصلی xAI یا کد موقت را در برنامه وارد کنید؛ دریافت کد موقت از نشانی رسمی، آزمون فارسی متن و صوت و ثبت انتخاب دستیار. کلید اصلی و کد موقت در اطلاعات و پشتیبان ذخیره نمی‌شوند."
+        }
+      ]
+    },
     {
       "version": "18.6.16",
       "title": "هسته مرکزی و تیم چرخشی بناگر",
@@ -1201,17 +1212,17 @@
     }
   ],
   "web": {
-    "version": "18.6.16",
+    "version": "18.6.17",
     "channel": "pwa",
     "releaseApproved": false,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "qa-motion-team",
+    "status": "qa-direct-grok-api",
     "repository": "spbconex-sketch/banagar_app3",
-    "sourceAndroid": "a2fe0b540792b75e97be0a92b95dda12c26bbc56",
-    "sourcePwa": "b30be74217279274f0dca35f6ba1a21f061633f0",
+    "sourceAndroid": "47977127b3872397d8326c7895ab373c09352853",
+    "sourcePwa": "4469e5e255533d82693c4e51aac9981482583eb1",
     "privateWindowsInstallerPublished": false,
-    "baseCommit": "a2fe0b540792b75e97be0a92b95dda12c26bbc56"
+    "baseCommit": "47977127b3872397d8326c7895ab373c09352853"
   }
 }
