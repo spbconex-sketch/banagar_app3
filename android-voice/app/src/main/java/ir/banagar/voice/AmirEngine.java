@@ -15,25 +15,44 @@ final class AmirEngine {
     private static volatile boolean verified;
     private AmirEngine() {}
     static boolean isVerified(){return verified;}
+    interface Cancel { boolean cancelled(); }
+    interface SegmentSink { void write(float[] audio,int pauseFrames)throws IOException; }
+    private static void check(Cancel cancel)throws IOException{
+        if(cancel.cancelled()||Thread.currentThread().isInterrupted())throw new IOException("Speech stopped");
+    }
+    static synchronized void stream(Context ctx,String text,float rate,Cancel cancel,SegmentSink sink)throws IOException{
+        try{
+            check(cancel);
+            if(engine==null)engine=new VoiceBackend(ctx.getApplicationContext());
+            engine.stream(text,Math.max(.85f,Math.min(1.15f,rate)),cancel,sink);
+            verified=true;
+        }catch(OrtException e){throw new IOException("Hadi ONNX inference failed",e);}
+    }
     static synchronized HadiAudio generate(Context ctx,String text)throws IOException{return generate(ctx,text,1f);}
     static synchronized HadiAudio generate(Context ctx,String text,float rate)throws IOException{
-        try{
-            if(engine==null)engine=new VoiceBackend(ctx.getApplicationContext());
-            HadiAudio result=engine.generate(text,Math.max(.85f,Math.min(1.15f,rate)));
-            if(result.getSamples().length==0)throw new IOException("Empty audio");
-            verified=true;return result;
-        }catch(OrtException e){throw new IOException("Hadi ONNX inference failed",e);}
+        List<float[]> segments=new ArrayList<>();int[] total={0};
+        stream(ctx,text,rate,()->false,(audio,pause)->{
+            segments.add(audio);total[0]+=audio.length+pause;
+            if(pause>0)segments.add(new float[pause]);
+        });
+        float[] combined=new float[total[0]];int offset=0;
+        for(float[] item:segments){System.arraycopy(item,0,combined,offset,item.length);offset+=item.length;}
+        return new HadiAudio(combined,22050);
     }
 
     private static final class VoiceBackend {
         final OrtEnvironment env=OrtEnvironment.getEnvironment();
         final OrtSession encoder,decoder,voice;
         final Map<String,Integer> tokens;
+        // Session-only bounded vocabulary/phrase cache; never retained on disk.
+        final Map<String,long[]> phonemeCache=new LinkedHashMap<String,long[]>(64,.75f,true){
+            @Override protected boolean removeEldestEntry(Map.Entry<String,long[]> item){return size()>64;}
+        };
         VoiceBackend(Context ctx)throws IOException,OrtException{
             File dir=new File(ctx.getFilesDir(),"hadi-ort-g2p-qa-v1");
             if(!dir.isDirectory()&&!dir.mkdirs())throw new IOException("Cannot create Hadi model directory");
             try(OrtSession.SessionOptions opts=new OrtSession.SessionOptions()){
-                opts.setIntraOpNumThreads(2);opts.setInterOpNumThreads(1);
+                opts.setIntraOpNumThreads(Math.max(1,Math.min(3,Runtime.getRuntime().availableProcessors()/2)));opts.setInterOpNumThreads(1);
                 encoder=env.createSession(asset(ctx,dir,"g2p_encoder.onnx").getPath(),opts);
                 decoder=env.createSession(asset(ctx,dir,"g2p_decoder.onnx").getPath(),opts);
                 voice=env.createSession(asset(ctx,dir,"model.onnx").getPath(),opts);
@@ -54,7 +73,7 @@ final class AmirEngine {
             }
             if(!tmp.renameTo(dst))throw new IOException("Cannot finalize Hadi model");return dst;
         }
-        String phonemize(String text)throws OrtException,IOException{
+        String phonemize(String text,Cancel cancel)throws OrtException,IOException{
             long[] input=HadiPhonemes.encode(text),mask=new long[input.length];Arrays.fill(mask,1);
             ByteArrayOutputStream bytes=new ByteArrayOutputStream(); List<Long> generated=new ArrayList<>();generated.add(0L);
             try(OnnxTensor ids=OnnxTensor.createTensor(env,LongBuffer.wrap(input),new long[]{1,input.length});
@@ -62,6 +81,7 @@ final class AmirEngine {
                 OrtSession.Result enc=encoder.run(inputs("input_ids",ids,"attention_mask",attn))){
                 OnnxTensor hidden=(OnnxTensor)enc.get(0);
                 for(int step=0;step<256;step++){
+                    check(cancel);
                     long[] seq=new long[generated.size()];for(int i=0;i<seq.length;i++)seq[i]=generated.get(i);
                     try(OnnxTensor decIds=OnnxTensor.createTensor(env,LongBuffer.wrap(seq),new long[]{1,seq.length});
                         OrtSession.Result dec=decoder.run(inputs("decoder_input_ids",decIds,"encoder_hidden_states",hidden,"encoder_attention_mask",attn))){
@@ -77,10 +97,12 @@ final class AmirEngine {
             }
             throw new IOException("G2P did not terminate");
         }
-        HadiAudio generate(String text,float rate)throws IOException,OrtException{
-            List<float[]> segments=new ArrayList<>();int total=0;
-            for(String clause:HadiPhonemes.clauses(text)){
-                long[] ids=HadiPhonemes.ids(phonemize(clause),tokens);
+        void stream(String text,float rate,Cancel cancel,SegmentSink sink)throws IOException,OrtException{
+            int total=0;
+            for(HadiPhonemes.Clause clause:HadiPhonemes.plan(text)){
+                check(cancel);
+                long[] ids=phonemeCache.get(clause.text);
+                if(ids==null){ids=HadiPhonemes.ids(phonemize(clause.text,cancel),tokens);phonemeCache.put(clause.text,ids);}
                 if(ids.length>600)throw new IOException("Too many phonemes");
                 try(OnnxTensor input=OnnxTensor.createTensor(env,LongBuffer.wrap(ids),new long[]{1,ids.length});
                     OnnxTensor length=OnnxTensor.createTensor(env,LongBuffer.wrap(new long[]{ids.length}),new long[]{1});
@@ -88,14 +110,12 @@ final class AmirEngine {
                     OrtSession.Result result=voice.run(inputs("input",input,"input_lengths",length,"scales",scales))){
                     FloatBuffer audio=((OnnxTensor)result.get(0)).getFloatBuffer();float[] segment=new float[audio.remaining()];audio.get(segment);
                     if(segment.length==0||segment.length>22050*90)throw new IOException("Invalid Hadi segment");
-                    for(float sample:segment)if((Float.isNaN(sample)||Float.isInfinite(sample)))throw new IOException("Invalid audio sample");
-                    total=total+segment.length+2205;
-                    if(total>22050*180)throw new IOException("Audio duration too long");segments.add(segment);
+                    for(float sample:segment)if(Float.isNaN(sample)||Float.isInfinite(sample))throw new IOException("Invalid audio sample");
+                    int pause=22050*clause.pauseMs/1000;
+                    total+=segment.length+pause;if(total>22050*180)throw new IOException("Audio duration too long");
+                    check(cancel);sink.write(segment,pause);
                 }
             }
-            float[] combined=new float[total];int offset=0;
-            for(float[] item:segments){System.arraycopy(item,0,combined,offset,item.length);offset+=item.length+2205;}
-            return new HadiAudio(combined,22050);
         }
     }
 }

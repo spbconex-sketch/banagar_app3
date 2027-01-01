@@ -12,6 +12,16 @@ public class HadiPhonemesTest {
     }
     @Test public void normalization() { assertEquals("یک کی",HadiPhonemes.normalize("۱ كي")); }
     @Test public void clauses() throws Exception { assertEquals(Arrays.asList("سلام","بناگر"),HadiPhonemes.clauses("سلام، بناگر")); }
+    @Test public void naturalNumbers() {
+        assertEquals("دوازده متر",HadiPhonemes.normalize("۱۲ متر"));
+        assertEquals("صفر نه یک دو سه چهار پنج شش هفت هشت نه",HadiPhonemes.normalize("09123456789"));
+        assertEquals("صد و بیست",HadiPhonemes.normalize("۱۲۰"));
+    }
+    @Test public void punctuationPauses() throws Exception {
+        List<HadiPhonemes.Clause> plan=HadiPhonemes.plan("سلام، بناگر. آماده‌ای؟");
+        assertEquals(3,plan.size());assertTrue(plan.get(0).pauseMs<plan.get(1).pauseMs);
+        assertEquals("سلام",plan.get(0).text);
+    }
     @Test public void wav() throws Exception {
         File f=File.createTempFile("hadi-audio",".wav");
         try { new HadiAudio(new float[]{0f,1f,-1f},22050).save(f.getPath()); assertEquals(50,f.length()); }

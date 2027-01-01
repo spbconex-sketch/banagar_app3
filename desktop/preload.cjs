@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('BanagarDesktop',Object.freeze({
   hubLatest:()=>invoke('hubLatest'),
   hubPublish:(expected,text)=>invoke('hubPublish',expected,text),
   hubSafety:text=>invoke('hubSafety',text),
+  hadiCoreStatus:()=>invoke('hadiCoreStatus'),
+  hadiCoreChat:text=>invoke('hadiCoreChat',text),
   lanInterfaces:()=>invoke('lanInterfaces'),
   lanStart:host=>invoke('lanStart',host),
   lanPairCode:()=>invoke('lanPairCode'),
@@ -33,6 +35,7 @@ contextBridge.exposeInMainWorld('BanagarDesktop',Object.freeze({
   folderRead:(index,offset)=>invoke('folderRead',index,offset),
   folderRecheck:index=>invoke('folderRecheck',index),
   voiceStatus:()=>invoke('voiceStatus'),
+  voiceRecognitionStatus:()=>invoke('voiceRecognitionStatus'),
   voiceInstall:()=>invoke('voiceInstall'),
   voiceSpeak:(text,rate)=>invoke('voiceSpeak',text,rate),
   voiceRecognize:pcm=>invoke('voiceRecognize',pcm),
@@ -42,3 +45,4 @@ contextBridge.exposeInMainWorld('BanagarDesktop',Object.freeze({
   installUpdate:()=>invoke('installUpdate'),
   openRelease:()=>invoke('openRelease')
 }));
+

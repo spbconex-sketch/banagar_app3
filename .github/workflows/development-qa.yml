@@ -1,0 +1,89 @@
+name: Banagar unified compact cockpit QA
+on:
+  push:
+    branches: [qa/cockpit-18.6.13, qa/compact-cockpit-18.6.18]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Source and protocol checks
+        run: |
+          python3 tools/amir_release_gate.py
+          node tools/test_migration.mjs
+          node tools/test_grok_voice.cjs
+          node tools/test_amir_bridge.mjs
+          node tools/test_live_voice_bridge.cjs
+          node tools/test_legacy_voice_bridge.cjs
+          node --test --test-concurrency=1 desktop/*.test.cjs integrations/gateway-pairing.test.cjs
+          node tools/test_backup17.cjs
+      - name: Browser QA (mock voice service, no real data)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+          node tools/test_live_voice_ui.cjs
+          node tools/test_pwa_update.cjs
+          node tools/test_hadi_natural.cjs
+          node tools/test_hadi_categories18612.cjs
+          node tools/test_cockpit18613.cjs
+          if [[ "${GITHUB_REF_NAME}" == 'qa/compact-cockpit-18.6.18' || "${GITHUB_HEAD_REF:-}" == 'qa/compact-cockpit-18.6.18' ]]; then
+            node tools/test_motion16.cjs
+            node tools/test_grok_direct17.cjs
+            node tools/test_compact18.cjs
+          fi
+      - name: Save synthetic compact cockpit previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Banagar-compact-cockpit-previews
+          path: ui-test-output/
+          if-no-files-found: warn
+      - name: Verify identical staged Android and desktop
+        run: |
+          python3 tools/stage_shared_web.py android
+          python3 tools/stage_shared_web.py desktop
+          cmp desktop/web/index.html android-voice/app/src/main/assets/web/index.html
+
+  windows-verify:
+    # Validate the Windows shell without producing or publishing an installer.
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Stage Persian manifest using explicit UTF-8 on Windows
+        env:
+          PYTHONUTF8: '0'
+        shell: pwsh
+        run: |
+          python -X warn_default_encoding -W error::EncodingWarning tools/stage_shared_web.py desktop
+          if ($LASTEXITCODE -ne 0) { throw 'Verified shared asset staging failed' }
+          if ((Get-FileHash version.json).Hash -ne (Get-FileHash desktop/web/version.json).Hash) { throw 'Manifest bytes differ' }
+          if ((Get-FileHash index.html).Hash -ne (Get-FileHash desktop/web/index.html).Hash) { throw 'Desktop shell mismatch' }
+      - name: Install pinned desktop dependencies
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+      - name: Test backup and private pairing
+        working-directory: desktop
+        run: |
+          npm test
+          node --test business-services.test.cjs
+      - name: Install browser test driver
+        shell: pwsh
+        run: |
+          npm install --prefix "$env:RUNNER_TEMP/banagar-ui" --no-save --ignore-scripts playwright@1.62.1
+          "NODE_PATH=$env:RUNNER_TEMP/banagar-ui/node_modules" >> $env:GITHUB_ENV
+      - name: Exercise Windows Electron and synthetic migration
+        run: node desktop/smoke.cjs
+

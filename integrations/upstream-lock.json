@@ -1,0 +1,4 @@
+{
+  "OpenJarvis": {"url":"https://github.com/open-jarvis/openjarvis.git","commit":"d5ec4b29e72056fb3f965e0697651de50f9911b4","license":"Apache-2.0"},
+  "WACRM": {"url":"https://github.com/ArnasDon/wacrm.git","commit":"d5b642f01c03696e4fa9b886e89721cfa82b1ba5","license":"MIT"}
+}
