@@ -26,6 +26,18 @@ const server=http.createServer((req,res)=>{
   const g=await guide.boundingBox();assert.ok(g.x>=0&&g.x+g.width<=width+1&&g.y>=0&&g.y+g.height<=845);
   if(width===320)assert.equal(await robot.locator('.bn19-robot').evaluate(n=>getComputedStyle(n).animationName),'none');
   await guide.getByRole('button',{name:'ورود به بخش'}).click();assert.ok(await p.locator('#sales').isVisible());
+  assert.match(await guide.locator('.bn19-progress').innerText(),/مرحله ۱ از ۶/);
+  await guide.getByRole('button',{name:'مرحله بعد',exact:true}).click();
+  assert.match(await guide.locator('.bn19-progress').innerText(),/مرحله ۲ از ۶/);
+  await p.waitForFunction(()=>document.querySelector('#sales button[data-t="pf"].bn19-target'));
+  await guide.getByRole('button',{name:'مرحله بعد',exact:true}).click();
+  assert.match(await guide.locator('.bn19-progress').innerText(),/مرحله ۳ از ۶/);
+  await p.waitForFunction(()=>document.querySelector('#pfc.bn19-target'));
+  assert.equal(await p.locator('.bn19-target').count(),1);
+  assert.equal(await p.locator('#pfc').inputValue(),'');
+  await guide.getByRole('button',{name:'مرحله قبل'}).click();
+  assert.match(await guide.locator('.bn19-progress').innerText(),/مرحله ۲ از ۶/);
+
   await guide.getByRole('button',{name:'بستن راهنمای هادی'}).click();assert.equal(await p.locator('.bn19-target').count(),0);
   await robot.click();await float.getByRole('textbox',{name:'پیام دستیار شناور'}).fill('فروش کجاست؟');await float.getByRole('button',{name:'ارسال متن'}).click();await guide.waitFor({state:'visible'});assert.equal(await pick.inputValue(),'sales');
   // Explicit local speech invocation, no provider connection, using a synthetic voice adapter.

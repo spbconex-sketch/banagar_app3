@@ -382,33 +382,59 @@ const guideHead=E('div',null,'bn19-head'),guideTitle=E('strong'),guideClose=B('�
 const guideSelect=E('select');guideSelect.setAttribute('aria-label','انتخاب بخش برای راهنمای هادی');
 const guideText=E('p');guideText.setAttribute('aria-live','polite');
 const guideStatus=E('small');guideStatus.setAttribute('role','status');
-const guideSpeak=B('🔊 توضیح صوتی',()=>speakGuide()),guideOpen=B('ورود به بخش',()=>{if(!guideStep||!route(guideStep[0]))return;go(guideStep[0]);guidePlace()}),guideNext=B('بخش بعدی',()=>{const list=availableGuide();if(list.length)showGuide(list[(list.findIndex(x=>x[0]===guideStep?.[0])+1)%list.length])});
-const guideActions=E('div',null,'bn19-actions');guideActions.append(guideSpeak,guideOpen,guideNext);mascotGuide.append(guideHead,guideSelect,guideTitle,guideText,guideActions,guideStatus);document.body.append(mascotGuide);
-let guideStep=null,guideOwner=null,guideTarget=null,guideOrigin=null,guideSpeaking=false,guideFrame=0;
+// Each stage describes one actual control without filling it or triggering an operation.
+const guidePaths={
+ tasks:[['#tt','عنوان اقدام','اول عنوان دقیق کاری را که می‌خواهی انجام شود بنویس.'],['#to','مسئول اقدام','مسئول انجام این اقدام را انتخاب یا وارد کن.'],['#td','موعد اقدام','تاریخ انجام کار را تعیین کن.'],['#tasks button[onclick="addT()"]','ثبت اقدام','اطلاعات را بررسی کن و فقط اگر آماده‌ای، خودت دکمه ثبت اقدام را بزن.']],
+ projects:[['#jn','نام پروژه','نام پروژه را وارد کن.'],['#jc','کارفرما','نام کارفرما و سپس مشخصات قرارداد را وارد کن.'],['#jo','مسئول پروژه','مسئول پروژه را تعیین کن.'],['#projects button[onclick="addP()"]','ثبت پروژه','اطلاعات را بازبینی کن؛ ثبت پروژه فقط با انتخاب خودت انجام می‌شود.']],
+ sales:[['#sales button[data-t="pf"]','پیش‌فاکتور','برای صدور پیش‌فاکتور، تب پیش‌فاکتور را انتخاب کن.'],['#pfc','اطلاعات خریدار','نام خریدار را وارد کن و اطلاعات مربوط به او را تکمیل کن؛ اگر این ورودی پنهان است ابتدا تب پیش‌فاکتور را انتخاب کن.'],['#pfp','محصول و مشخصات','محصول را از کتابخانه انتخاب کن و تعداد، اندازه و مبلغ را بررسی کن.'],['#sales button[onclick="pfAdd()"]','افزودن ردیف','پس از بررسی مشخصات، خودت ردیف کالا یا خدمت را به پیش‌فاکتور اضافه کن.'],['#sales button[onclick="pfIssue()"]','صدور پیش‌فاکتور','شرایط فروش و مجموع مبلغ را مرور کن. فقط پس از اطمینان، خودت صدور را انتخاب کن.']],
+ contacts:[['#cq','جست‌وجو','برای پیدا کردن مخاطب موجود، نام یا شماره او را جست‌وجو کن.'],['#cn','نام مخاطب','برای مخاطب جدید، نام و اطلاعات ارتباطی را وارد کن.'],['#contacts button[onclick="addC()"]','ثبت مخاطب','پیش از ثبت مخاطب، مشخصات را مرور کن.']],
+ business185:[['#bn18612-tab-voice','صدای فارسی','اینجا می‌توانی تنظیمات موتور و صدای فارسی را بررسی کنی.'],['#bn18612-tab-conversation','مکالمه و فرمان‌ها','اینجا گفت‌وگو، آزمون و فرمان صوتی را بررسی کن.'],['#bn18612-tab-private','جارویس و اتصال خصوصی','اینجا اتصال گوشی و ویندوز را بررسی کن؛ اطلاعات اتصال قبلی حفظ می‌شوند.'],['#bn18612-tab-grok','گراک آنلاین','اینجا اتصال اختیاری گراک در دسترس مدیر است. فقط اگر می‌خواهی آن را فعال کنی، مراحل اتصال را انجام بده.']]
+};
+const guideProgress=E('small',null,'bn19-progress');guideProgress.setAttribute('role','status');
+const guideSpeak=B('🔊 توضیح صوتی',()=>speakGuide()),guideOpen=B('ورود به بخش',()=>{if(!guideStep||!route(guideStep[0]))return;go(guideStep[0]);guidePlace(true)}),guidePrev=B('مرحله قبل',()=>advanceGuide(-1)),guideNext=B('مرحله بعد',()=>advanceGuide(1)),guideOther=B('بخش بعدی',()=>{const list=availableGuide();const i=list.findIndex(x=>x[0]===guideStep?.[0]);if(i+1<list.length)showGuide(list[i+1]);else showGuide(list[0])});
+const guideActions=E('div',null,'bn19-actions');guideActions.append(guidePrev,guideNext,guideOpen,guideSpeak,guideOther);mascotGuide.append(guideHead,guideSelect,guideProgress,guideTitle,guideText,guideActions,guideStatus);document.body.append(mascotGuide);
+let guideStep=null,guideStage=0,guideOwner=null,guideTarget=null,guideOrigin=null,guideSpeaking=false,guideFrame=0;
+function stages(){if(!guideStep)return [];return [[null,guideStep[1],guideStep[2]],...(guidePaths[guideStep[0]]||[['h2,h3','نمای بخش','امکانات مجاز این صفحه را مرور کن. برای انجام کار، کنترل مربوط به آن را خودت انتخاب کن.']])]}
+function paintGuide(){
+ const list=availableGuide(),sig=list.map(x=>x[0]).join('|');if(guideSelect.dataset.signature!==sig){guideSelect.replaceChildren(...list.map(x=>opt(x[0],x[1])));guideSelect.dataset.signature=sig}guideSelect.value=guideStep[0];
+ const all=stages(),item=all[guideStage];guideProgress.textContent='مرحله '+(guideStage+1).toLocaleString('fa-IR')+' از '+all.length.toLocaleString('fa-IR');guideTitle.textContent=item[1];guideText.textContent=item[2];guidePrev.disabled=guideStage===0;guideNext.textContent=guideStage===all.length-1?'پایان راهنما':'مرحله بعد';guideOpen.disabled=document.querySelector('.pgx.on')?.id===guideStep[0];
+}
+function advanceGuide(dir){
+ if(!guideStep||!route(guideStep[0]))return false;const all=stages(),next=guideStage+dir;
+ if(next>=all.length){closeGuide();return true}if(next<0)return false;
+ if(guideSpeaking){stopAudio();guideSpeaking=false}if(next>0&&document.querySelector('.pgx.on')?.id!==guideStep[0])go(guideStep[0]);
+ guideStage=next;guideStatus.textContent='';paintGuide();guidePlace(true);return true;
+}
+
 const allGuideDefs=()=>[...guideDefs,...Object.entries(PGN2).filter(([id,label])=>label&&!guideDefs.some(d=>d[0]===id)).map(([id,label])=>[id,String(label),'اینجا بخش '+String(label)+' است. برای دیدن امکانات مجاز، ورود به بخش را بزن.',[String(label)]])];
 const availableGuide=()=>allGuideDefs().filter(x=>route(x[0]));
 const currentGuide=()=>{const list=availableGuide(),id=document.querySelector('.pgx.on')?.id;return list.find(x=>x[0]===id)||list[0]};
 const guideIdentity=()=>U?JSON.stringify([U.u,workspace()]):'';
 const clampGuide=(n,min,max)=>Math.max(min,Math.min(Math.max(min,max),n));
 function clearGuideTarget(){guideTarget?.classList.remove('bn19-target');guideTarget=null}
-function guidePlace(){
+function guidePlace(reveal=false){
  if(!guideStep||mascotGuide.hidden||!route(guideStep[0]))return;
+ if(reveal&&guideStage>0){const page=$(guideStep[0]),sel=stages()[guideStage]?.[0];if(page?.classList.contains('on')&&sel){const target=[...page.querySelectorAll(sel)].find(e=>e.getBoundingClientRect().width>4&&!e.closest('[hidden]'));target?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})}}
  cancelAnimationFrame(guideFrame);guideFrame=requestAnimationFrame(()=>{
   if(!guideStep||mascotGuide.hidden||!route(guideStep[0]))return;
   clearGuideTarget();const id=guideStep[0],page=$(id);
-  const candidates=[...document.querySelectorAll('[data-p="'+id+'"],[data-route="'+id+'"],[data-tool="'+id+':"]')];
-  if(page?.classList.contains('on'))candidates.unshift(...page.querySelectorAll('h2,h3'));
+  const actual=stages()[guideStage]?.[0],inPage=page?.classList.contains('on');let candidates=[...document.querySelectorAll('[data-p="'+id+'"],[data-route="'+id+'"],[data-tool="'+id+':"]')];
+  if(inPage&&actual){const local=[...page.querySelectorAll(actual)].filter(e=>e.getBoundingClientRect().width>4&&!e.closest('[hidden]'));if(local.length){candidates=local;if(reveal){local[0].scrollIntoView({block:'center',inline:'nearest',behavior:'instant'})}}else candidates=[...page.querySelectorAll('h2,h3'),...candidates];}
+  else if(inPage)candidates.unshift(...page.querySelectorAll('h2,h3'));
   const visible=candidates.find(el=>{const r=el.getBoundingClientRect();return r.width>4&&r.height>4&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth&&!el.closest('[hidden]')&&getComputedStyle(el).visibility!=='hidden'});
   const w=handle.offsetWidth+6,h=handle.offsetHeight+6,gw=mascotGuide.offsetWidth,gh=mascotGuide.offsetHeight;
   let x=clampGuide(innerWidth-w-12,6,innerWidth-w-6),y=clampGuide(innerHeight-h-88,6,innerHeight-h-6);
   if(visible){guideTarget=visible;visible.classList.add('bn19-target');const r=visible.getBoundingClientRect();x=clampGuide(r.left-(w+9)>=6?r.left-w-9:r.right+9,6,innerWidth-w-6);y=clampGuide(r.top+(r.height-h)/2,6,innerHeight-h-6);if(x<r.right&&x+w>r.left)y=clampGuide(r.bottom+h+10<innerHeight?r.bottom+9:r.top-h-9,6,innerHeight-h-6);}
   floater.style.left=x+'px';floater.style.top=y+'px';floater.style.right='auto';floater.style.bottom='auto';
   const gy=y+h+gh+12<innerHeight?y+h+8:y-gh-8;
-  mascotGuide.style.left=clampGuide(x+w-gw,8,innerWidth-gw-8)+'px';mascotGuide.style.top=clampGuide(gy,8,innerHeight-gh-8)+'px';
+  const targetRect=visible?.getBoundingClientRect(),overlap=(a,b)=>b?Math.max(0,Math.min(a.x+a.w,b.right)-Math.max(a.x,b.left))*Math.max(0,Math.min(a.y+a.h,b.bottom)-Math.max(a.y,b.top)):0;
+  const spots=[[x+w-gw,gy],[x+w-gw,y-gh-8],[x+w-gw,y+h+8],...(targetRect?[[targetRect.left,targetRect.top-gh-12],[targetRect.left,targetRect.bottom+12],[targetRect.right+12,targetRect.top],[targetRect.left-gw-12,targetRect.top]]:[])].map(([a,b])=>({x:clampGuide(a,8,innerWidth-gw-8),y:clampGuide(b,8,innerHeight-gh-8),w:gw,h:gh}));
+  const robotRect={left:x,right:x+w,top:y,bottom:y+h};spots.sort((a,b)=>(overlap(a,targetRect)*4+overlap(a,robotRect))-(overlap(b,targetRect)*4+overlap(b,robotRect)));
+  mascotGuide.style.left=spots[0].x+'px';mascotGuide.style.top=spots[0].y+'px';
  });
 }
 function closeGuide(){
- if(!guideStep)return;cancelAnimationFrame(guideFrame);clearGuideTarget();guideStep=null;guideOwner=null;mascotGuide.hidden=true;guideStatus.textContent='';
+ if(!guideStep)return;cancelAnimationFrame(guideFrame);clearGuideTarget();guideStep=null;guideStage=0;guideOwner=null;mascotGuide.hidden=true;guideStatus.textContent='';
  if(guideSpeaking){stopAudio();guideSpeaking=false}
  if(guideOrigin){for(const k of ['left','right','top','bottom'])floater.style[k]=guideOrigin[k];guideOrigin=null;}
  handle.removeAttribute('data-pointing');floatSync();
@@ -417,8 +443,8 @@ function showGuide(step){
  if(!step||!route(step[0]))return false;
  if(!guideStep){guideOrigin=Object.fromEntries(['left','right','top','bottom'].map(k=>[k,floater.style[k]]));const r=handle.getBoundingClientRect();floater.style.left=Math.max(0,r.left-3)+'px';floater.style.top=Math.max(0,r.top-3)+'px';floater.style.right='auto';floater.style.bottom='auto';}
  if(guideSpeaking){stopAudio();guideSpeaking=false}
- guideStep=step;guideOwner=guideIdentity();floatBody.hidden=true;handle.setAttribute('aria-expanded','false');handle.dataset.pointing='yes';mascotGuide.hidden=false;
- guideSelect.replaceChildren(...availableGuide().map(x=>opt(x[0],x[1])));guideSelect.value=step[0];guideTitle.textContent=step[1];guideText.textContent=step[2];guideStatus.textContent='';guideOpen.disabled=document.querySelector('.pgx.on')?.id===step[0];guidePlace();return true;
+ guideStep=step;guideStage=0;guideOwner=guideIdentity();floatBody.hidden=true;handle.setAttribute('aria-expanded','false');handle.dataset.pointing='yes';mascotGuide.hidden=false;
+ guideStatus.textContent='';paintGuide();guidePlace();return true;
 }
 guideSelect.onchange=()=>showGuide(availableGuide().find(x=>x[0]===guideSelect.value));
 async function speakGuide(){
@@ -426,7 +452,7 @@ async function speakGuide(){
  // Reuse the installed private Persian voice; never enable a new provider.
  const available=window.BanagarLocalVoice?.selected()||window.BanagarAmir?.isNative||window.BanagarDesktopVoice||(valid()&&session.mode==='loopback');
  if(!available){guideStatus.textContent='موتور صدای فارسی آماده نیست؛ توضیح متنی را بخوان یا صدا را از تنظیمات هادی فعال کن.';return}
- guideSpeaking=true;guideStatus.textContent='هادی در حال توضیح…';await playVoice(guideStep[2]);
+ guideSpeaking=true;guideStatus.textContent='هادی در حال توضیح…';await playVoice(stages()[guideStage][2]);
  if(guideSpeaking){guideSpeaking=false;if(guideStep)guideStatus.textContent='';floatSync()}
 }
 const normalizeGuide=x=>String(x).toLowerCase().replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[‌ـ]/g,' ').replace(/\s+/g,' ').trim();
@@ -442,7 +468,7 @@ function handleGuideQuery(text){
  if(!step){liveState.textContent='این بخش در دسترسی فعلی شما نیست.';floatSync();return true}
  showGuide(step);return true;
 }
-const oldVproc=vproc;vproc=async function(text){const step=matchGuideQuery(text);if(step===undefined)return oldVproc.apply(this,arguments);if(!step){await vsay('این بخش در دسترسی فعلی شما نیست.');return}showGuide(step);await vsay(step[2])};
+const oldVproc=vproc;vproc=async function(text){const spoken=normalizeGuide(text).replace(/[؟?!.،]/g,'').trim();if(guideStep&&route(guideStep[0])&&/^(?:هادی )?مرحله (بعد|بعدی|قبل|قبلی)$/.test(spoken)){advanceGuide(/بعد/.test(spoken)?1:-1);if(guideStep)await vsay(stages()[guideStage][2]);return}const step=matchGuideQuery(text);if(step===undefined)return oldVproc.apply(this,arguments);if(!step){await vsay('این بخش در دسترسی فعلی شما نیست.');return}showGuide(step);await vsay(step[2])};
 window.addEventListener('scroll',()=>{if(guideStep)guidePlace()},{passive:true,capture:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&guideStep)closeGuide()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&guideStep){closeGuide();handle.focus()}});
@@ -472,7 +498,7 @@ style.textContent+=`
 .bnMascot19[data-pointing=yes] .bn19-robot{animation:bn19-point 1.8s ease-in-out infinite}.bnMascot19[data-pointing=yes]::after{content:'✦';position:absolute;top:-8px;left:-5px;color:#ffbd66;font-size:18px;text-shadow:0 0 8px #ffad40}
 @keyframes bn19-pulse{0%,100%{opacity:.42;transform:scale(.97)}50%{opacity:1;transform:scale(1.05)}}@keyframes bn19-bob{50%{transform:translateY(-3px)}}@keyframes bn19-blink{0%,44%,50%,100%{transform:scaleY(1)}46%,48%{transform:scaleY(.12)}}@keyframes bn19-talk{to{transform:scaleY(.35)}}@keyframes bn19-point{50%{transform:rotate(-8deg) translateY(-4px)}}
 #bnHadiGuide19{position:fixed;z-index:2001;direction:rtl;text-align:right;width:min(290px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:12px;box-sizing:border-box;border:1px solid #579be6;border-radius:17px;background:var(--cd,#152a42);color:var(--tx,#eef5ff);box-shadow:0 10px 32px #0007;font:inherit}
-#bnHadiGuide19[hidden]{display:none!important}.bn19-head,.bn19-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.bn19-head{justify-content:space-between;color:inherit;font-weight:700}.bn19-head button{font-size:20px!important}.bn19-guide strong{display:block;margin:10px 0 2px;color:inherit}.bn19-guide p{line-height:1.65;font-size:13px;margin:6px 0}.bn19-guide small{display:block;font-size:11px;line-height:1.5}.bn19-guide button{font:inherit;font-size:12px;min-height:44px;padding:5px 9px;margin:0;color:inherit;border:1px solid #579be677;background:var(--cd2,#183b60);border-radius:10px;width:auto}.bn19-guide button:disabled{opacity:.45}.bn19-guide select{width:100%;margin:6px 0;min-height:44px;font:inherit;color:inherit;background:var(--cd2,#172a3e);border:1px solid #579be677;border-radius:10px;padding:5px}.bn19-guide button:focus-visible,.bnMascot19:focus-visible{outline:2px solid #ffb05c;outline-offset:3px}
+#bnHadiGuide19[hidden]{display:none!important}.bn19-head,.bn19-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.bn19-head{justify-content:space-between;color:inherit;font-weight:700}.bn19-head button{font-size:20px!important}.bn19-progress{color:inherit;opacity:.9;border-inline-start:3px solid #61cfff;padding-inline-start:6px}.bn19-guide strong{display:block;margin:10px 0 2px;color:inherit}.bn19-guide p{line-height:1.65;font-size:13px;margin:6px 0}.bn19-guide small{display:block;font-size:11px;line-height:1.5}.bn19-guide button{font:inherit;font-size:12px;min-height:44px;padding:5px 9px;margin:0;color:inherit;border:1px solid #579be677;background:var(--cd2,#183b60);border-radius:10px;width:auto}.bn19-guide button:disabled{opacity:.45}.bn19-guide select{width:100%;margin:6px 0;min-height:44px;font:inherit;color:inherit;background:var(--cd2,#172a3e);border:1px solid #579be677;border-radius:10px;padding:5px}.bn19-guide button:focus-visible,.bnMascot19:focus-visible{outline:2px solid #ffb05c;outline-offset:3px}
 .bn19-target{outline:2px solid #61cfff!important;outline-offset:3px!important;box-shadow:0 0 16px #36b5ff80!important;scroll-margin:10px}
 @media(prefers-reduced-motion:reduce){#bnHadiFloat1863,.bnMascot19,.bnMascot19::before,.bnMascot19::after,.bnMascot19 *{animation:none!important;transition:none!important}}
 `;
@@ -483,7 +509,7 @@ handle.onpointerup=handle.onpointercancel=()=>{drag=null;setTimeout(()=>{dragged
 function floatSync(){
  const primary=!!grok?.preferred();handle.setAttribute('aria-label','هادی، دستیار شناور بناگر'+(primary?' (گراک فعال)':''));handle.dataset.state=voicePlaying||guideSpeaking?'speaking':live||typeof VB!=='undefined'&&VB?'listening':guideStep?'guiding':'idle';floatGrok.textContent=primary?'گراک · دستیار اصلی و فرمان‌ها':'گراک · راه‌اندازی سریع و فرمان‌ها';floater.hidden=!U;if(guideStep&&(guideOwner!==guideIdentity()||!route(guideStep[0])))closeGuide();if(floater.hidden){floatBody.hidden=true;handle.setAttribute('aria-expanded','false');floatInput.value='';floatAnswer.textContent='';floatPartial.textContent='';return}
  for(const [target,source] of [[floatState,liveState],[floatAnswer,answer],[floatPartial,livePartial]])if(target.textContent!==source.textContent)target.textContent=source.textContent;const commandActive=typeof VB!=='undefined'&&!!VB;floatStop.disabled=!live&&!commandActive&&!voicePlaying;floatStart.disabled=!!live||commandActive;floatStart.hidden=!admin();floatConnect.hidden=floatGrok.hidden=!admin();floatSend.disabled=!!live||commandActive||!(readyModel&&admin()||localAllowed());
- if(guideStep){guideOpen.disabled=document.querySelector('.pgx.on')?.id===guideStep[0];guidePlace()}else if(floater.style.left){floater.style.left=Math.max(0,Math.min(innerWidth-floater.offsetWidth,parseFloat(floater.style.left)))+'px';floater.style.top=Math.max(0,Math.min(innerHeight-floater.offsetHeight,parseFloat(floater.style.top)))+'px'}
+ if(guideStep){paintGuide();guidePlace()}else if(floater.style.left){floater.style.left=Math.max(0,Math.min(innerWidth-floater.offsetWidth,parseFloat(floater.style.left)))+'px';floater.style.top=Math.max(0,Math.min(innerHeight-floater.offsetHeight,parseFloat(floater.style.top)))+'px'}
 }
 const mirror=new MutationObserver(floatSync);for(const el of [liveState,livePartial,answer])mirror.observe(el,{childList:true,characterData:true,subtree:true});
 window.addEventListener('banagar-integrations',floatSync);window.addEventListener('resize',floatSync);

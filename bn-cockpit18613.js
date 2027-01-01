@@ -147,7 +147,7 @@ const css=E('style');css.textContent=`
 #bnCockpit13 .bm14-cash>span{display:block;position:relative;flex:1}
 #bnCockpit13 .bm14-cash i{position:absolute;height:var(--bm-h);width:100%;bottom:50%;background:linear-gradient(0deg,#244b7a,#51bfff)}
 #bnCockpit13 .bm14-cash [data-sign=negative] i{bottom:auto;top:50%;background:linear-gradient(#ffbd65,#bd6730)}
-body:has(#app.bc13-active #bnCockpit13 .bc13-core:not([hidden])) #bnHadiFloat1863:has(>div[hidden]):not(:has(.bnMascot19[data-pointing=yes])){display:none!important}
+/* One persistent floating mascot; the cockpit core is a shortcut to its same panel. */
 @media(max-width:650px){
 #app.bc13-active:not(.bm14-expanded)>header #bn33Chapter,#app.bc13-active:not(.bm14-expanded)>header .bn30-top{display:none!important}
 #bnCockpit13 .bm14-header-toggle{display:block;font-size:10px;min-height:44px;max-width:56px}
