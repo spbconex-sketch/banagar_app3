@@ -1,10 +1,9 @@
 {
-  "version": "18.6.19",
+  "version": "18.6.20",
   "date": "1405/10/11",
   "notes": [
-    "هادی، سفیر سفید و آبی بناگر با حرکت آرام، پلک‌زدن و هاله نور.",
-    "راهنمای تصویری و صوتی بخش‌های مجاز کنار میانبرها؛ حفظ دستیار، میکروفن و اتصال قبلی.",
-    "راهنمای مرحله‌ای با نشانگر پیشرفت، برگشت و جلو رفتن به انتخاب کاربر و برجسته کردن یک کنترل واقعی در هر مرحله."
+    "میزهای تصویری اتاق فرمان با دسترسی مستقیم به بخش‌های مجاز و دفتر مجازی.",
+    "نمای متحرک با رعایت تنظیمات حرکت و امکان بازگشت به چیدمان قبلی."
   ],
   "files": [
     {
@@ -205,7 +204,7 @@
     },
     {
       "p": "index.html",
-      "h": "1aec91d2ab10d5a28d6c8892737eaf468d840db932e722f1423c7b1cb9f8eb24"
+      "h": "ddb6a44ce160e658c026417df584d5bea2d06ce45d522e8dc64287a6a475e450"
     },
     {
       "p": "install.html",
@@ -261,7 +260,7 @@
     },
     {
       "p": "bn-cockpit18613.js",
-      "h": "f889410fcc3dd2bd0f24806646961aaed2a590269a656da2e5194242cc723e9f"
+      "h": "749ec4e3a6d4348d9163387e026e9538737d435944df5c4407181226d5aa3f32"
     },
     {
       "p": "bn-motion14-hadi-still.webp",
@@ -286,11 +285,15 @@
     {
       "p": "bn-motion15-building.webp",
       "h": "c874116e468e18de6e1ffa043b33211f8e9eb96217c3f6c1b4a4fbceb9932ac4"
+    },
+    {
+      "p": "bn-studio20.webp",
+      "h": "03fd877be9a17a4c99f496535a01ec023883a5a5a35b3b40dd52668660b23936"
     }
   ],
   "android": {
-    "version": "18.6.19",
-    "versionCode": 18619,
+    "version": "18.6.20",
+    "versionCode": 18620,
     "stablePackage": "ir.banagar.automation",
     "qaPackage": "ir.banagar.automation.qa",
     "releaseApproved": false,
@@ -299,7 +302,7 @@
     "oldVoicePackage": "ir.banagar.voice"
   },
   "windows": {
-    "version": "18.6.19",
+    "version": "18.6.20",
     "appId": "ir.banagar.automation.windows",
     "platform": "win-x64",
     "releaseApproved": false,
@@ -308,6 +311,19 @@
     "updateMode": "pinned-authenticode-and-sha256-gated"
   },
   "releaseHistory": [
+    {
+      "version": "18.6.20",
+      "title": "اتاق فرمان تصویری",
+      "changes": [
+        {
+          "title": "میزهای لمسی بناگر",
+          "route": "home",
+          "anchor": "bnCockpit13",
+          "path": "خانه ← اتاق فرمان",
+          "detail": "میزهای تصویری اتاق فرمان با دسترسی مستقیم به بخش‌های مجاز و دفتر مجازی. نمای متحرک با رعایت تنظیمات حرکت و امکان بازگشت به چیدمان قبلی."
+        }
+      ]
+    },
     {
       "version": "18.6.19",
       "title": "هادی، سفیر متحرک بناگر",
@@ -1238,17 +1254,17 @@
     }
   ],
   "web": {
-    "version": "18.6.19",
+    "version": "18.6.20",
     "channel": "pwa",
     "releaseApproved": false,
     "nativeReleaseApproved": false
   },
   "development": {
-    "status": "qa-hadi-mascot",
+    "status": "qa-studio",
     "repository": "spbconex-sketch/banagar_app3",
-    "sourceAndroid": "2acfb2c15c8ad4de388d68e545e1b802d70fff62",
-    "sourcePwa": "284427dc25c8cc1c5a7021fab93c36f2a9f2b67c",
+    "sourceAndroid": "acd7568d76fdc4ca7d1f034b30b35755d0eca752",
+    "sourcePwa": "34acdba8fa42a702f96e551c463e62e544e745f0",
     "privateWindowsInstallerPublished": false,
-    "baseCommit": "d6638b1ebbb27d59dd8179646e07a4f5d52f2e45"
+    "baseCommit": "acd7568d76fdc4ca7d1f034b30b35755d0eca752"
   }
 }
